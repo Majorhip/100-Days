@@ -1,13 +1,14 @@
-// The natural look (added after the migration; REALISM-PLAN.md, step 2): real tree shapes, leaves,
-// bark and ground textures, the axe and the hand.
+// The natural look (added after the migration; REALISM-PLAN.md, steps 2 and 3): real tree shapes,
+// leaves, bark, rocks and ground textures, the axe and the hand.
 //
-// The models come from Blender (tools/nature/models.py) and the textures from ambientCG, CC0
-// (tools/nature/textures.mjs). Both are embedded in the game file. They load behind the loading
+// The models come from Blender (tools/nature/models.py, models2.py). The textures come from
+// ambientCG, CC0 (tools/nature/textures.mjs), or are drawn by a script (textures2.mjs). Both are embedded in the game file. They load behind the loading
 // bar; if they can't, the game keeps the simple shapes.
 //
 // The original shapes in NODE_MESH stay as the hidden master copies that gathering, saves and the
 // island fingerprint use. setLook() in cull.js only changes what is drawn in their place.
 import * as THREE from 'three';
+import { WORLD, HALF } from '../core/constants.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { gfxInject, litMat, litPatch, windGLSL, WIND_UNI } from './core.js';
 import { NODE_WIND } from './grass.js';
@@ -22,8 +23,12 @@ import barkUrl from '../../assets/nature/game/bark.webp?url';
 import grassUrl from '../../assets/nature/game/grass.webp?url';
 import floorUrl from '../../assets/nature/game/floor.webp?url';
 import woodUrl from '../../assets/nature/game/wood.webp?url';
+import glb2Url from '../../assets/nature/game/nature2.glb?url';
+import foliage2Url from '../../assets/nature/game/foliage2.webp?url';
+import bark2Url from '../../assets/nature/game/bark2.webp?url';
+import detailUrl from '../../assets/nature/game/detail.webp?url';
 
-const NAT = { geo: {}, tex: {}, ready: false, farTint: { pine: [0.78, 0.78, 0.79], oak: [0.64, 0.64, 0.66] } };
+const NAT = { geo: {}, tex: {}, ready: false, farTint: { pine: [0.78, 0.78, 0.79], oak: [0.64, 0.64, 0.66], snowpine: [1.0, 0.97, 0.93] } };
 let loading = null;
 
 const picture = url => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
@@ -38,13 +43,20 @@ function cutOut(img) {
   for (let i = 0; i < d.length; i += 4) { d[i] = col[i]; d[i + 1] = col[i + 1]; d[i + 2] = col[i + 2]; d[i + 3] = shape[i]; }
   const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
+/** detail.webp is four grey pictures, one above the other (sand, snow, rock, ice): one for each channel */
+function fourInOne(img) {
+  const w = img.width, h = img.height / 4, c = document.createElement('canvas'); c.width = w; c.height = h * 4;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = new Uint8Array(w * h * 4);
+  for (let k = 0; k < 4; k++) { const p = x.getImageData(0, h * k, w, h).data; for (let i = 0; i < w * h; i++) d[i * 4 + k] = p[i * 4]; }
+  const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t;
+}
 /** start loading (src/models/gltf-load.js); resolves to whether it worked */
 function loadNature() {
   if (loading) return loading;
-  loading = Promise.all([new GLTFLoader().loadAsync(glbUrl), picture(foliageUrl), picture(barkUrl), picture(grassUrl), picture(floorUrl), picture(woodUrl)]).then(([gltf, fo, ba, gr, fl, wo]) => {
-    gltf.scene.traverse(o => { if (o.isMesh) NAT.geo[o.name] = o.geometry; });
-    for (const t of ['pine', 'oak', 'bush']) outsideIn(NAT.geo[t]);
-    NAT.tex = { foliage: cutOut(fo), bark: texture(ba, true), grass: texture(gr, true), floor: texture(fl, true), wood: texture(wo, true) };
+  loading = Promise.all([new GLTFLoader().loadAsync(glbUrl), picture(foliageUrl), picture(barkUrl), picture(grassUrl), picture(floorUrl), picture(woodUrl), new GLTFLoader().loadAsync(glb2Url), picture(foliage2Url), picture(bark2Url), picture(detailUrl)]).then(([gltf, fo, ba, gr, fl, wo, gltf2, fo2, ba2, de]) => {
+    for (const g of [gltf, gltf2]) g.scene.traverse(o => { if (o.isMesh) NAT.geo[o.name] = o.geometry; });
+    for (const t of ['pine', 'oak', 'bush', 'snowpine', 'palm']) outsideIn(NAT.geo[t]);
+    NAT.tex = { foliage: cutOut(fo), bark: texture(ba, true), grass: texture(gr, true), floor: texture(fl, true), wood: texture(wo, true), foliage2: cutOut(fo2), bark2: texture(ba2, true), detail: fourInOne(de) };
     return (NAT.ready = true);
   }).catch(e => { console.warn('The natural look did not load; using the simple shapes.', e); return false; });
   return loading;
@@ -53,15 +65,16 @@ function loadNature() {
 /* ---------- leaves and bark in one material: texture coordinates with u of 2 or more are bark ---------- */
 // leaves are cut out of flat cards. Far away a cut-out thins to nothing, so its shape is strengthened
 // there; the edge is then spread over one pixel for the anti-aliasing (alphaToCoverage).
-const LEAF_GLSL = `
+const SHAPE_GLSL = `
   bool gBark = vUv.x > 1.5;
-  vec4 gTx = texture2D(map, vUv); vec3 gBk = texture2D(uBark, vUv).rgb;
-  vec2 gDx = dFdx(vUv) * 1024.0, gDy = dFdy(vUv) * 1024.0;
+  vec4 gTx = texture2D(map, vUv); vec2 gBx = dFdx(vUv), gBy = dFdy(vUv);
+  vec2 gDx = gBx * 1024.0, gDy = gBy * 1024.0;
   float gLod = max(0.0, 0.5 * log2(max(dot(gDx, gDx), dot(gDy, gDy))));
   float gA = gTx.a * (1.0 + gLod * 0.28);
   gA = gBark ? 1.0 : clamp((gA - 0.5) / max(fwidth(gA), 0.001) + 0.5, 0.0, 1.0);
-  if (gA < 0.05) discard;
-  diffuseColor = vec4(diffuse * (gBark ? gBk : gTx.rgb), gA);`;
+  if (gA < 0.05) discard;`;
+const COLOUR_GLSL = `
+  diffuseColor = vec4(diffuse * (gBark ? texture2DGradEXT(uBark, vUv, gBx, gBy).rgb : gTx.rgb), gA);`;
 /** put a tree's outermost pieces first and its trunk last: from outside, the front is then mostly
  *  drawn before what it hides, and the graphics card can skip the hidden part */
 function outsideIn(geo) {
@@ -71,24 +84,72 @@ function outsideIn(geo) {
   const out = new Uint16Array(ix.length); order.forEach((t, i) => { for (let k = 0; k < 3; k++) out[i * 3 + k] = ix[t * 3 + k]; });
   geo.setIndex(new THREE.BufferAttribute(out, 1)); return geo;
 }
-function leafMat(wind, gain) {
+/** near: for trees close by. A tree is many layers of branches. While a shader is cutting out leaves,
+ *  the graphics card can't skip the layers that are hidden, and lighting them all was most of a tree's
+ *  cost. So near trees are drawn twice: first only their shape, unseen and cheaply (userData.pre, drawn
+ *  by src/gfx/cull.js), then their colours, only where the depth is exactly the same. `invariant` makes
+ *  sure that both come out at the same depth. */
+function leafMat(wind, gain, leaves = NAT.tex.foliage, bark = NAT.tex.bark, near = false) {
   const o = { vc: true, wind, foliage: true, rim: false, ao: false, side: THREE.DoubleSide, color: new THREE.Color(gain, gain, gain) };
-  const m = litMat(o); m.map = NAT.tex.foliage; m.alphaToCoverage = true;
-  m.customProgramCacheKey = () => 'leaf|' + (wind ? wind.join(',') : '');
+  const m = litMat(o); m.map = leaves; if (near) { m.depthWrite = false; m.depthFunc = THREE.EqualDepth; } else m.alphaToCoverage = true;
+  m.customProgramCacheKey = () => 'leaf|' + (near ? 'near|' : '') + (wind ? wind.join(',') : '');
   m.onBeforeCompile = sh => {
-    litPatch(sh, o); sh.uniforms.uBark = { value: NAT.tex.bark };
-    sh.fragmentShader = 'uniform sampler2D uBark;\n' + sh.fragmentShader.replace('#include <map_fragment>', LEAF_GLSL)
+    litPatch(sh, o); sh.uniforms.uBark = { value: bark };
+    sh.fragmentShader = 'uniform sampler2D uBark;\n' + sh.fragmentShader.replace('#include <map_fragment>', (near ? SHAPE_GLSL.replace(/float gLod[^]*$/, 'float gA = 1.0;') : SHAPE_GLSL) + COLOUR_GLSL)
       // lit by the roundness of the whole tree, the same from both sides of a card
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;');
   };
-  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: NAT.tex.foliage, alphaTest: 0.4, side: THREE.DoubleSide });
+  const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves, alphaTest: 0.4, side: THREE.DoubleSide });
   d.customProgramCacheKey = () => 'leafdepth|' + (wind ? wind.join(',') : '');
   d.onBeforeCompile = sh => {
     gfxInject(sh);
     if (wind) sh.vertexShader = WIND_UNI + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + windGLSL(wind[0], wind[1]));
     sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.a = vUv.x > 1.5 ? 1.0 : texture2D(map, vUv).a;');
   };
-  m.userData.depth = d; return m;
+  m.userData.depth = d;
+  if (near) {
+    sameDepth(m);
+    const p = m.userData.pre = new THREE.MeshBasicMaterial({ map: leaves, side: THREE.DoubleSide, colorWrite: false, fog: false }); p.alphaToCoverage = true;
+    p.customProgramCacheKey = () => 'leafshape|' + wind.join(',');
+    p.onBeforeCompile = sh => { gfxInject(sh); sh.vertexShader = WIND_UNI + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + windGLSL(wind[0], wind[1])); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', SHAPE_GLSL + ' diffuseColor = vec4(gA);'); };
+    sameDepth(p);
+  }
+  return m;
+}
+function sameDepth(m) { const was = m.onBeforeCompile; m.onBeforeCompile = sh => { was(sh); sh.vertexShader = 'invariant gl_Position;\n' + sh.vertexShader; }; }
+
+/** bark or a cactus's skin all over, with no leaves */
+function barkMat(map, wind) { const m = litMat({ vc: true, wind, spec: 0x0a0a08, shininess: 8 }); m.map = map; return m; }
+
+/* ---------- rock: one shape, coloured by where it stands ---------- */
+// Grey with moss in the forest, sandy in the desert, capped with snow in the north. The surface is
+// laid on from three sides by the place in the world, so it has no seams and any size looks right.
+/** fine: how small its pattern is; own: keep the model's own colours (iron ore, flint) */
+function rockMat(fine, own) {
+  const o = { vc: true, spec: own === 'flint' ? 0x1c1e22 : 0x0c0c0c, shininess: own === 'flint' ? 30 : 10 }, m = litMat(o);
+  m.customProgramCacheKey = () => 'rock|' + fine + '|' + (own || '');
+  m.onBeforeCompile = sh => {
+    litPatch(sh, o); Object.assign(sh.uniforms, { uTxDetail: GROUND.uTxDetail });
+    sh.vertexShader = 'varying vec3 vRN;\n' + sh.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>
+  { vec3 rn = normal;
+  #ifdef USE_INSTANCING
+    rn = mat3(instanceMatrix) * rn;
+  #endif
+    vRN = mat3(modelMatrix) * rn; }`);
+    sh.fragmentShader = 'varying vec3 vRN; uniform sampler2D uTxDetail;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  { vec3 rn = normalize(vRN), rw = rn * rn; rw *= rw; rw /= rw.x + rw.y + rw.z; vec3 rp = vGW * vec3(1.0, -1.0, 1.0) * ${fine.toFixed(3)};
+    float rd = texture2D(uTxDetail, rp.zy).b * rw.x + texture2D(uTxDetail, rp.xz).b * rw.y + texture2D(uTxDetail, rp.xy).b * rw.z;
+    vec4 bio = texture2D(uBiome, (vGW.xz + ${HALF.toFixed(1)}) / ${WORLD.toFixed(1)}); float rnz = texture2D(uNoise, vGW.xz * 0.31 + vGW.y * 0.13).r;
+    float shade = 0.22 + 1.56 * rd;
+    ${own ? 'diffuseColor.rgb *= shade * ' + (own === 'flint' ? '1.0' : '0.82') + ';' : `
+    vec3 stone = mix(mix(vec3(0.50, 0.49, 0.455), vec3(0.70, 0.53, 0.39), bio.g), vec3(0.47, 0.48, 0.505), bio.r);
+    diffuseColor.rgb *= stone * shade;
+    float moss = smoothstep(0.25, 0.75, rn.y + (rnz - 0.55) * 1.5) * (1.0 - bio.g) * (1.0 - bio.r) * ${fine > 0.8 ? '0.0' : '0.5'};
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.25, 0.30, 0.11) * (0.55 + 0.9 * rd), moss);`}
+    float cap = smoothstep(0.42, 0.62, rn.y + (rd - 0.5) * 0.7 + (rnz - 0.5) * 0.35) * smoothstep(0.35, 0.7, bio.r);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.90, 0.935, 0.98), cap); }`);
+  };
+  return m;
 }
 
 /** a far-away tree: two crossed pictures of it. w, h: what the picture covers, as in models.py */
@@ -145,12 +206,30 @@ function handModel(kind, iron) {
  *  shaders should be ready before they are first seen: a falling tree, the tools */
 function applyNature() {
   if (!NAT.ready) return [];
-  const tree = leafMat([NODE_WIND.pine[0], NODE_WIND.pine[1]], 1), oak = leafMat([NODE_WIND.oak[0], NODE_WIND.oak[1]], 1), bush = leafMat([NODE_WIND.bush[0], NODE_WIND.bush[1]], 1), fall = leafMat(null, 1);
+  const W = t => [NODE_WIND[t][0], NODE_WIND[t][1]], nearMat = (t, leaves, bark) => leafMat(W(t), 1, leaves, bark, true), tree = nearMat('pine'), oak = nearMat('oak'), bush = nearMat('bush'), fall = leafMat(null, 1);
   const FARC = NAT.farTint;   // a far tree gets no shade from its own branches, so it is darkened to match a near one
   const farMat = t => { const m = leafMat(null, 1); m.color.setRGB(...FARC[t]); return m; };
   setLook('pine', { near: NAT.geo.pine, far: farTree(0.5, 0.75, 4.6, 6.6), mat: tree, farMat: farMat('pine'), fall });
   setLook('oak', { near: NAT.geo.oak, far: farTree(0.75, 1, 5.0, 6.6), mat: oak, farMat: farMat('oak'), fall });
   setLook('bush', { near: NAT.geo.bush, mat: bush, over: berries(), overMat: litMat({ vc: true, spec: 0x555555, shininess: 30, wind: [NODE_WIND.bush[0], NODE_WIND.bush[1]] }) });
+  // step 3: the snow, the desert and the small finds
+  const T = NAT.tex, g = NAT.geo, plain = litMat({ vc: true, spec: 0x111111, shininess: 12 });
+  const snowFar = leafMat(null, 1, T.foliage2); snowFar.color.setRGB(...FARC.snowpine);
+  setLook('snowpine', { near: g.snowpine, far: farTree(0.5, 0.75, 4.6, 6.6), mat: nearMat('snowpine', T.foliage2), farMat: snowFar, fall: leafMat(null, 1, T.foliage2) });
+  setLook('palm', { near: g.palm, far: g.palmFar, mat: nearMat('palm', T.foliage2, T.bark2), farMat: leafMat(W('palm'), 1, T.foliage2, T.bark2), over: g.coconuts, overMat: litMat({ vc: true, spec: 0x222222, shininess: 14, wind: W('palm') }) });
+  const skin = barkMat(T.bark2), dead = barkMat(T.bark, W('deadtree'));
+  setLook('cactus', { near: g.cactus, far: g.cactusFar, mat: skin, farMat: skin, over: g.cactusFruit, overMat: plain });
+  setLook('deadtree', { near: g.deadtree, far: g.deadtreeFar, mat: dead, farMat: dead, fall: barkMat(T.bark) });
+  setLook('reed', { near: g.reed, mat: leafMat(W('reed'), 1, T.foliage2, T.bark2) });
+  const stone = rockMat(0.42), iron = rockMat(0.42, 'iron');
+  GROUND.uTxDetail.value = T.detail;
+  setLook('boulder', { near: g.boulder, far: g.boulderFar, mat: stone, farMat: stone });
+  setLook('ironrock', { near: g.ironrock, far: g.ironrockFar, mat: iron, farMat: iron });
+  setLook('stones', { near: g.stones, mat: rockMat(1.5) });
+  setLook('flintp', { near: g.flintp, mat: rockMat(2.2, 'flint') });
+  setLook('sticks', { near: g.sticks, mat: barkMat(T.bark) });
+  setLook('mushroom', { near: g.mushroom, mat: plain });
+  setLook('herb', { near: g.herb, mat: litMat({ vc: true, side: THREE.DoubleSide, rim: false, ao: false, wind: W('herb') }) });
   GROUND.uTxGrass.value = NAT.tex.grass; GROUND.uTxFloor.value = NAT.tex.floor; GROUND.uTxOn.value = 1;
   if (R.grass) setShape(R.grass, tuft(), litMat({ vc: true, side: THREE.DoubleSide, rim: false, ao: false, foliage: true }));
   R.handModel = handModel;   // src/models/tools.js asks for it

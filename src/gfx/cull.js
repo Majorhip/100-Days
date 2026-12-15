@@ -58,6 +58,11 @@ function setShape(src, geo, mat) {
   const q = SETS.find(s => s.src === src); if (!q) return null;
   q.view.geometry = geo; q.view.material = mat; q.view.customDepthMaterial = mat.userData.depth; geo.computeBoundingSphere(); q.sphere = geo.boundingSphere.clone(); q.ver = -1;
   if (q.shade) { R.scene.remove(q.shade); q.shade.dispose(); addShade(q, R.scene); }
+  if (mat.userData.pre) {   // its shape, unseen, before its colours (leafMat in src/gfx/nature.js). The colours go after
+    // everything else that is solid: measured, that saves 12 ms a frame among snowy pines on Low, 4 ms on Medium
+    q.view.renderOrder = 0.5;
+    const p = q.pre = new THREE.InstancedMesh(geo, mat.userData.pre, 0); p.instanceMatrix = q.view.instanceMatrix; p.frustumCulled = false; p.renderOrder = -1; p.userData.drawOnly = true; R.scene.add(p);
+  }
   return q;
 }
 /** draw a kind of tree or plant with another shape. look: { near, mat, far, over, overMat, fall }: near and far are
@@ -115,6 +120,7 @@ function refill(s, ext, shadows, all) {
   }
   const send = (a, size, count) => { if (!count) return; a.updateRange.offset = 0; a.updateRange.count = count * size; a.needsUpdate = true; };
   s.view.count = v; s.view.visible = v > 0; send(s.view.instanceMatrix, 16, v); if (C) send(s.view.instanceColor, 3, v);
+  if (s.pre) { s.pre.count = v; s.pre.visible = v > 0; }
   if (F) { s.far.count = f; s.far.visible = f > 0; send(s.far.instanceMatrix, 16, f); send(s.far.instanceColor, 3, f); }
   if (s.shade) { s.shade.count = s.shade.userData.n = d; s.shade.visible = d > 0; if (d) send(s.shade.instanceMatrix, 16, d); }
   if (s.shadeFar) { s.shadeFar.count = s.shadeFar.userData.n = e; s.shadeFar.visible = e > 0; if (e) send(s.shadeFar.instanceMatrix, 16, e); }
@@ -134,7 +140,7 @@ function updateCull(all) {
   now(16, T.x); now(17, T.y); now(18, T.z); now(19, _shR.x); now(20, _shU.x); now(21, _shU.y); now(22, ext); now(23, shadows ? 1 : 0); now(24, all ? 1 : 0);
   for (const s of SETS) {
     const on = !s.on || !!s.on(), ver = s.src.instanceMatrix.version;
-    if (!on) { s.view.visible = false; if (s.far) s.far.visible = false; if (s.shade) s.shade.visible = false; if (s.shadeFar) s.shadeFar.visible = false; s.was = false; continue; }
+    if (!on) { s.view.visible = false; if (s.pre) s.pre.visible = false; if (s.far) s.far.visible = false; if (s.shade) s.shade.visible = false; if (s.shadeFar) s.shadeFar.visible = false; s.was = false; continue; }
     if (!moved && s.ver === ver && s.was) continue;
     s.ver = ver; s.was = true; refill(s, ext, shadows, all);
   }

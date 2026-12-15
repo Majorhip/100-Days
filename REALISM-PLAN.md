@@ -1,6 +1,6 @@
 # Stranded: 100 Days — Realism Plan
 
-**Status:** approved 15 December 2026. Steps 0 and 1 are done. Nothing has been downloaded.
+**Status:** approved 15 December 2026. Steps 0 to 3 are done. Caspar tried step 2 and likes it.
 Next: step 2, the meadow trial.
 
 **Goal:** the island should look like a real, natural place, not a copy of Minecraft. Trees have
@@ -73,7 +73,7 @@ to spend on step 2.
 other way round (250,000 triangles against 510,000), because each tree is drawn twice, once for
 its shadow.
 
-### Step 2 — The trial: one meadow (built 15 Dec 2026, with Caspar to try)
+### Step 2 — The trial: one meadow (built 15 Dec 2026; Caspar likes it)
 
 Only what shows in the meadow screenshot:
 - the pine, the oak and the berry bush
@@ -105,11 +105,36 @@ Medium drops below 30 fps, the plan changes before any more work is done.
 | Blade width | 8.5 cm | 1.5 cm | The wide blades looked like cut paper |
 | Detailed trees | everywhere | to 24 / 30 / 38 / 75 m (Low to Ultra), then flat pictures | Speed |
 
-### Steps 3 to 7 — If the trial works
+### Step 3 — Other plants, rocks and ground (built 15 Dec 2026)
+
+- Snowy pines, palms, cacti, dead trees and reeds
+- Boulders, iron rock, stones and flint: one rock texture that turns sandy in the desert, mossy in
+  the forest and snow-capped in the north
+- Sticks, mushrooms and herbs
+- Rippled sand, wind-packed snow, lake ice and layered cliffs, with a ragged snow line
+
+**How it was built**
+- Models: `tools/nature/models2.py`. Pictures: `tools/nature/textures2.mjs`, drawn by the script or
+  made from step 2's leaves. Nothing new was downloaded. `sh tools/nature/build.sh` makes it all again.
+- Trees, rocks and finds keep the original's size and place, so reach and collisions are the same.
+- **Near trees are drawn in two passes:** first only their shape, then their colours where nothing
+  hides them, after everything else that's solid. Among snowy pines on Low that saves 12 ms a frame.
+
+**Speed, against step 2 on this PC** (ms a frame, one run each, so treat a few ms as noise)
+
+| View | Low, before | Low, now | Medium, before | Medium, now |
+|---|---|---|---|---|
+| Frostpeak | 20 | 28 | 42 | 45 |
+| Dust Flats | 25 | 26 | 42 | 48 |
+| Meadow | 36 | 30 | 56 | 51 |
+
+Frostpeak on Low is the one view that got slower. It still runs at about 35 fps.
+
+### Steps 4 to 7
+
 
 | Step | What | Notes |
 |---|---|---|
-| 3 | Other plants, rocks and ground | Snowy pine, dead tree, palm, cactus, boulders, reeds, sand, snow and cliffs |
 | 4 | Other tools | Pickaxe, sword, spear, bow, torch, rod, lantern |
 | 5 | Buildings and campfire | Same sizes and snapping points, so bases in saves still line up |
 | 6 | Landmarks and story props | Cabin, tower, tent, bones, chests |

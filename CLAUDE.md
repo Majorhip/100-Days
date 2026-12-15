@@ -51,8 +51,9 @@ into one file. The migration is finished (MIGRATION.md). Since then, new feature
   - `src/ui/about.js`: the credits
   - `src/gfx/cull.js`: draws only the trees, rocks and plants in view. `NODE_MESH` holds the master
     copies, which are never drawn
-  - `src/gfx/nature.js`: the natural look (trees, bush, ground textures, axe, hand). The models and
-    textures are made by `tools/nature/` from `downloads/` (not in Git) into `assets/nature/game/`.
+  - `src/gfx/nature.js`: the natural look (trees, plants, rocks, ground textures, tools, hand). The
+    models and textures are made by `tools/nature/` from `downloads/` (not in Git) into
+    `assets/nature/game/`.
     Rebuild with `sh tools/nature/build.sh`.
   - `src/story/scout-story.js` and `src/game/scout-story.js`: Scout's story for the middle days.
     The plan is `MIDDLE-DAYS-PLAN.md`, a spoiler file: never show it to Caspar or repeat it in the
@@ -159,5 +160,9 @@ ledger (`tests/golden/approved-edits.mjs`). That part is retired.
   shape with `setLook()` in `nature.js`; the master in `NODE_MESH` keeps the original's shape, which
   the fingerprint checks. `cullcheck.mjs` proves the picture is the same with and
   without them.
+- **Near trees are drawn twice** (`leafMat(..., near)` in `nature.js`, `userData.pre` in `cull.js`): their
+  shape first, then their colours at exactly the same depth. Both shaders must work out the position
+  in the same way, or the tree gets holes. The colours go after everything else that is solid
+  (`renderOrder` 0.5); drawing them earlier costs 12 ms a frame in the snow.
 - **New buttons in panels:** handle them with a capture-phase document click listener that calls
   `stopPropagation`, as `savefile.js` and `about.js` do, so the panels' own handlers are untouched.
