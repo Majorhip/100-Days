@@ -495,6 +495,7 @@ R.rayTalk = () => {
   if (active(1)) { showDialog(DIALOGS.scoutPup, () => { done(30); G.story.taleDay = G.day; if (G.scout.friend && R.scout) { hearts(R.scout); sfx('heart'); } }); return true; }
   if (familyNews()) { showDialog(DIALOGS.scoutFamily.concat(G.flags.storm ? DIALOGS.scoutFamilySpear : G.notes.includes('oasis') ? DIALOGS.scoutFamilyBottle : []), () => { G.story.familyHeard = true; if (G.scout.friend && R.scout) { hearts(R.scout); sfx('heart'); } }); return true; }
   if (pupsNews()) { showDialog(DIALOGS.scoutPups, () => { G.story.pupsHeard = true; if (G.scout.friend && R.scout) { hearts(R.scout); sfx('heart'); } }); return true; }
+  if (G.fish && G.fish.whiskers && !G.flags.rayWhiskers) { showDialog(DIALOGS.rayWhiskers, () => { G.flags.rayWhiskers = 1; }); return true; }   // the catch of a lifetime (FISHING-PLAN.md)
   const st = story(), hint = !st.done && DIALOGS.scoutHint[st.ch], lines = [];
   if (hint) lines.push(...hint);   // the hint for the chapter under way, then a campfire tale if one is ready
   if (taleDue()) { lines.push(...DIALOGS.rayTales[G.story.tales || 0]); G.story.tales = (G.story.tales || 0) + 1; G.story.taleDay = G.day; }

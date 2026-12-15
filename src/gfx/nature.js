@@ -1,7 +1,7 @@
 // The natural look (added after the migration; REALISM-PLAN.md, steps 2 and 3): real tree shapes,
-// leaves, bark, rocks and ground textures, the axe and the hand.
+// leaves, bark, rocks and ground textures, the tools and the hand.
 //
-// The models come from Blender (tools/nature/models.py, models2.py). The textures come from
+// The models come from Blender (tools/nature/models.py, models2.py, models3.py). The textures come from
 // ambientCG, CC0 (tools/nature/textures.mjs), or are drawn by a script (textures2.mjs). Both are embedded in the game file. They load behind the loading
 // bar; if they can't, the game keeps the simple shapes.
 //
@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { WORLD, HALF } from '../core/constants.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { gfxInject, litMat, litPatch, windGLSL, WIND_UNI } from './core.js';
+import { gfxInject, litMat, litPatch, windGLSL, windOn, WIND_UNI } from './core.js';
 import { NODE_WIND } from './grass.js';
 import { GROUND } from './terrain.js';
 import { R } from '../state.js';
@@ -26,6 +26,7 @@ import woodUrl from '../../assets/nature/game/wood.webp?url';
 import glb2Url from '../../assets/nature/game/nature2.glb?url';
 import foliage2Url from '../../assets/nature/game/foliage2.webp?url';
 import bark2Url from '../../assets/nature/game/bark2.webp?url';
+import glb3Url from '../../assets/nature/game/nature3.glb?url';
 import detailUrl from '../../assets/nature/game/detail.webp?url';
 
 const NAT = { geo: {}, tex: {}, ready: false, farTint: { pine: [0.78, 0.78, 0.79], oak: [0.64, 0.64, 0.66], snowpine: [1.0, 0.97, 0.93] } };
@@ -53,8 +54,8 @@ function fourInOne(img) {
 /** start loading (src/models/gltf-load.js); resolves to whether it worked */
 function loadNature() {
   if (loading) return loading;
-  loading = Promise.all([new GLTFLoader().loadAsync(glbUrl), picture(foliageUrl), picture(barkUrl), picture(grassUrl), picture(floorUrl), picture(woodUrl), new GLTFLoader().loadAsync(glb2Url), picture(foliage2Url), picture(bark2Url), picture(detailUrl)]).then(([gltf, fo, ba, gr, fl, wo, gltf2, fo2, ba2, de]) => {
-    for (const g of [gltf, gltf2]) g.scene.traverse(o => { if (o.isMesh) NAT.geo[o.name] = o.geometry; });
+  loading = Promise.all([new GLTFLoader().loadAsync(glbUrl), picture(foliageUrl), picture(barkUrl), picture(grassUrl), picture(floorUrl), picture(woodUrl), new GLTFLoader().loadAsync(glb2Url), picture(foliage2Url), picture(bark2Url), picture(detailUrl), new GLTFLoader().loadAsync(glb3Url)]).then(([gltf, fo, ba, gr, fl, wo, gltf2, fo2, ba2, de, gltf3]) => {
+    for (const g of [gltf, gltf2, gltf3]) g.scene.traverse(o => { if (o.isMesh) NAT.geo[o.name] = o.geometry; });
     for (const t of ['pine', 'oak', 'bush', 'snowpine', 'palm']) outsideIn(NAT.geo[t]);
     NAT.tex = { foliage: cutOut(fo), bark: texture(ba, true), grass: texture(gr, true), floor: texture(fl, true), wood: texture(wo, true), foliage2: cutOut(fo2), bark2: texture(ba2, true), detail: fourInOne(de) };
     return (NAT.ready = true);
@@ -92,7 +93,7 @@ function outsideIn(geo) {
 function leafMat(wind, gain, leaves = NAT.tex.foliage, bark = NAT.tex.bark, near = false) {
   const o = { vc: true, wind, foliage: true, rim: false, ao: false, side: THREE.DoubleSide, color: new THREE.Color(gain, gain, gain) };
   const m = litMat(o); m.map = leaves; if (near) { m.depthWrite = false; m.depthFunc = THREE.EqualDepth; } else m.alphaToCoverage = true;
-  m.customProgramCacheKey = () => 'leaf|' + (near ? 'near|' : '') + (wind ? wind.join(',') : '');
+  m.customProgramCacheKey = () => 'leaf|' + (near ? 'near|' : '') + (wind ? 'w' : '');
   m.onBeforeCompile = sh => {
     litPatch(sh, o); sh.uniforms.uBark = { value: bark };
     sh.fragmentShader = 'uniform sampler2D uBark;\n' + sh.fragmentShader.replace('#include <map_fragment>', (near ? SHAPE_GLSL.replace(/float gLod[^]*$/, 'float gA = 1.0;') : SHAPE_GLSL) + COLOUR_GLSL)
@@ -100,18 +101,18 @@ function leafMat(wind, gain, leaves = NAT.tex.foliage, bark = NAT.tex.bark, near
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 geometryNormal = normal;');
   };
   const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves, alphaTest: 0.4, side: THREE.DoubleSide });
-  d.customProgramCacheKey = () => 'leafdepth|' + (wind ? wind.join(',') : '');
+  d.customProgramCacheKey = () => 'leafdepth|' + (wind ? 'w' : '');
   d.onBeforeCompile = sh => {
     gfxInject(sh);
-    if (wind) sh.vertexShader = WIND_UNI + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + windGLSL(wind[0], wind[1]));
+    if (wind) windOn(sh, wind), sh.vertexShader = WIND_UNI + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + windGLSL());
     sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.a = vUv.x > 1.5 ? 1.0 : texture2D(map, vUv).a;');
   };
   m.userData.depth = d;
   if (near) {
     sameDepth(m);
     const p = m.userData.pre = new THREE.MeshBasicMaterial({ map: leaves, side: THREE.DoubleSide, colorWrite: false, fog: false }); p.alphaToCoverage = true;
-    p.customProgramCacheKey = () => 'leafshape|' + wind.join(',');
-    p.onBeforeCompile = sh => { gfxInject(sh); sh.vertexShader = WIND_UNI + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + windGLSL(wind[0], wind[1])); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', SHAPE_GLSL + ' diffuseColor = vec4(gA);'); };
+    p.customProgramCacheKey = () => 'leafshape';
+    p.onBeforeCompile = sh => { gfxInject(sh); windOn(sh, wind); sh.vertexShader = WIND_UNI + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + windGLSL()); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', SHAPE_GLSL + ' diffuseColor = vec4(gA);'); };
     sameDepth(p);
   }
   return m;
@@ -188,17 +189,53 @@ function tuft() {
   const g = new THREE.BufferGeometry(); for (const [k, v] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); return g;
 }
 
-/* ---------- the hand and the axe ---------- */
-/** the parts for a tool held in the hand; kind: 'fist' (just the hand), 'axe' with an iron or stone head */
-function handModel(kind, iron) {
-  const g = new THREE.Group(), T = NAT.toolMats || (NAT.toolMats = (() => {
-    const plain = litMat({ vc: true, spec: 0x111111, shininess: 12 }), wood = litMat({ vc: true, spec: 0x0c0a08, shininess: 10 }), metal = litMat({ vc: true, spec: 0xb8c0cc, shininess: 42 });
-    wood.map = NAT.tex.wood; wood.customProgramCacheKey = () => 'lit|wood'; return { plain, wood, metal };
-  })());
-  const add = (name, mat) => { const m = new THREE.Mesh(NAT.geo[name], mat); m.castShadow = m.receiveShadow = false; g.add(m); return m; };
-  add('hand', T.plain); add('sleeve', T.plain);
-  // the axe is turned in the hand, so you see the side of its head and not just the back
-  if (kind === 'axe') for (const m of [add('axeHandle', T.wood), add(iron ? 'axeIron' : 'axeStone', iron ? T.metal : T.plain), add('axeBinding', T.plain)]) m.rotation.y = 0.85;
+/* ---------- the hand and the tools ---------- */
+// What each tool is made of: the parts in nature.glb and nature3.glb. A part's last letter says which
+// material it gets: W wood, M metal, P plain (its own colours).
+const ROD_PARTS = ['rodCaneW', 'rodGripP', 'rodReelM', 'rodLineP'];
+const TOOL_PARTS = {
+  axe: iron => ['axeHandleW', iron ? 'axeIronM' : 'axeStoneP', 'axeBindingP'], pick: iron => ['pickHandleW', iron ? 'pickIronM' : 'pickStoneP', 'pickCordP'],
+  sword: () => ['swordBladeM', 'swordGuardM', 'swordGripP'], spear: (iron, tool) => ['spearShaftW', 'spearCordP', tool.glow ? 'spearCrystalP' : iron ? 'spearIronM' : 'spearStoneP'],
+  torch: (iron, tool) => tool.crystal ? ['lanternGripW', 'lanternFrameM', 'lanternCrystalP'] : ['torchStickW', 'torchHeadP'],
+  rod: () => ROD_PARTS, bow: () => ['bowLimbsW', 'bowGripP', 'bowStringP'], hands: () => []
+};
+// the axe and the pickaxe are turned in the hand, so you see the side of the head and not just its end
+const TOOL_TURN = { axe: 0.85, pick: 0.7, sword: 0.6 };
+/** the rod bends: how far its tip is pulled sideways, forwards and down (src/player/fishing.js) */
+const ROD_BEND = { value: new THREE.Vector3() }, ROD_LEN = 1.7;
+function bending(m, name) {
+  const was = m.onBeforeCompile;
+  m.customProgramCacheKey = () => 'rod|' + name;
+  m.onBeforeCompile = sh => {
+    was.call(m, sh); sh.uniforms.uRodBend = ROD_BEND;
+    sh.vertexShader = 'uniform vec3 uRodBend;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  { float bk = clamp((position.y - 0.15) / ' + (ROD_LEN - 0.15).toFixed(2) + ', 0.0, 1.0); transformed += uRodBend * bk * bk; }');
+  };
+  return m;
+}
+function toolMats() {
+  const make = bend => {
+    const P = litMat({ vc: true, spec: 0x111111, shininess: 12 }), W = litMat({ vc: true, spec: 0x0c0a08, shininess: 10 }), M = litMat({ vc: true, spec: 0xb8c0cc, shininess: 42 });
+    W.map = NAT.tex.wood; W.customProgramCacheKey = () => 'lit|wood';
+    return bend ? { P: bending(P, 'P'), W: bending(W, 'W'), M: bending(M, 'M') } : { P, W, M };
+  };
+  return { still: make(false), rod: make(true), glow: {} };
+}
+/** crystal that shines by itself: spear tips and the lantern */
+function glowMat(hex, k) { const T = NAT.toolMats; return T.glow[hex] || (T.glow[hex] = new THREE.MeshLambertMaterial({ vertexColors: true, color: hex, emissive: hex, emissiveIntensity: k })); }
+/** the parts for a tool held in the hand, or null for a kind there is no model of.
+ *  kind: its class ('hands', 'axe'...); iron: an iron head, not stone; tool: its entry in ITEMS */
+function handModel(kind, iron, tool = {}) {
+  const list = TOOL_PARTS[kind]; if (!list) return null;
+  const g = new THREE.Group(), T = NAT.toolMats || (NAT.toolMats = toolMats()), mats = kind === 'rod' ? T.rod : T.still;
+  const add = (name, mat, to = g) => { const m = new THREE.Mesh(NAT.geo[name], mat); m.castShadow = m.receiveShadow = false; if (kind === 'rod') m.frustumCulled = false; to.add(m); return m; };
+  add('hand', T.still.P); add('sleeve', T.still.P);
+  for (const name of list(iron, tool)) {
+    const glows = name === 'spearCrystalP' ? tool.glow : name === 'lanternCrystalP' ? 0x8fefff : 0;
+    const m = add(NAT.geo[name] ? name : name.slice(0, -1), glows ? glowMat(glows, name === 'lanternCrystalP' ? 0.75 : 0.4) : mats[name.slice(-1)]);   // (the axe's parts have no letter in nature.glb)
+    if (TOOL_TURN[kind]) m.rotation.y = TOOL_TURN[kind];
+  }
+  if (kind === 'bow') { const a = new THREE.Group(); add('arrowP', T.still.P, a); add('arrowTipP', T.still.P, a); g.add(a); g.userData.arrow = a; }
+  if (kind === 'rod') { g.userData.tip = new THREE.Vector3(0, ROD_LEN, -0.03); g.userData.bend = ROD_BEND.value; }
   return g;
 }
 
@@ -235,7 +272,9 @@ function applyNature() {
   R.handModel = handModel;   // src/models/tools.js asks for it
   if (R.vm) { R.vmId = null; refreshViewModel(); }
   const f = new THREE.Mesh(NAT.geo.pine, fall); f.customDepthMaterial = fall.userData.depth; f.castShadow = true;
-  const h = new THREE.Group(); h.add(f, handModel('axe', true), handModel('axe', false)); return [h];
+  const h = new THREE.Group(); h.add(f);
+  for (const [k, iron, tool] of [['axe', true], ['axe', false], ['spear', true, { glow: 0x55e0ff }], ['torch', true, { crystal: true }], ['rod', false], ['bow', false]]) h.add(handModel(k, iron, tool));
+  return [h];
 }
 
 export { NAT, loadNature, applyNature, handModel };

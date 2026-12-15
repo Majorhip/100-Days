@@ -18,6 +18,7 @@ import { selectSlot } from '../input/keyboard.js';
 import { drawMinimap } from './map.js';
 import { openPanel, renderPanel } from './panels.js';
 import { tx } from '../input/touch.js';
+import { fishPrompt } from './fishing.js';   // added after the migration: fishing (FISHING-PLAN.md)
 
 // @moved-from: original
 
@@ -141,7 +142,7 @@ function updateHUD(dt) {
   // prompt
   let pr = '';
   if (R.build) pr = R.build.ok ? (R.touch ? '<kbd class="tk">✅</kbd>' : key('Click')) + ' Place ' + R.build.def.n + '  ' + key('R') + ' rotate  ' + key('X') + ' stop' : '❌ ' + (R.build.why || '');
-  else if (R.fish) pr = R.fish.phase === 'bite' ? '🐟 <b>CLICK NOW!</b>' : '🎣 Waiting for a bite...';
+  else if (R.fish) pr = fishPrompt(R.fish);
   else {
     pr = targetPrompt(R.target);
     const t = R.target; if (t && t.kind === 'node' && NT[t.ref.t].hp && t.ref.hp < NT[t.ref.t].hp) { const k = t.ref.hp / NT[t.ref.t].hp; pr += '<div class="pbar"><div style="width:' + (k * 100) + '%"></div></div>'; }

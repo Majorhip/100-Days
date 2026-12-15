@@ -1,6 +1,6 @@
 # Stranded: 100 Days — Realism Plan
 
-**Status:** approved 15 December 2026. Steps 0 to 3 are done. Caspar tried step 2 and likes it.
+**Status:** approved 15 December 2026. Steps 0 to 4 are done. Caspar tried step 2 and likes it.
 Next: step 2, the meadow trial.
 
 **Goal:** the island should look like a real, natural place, not a copy of Minecraft. Trees have
@@ -130,12 +130,24 @@ Medium drops below 30 fps, the plan changes before any more work is done.
 
 Frostpeak on Low is the one view that got slower. It still runs at about 35 fps.
 
-### Steps 4 to 7
+### Step 4 — The other tools (built 15 Dec 2026)
+
+Pickaxes, sword, spears, bow, torch, Crystal Lantern and fishing rod, made by
+`tools/nature/models3.py` into `nature3.glb`. Reach, damage and speed are unchanged.
+
+- The rod bends with the pull of the line (`ROD_BEND` in `src/gfx/nature.js`).
+- The spears are held a little higher, so you can see the point. The pickaxes and the sword are turned
+  in the hand, as the axe is, so you see their side.
+- **Faster start:** all the trees and plants now share one wind shader. Step 3 had added about 4
+  seconds to a first start on this PC; half of that is back. (Chrome normally keeps the finished
+  shaders, so later starts are quicker.)
+
+### Steps 5 to 7
+
 
 
 | Step | What | Notes |
 |---|---|---|
-| 4 | Other tools | Pickaxe, sword, spear, bow, torch, rod, lantern |
 | 5 | Buildings and campfire | Same sizes and snapping points, so bases in saves still line up |
 | 6 | Landmarks and story props | Cabin, tower, tent, bones, chests |
 | 7 | Animals and Uncle Ray | The hardest part; see below |

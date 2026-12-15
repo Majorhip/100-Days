@@ -75,7 +75,9 @@ function gfxInject(sh) { for (const k in GU) sh.uniforms[k] = GU[k]; }
 THREE.Material.prototype.onBeforeCompile = function (sh) { gfxInject(sh); };
 
 /* vertex snippet: bend instanced plants with the wind. K = bend per height², F = leaf flutter */
-function windGLSL(K, F) {
+// (changed after the migration) how much a kind sways is a uniform (windOn), not a number written into the
+// shader, so every kind of tree shares one compiled shader and the game starts sooner
+function windGLSL() {
   return `
   { vec3 gIP = modelMatrix[3].xyz; vec2 gLW = uWind.xz;
   #ifdef USE_INSTANCING
@@ -86,12 +88,13 @@ function windGLSL(K, F) {
     float gH = max(position.y, 0.0);
     float gPh = uTime * 1.3 + dot(gIP.xz, vec2(0.09, 0.06));
     float gGust = 0.55 + 0.45 * sin(gPh) * sin(gPh * 0.41 + 1.7);
-    float gB = gH * gH * ${K.toFixed(4)} * uWindAmp * gGust;
+    float gB = gH * gH * uWindKF.x * uWindAmp * gGust;
     transformed.xz += gLW * gB;
-    transformed += ${F.toFixed(4)} * uWindAmp * sin(uTime * 5.5 + dot(position, vec3(3.1, 2.3, 1.7)) + gIP.x) * smoothstep(0.6, 2.0, gH) * vec3(0.6, 0.3, 0.6);
+    transformed += uWindKF.y * uWindAmp * sin(uTime * 5.5 + dot(position, vec3(3.1, 2.3, 1.7)) + gIP.x) * smoothstep(0.6, 2.0, gH) * vec3(0.6, 0.3, 0.6);
   }`;
 }
-const WIND_UNI = 'uniform float uTime; uniform vec3 uWind; uniform float uWindAmp;\n';
+const WIND_UNI = 'uniform float uTime; uniform vec3 uWind; uniform float uWindAmp; uniform vec2 uWindKF;\n';
+const windOn = (sh, wind) => { sh.uniforms.uWindKF = { value: new THREE.Vector2(wind[0], wind[1]) }; };
 
 /**
  * Lit material for all models: per-pixel lighting (so campfires light things properly),
@@ -106,13 +109,13 @@ function litMat(o) {
     specular: o.spec || 0x000000, shininess: o.shininess || 6,
     emissive: o.emissive || 0, emissiveIntensity: o.emissiveIntensity === undefined ? 1 : o.emissiveIntensity
   });
-  const key = 'lit|' + (o.wind ? o.wind.join(',') : '') + '|' + (o.foliage ? 'f' : '') + (o.rim === false ? '' : 'r') + (o.ao === false ? '' : 'a') + (o.snow ? 's' : '');
+  const key = 'lit|' + (o.wind ? 'w' : '') + '|' + (o.foliage ? 'f' : '') + (o.rim === false ? '' : 'r') + (o.ao === false ? '' : 'a') + (o.snow ? 's' : '');
   m.customProgramCacheKey = () => key;
   m.onBeforeCompile = sh => litPatch(sh, o);
   if (o.wind) {
     const d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     d.customProgramCacheKey = () => 'depth' + key;
-    d.onBeforeCompile = sh => { gfxInject(sh); sh.vertexShader = WIND_UNI + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + windGLSL(o.wind[0], o.wind[1])); };
+    d.onBeforeCompile = sh => { gfxInject(sh); windOn(sh, o.wind); sh.vertexShader = WIND_UNI + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + windGLSL()); };
     m.userData.depth = d;
   }
   return m;
@@ -121,7 +124,7 @@ function litPatch(sh, o) {
   gfxInject(sh);
   let v = sh.vertexShader, f = sh.fragmentShader;
   v = 'varying vec3 vGW; varying float vGLY;\n' + (o.wind ? WIND_UNI : '') + v;
-  if (o.wind) v = v.replace('#include <begin_vertex>', '#include <begin_vertex>' + windGLSL(o.wind[0], o.wind[1]));
+  if (o.wind) { windOn(sh, o.wind); v = v.replace('#include <begin_vertex>', '#include <begin_vertex>' + windGLSL()); }
   v = v.replace('#include <fog_vertex>', `#include <fog_vertex>
   { vec4 gw = vec4(transformed, 1.0);
   #ifdef USE_INSTANCING
@@ -165,4 +168,4 @@ function vcMesh(parts, mat) {
 }
 // @end-moved
 
-export { GU, GLSL_HGT, GLSL_CLOUDSH, gfxInject, windGLSL, WIND_UNI, litMat, litPatch, windShadow, MAT_VC, MAT_VC_TOOL, MAT_VC_DS, MAT_GLOW, vcMesh };
+export { GU, GLSL_HGT, GLSL_CLOUDSH, gfxInject, windGLSL, windOn, WIND_UNI, litMat, litPatch, windShadow, MAT_VC, MAT_VC_TOOL, MAT_VC_DS, MAT_GLOW, vcMesh };

@@ -210,6 +210,40 @@ try {
     info: `horse models: ${r.horses}; ${r.models}; regroups ${r.regroup}; no loot ${r.noLoot}; deep sea ${r.deep}; shark ${r.shark}, bit ${r.bit}, gave up ${r.gaveUp}; ${r.fish} fish in Mirror Lake`
   }));
 
+  // fishing (FISHING-PLAN.md): throw at Mirror Lake, wait out the nibbles, hook a trout, fight it to the
+  // bank by letting go when it runs; then hold on all the way and snap the line. The button is R.mouseDown.
+  await step('fishing', async () => {
+    const press = on => ev(o => { const S = window.__stranded; S.R.mouseDown = o; if (o) S.primaryAction(); }, on);
+    const phase = (want, ms) => page.waitForFunction(w => { const f = window.__stranded.R.fish; return w === 'none' ? !f : !!f && f.phase === w; }, { timeout: ms, polling: 30 }, want);
+    const bite = async () => {
+      await press(true); await wait(500); await press(false); await phase('wait', 8000); await phase('bite', 20000);
+      await ev(() => { const S = window.__stranded, f = S.R.fish; f.id = 'trout'; f.cm = 47; }); await press(true); await phase('fight', 3000);
+    };
+    const home = await ev(() => {
+      const S = window.__stranded, { G, R, LAKES, heightAt } = S, p = G.p, l = LAKES[0], home = [p.x, p.z, p.yaw, p.held];
+      S.clearCreatures(); S.give('rod', 1); G.weather = 'clear'; G.hour = 18; let r = l.r * 0.5; while (heightAt(l.x + r, l.z) < 0.25) r += 0.5;
+      p.x = l.x + r; p.z = l.z; p.y = S.groundAt(p.x, p.z); p.yaw = Math.PI / 2; p.pitch = -0.1; p.held = 'rod'; S.refreshViewModel(); R.target = null;
+      return home;
+    });
+    await wait(1500);
+    const r = await ev(() => ({ raw: window.__stranded.inv('rawfish'), fish: window.__stranded.G.stats.fish }));
+    await bite(); r.bar = await ev(() => document.getElementById('fishbar').className);
+    r.land = await ev(() => new Promise(done => {   // a careful player, every frame
+      const S = window.__stranded, { R } = S, t0 = performance.now();
+      const go = () => { const f = R.fish; if (!f || f.phase !== 'fight') { R.mouseDown = false; return done(f ? f.phase : 'lost'); } R.mouseDown = f.fight.mode === 'run' ? f.fight.tension < 0.35 : f.fight.tension < 0.58; if (performance.now() - t0 > 60000) done('too long'); else requestAnimationFrame(go); };
+      go();
+    }));
+    await phase('none', 6000);
+    Object.assign(r, await ev(() => { const { G } = window.__stranded; return { got: window.__stranded.inv('rawfish'), caught: G.stats.fish, book: JSON.stringify(G.fish), card: document.getElementById('fishcard').textContent }; }));
+    await bite(); await phase('none', 15000); await press(false); r.snap = await ev(() => document.getElementById('hint').textContent);
+    r.after = await ev(() => JSON.stringify(window.__stranded.G.fish));
+    await ev(h => { const S = window.__stranded, p = S.G.p; p.x = h[0]; p.z = h[1]; p.yaw = h[2]; p.held = h[3]; p.y = S.groundAt(p.x, p.z); S.G.hour = 11; S.refreshViewModel(); }, home);
+    return r;
+  }, r => ({
+    ok: /fight/.test(r.bar) && r.land === 'land' && r.got === r.raw + 2 && r.caught === r.fish + 1 && r.book === '{"trout":{"n":1,"best":47}}' && /Trout/.test(r.card) && /47 cm/.test(r.card) && /snapped/.test(r.snap) && r.after === r.book,
+    info: `bar "${r.bar}", trout: ${r.land}, raw fish ${r.raw} -> ${r.got}, book ${r.book}; holding on: "${r.snap.slice(0, 22)}"`
+  }));
+
   // snow wolves ignore a hand-held torch; the Crystal Lantern scares them (and ordinary wolves).
   // On the Frozen Lake, far from the campfire, which would scare them anyway.
   await step('torch and crystal lantern', async () => {

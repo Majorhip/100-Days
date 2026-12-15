@@ -5,7 +5,8 @@
 //   updateCreatures() hands it to updateShark(), because land creatures won't enter water.
 // - fish: a small school swims in each lake near the player, just under the surface over the
 //   shallower water by the bank (deep water is too dark to see into), and now and then one leaps
-//   out with a splash. They are only scenery (fishing works as before).
+//   out with a splash. A cast that lands near a school gets a bite sooner; one that lands right on
+//   top scares them off for a while (R.schoolAt, R.scareSchool: src/player/fishing.js).
 // updateSea() runs every frame, from the game loop in src/boot.js.
 import { TAU, dist2, rnd, angDiff } from '../core/math.js';
 import { G, R } from '../state.js';
@@ -111,14 +112,15 @@ function updateFish(dt) {
       }
     } else if (!near && s) { for (const f of s) R.scene.remove(f.m.g); delete schools[l.id]; s = null; }
     if (!s) continue;
+    if (s.scared > 0) s.scared -= dt;
     // now and then one fish leaps out and falls back with a splash
     s.leapT -= dt;
     if (s.leapT <= 0 && s.length) { s.leapT = rnd(4, 9); const f = s[Math.floor(rnd(s.length))]; if (!f.leap) { f.leap = 0.9; puff(f.m.g.position.x, w + 0.05, f.m.g.position.z, 0xffffff, 4, { size: 0.12, speed: 1.5, up: 2 }); } }
     for (const f of s) {
-      const step = dt * f.spd / f.rad, x = f.cx + Math.cos(f.ang + step) * f.rad, z = f.cz + Math.sin(f.ang + step) * f.rad;
+      const step = dt * f.spd * (s.scared > 0 ? 4 : 1) / f.rad, x = f.cx + Math.cos(f.ang + step) * f.rad, z = f.cz + Math.sin(f.ang + step) * f.rad;
       if (heightAt(x, z) > -0.6) f.spd = -f.spd; else f.ang += step;   // too shallow ahead: turn back
       const px = f.cx + Math.cos(f.ang) * f.rad, pz = f.cz + Math.sin(f.ang) * f.rad, sg = Math.sign(f.spd);
-      let y = w - f.depth, pitch = 0;
+      let y = w - f.depth - Math.min(1, Math.max(0, s.scared || 0)) * 0.7, pitch = 0;   // frightened fish dive
       if (f.leap > 0) { f.leap -= dt; const k = 1 - Math.max(0, f.leap) / 0.9; y = w - f.depth + Math.sin(k * Math.PI) * (0.7 + f.depth); pitch = (0.5 - k) * 1.6; if (f.leap <= 0) { f.leap = 0; puff(px, w + 0.05, pz, 0xffffff, 5, { size: 0.12, speed: 1.6, up: 2 }); } }
       f.m.g.position.set(px, y, pz); f.m.g.rotation.set(-pitch, Math.atan2(-Math.sin(f.ang) * sg, Math.cos(f.ang) * sg), 0, 'YXZ');
       f.m.anim(f.pose, dt);
@@ -128,5 +130,13 @@ function updateFish(dt) {
 
 /** how many fish swim near the player now (for the checks) */
 const fishCount = () => Object.values(schools).reduce((n, s) => n + s.length, 0);
+
+/* for fishing (src/player/fishing.js), which loads long before this module, so through R */
+/** metres from x, z to the nearest fish that isn't hiding */
+R.schoolAt = (x, z) => Object.values(schools).reduce((d, s) => s.scared > 0 ? d : s.reduce((e, f) => Math.min(e, dist2(x, z, f.m.g.position.x, f.m.g.position.z)), d), 99);
+/** they dive and swim off; back after a while */
+R.scareSchool = (x, z) => { for (const s of Object.values(schools)) if (s.some(f => dist2(x, z, f.m.g.position.x, f.m.g.position.z) < 4)) s.scared = 9; };
+/** a fish with these colours, [back, belly] */
+R.fishModel = c => { const m = isLoaded('fish') && gltfAnimal('fish'); if (!m) return null; for (const t of m.mats) t.color.setHex(t.name === 'Bottom' ? c[1] : c[0]); return m; };
 
 export { deepSea, updateSea, updateShark, schoolSpot, updateFish, fishCount };

@@ -43,6 +43,7 @@ export * from './player/viewmodel.js';
 export * from './player/targeting.js';
 export * from './player/bow.js';
 export * from './player/fishing.js';
+export * from './game/fishing.js';   // added after the migration: the fishing game
 export * from './input/keyboard.js';
 export * from './build/structures.js';
 export * from './build/placement.js';

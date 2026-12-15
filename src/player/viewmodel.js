@@ -25,7 +25,7 @@ function updateViewModel(dt) {
   refreshViewModel();
   const vm = R.vm, cls = vm.userData.cls, sway = Math.sin(R.bob) * 0.012, s2 = Math.cos(R.bob * 0.5) * 0.01;
   let px = 0.36, py = -0.4, pz = -0.62, rx = -0.5, ry = -0.15, rz = 0.08;
-  if (cls === 'spear') { px = 0.3; py = -0.34; pz = -0.35; rx = -1.42; ry = 0.06; rz = 0; }
+  if (cls === 'spear') { px = 0.34; py = -0.4; pz = -0.45; rx = -1.22; ry = 0.1; rz = 0.06; }   // (changed after the migration: was 0.3, -0.34, -0.35, turned -1.42, 0.06, 0) raised, so you can see its point
   if (cls === 'bow') { px = 0.16; py = -0.2; pz = -0.6; rx = 0; ry = 0.12; rz = -0.25; }
   if (cls === 'rod') { px = 0.34; py = -0.42; pz = -0.5; rx = -0.95; }
   if (cls === 'hands') { px = 0.3; py = -0.34; pz = -0.62; rx = -0.35; ry = 0.25; rz = 0.15; }
@@ -38,7 +38,9 @@ function updateViewModel(dt) {
     else { rx -= a * 1.35; rz -= a * 0.35; px -= a * 0.12; py += a * 0.1; }
     if (!R.swingHit && t >= 0.45) { R.swingHit = true; resolveSwing(); }
   }
-  if (R.fish) { rx += 0.25 + (R.fish.phase === 'bite' ? Math.sin(R.t * 40) * 0.05 : 0); }
+  if (R.fish) {   // (changed after the migration) the rod leans back for the throw, and dips as the fish pulls
+    const f = R.fish; rx += f.phase === 'power' ? 0.25 + f.power * 0.75 : f.phase === 'fight' ? 0.45 - f.fight.tension * 0.3 + (f.pull ? Math.sin(R.t * 16) * 0.012 : 0) : 0.25 + (f.phase === 'bite' ? Math.sin(R.t * 40) * 0.05 : 0);
+  }
   vm.position.set(px + sway, py + Math.abs(s2) - (G.p.vy !== 0 ? 0.02 : 0), pz); vm.rotation.set(rx, ry, rz);
   if (vm.userData.flame) { const f = vm.userData.flame; f.scale.set(0.55 + Math.sin(R.t * 23) * 0.05, 0.55 + Math.sin(R.t * 17) * 0.1, 0.55); }
   if (vm.userData.arrow) vm.userData.arrow.visible = inv('arrow') > 0 && R.bowCd <= 0;

@@ -4,7 +4,7 @@ A low-poly 3D survival game built with three.js. It is made for Caspar (11), who
 HTML file on a Windows PC in Chrome. It started as a single hand-written HTML file
 (`original/Stranded-100-Days-PC.html`, never edited) and is now a Vite project that builds back
 into one file. The migration is finished (MIGRATION.md). Since then, new features have been added
-(ANIMALS.md, `tests/golden/README.md`).
+(ANIMALS.md, REALISM-PLAN.md, FISHING-PLAN.md, `tests/golden/README.md`).
 
 ## Commands
 
@@ -55,6 +55,8 @@ into one file. The migration is finished (MIGRATION.md). Since then, new feature
     models and textures are made by `tools/nature/` from `downloads/` (not in Git) into
     `assets/nature/game/`.
     Rebuild with `sh tools/nature/build.sh`.
+  - `src/player/fishing.js`, `src/game/fishing.js`, `src/data/fish.js`, `src/ui/fishing.js`: the fishing
+    game (FISHING-PLAN.md). `fish.js` holds the numbers to tune.
   - `src/story/scout-story.js` and `src/game/scout-story.js`: Scout's story for the middle days.
     The plan is `MIDDLE-DAYS-PLAN.md`, a spoiler file: never show it to Caspar or repeat it in the
     game.
@@ -138,6 +140,8 @@ ledger (`tests/golden/approved-edits.mjs`). That part is retired.
 
 ## Gotchas
 
+- **Each new shader costs start-up time** (about 0.15 s on this PC, the first time). Pass what differs between
+  kinds as a uniform, as `windOn()` in `src/gfx/core.js` does, instead of writing it into the shader.
 - **Animal model clips:** the Quaternius Ultimate-pack clips appear twice and share accessors.
   `build.mjs` must dispose samplers and channels before `prune()`.
 - **Bone names:** three.js drops dots from node names, so `FF.L` becomes `FFL`.

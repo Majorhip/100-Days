@@ -1,6 +1,7 @@
 #!/bin/sh
-# Make everything in assets/nature/game/ again (see textures.mjs, textures2.mjs, models.py and models2.py).
+# Make everything in assets/nature/game/ again (see textures.mjs, textures2.mjs, models.py, models2.py and models3.py).
 cd "$(dirname "$0")/../.." || exit 1
 blender() { downloads/blender/blender-4.5.17-windows-x64/blender.exe -b --factory-startup -P "$1" 2>&1 | grep -E "MODEL|WROTE|Error"; }
 node tools/nature/textures.mjs && blender tools/nature/models.py && node tools/nature/textures.mjs --far &&
-node tools/nature/textures2.mjs && blender tools/nature/models2.py && node tools/nature/textures2.mjs --far
+node tools/nature/textures2.mjs && blender tools/nature/models2.py && node tools/nature/textures2.mjs --far &&
+blender tools/nature/models3.py

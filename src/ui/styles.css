@@ -263,3 +263,22 @@ body.touch #mmlabel { display:none; }
 .diffpick button { min-width:0; padding:4px 12px; margin:0 3px; font-size:13px; opacity:0.7; }
 .diffpick button.on { opacity:1; outline:2px solid #ffd66b; }
 .diffpick .dnote { margin-top:5px; font-size:12px; opacity:0.85; }
+/* fishing (added after the migration): the power and tension bars, and the card for a catch */
+#fishbar { display:none; position:absolute; left:50%; bottom:205px; transform:translateX(-50%); width:min(420px,56vw); text-align:center; font-weight:bold; font-size:17px; text-shadow:0 2px 3px #000; }
+#fishbar.power, #fishbar.fight { display:block; }
+#fishbar .ft { margin-bottom:6px; white-space:nowrap; }
+#fishbar .fb { position:relative; height:20px; border-radius:10px; overflow:hidden; background:#0009; border:2px solid #fff9; }
+#fishbar.fight .fb { background:linear-gradient(90deg,#3f6f9e 45%,#c33423 55%); }
+#fishbar .fb i { position:absolute; top:0; bottom:0; display:block; }
+#fishbar .fp { left:0; background:linear-gradient(90deg,#ffe066,#ff8a3c); }
+#fishbar.fight .fp, #fishbar.power .fg, #fishbar.power .fm, #fishbar.power .fw { display:none; }
+#fishbar .fg { background:#4fb34a; } #fishbar .fm { width:6px; margin-left:-3px; background:#fff; box-shadow:0 0 4px #000; }
+#fishbar .fw { position:relative; height:26px; margin-top:6px; background:#0006; border-radius:13px; text-align:right; padding-right:6px; line-height:26px; font-size:16px; }
+#fishbar .fx { position:absolute; left:4px; top:0; transform:scaleX(-1); }
+#fishbar.tight .ft { color:#ff8f7d; } #fishbar.loose .ft { color:#9fd0ff; } #fishbar.run .ft { color:#ffe066; }
+#fishbar.tight .fb { animation:fshake .12s infinite; } @keyframes fshake { 50% { transform:translateX(3px); } }
+#fishcard { position:absolute; left:50%; top:17%; width:270px; transform:translate(-50%,-30px) scale(.9); opacity:0; transition:.25s; pointer-events:none; text-align:center; background:linear-gradient(180deg,#143a4ef0,#0b2130f0); border:3px solid #8fd3ee; border-radius:18px; padding:14px 16px; box-shadow:0 10px 30px #000a; }
+#fishcard.on { opacity:1; transform:translate(-50%,0) scale(1); } #fishcard.legend { border-color:var(--gold); box-shadow:0 0 40px #ffcf4a88; }
+#fishcard .fe { font-size:52px; line-height:1.1; } #fishcard .fn { font-size:25px; font-weight:900; } #fishcard .fc { font-size:20px; color:#bfe6ff; }
+#fishcard .fr { color:var(--gold); font-weight:bold; margin-top:3px; } #fishcard .fd { font-size:14px; opacity:.85; margin:6px 0; } #fishcard .fv { font-weight:bold; color:#b8f0a8; }
+body.touch #fishbar { bottom:118px; font-size:14px; width:min(340px,42vw); } body.touch #fishcard { top:8%; width:220px; padding:8px 10px; } body.touch #fishcard .fe { font-size:34px; } body.touch #fishcard .fn { font-size:19px; }

@@ -20,10 +20,15 @@ function toolModel(id) {
   const def = id === 'hands' ? HANDS : ITEMS[id], cls = def.tool.cls, t = def.tool.tier, g = new THREE.Group();
   const WOOD = 0x7a5632, STONE = 0x8d8d89, IRON = 0xcfd6dd, SKIN = 0xe2b48c, head = t >= 2 ? IRON : STONE;
   const hand = part(box(0.1, 0.12, 0.13), SKIN, [0, -0.05, 0.01]), arm = part(box(0.1, 0.5, 0.11), 0xd9482b, [0.02, -0.36, 0.08], [0.25, 0, 0]);
-  // (added after the migration) the natural hand, and an axe to match: src/gfx/nature.js
-  const natural = R.handModel, held = natural ? [] : [hand, arm];
+  // (added after the migration) the natural hand and tools: src/gfx/nature.js
+  const natural = R.handModel, held = [hand, arm];
   let m;
-  if (natural && (cls === 'hands' || cls === 'axe')) { m = natural(cls === 'axe' ? 'axe' : 'fist', t >= 2); if (cls === 'hands') m.position.y = 0.12; g.add(m); g.userData.cls = cls; return g; }
+  if (natural && (m = natural(cls, t >= 2, def.tool))) {
+    if (cls === 'hands') m.position.y = 0.12;
+    if (cls === 'torch' && !def.tool.crystal) { const f = flameGroup(0.55); f.position.y = 0.56; m.add(f); g.userData.flame = f; }
+    if (def.tool.crystal) g.userData.crystal = true;
+    Object.assign(g.userData, m.userData); g.add(m); g.userData.cls = cls; return g;
+  }
   if (cls === 'hands') m = vcMesh([part(box(0.11, 0.07, 0.15), SKIN, [0, 0.13, -0.01]), part(box(0.1, 0.06, 0.05), SKIN, [0, 0.19, 0.04], [0.5, 0, 0]), part(box(0.04, 0.09, 0.04), SKIN, [0.065, 0.13, 0.04]), part(box(0.105, 0.42, 0.11), 0xd9482b, [0, -0.13, 0.02]), part(box(0.115, 0.06, 0.12), 0xf2efe6, [0, 0.07, 0.015])]);
   if (cls === 'axe') m = vcMesh([part(box(0.045, 0.72, 0.045), WOOD, [0, 0.26, 0]), part(box(0.05, 0.19, 0.24), head, [0, 0.55, -0.1]), part(box(0.03, 0.24, 0.07), head, [0, 0.55, -0.24]), ...held]);
   if (cls === 'pick') m = vcMesh([part(box(0.045, 0.72, 0.045), WOOD, [0, 0.26, 0]), part(box(0.055, 0.08, 0.56), head, [0, 0.6, 0]), part(cone(0.04, 0.14, 4), head, [0, 0.58, -0.33], [-1.9, 0, 0]), part(cone(0.04, 0.14, 4), head, [0, 0.58, 0.33], [1.9, 0, 0]), ...held]);
@@ -37,7 +42,7 @@ function toolModel(id) {
     m = vcMesh(ps); const s = new THREE.Mesh(UNIT_BOX, new THREE.MeshBasicMaterial({ color: 0xeeeeee })); s.scale.set(0.008, 1.1, 0.008); s.position.set(0, 0, 0.0); m.add(s);
     const ar = vcMesh([part(box(0.014, 0.014, 0.75), 0xc9b98a, [0, 0, -0.3]), part(cone(0.025, 0.08, 4), 0x3b4046, [0, 0, -0.7], [-Math.PI / 2, 0, 0])]); ar.position.set(0.02, 0, 0.1); m.add(ar); g.userData.arrow = ar;
   }
-  m.castShadow = false; m.receiveShadow = false; g.add(m); if (natural) g.add(natural('fist')); g.userData.cls = cls;
+  m.castShadow = false; m.receiveShadow = false; g.add(m); g.userData.cls = cls;
   return g;
 }
 // @end-moved

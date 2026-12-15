@@ -1,6 +1,7 @@
 # Stranded: 100 Days — Fishing Plan
 
-**Status:** waiting for approval. Nothing is built.
+**Status:** approved and built 15 December 2026 (steps 1 to 4). Bait (step 5) is left for later. Next: Caspar tries it, and the fight gets tuned.
+The "now" parts below describe the game before.
 
 **Goal:** fishing becomes a small game of its own: choose a spot, cast, hook the fish, then fight it
 to the bank. It should take some skill, be fun to come back to, and never feel like a chore.
@@ -117,9 +118,28 @@ than anything else here, and the numbers will need tuning.
 - **The rod** gets its realistic look in step 4 of `REALISM-PLAN.md`. It makes sense to do it at the
   same time, because you'll be looking at it a lot.
 
-## Decisions for you
+## As built
+
+- **The fight's numbers** are in `src/data/fish.js`: the green part of the bar, how long the line lasts,
+  and how hard each fish pulls. Change those to tune it.
+
+| | Easy | Normal | Hard |
+|---|---|---|---|
+| Green part of the bar | 64% | 55% | 44% |
+| Too tight, until the line snaps | 1.8 s | 1.3 s | 1.0 s |
+| Too slack, until the hook comes out | 2.8 s | 2.1 s | 1.7 s |
+
+- **Simulated players** (`tests/fishing.test.js`): someone who takes half a second to react lands every
+  ordinary fish, in about 3 to 16 seconds. A legend takes about 25 seconds and quicker hands.
+- **Food per minute** comes out at about 4 to 6 raw fish, against about 10 before.
+- **A legend** is about 1 bite in 15, only in its own water at its own time.
+- **"Fish caught"** in the stats, and the Angler badge, now count fish. They used to count raw fish, so
+  one good catch could count twice.
+- The fish on your line is the lake fish's model, coloured and sized for its kind.
+
+## Decisions (answered 15 December 2026: go ahead)
 
 1. **Is the idea right?** Cast, hook, then the tension fight.
 2. **Is half the food per minute all right?** Otherwise, bigger fish can give more and keep it as
    generous as it is now.
-3. **Bait:** now, later or never?
+3. **Bait:** later, if Caspar wants it.

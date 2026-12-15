@@ -50,6 +50,8 @@ const DIALOGS = {
   // (added after the migration) after the dawn: the old bottle note's "storm", if Sam has read it
   scoutFamilyBottle: ['RAY: "That old bottle said the island gives its storm to a friend."', 'RAY: "Turns out it gave you a dog who can stop one."'],
   scoutFamilySpear: ['RAY: "That old bottle said the island gives its storm to a friend. Well, it gave you the Storm Spear..."', 'RAY: "...and a dog who can stop a storm. Not bad, kiddo."'],
+  // (added after the migration) when you have landed Old Whiskers (FISHING-PLAN.md)
+  rayWhiskers: ['RAY: "Hold on. A fish as long as YOU, with whiskers like a walrus?"', 'RAY: (He has to sit down.) "That\'s Old Whiskers. My dad hooked him once. Nobody believed us."', 'RAY: "You landed him, kiddo. Dad would have danced on the dock."'],
   // (added after the migration) Ray's campfire tales in the middle days: a new one every few days
   rayTales: [
     ['RAY: "Did I ever tell you how I got this hat? A mountain goat ate my first one."', 'RAY: "Chased it halfway up Frostpeak. It ate the second one too."'],
@@ -76,7 +78,8 @@ const LANDMARKS = [
 const BADGES = {
   fire: ['🔥', 'Firestarter', 'Light your first campfire'], night: ['🌙', 'First Night', 'Sleep through a night'],
   builder: ['🔨', 'Builder', 'Place 12 building pieces'], home: ['🏠', 'Home Sweet Home', 'Stand under your own roof'],
-  hunter: ['🏹', 'Hunter', 'Defeat 10 creatures'], angler: ['🎣', 'Angler', 'Catch 5 fish'], friend: ['🐕', 'Best Friend', 'Befriend Scout'],
+  hunter: ['🏹', 'Hunter', 'Defeat 10 creatures'], angler: ['🎣', 'Angler', 'Catch 5 fish'], legend: ['👑', 'The Big One', 'Land a legendary fish'], allfish: ['🐟', 'Master Angler', 'Catch every kind of fish'],   // (legend, allfish: added after the migration, FISHING-PLAN.md)
+  friend: ['🐕', 'Best Friend', 'Befriend Scout'],
   iron: ['⚒️', 'Iron Age', 'Smelt your first iron bar'], moon: ['🌕', 'Wolf Moon Survivor', 'Survive a Wolf Moon'],
   grizzle: ['🐻', 'Bear Wrestler', 'Defeat Old Grizzle'], duneking: ['🦂', 'King of the Dunes', 'Defeat the Dune King'], frostclaw: ['❄️', 'Frostbreaker', 'Defeat Frostclaw'],
   spot10: ['🔭', 'Keen Eye', 'Spot 10 kinds of animal'], spotrare: ['✨', 'Lucky Spot', 'Spot a rare animal'], spotall: ['🐾', 'Naturalist', 'Spot every animal on the island'], rider: ['🐎', 'Rider', 'Tame a wild horse, donkey or alpaca'],   // (added after the migration: the animal journal)
@@ -89,7 +92,8 @@ const TIPS = [
   'Every 10th night is a Wolf Moon. Get your base ready!', 'Scout can sniff out buried treasure. Pet him once a day.', 'Rain puts out fires that don\'t have a roof over them.',
   'A stew is the best meal on the island — raw meat, a mushroom and two berries.', 'Sprint with SHIFT. Jump with SPACE.', 'The map (M) fills in as you explore.',
   'Boss charging at you? Step sideways!', 'Fill your canteen before crossing the Dust Flats.', 'You need a Fur Coat before climbing Frostpeak.',
-  'Store spare items in a chest. You drop your pack if you black out.', 'A Rain Collector gives you fresh water right at your base.'
+  'Store spare items in a chest. You drop your pack if you black out.', 'A Rain Collector gives you fresh water right at your base.',
+  'Different fish bite at different times. Try the lakes at dawn, at dusk and at night.', 'See fish in the water? Throw your line next to them, not on top of them.'
 ];
 // @end-moved
 
