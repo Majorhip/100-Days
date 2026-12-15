@@ -94,10 +94,10 @@ function updateCreatures(dt) {
       else if (d < def.flee && !c.calm) { c.state = 'flee'; c.st = rnd(2, 3.2); if (c.type === 'rabbit' && d < 14) sfx('squeak'); }
       else wander(c, dt, 2.0);
     } else {
-      // fear of flame (never during a Wolf Moon)
-      if (def.fearsFire && !c.raid && c.state !== 'flee') {
+      // fear of flame (never during a Wolf Moon; but the Crystal Lantern keeps even Snow Moon wolves away: added after the migration)
+      if (def.fearsFire && (!c.raid || (def.onlyCrystal && crystal)) && c.state !== 'flee') {
         let th = null;
-        if (torch && d < 12 && (crystal || !def.onlyCrystal)) th = p; else { if (torch && d < 12 && c.state === 'chase') tipOnce('snowTorch', 'Snow wolves are not scared of your torch! Only the blue glow of a Crystal Lantern keeps them away.'); const f = nearestFlame(c.x, c.z, 9); if (f) th = f.s; }
+        if (torch && d < 12 && (crystal || !def.onlyCrystal)) th = p; else if (!c.raid) { if (torch && d < 12 && c.state === 'chase') tipOnce('snowTorch', 'Snow wolves are not scared of your torch! Only the blue glow of a Crystal Lantern keeps them away.'); const f = nearestFlame(c.x, c.z, 9); if (f) th = f.s; }
         if (th) { c.state = 'flee'; c.st = 4; c.fx = th.x; c.fz = th.z; if (d < 30) { sfx('whine'); tipOnce('wolfFear', crystal && th === p ? 'The wolf is scared of the crystal light and runs away!' : 'The wolf is scared of the flames and runs away!'); } }
       }
       if (def.fearsFire && !c.raid && !c.lair && dawn && c.state !== 'flee') { c.state = 'flee'; c.st = 30; c.fx = p.x; c.fz = p.z; }
@@ -108,7 +108,7 @@ function updateCreatures(dt) {
       switch (c.state) {
         case 'flee': {
           const fx = c.x - c.fx, fz = c.z - c.fz; moveCreature(c, fx, fz, def.spd * 1.1, dt);
-          if (Math.hypot(fx, fz) > 45 || (d > 60)) { if (c.lair) { c.state = 'home'; } else { removeCreature(c); continue; } }
+          if (Math.hypot(fx, fz) > 45 || (d > 60)) { if (c.lair) { c.state = 'home'; } else if (c.raid) { c.state = 'idle'; } else { removeCreature(c); continue; } }   // (raid: added after the migration) a Snow Moon wolf scared off by the lantern comes back
           if (c.st <= 0) c.state = 'idle'; break;
         }
         case 'idle':

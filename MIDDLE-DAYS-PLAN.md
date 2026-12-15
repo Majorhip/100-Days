@@ -8,6 +8,9 @@
   from step 9. Each step was committed after `npm test` and `npm run parity` passed.
 - Not built yet: the torn picture and tracks, from step 9. Those wait for Caspar to play.
 - How it works and how it's checked: `tests/golden/README.md`, the sections "The middle days".
+- **29 Nov 2026, review fixes:** chapters now start at dawn, the lantern works on Snow Moons, no
+  sleeping through the Great Storm, no pack on its night, Ray's tales and Scout's finds, a goal-line
+  hint, bigger late Wolf Moons and a smaller breakfast. See "Review fixes" in `tests/golden/README.md`.
 
 **Source:** the "Caspar's Choices: the Middle of the 100 Days" doc
 (https://claude.ai/artifact/UPmtvBou4phM6K5coQR7fh), filled in by Caspar. The `.docx` copy in this

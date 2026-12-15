@@ -68,7 +68,7 @@ const ITEMS = {
   greenstone: { n: 'Green Stone', e: ['💚'], d: 'A smooth green stone that glows a little. Tomas hid it in the woods.', bg: '#3c9a5a', story: true },
   goldstone: { n: 'Gold Stone', e: ['💛'], d: 'A smooth gold stone that glows a little. Tomas locked it in his box.', bg: '#c9a227', story: true },
   bluestone: { n: 'Blue Stone', e: ['💙'], d: 'A smooth blue stone that glows a little. Ember\'s family led you to it.', bg: '#3a7bd5', story: true },
-  whistle: { n: 'Tomas\'s Whistle', e: ['🪈'], d: 'Press H to whistle: Scout comes running from anywhere.', bg: '#a0703c', story: true }
+  whistle: { n: 'Tomas\'s Whistle', e: ['🪈'], d: 'Press <b>H</b> to whistle: Scout comes running from anywhere.', bg: '#a0703c', story: true }
 };
 const HOTBAR = ['hands', 'axe', 'pick', 'melee', 'bow', 'torch', 'rod'];
 const HANDS = { n: 'Hands', e: ['✋'], tool: { slot: 'hands', cls: 'hands', dmg: 4, reach: 2.5, power: 0, tier: 0 } };

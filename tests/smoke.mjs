@@ -355,9 +355,9 @@ try {
       const y = o => o.getWorldPosition(new o.position.constructor()).y;
       return { y: b.Head ? +(y(b.Head) - y(b.Neck1)).toFixed(3) : null, clip: s.model.mixer._actions.filter(a => a.isRunning() && a.getEffectiveWeight() > 0.5).map(a => a.getClip().name).join('+') };
     });
-    await ev(() => {   // dusk on a howling evening (Day 32, even)
+    await ev(() => {   // sunset on a howling evening (Day 32, even)
       const S = window.__stranded, { G, R } = S; G.weather = 'clear'; S.updateScoutStory(); S.clearCreatures();
-      G.day = 32; G.hour = 19.2; R.scout.x = G.p.x + 3; R.scout.z = G.p.z; S.updateScoutStory();
+      G.day = 32; G.hour = 18.2; R.scout.x = G.p.x + 3; R.scout.z = G.p.z; S.updateScoutStory();
     });
     await wait(1500);
     Object.assign(r, await ev(() => {
@@ -636,6 +636,72 @@ try {
     ok: r.ch === 7 && r.toast && r.storm && r.wolves === 0 && r.banner && r.spawned === 0 && r.brave && r.lights2 > 1.5 && r.far && r.calming && r.calmed && r.breaks &&
       r.ch8 === 8 && r.badge && r.wild && r.chip && r.lights3 === 0 && r.howledBack && r.rayNews && r.family && r.ending && r.boxOn && r.wrong && r.whistle === 1 && r.called,
     info: `chapter ${r.ch}, toast ${r.toast}; 20:12 storm ${r.storm}, wolves ${r.wolves}, banner ${r.banner}, nothing spawns ${r.spawned === 0}, brave ${r.brave}, lights +${r.lights2}, leads from far ${r.far}; at the altar: howl ${r.calming}, calmed ${r.calmed}, banner ${r.breaks}; dawn: chapter ${r.ch8}, badge ${r.badge}, wild dog ${r.wild}, collar chip ${r.chip}, lights +${r.lights3}, howled back ${r.howledBack}; Ray ${r.rayNews} "family" ${r.family}; ending ${r.ending}; whistle box ${r.boxOn}: 7 refused ${r.wrong}, 8 gives ${r.whistle}, whistle calls ${r.called}`
+  }));
+
+  // the review fixes (29 Nov 2026): a chapter waits for dawn even when a Wolf Moon runs past
+  // midnight; the Crystal Lantern keeps Snow Moon wolves away; no sleeping through the Great Storm,
+  // and no pack on its night; no Wolf Moon in the small hours; Scout goes to Ray at your camp; the
+  // goal line, Ray's tales and Scout's finds
+  await step('story: review fixes', async () => {
+    const keep = await ev(() => {
+      const S = window.__stranded, { G } = S;
+      return { friend: G.scout.friend, fed: G.scout.fed, rayFree: G.flags.rayFree, rayChoice: G.flags.rayChoice, radio: G.flags.radio, day: G.day, hour: G.hour, raidDone: G.raidDone, held: G.p.held, pos: [G.p.x, G.p.z], inv: JSON.stringify(G.inv) };
+    });
+    const setup = (day, hour, story) => ev(([day, hour, story]) => {
+      const S = window.__stranded, { G, R } = S;
+      S.clearCreatures(); R.raid = null; R.greatStorm = false; R.noPredators = false;
+      G.day = day; G.hour = hour; G.weather = 'clear'; G.weatherHrs = 99; G.raidDone = day - 1;
+      G.scout.friend = true; G.scout.fed = day; G.flags.radio = true; G.flags.rayFree = true; G.flags.rayChoice = 'stay';
+      G.story = story; S.placeRay(); R.teleScout = true; S.updateScoutStory();
+    }, [day, hour, story]);
+    const r = {};
+    await setup(50, 23.97, { ch: 3, day: 41, done: true, boxOpen: true });
+    await ev(() => window.__stranded.startRaid());
+    await wait(2500);   // past midnight, the pack still out
+    Object.assign(r, await ev(() => {
+      const S = window.__stranded, { G, R } = S, o = { midDay: G.day, midRaid: !!R.raid, midCh: G.story.ch };
+      S.endRaid(true); G.hour = 6.1; S.updateScoutStory(); o.dawnCh = G.story.ch; return o;
+    }));
+    await setup(60, 21, { ch: 5, day: 55, done: false });
+    Object.assign(r, await ev(async () => {
+      const S = window.__stranded, { G, R } = S; S.give('lantern', 1, true); G.p.held = S.pickTool('lantern'); S.refreshViewModel(); S.startRaid();
+      const c = S.spawnCreature('snowwolf', G.p.x + 9, G.p.z, { raid: true }); c.state = 'chase';
+      await new Promise(q => setTimeout(q, 2500));
+      const o = { lanternKind: R.raid && R.raid.kind, lanternWolf: +Math.hypot(c.x - G.p.x, c.z - G.p.z).toFixed(1), lanternState: c.state };
+      S.endRaid(true); S.take('lantern', 1); return o;
+    }));
+    await setup(86, 19.3, { ch: 7, day: 85, done: false, allPlaced: true, placed: { greenstone: true, goldstone: true, bluestone: true } });
+    Object.assign(r, await ev(() => {
+      const S = window.__stranded, { G, R } = S; S.clearCreatures(); S.trySleep({ k: 'bed' });
+      const o = { slept: !!R.sleeping, noSleep: /Great Storm/.test(document.getElementById('hint').textContent) };
+      G.hour = 20.2; S.updateScoutStory(); R.scout.x = G.p.x + 70; R.scout.z = G.p.z; S.updateScout(0.016);   // left behind across a lake, say
+      o.stranded = +Math.hypot(R.scout.x - G.p.x, R.scout.z - G.p.z).toFixed(1); o.stormOn = !!R.greatStorm; S.updateScoutStory(); R.greatStorm = false; R.noPredators = false;
+      o.helpH0 = /Whistle/.test(S.helpHTML()); S.give('whistle', 1, true); o.helpH = /<kbd>H<\/kbd>/.test(S.helpHTML()) && /horse/.test(S.helpHTML()); S.take('whistle', 99);
+      G.day = 90; G.hour = 19.5; G.raidDone = 89; o.kind90 = R.raidKind(); S.startRaid(); o.raid90 = !!R.raid; o.done90 = G.raidDone === 90;
+      G.story = null; delete G.story; G.day = 10; G.hour = 0.5; G.raidDone = 0; S.updateSpawner(); o.smallHours = !!R.raid;
+      G.hour = 20.6; S.updateSpawner(); o.evening = !!R.raid; S.endRaid(true); S.clearCreatures();
+      return o;
+    }));
+    await setup(33, 10, { ch: 2, day: 31, done: false });
+    Object.assign(r, await ev(() => {
+      const S = window.__stranded, { G, R } = S, q = S.QUESTS.find(x => /Day 100/.test(x.t));
+      const o = { goal: /Scout keeps looking/.test(R.storyGoal() || ''), questLine: /Scout keeps looking/.test(q.s()) };
+      G.story.done = true; S.talkToRay(); o.tale = /hat|goat/.test(document.getElementById('panel').textContent); o.tales = G.story.tales; S.closePanel();
+      const f = S.scoutFind(34), n0 = S.inv(f[0]); G.day = 34; S.updateScoutStory(); o.find = S.inv(f[0]) - n0 === f[1];
+      S.scoutLeaves(); S.updateScout(0.016); o.byRay = +Math.hypot(R.scout.x - S.R.ray.x, R.scout.z - S.R.ray.z).toFixed(1);
+      return o;
+    }));
+    await ev(k => {
+      const S = window.__stranded, { G, R } = S, set = (q, n, v) => { if (v === undefined) delete q[n]; else q[n] = v; };
+      G.scout.friend = k.friend; G.scout.fed = k.fed; set(G.flags, 'rayFree', k.rayFree); set(G.flags, 'rayChoice', k.rayChoice); set(G.flags, 'radio', k.radio);
+      G.day = k.day; G.hour = k.hour; G.raidDone = k.raidDone; G.p.x = k.pos[0]; G.p.z = k.pos[1]; G.p.y = S.groundAt(G.p.x, G.p.z); G.inv = JSON.parse(k.inv); G.p.held = k.held;
+      delete G.story; R.raid = null; R.greatStorm = false; R.noPredators = false; G.weather = 'clear'; G.weatherHrs = 99; S.placeRay(); S.clearCreatures(); S.refreshViewModel(); S.uiDirty();
+    }, keep);
+    return r;
+  }, r => ({
+    ok: r.midDay === 51 && r.midRaid && r.midCh === 3 && r.dawnCh === 4 && r.lanternKind === 'snow' && r.lanternWolf > 8 && !r.slept && r.noSleep &&
+      r.stormOn && r.stranded < 6 && !r.helpH0 && r.helpH && r.kind90 === 'none' && !r.raid90 && r.done90 && !r.smallHours && r.evening && r.goal && r.questLine && r.tale && r.tales === 1 && r.find && r.byRay < 3,
+    info: `00:05 Day ${r.midDay}, pack out ${r.midRaid}: chapter ${r.midCh}, at dawn ${r.dawnCh}; Snow Moon (${r.lanternKind}) wolf vs lantern ${r.lanternWolf} m (${r.lanternState}); Great Storm sleep ${r.slept}, told ${r.noSleep}; Scout left 70 m behind in it comes back to ${r.stranded} m; help lists H ${r.helpH0} -> ${r.helpH}; Day 90 moon ${r.kind90}, pack ${r.raid90}, marked done ${r.done90}; Wolf Moon at 00:30 ${r.smallHours}, at 20:36 ${r.evening}; goal ${r.goal}, quest line ${r.questLine}; Ray's tale ${r.tale} (${r.tales}); Scout's find ${r.find}; hungry Scout ${r.byRay} m from Ray`
   }));
 
   // rarer finds: about half the small finds are not there (hidden, cannot be picked, never

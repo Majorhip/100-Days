@@ -62,11 +62,15 @@ function initScout() {
 }
 /** Scout eats raw meat first (you can't use it without cooking), then cooked meat */
 function scoutMeat() { return inv('rawmeat') ? 'rawmeat' : inv('meat') ? 'meat' : null; }
+/** (added after the migration) where Scout goes when he's hungry: Ray's old camp, or beside Ray
+ *  once Ray lives at your camp */
+function rayAtHome() { const r = R.ray; return G.flags.rayChoice === 'stay' && !!G.flags.rayFree && !!r && r.g.visible; }
+function scoutHome() { if (rayAtHome()) return { x: R.ray.x + 1.6, z: R.ray.z + 1.2 }; const c = SITES.rayCamp; return { x: c.x + 3, z: c.z + 2 }; }
 function scoutLeaves() {
   G.scout.friend = false; G.scout.left = (G.scout.left || 0) + 1;
-  const s = R.scout, c = SITES.rayCamp; s.x = c.x + 3; s.z = c.z + 2;
+  const s = R.scout, c = scoutHome(); s.x = c.x; s.z = c.z;
   if (R.report) R.report.scoutLeft = true;
-  toast('🐕 Scout got too hungry and went home to Uncle Ray\'s camp. Take him some meat to win him back!', 'warn', 12000);
+  toast('🐕 Scout got too hungry and went off to ' + (rayAtHome() ? 'sit with Uncle Ray' : 'Uncle Ray\'s camp') + '. Take him some meat to win him back!', 'warn', 12000);
 }
 function scoutHungerCheck() {
   if (!G.scout.friend || G.scout.fed >= G.day) return;
@@ -84,7 +88,8 @@ function updateScout(dt) {
   if (s.howlT > 0) s.howlT -= dt;   // (added after the migration: Scout's story sets howlT and scared, src/story/scout-story.js)
   if (G.scout.friend) {
     const d = dist2(s.x, s.z, p.x, p.z);
-    if ((d > 48 && !(s.lead && s.lead.far)) || R.teleScout) { R.teleScout = false; const a = p.yaw + rnd(-0.6, 0.6); s.x = p.x + Math.sin(a) * 3; s.z = p.z + Math.cos(a) * 3; }
+    // (changed after the migration) also while he leads through the Great Storm, so a lake or a gallop can't strand him
+    if (d > 48 || R.teleScout) { R.teleScout = false; const a = p.yaw + rnd(-0.6, 0.6); s.x = p.x + Math.sin(a) * 3; s.z = p.z + Math.cos(a) * 3; }
     let foe = null, fd = 11;
     for (const c of R.creatures) { if (c.dead || c.def.passive || c.state === 'flee') continue; if (c.state === 'idle' && !c.boss) continue; const dd = dist2(c.x, c.z, s.x, s.z); if (dd < fd && dist2(c.x, c.z, p.x, p.z) < 14) { fd = dd; foe = c; } }
     const go = (tx, tz, sp, stop) => { const dx = tx - s.x, dz = tz - s.z, l = Math.hypot(dx, dz); if (l > stop) { const nx = s.x + dx / l * sp * dt, nz = s.z + dz / l * sp * dt; if (heightAt(nx, nz) > -0.3) { const k = collide(nx, nz, 0.3); s.x = k[0]; s.z = k[1]; } s.moving = sp; s.yaw += angDiff(s.yaw, Math.atan2(dx, dz)) * Math.min(1, dt * 10); } return l; };
@@ -96,7 +101,7 @@ function updateScout(dt) {
       if (l <= 0.5) { const lx = L.lookX === undefined ? p.x : L.lookX, lz = L.lookZ === undefined ? p.z : L.lookZ; s.yaw += angDiff(s.yaw, Math.atan2(lx - s.x, lz - s.z)) * Math.min(1, dt * 6); }
     }
     else if (d > (s.scared ? 1.8 : 3.2)) go(p.x, p.z, (d > 9 ? 9.5 : d > 5 ? 6.5 : 4) * slow, s.scared ? 1.4 : 2.4);   // scared of thunder: he keeps closer
-  }
+  } else { const h = scoutHome(); if (dist2(s.x, s.z, h.x, h.z) > 8) { s.x = h.x; s.z = h.z; } }   // (added after the migration) waiting by Ray, wherever Ray lives
   s.howl = lerp(s.howl || 0, s.howlT > 0.5 ? 1 : 0, Math.min(1, dt * 3));   // nose up, for the model
   s.y = lerp(s.y, heightAt(s.x, s.z), Math.min(1, dt * 12)); s.g.position.set(s.x, s.y, s.z); s.g.rotation.y = s.yaw;
   s.g.rotation.z = s.scared ? Math.sin(R.t * 40) * (s.moving ? 0.012 : 0.03) : s.limp && s.moving ? Math.abs(Math.sin(s.phase)) * 0.09 : 0;   // shivering in a thunderstorm; limping
@@ -107,4 +112,4 @@ function updateScout(dt) {
 }
 // @end-moved
 
-export { initScout, scoutMeat, scoutLeaves, scoutHungerCheck, hearts, scoutAlert, compassWord, updateScout };
+export { initScout, scoutMeat, scoutHome, rayAtHome, scoutLeaves, scoutHungerCheck, hearts, scoutAlert, compassWord, updateScout };

@@ -1,7 +1,7 @@
 // Scout's story (src/game/scout-story.js): when chapters are due, and which evenings Scout howls.
 // The rules are pure, so they are tested straight, with no stand-ins.
 import { describe, it, expect } from 'vitest';
-import { CHAPTER_DAY, chapterDue, howlsTonight, moonKind, SNOW_MOON_WOLVES, LOCK_DIALS, LOCK_PICTURES, lockRight, isStormHour } from '../src/game/scout-story.js';
+import { CHAPTER_DAY, chapterDue, howlsTonight, moonKind, greatStormDue, SNOW_MOON_WOLVES, snowMoonWolves, moonWolves, moonPack, scoutFind, SCOUT_FINDS, taleReady, storyDay, LOCK_DIALS, LOCK_PICTURES, lockRight, isStormHour } from '../src/game/scout-story.js';
 
 const base = { day: 25, stayed: true, scoutFriend: true, chapter: 0, chapterDay: 0, chapterDone: false, built: 6 };
 const due = o => chapterDue({ ...base, ...o });
@@ -65,7 +65,61 @@ describe('moonKind', () => {
   it('from Day 60: snow, storm, snow, storm', () => {
     expect([60, 70, 80, 90].map(d => moonKind(d, 4))).toEqual(['snow', 'storm', 'snow', 'storm']);
   });
-  it('a Snow Moon brings 8 snow wolves', () => { expect(SNOW_MOON_WOLVES).toBe(8); });
+  it('a Snow Moon brings 8 snow wolves on Day 60 and 12 on Day 80', () => {
+    expect(SNOW_MOON_WOLVES).toBe(8);
+    expect([snowMoonWolves(60), snowMoonWolves(80)]).toEqual([8, 12]);
+  });
+  it('no pack at all on a Great Storm night: even the wolves hide', () => {
+    expect(moonKind(90, 7, true)).toBe('none');
+    expect(moonKind(91, 7, true)).toBe('red');   // not a Wolf Moon night anyway
+    expect(moonKind(90, 7, false)).toBe('storm');
+  });
+});
+
+describe('greatStormDue', () => {
+  it('while chapter 7 is under way', () => {
+    expect(greatStormDue(90, { ch: 7, day: 86, done: false })).toBe(true);
+    expect(greatStormDue(90, { ch: 7, day: 86, done: true })).toBe(false);
+  });
+  it('from the dawn after the stones are back, and not before Day 85', () => {
+    expect(greatStormDue(90, { ch: 6, day: 89, done: true })).toBe(true);
+    expect(greatStormDue(89, { ch: 6, day: 89, done: true })).toBe(false);
+    expect(greatStormDue(84, { ch: 6, day: 75, done: true })).toBe(false);
+    expect(greatStormDue(90, { ch: 6, day: 80, done: false })).toBe(false);
+    expect(greatStormDue(90, null)).toBe(false);
+  });
+});
+
+describe('Wolf Moon sizes', () => {
+  it('as the original up to Day 50 (6, 8 ... 14), then on to 22 on Day 90', () => {
+    expect([10, 20, 30, 40, 50].map(moonWolves)).toEqual([6, 8, 10, 12, 14]);
+    expect([60, 70, 80, 90].map(moonWolves)).toEqual([16, 18, 20, 22]);
+  });
+  it('4 wolves out at once, 5 from Day 80', () => {
+    expect([10, 70, 80, 90].map(moonPack)).toEqual([4, 4, 5, 5]);
+  });
+});
+
+describe("the story's day starts at dawn", () => {
+  it('before 6:00 it is still the day before', () => {
+    expect([storyDay(51, 0.1), storyDay(51, 5.9), storyDay(51, 6), storyDay(51, 23)]).toEqual([50, 50, 51, 51]);
+  });
+});
+
+describe("the middle days' small surprises", () => {
+  it("Scout brings a find every fourth morning, the same one for the same day", () => {
+    const days = Array.from({ length: 40 }, (_, i) => 30 + i).filter(d => scoutFind(d));
+    expect(days.every(d => d % 4 === 2)).toBe(true);
+    expect(days).toHaveLength(10);
+    expect(scoutFind(34)).toEqual(scoutFind(34));
+    expect(SCOUT_FINDS.every(([id, n]) => typeof id === 'string' && n > 0)).toBe(true);
+  });
+  it("Ray's tales: a new one 3 days after the last, until there are none left", () => {
+    expect(taleReady(30, 0, undefined, 6)).toBe(true);
+    expect(taleReady(32, 1, 30, 6)).toBe(false);
+    expect(taleReady(33, 1, 30, 6)).toBe(true);
+    expect(taleReady(99, 6, 30, 6)).toBe(false);
+  });
 });
 
 describe('isStormHour', () => {

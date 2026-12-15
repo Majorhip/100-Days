@@ -36,7 +36,7 @@ function talkToRay() {
     }); return;
   }
   if (R.rayTalk && R.rayTalk()) return;   // added after the migration: Ray has something to say first (src/story/scout-story.js)
-  showDialog(DIALOGS.rayIdle);
+  showDialog(G.flags.storm ? DIALOGS.rayIdleSpear : DIALOGS.rayIdle);   // (rayIdleSpear: added after the migration) once the idols are home
 }
 // @end-moved
 

@@ -44,7 +44,7 @@ const TX_RULES = [
   [/Click or press E/g, 'Tap'], [/[Cc]lick now!/g, 'TAP ⚔️ NOW!'], [/then click!/g, 'then tap ⚔️!'],
   [/<b>E<\/b>/g, '<b>✋ USE</b>'], [/<b>C<\/b> to open the Craft menu/g, '<b>🎒</b>, then the <b>Craft</b> tab'], [/\(press <b>C<\/b>\)/g, '(🎒 → Craft)'], [/<b>TAB<\/b>|\bTAB\b/g, '<b>🎒</b>'], [/<b>B<\/b>/g, '<b>🔨</b>'], [/<b>F<\/b>/g, '<b>🍗</b>'],
   [/<b>G<\/b>|\bG to drink/g, m => m.length > 8 ? '💧 to drink' : '<b>💧</b>'], [/<b>T<\/b>/g, '<b>🔥</b>'], [/\(M\)/g, '(🗺️)'],
-  [/press X to take/g, 'tap ✕ to take'],
+  [/press X to take/g, 'tap ✕ to take'], [/<b>H<\/b>/g, '<b>🪈</b>'], [/<b>Shift<\/b> to gallop/g, 'push the joystick all the way to gallop'],   // (🪈: added after the migration) Tomas's whistle
   [/\bPress\b/g, 'Tap'], [/\bpress\b/g, 'tap'], [/\bClick\b/g, 'Tap'], [/\bclick\b/g, 'tap']
 ];
 function tx(s) { if (!R.touch || typeof s !== 'string') return s; for (const [a, b] of TX_RULES) s = s.replace(a, b); return s; }
@@ -156,7 +156,7 @@ function updateTouch(dt) {
   const t = R.target, cls = heldDef().tool.cls;
   const actIcon = R.build ? '✅' : R.fish ? '🎣' : icon(heldId());
   const use = touchUsable(t), take = !R.build && t && t.kind === 'struct';
-  const st = actIcon + '|' + use + '|' + take + '|' + !!R.build + '|' + (G.flags.canteen || 0) + '|' + !!inv('canteen') + '|' + !!bestTool('torch') + '|' + (cls === 'torch') + '|' + !!R.started + '|' + (R.fish && R.fish.phase);
+  const st = actIcon + '|' + use + '|' + take + '|' + !!R.build + '|' + (G.flags.canteen || 0) + '|' + !!inv('canteen') + '|' + !!bestTool('torch') + '|' + (cls === 'torch') + '|' + !!R.started + '|' + (R.fish && R.fish.phase) + '|' + !!inv('whistle');
   if (st === _tState) return; _tState = st;
   TB.tAct.innerHTML = actIcon; TB.tAct.classList.toggle('bite', !!(R.fish && R.fish.phase === 'bite'));
   TB.tUse.innerHTML = R.build ? '↻<small>ROTATE</small>' : '✋<small>USE</small>';
@@ -164,10 +164,14 @@ function updateTouch(dt) {
   TB.tTake.style.display = take ? '' : 'none'; TB.tCancel.style.display = R.build ? '' : 'none';
   TB.tDrink.style.display = inv('canteen') ? '' : 'none'; TB.tDrink.querySelector('i').textContent = G.flags.canteen || 0;
   TB.tTorch.style.display = bestTool('torch') ? '' : 'none'; TB.tTorch.classList.toggle('on', cls === 'torch');
+  // (added after the migration) Tomas's whistle: its button is made the first time you carry it, so
+  // the buttons built at the start are the same as in the original
+  if (inv('whistle') && !TB.tWhistle && R.whistle) $('tbtns').appendChild(tbtn('tWhistle', '🪈', 'sm', () => R.whistle()));
+  if (TB.tWhistle) TB.tWhistle.style.display = inv('whistle') ? '' : 'none';
   document.body.classList.toggle('playing', !!R.started);
 }
 function touchHelpHTML() {
-  return '<table class="help">' + [['Left thumb', 'Walk — push all the way to sprint'], ['Right thumb', 'Drag to look around'], ['⚔️', 'Chop, mine, attack, shoot, fish (hold to keep going)'], ['✋ USE', 'Pick up, talk, open, drink, sleep, cook'], ['⤴', 'Jump'], ['🍗 💧 🔥', 'Quick-eat · drink from canteen · hold torch'], ['Hotbar', 'Tap a tool to hold it'], ['🎒 🔨 🗺️ 📓 ⏸', 'Pack and crafting · build · map · journal · pause'], ['While building', '✅ place · ↻ rotate · ✕ stop']].map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>').join('') + '</table>';
+  return '<table class="help">' + [['Left thumb', 'Walk — push all the way to sprint'], ['Right thumb', 'Drag to look around'], ['⚔️', 'Chop, mine, attack, shoot, fish (hold to keep going)'], ['✋ USE', 'Pick up, talk, open, drink, sleep, cook'], ['⤴', 'Jump'], ['🍗 💧 🔥', 'Quick-eat · drink from canteen · hold torch'], ...(G.inv && G.inv.whistle ? [['🪈', 'Whistle: Scout comes running']] : []), ['✋ USE on your horse', 'Ride it · push the joystick all the way to gallop · ✋ USE to get off'], ['Hotbar', 'Tap a tool to hold it'], ['🎒 🔨 🗺️ 📓 ⏸', 'Pack and crafting · build · map · journal · pause'], ['While building', '✅ place · ↻ rotate · ✕ stop']].map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>').join('') + '</table>';
 }
 // @end-moved
 

@@ -8,7 +8,8 @@ const STORY_SPOTS = {
   // trees, ending at the cairn with the Blue Stone
   trail: [[42, -117], [31.5, -128], [19, -139], [8, -146], [-2, -151], [-12, -156]],
   blue: { x: -12, z: -156 },
-  dawn: { x: 119.5, z: 140 },      // chapter 8: where Ember's family shows itself, seen from the Stone Circle
+  // (chapter 8's wild dog has no fixed spot: it shows itself about 22 m from Sam, towards Frostpeak,
+  // wherever Sam is that dawn; see dawnScene in src/story/scout-story.js)
   whistle: { x: 152.5, z: 168 }    // the bonus box inside the Stone Circle
 };
 /** the story's stones: which standing stone of the circle each one belongs in (its angle index,

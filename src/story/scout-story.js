@@ -25,7 +25,12 @@
 //   Storm Moon, which Scout senses the day before
 // - Scout is scared of thunder: he shivers, keeps close and whines (just for show: he still fights)
 // - now and then at dusk, Scout stops, faces Frostpeak and howls at it
-// - Ray gives a hint for the chapter under way when you talk to him
+// - Ray gives a hint for the chapter under way when you talk to him, and every few days he has a
+//   campfire tale; every fourth morning Scout brings you a small find
+// - the goal line (R.storyGoal, read by quests.js) shows a hint for the chapter under way
+// - the story's day starts at dawn (6:00), not midnight: chapters, reminders and Scout's warnings
+//   come in the morning, never in the middle of a Wolf Moon
+// - no sleeping on a Great Storm night while Scout is with you (R.noSleep, read by sleep.js)
 //
 // The older modules don't import this one (that would change the order they start up in). They
 // read flags instead:
@@ -33,6 +38,7 @@
 //              .lead (run ahead to a point, then wait), .dig (nose down, digging), .limp;
 //              R.scoutLabel() and R.scoutAct() go first on his E prompt
 //   ray.js     R.rayTalk() (Ray has something to say first)
+//   quests.js  R.storyGoal() (the goal line);  sleep.js  R.noSleep();  panels.js and spawner.js  R.raidKind()
 // src/boot.js calls updateScoutStory() once a second. The story's progress is saved as
 // G.story = { ch, day, done, ... }, made only when chapter 1 starts, so other saves are unchanged.
 import { G, R } from '../state.js';
@@ -52,23 +58,24 @@ import { DIALOGS } from '../data/story.js';
 import { STORY_SPOTS, STONES } from '../data/story-spots.js';
 import { inv, give, take, addXP } from '../player/inventory.js';
 import { POIS } from '../player/targeting.js';
-import { hearts, compassWord } from '../creatures/scout.js';
+import { hearts, compassWord, rayAtHome } from '../creatures/scout.js';
 import { prop, readNote } from './props.js';
 import { showDialog, showChoice } from '../ui/panels.js';
 import { toast, banner, hint, uiFlash } from '../ui/hud.js';
-import { chapterDue, howlsTonight, moonKind, LOCK_DIALS, LOCK_PICTURES, lockRight, isStormHour } from '../game/scout-story.js';
+import { chapterDue, howlsTonight, moonKind, greatStormDue, scoutFind, taleReady, storyDay, DAWN, LOCK_DIALS, LOCK_PICTURES, lockRight, isStormHour } from '../game/scout-story.js';
 
 const BUILT = 7;   // chapters in the game so far
-const HOWL = { from: 19, to: 20, secs: 5.5 };   // dusk (game hours), and how long he howls (s)
+const HOWL = { from: 18, to: 19, secs: 5.5 };   // sunset, before bedtime at 19:00 (game hours), and how long he howls (s)
 const LEAD = { near: 150, ahead: 8, dig: 6 };   // he leads within 150 m; runs 8 m ahead; digs when you're within 6 m
 
-let seenDay = null, wasFriend = false, wasStorm = false, stormDay = null, nextWhine = 0, howledDay = null;
+let seenDay = null, wasFriend = false, wasStorm = false, stormDay = null, nextWhine = 0, howledDay = null, nagT = 0;
 
 const story = () => G.story || { ch: 0, day: 0, done: true };
 const active = n => !!(G.story && G.story.ch === n && !G.story.done);
 const pupsNews = () => !!(G.story && G.story.pupsNews && !G.story.pupsHeard);   // after page 3
 const familyNews = () => !!(G.story && G.story.familyNews && !G.story.familyHeard);   // after the dawn
-const rayHasNews = () => active(1) || pupsNews() || familyNews();
+const taleDue = () => !!(G.story && (G.story.ch > 1 || G.story.done) && taleReady(G.day, G.story.tales || 0, G.story.taleDay, DIALOGS.rayTales.length));
+const rayHasNews = () => active(1) || pupsNews() || familyNews() || taleDue();
 const night = () => G.hour >= 19.5 || G.hour < 5.5;   // when the paw prints glow
 const dist = (x, z) => Math.hypot(x - G.p.x, z - G.p.z);
 const dirTo = (x, z) => compassWord(x - G.p.x, z - G.p.z);
@@ -148,13 +155,16 @@ const CHAPTERS = {
 };
 const T = STORY_SPOTS.trail, BL = STORY_SPOTS.blue;
 
-/** what the next Wolf Moons are like (from src/game/scout-story.js), for the spawner */
-R.raidKind = () => moonKind(G.day, story().ch);
+/** is the Great Storm blowing on this day's night? Under way, or about to start at dawn (with Scout) */
+const stormNight = day => !!G.story && greatStormDue(day, G.story) && (active(7) || !!G.scout.friend);
+/** what the next Wolf Moons are like (from src/game/scout-story.js), for the spawner and the morning report */
+R.raidKind = () => moonKind(G.day, story().ch, stormNight(G.day));
 const MOON_SOON = {
   snow: "🐕 Scout keeps sniffing the north wind, his fur standing up. Tomorrow's Wolf Moon will be a ❄️ <b>SNOW MOON</b>: snow wolves, and they laugh at torches!",
-  storm: "🐕 The air smells of rain, and Scout won't stop shaking. Tomorrow's Wolf Moon will be a ⛈️ <b>STORM MOON</b>: keep your fire under a roof!"
+  storm: "🐕 The air smells of rain, and Scout won't stop shaking. Tomorrow's Wolf Moon will be a ⛈️ <b>STORM MOON</b>: keep your fire under a roof!",
+  none: "🐕 Tomorrow should be a Wolf Moon... but Scout isn't watching the woods. He keeps watching the <b>sky</b>."
 };
-const MOON_TONIGHT = { snow: '❄️ Tonight is the <b>SNOW MOON</b>. Only a Crystal Lantern keeps snow wolves away.', storm: '⛈️ Tonight is the <b>STORM MOON</b>. Roof over your fire, roof over your bed!' };
+const MOON_TONIGHT = { snow: '❄️ Tonight is the <b>SNOW MOON</b>. Only a Crystal Lantern keeps snow wolves away.', storm: '⛈️ Tonight is the <b>STORM MOON</b>. Roof over your fire, roof over your bed!', none: '🌕 It should be a Wolf Moon tonight, but the sky is too wild even for wolves.' };
 
 function healPaw(msg) {
   G.story.limp = false; done(); sfx('bark'); sfx('heart'); toast(msg, 'ok', 8000);
@@ -227,7 +237,7 @@ function stormTick() {
   }
   s.lead = { x: ALTAR.x, z: ALTAR.z, lookX: CI.x, lookZ: CI.z, far: true };
   if (!Object.keys(STONES).every(placed)) {
-    if (R.t > (st.nagT || 0)) { st.nagT = R.t + 9; sfx('bark'); hint('Scout barks at the empty holes in the standing stones. The stones must go back first!', 4); }
+    if (R.t > nagT) { nagT = R.t + 9; sfx('bark'); hint('Scout barks at the empty holes in the standing stones. The stones must go back first!', 4); }
     return;
   }
   if (d < 11 && Math.hypot(s.x - ALTAR.x, s.z - ALTAR.z) < 2.5) calmStorm();
@@ -318,7 +328,7 @@ R.whistle = () => {
   if (!inv('whistle')) return;
   sfx('whistle');
   if (G.scout.friend) { R.teleScout = true; setTimeout(() => sfx('bark'), 500); toast('🐕 Scout comes running!', 'ok', 3000); }
-  else hint("Scout isn't with you. He's waiting at Uncle Ray's camp.", 3.5);
+  else hint("Scout isn't with you. He's " + (rayAtHome() ? 'sitting with Uncle Ray' : "waiting at Uncle Ray's camp") + '. Take him some meat!', 3.5);
 };
 
 function showPlaced() { for (const k in STONES) if (made['glow_' + k]) made['glow_' + k].visible = placed(k); }
@@ -364,6 +374,7 @@ function openLid() { if (made.lid) { made.lid.rotation.x = -1.25; made.lid.posit
 /** start a chapter if one is due; true if one started */
 function checkChapter() {
   const st = story();
+  if (G.hour < DAWN) return false;   // chapters start in the morning
   const n = chapterDue({
     day: G.day, stayed: !!G.flags.rayFree && G.flags.rayChoice === 'stay', scoutFriend: !!G.scout.friend,
     chapter: st.ch, chapterDay: st.day, chapterDone: st.done, built: BUILT
@@ -481,13 +492,35 @@ function addPois() {
 
 /** Ray: the story first, then a hint for the chapter under way */
 R.rayTalk = () => {
-  if (active(1)) { showDialog(DIALOGS.scoutPup, () => { done(30); if (G.scout.friend && R.scout) { hearts(R.scout); sfx('heart'); } }); return true; }
-  if (familyNews()) { showDialog(DIALOGS.scoutFamily, () => { G.story.familyHeard = true; if (G.scout.friend && R.scout) { hearts(R.scout); sfx('heart'); } }); return true; }
+  if (active(1)) { showDialog(DIALOGS.scoutPup, () => { done(30); G.story.taleDay = G.day; if (G.scout.friend && R.scout) { hearts(R.scout); sfx('heart'); } }); return true; }
+  if (familyNews()) { showDialog(DIALOGS.scoutFamily.concat(G.flags.storm ? DIALOGS.scoutFamilySpear : G.notes.includes('oasis') ? DIALOGS.scoutFamilyBottle : []), () => { G.story.familyHeard = true; if (G.scout.friend && R.scout) { hearts(R.scout); sfx('heart'); } }); return true; }
   if (pupsNews()) { showDialog(DIALOGS.scoutPups, () => { G.story.pupsHeard = true; if (G.scout.friend && R.scout) { hearts(R.scout); sfx('heart'); } }); return true; }
-  const st = story(), hint = !st.done && DIALOGS.scoutHint[st.ch];
-  if (hint) { showDialog(hint); return true; }
+  const st = story(), hint = !st.done && DIALOGS.scoutHint[st.ch], lines = [];
+  if (hint) lines.push(...hint);   // the hint for the chapter under way, then a campfire tale if one is ready
+  if (taleDue()) { lines.push(...DIALOGS.rayTales[G.story.tales || 0]); G.story.tales = (G.story.tales || 0) + 1; G.story.taleDay = G.day; }
+  if (lines.length) { showDialog(lines); return true; }
   return false;
 };
+
+/** the goal line while the story is under way: a hint, never a marker (Caspar chose "hints only") */
+R.storyGoal = () => {
+  const st = G.story; if (!st || st.ch >= 8) return null;
+  if (!G.scout.friend) return '🐕 Scout went off to Uncle Ray. Win him back with some meat!';
+  const home = Object.keys(STONES).filter(placed).length, carried = Object.keys(STONES).some(k => !placed(k) && inv(k) > 0);
+  if (!st.done) {
+    if (st.ch === 1) return '🧔 Uncle Ray wants a word about Scout.';
+    if (st.ch === 2) return '🐕 Scout keeps looking ' + dirTo(STORY_SPOTS.green.x, STORY_SPOTS.green.z) + '. Follow him!';
+    if (st.ch === 3) return '📦 Tomas\'s box is at the OLD IRON MINE. Only a friend of the guardians can open it.';
+    if (st.ch === 4) return st.bandaged ? '🐕 Give Scout his meat and let him rest.' : '🩹 Scout is limping. Wrap his paw with a BANDAGE (2 fibre and a healing herb).';
+    if (st.ch === 5) return '🐾 Start at the FROZEN LAKE, at NIGHT. Follow the glowing paws.';
+    if (st.ch === 6) return '✨ Put the stones back in the STONE CIRCLE (' + home + '/3).';
+    if (st.ch === 7) return '⛈️ When the Great Storm comes at night, follow Scout!';
+  }
+  if (carried) return '✨ The stones you found belong in the STONE CIRCLE (' + home + '/3 home).';
+  return null;
+};
+/** no sleeping on a Great Storm night while Scout is with you: the climax would slip past */
+R.noSleep = () => active(7) && G.scout.friend && (G.hour >= 19 || G.hour < 5.5) ? "Scout won't lie down. He paces and stares at the sky... The <b>Great Storm</b> comes tonight. Stay awake and follow him!" : null;
 /** Ray's E prompt shows 💬 while he has something to say */
 function patchRay() {
   const poi = R.rayPoi; if (!poi || poi.storyLabel) return;
@@ -502,17 +535,24 @@ function updateScoutStory() {
   const s = R.scout, friend = !!G.scout.friend;
   s.lead = null; s.dig = false;
 
-  // a new day, a game just loaded, or Scout a friend again: is a chapter due? If not, a reminder
-  if (G.day !== seenDay || (friend && !wasFriend)) {
-    const newDay = seenDay !== null && G.day !== seenDay;
+  // a new day (from dawn: never in the middle of the night, or of a Wolf Moon), a game just loaded,
+  // or Scout a friend again: is a chapter due? If not, a reminder
+  const today = storyDay(G.day, G.hour);
+  if (today !== seenDay || (friend && !wasFriend)) {
+    const newDay = seenDay !== null && today !== seenDay;
     if (seenDay === null) { buildProps(); if (G.story) G.story.calming = false; }   // (a save made mid-climax)
-    seenDay = G.day;
+    seenDay = today;
     const st = story();
-    if (!checkChapter() && newDay && st.ch && !st.done && friend && CHAPTERS[st.ch].daily) CHAPTERS[st.ch].daily();
+    if (G.hour >= DAWN && !checkChapter() && newDay && st.ch && !st.done && friend && CHAPTERS[st.ch].daily) CHAPTERS[st.ch].daily();
     if (newDay && friend) {   // Scout senses a Snow Moon or Storm Moon the day before
-      const soon = MOON_SOON[moonKind(G.day + 1, story().ch)], tonight = MOON_TONIGHT[moonKind(G.day, story().ch)];
+      const ch = story().ch, soon = MOON_SOON[moonKind(today + 1, ch, greatStormDue(today + 1, G.story))], tonight = MOON_TONIGHT[moonKind(today, ch, stormNight(today))];
       if (soon) setTimeout(() => toast(soon, 'warn', 11000), 2500);
       if (tonight) setTimeout(() => toast(tonight, 'warn', 9000), 2500);
+      const f = G.story && G.story.ch >= 1 && G.story.findDay !== today && scoutFind(today);   // every fourth morning, a small find
+      if (f) {
+        G.story.findDay = today; give(f[0], f[1], true);
+        setTimeout(() => { sfx('bark'); toast('🐕 Scout trots up with something in his mouth: ' + ITEMS[f[0]].e[0] + ' <b>' + ITEMS[f[0]].n + (f[1] > 1 ? ' ×' + f[1] : '') + '</b>! Good boy.', 'ok', 8000); }, 6000);
+      }
     }
   }
   wasFriend = friend;
@@ -527,8 +567,8 @@ function updateScoutStory() {
   if (story().ch >= 8 && s.model && s.model.gltf && !s.model.chip) collarChip(s.model);
 
   // the evening after he hurt his paw: something far up the mountain answers his whimper (once)
-  if (st.ch >= 4 && !G.story.answered && friend && G.hour >= 20 && G.hour < 23.5 && !R.sleeping && !R.raid) {
-    G.story.answered = true; sfx('whine'); setTimeout(() => sfx('doghowl', 'far'), 1500); setTimeout(() => sfx('doghowl', 'far'), 3800);
+  if (st.ch >= 4 && !G.story.answered && friend && G.hour >= HOWL.from && G.hour < 23.5 && !R.sleeping && !R.raid) {
+    G.story.answered = true; howledDay = G.day; sfx('whine'); setTimeout(() => sfx('doghowl', 'far'), 1500); setTimeout(() => sfx('doghowl', 'far'), 3800);
     setTimeout(() => toast('🐕 Scout whimpers... and far up on Frostpeak, something <b>HOWLS</b> back.', 'ok', 9000), 1500);
   }
 

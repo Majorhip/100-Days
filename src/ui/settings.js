@@ -4,7 +4,7 @@
 // 27 Nov 2026 it is edited directly; the tests guard it (see CLAUDE.md).
 
 import './panels.js';   // load order: runs after the previous part of the original script
-import { R } from '../state.js';
+import { G, R } from '../state.js';
 import { setVolume } from '../audio/audio.js';
 import { GFXQ } from '../gfx/quality.js';
 import { GFX } from '../gfx/textures.js';
@@ -15,7 +15,7 @@ import { touchHelpHTML } from '../input/touch.js';
 // @moved-from: original
 function helpHTML() {
   if (R.touch) return touchHelpHTML() + '<p><b>Staying alive:</b> keep ❤️ health, 🍗 food, 💧 water and 🔥 warmth up. If health hits zero you black out and drop your pack.</p><p><b>Nights</b> are cold and wolves come out. Build a campfire and a shelter, then sleep after 7 pm. <b>Every 10th night is a Wolf Moon!</b></p>';
-  return '<table class="help">' + [['W A S D', 'Walk'], ['Mouse', 'Look around'], ['Arrow keys', 'Look around (no mouse needed)'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['Left click', 'Chop, mine, attack, shoot, fish'], ['E', 'Pick up, talk, use, open, drink'], ['1 – 7  or  mouse wheel', 'Switch tool'], ['TAB', 'Your pack'], ['C', 'Craft tools, weapons and gear'], ['B', 'Build things in the world'], ['F', 'Quick-eat the best food'], ['G', 'Drink from canteen'], ['T', 'Hold your torch'], ['M', 'Map'], ['J', 'Journal'], ['X', 'Take apart something you built'], ['Esc', 'Pause and settings']].map(r => '<tr><td><kbd>' + r[0] + '</kbd></td><td>' + r[1] + '</td></tr>').join('') + '</table>' +
+  return '<table class="help">' + [['W A S D', 'Walk'], ['Mouse', 'Look around'], ['Arrow keys', 'Look around (no mouse needed)'], ['Shift', 'Sprint'], ['Space', 'Jump'], ['Left click', 'Chop, mine, attack, shoot, fish'], ['E', 'Pick up, talk, use, open, drink'], ['1 – 7  or  mouse wheel', 'Switch tool'], ['TAB', 'Your pack'], ['C', 'Craft tools, weapons and gear'], ['B', 'Build things in the world'], ['F', 'Quick-eat the best food'], ['G', 'Drink from canteen'], ['T', 'Hold your torch'], ['E on your horse', 'Ride it · Shift to gallop · E to get off'], ...(G.inv && G.inv.whistle ? [['H', 'Whistle: Scout comes running']] : []), ['M', 'Map'], ['J', 'Journal'], ['X', 'Take apart something you built'], ['Esc', 'Pause and settings']].map(r => '<tr><td><kbd>' + r[0] + '</kbd></td><td>' + r[1] + '</td></tr>').join('') + '</table>' +
     '<p><b>Staying alive:</b> keep ❤️ health, 🍗 food, 💧 water and 🔥 warmth up. If food, water or warmth hit zero you lose health. If health hits zero you black out and drop your pack.</p><p><b>Nights</b> are cold and wolves come out. Build a campfire and a shelter, then sleep after 7 pm to skip the night.</p><p><b>Every 10th night is a Wolf Moon.</b> A whole pack of wolves attacks, and they are not afraid of fire. Build walls!</p>';
 }
 function settingsHTML() {

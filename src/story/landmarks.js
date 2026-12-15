@@ -113,7 +113,7 @@ function buildLandmarks() {
     id: 'altar', x: ci.x, y: cy + 1, z: ci.z, reach: 4.2,
     label: () => G.flags.storm ? 'The altar hums with power' : inv('idol') >= 10 ? 'Place the ten Golden Idols' : 'Stone altar — ten empty hollows (' + inv('idol') + '/10 idols)',
     act: () => {
-      if (G.flags.storm) { hint('The idols glow softly. The island is at peace.'); return; }
+      if (G.flags.storm) { hint('The idols glow softly. The island has given you its storm.'); return; }
       if (inv('idol') < 10) { hint('Ten small hollows are carved into the altar. You have ' + inv('idol') + ' of 10 Golden Idols.'); if (!G.notes.includes('oasis')) hint('Ten hollows are carved into the altar. Something belongs here...'); return; }
       take('idol', 10); G.flags.storm = true; R.idolMesh.forEach(m => m.visible = true); give('stormspear', 1); badge('storm'); addXP(500);
       sfx('thunder'); sfx('zap'); R.flashT = 0.8; uiFlash('#fff', 0.8); R.shake = 0.8; G.p.held = 'melee'; refreshViewModel();

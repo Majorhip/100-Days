@@ -185,7 +185,8 @@ function slowTick() {
   if (G.p.water < 20) tipOnce('thirsty', 'You are thirsty! Look at a lake or the sea and press <b>E</b> to drink.');
   if (R.t - R.lastSave > 60 && !R.panel && !R.cinematic) saveGame();
   if (nudgeDue(G) && !R.panel && !R.sleeping && !R.cinematic) { G.flags.exportNudge = G.day; toast('📤 Day ' + G.day + '! A good moment to keep a copy of your game: pause menu → <b>Export save</b>.', 'tip', 10000); }
-  if (R.pendingEnding && !R.panel && !R.sleeping && !R.cinematic) { const k = R.pendingEnding; R.pendingEnding = null; showEnding(k); }
+  // (G.hour >= 6: added after the migration) the ship comes in the morning, not at midnight
+  if (R.pendingEnding && G.hour >= 6 && !R.panel && !R.sleeping && !R.cinematic) { const k = R.pendingEnding; R.pendingEnding = null; showEnding(k); }
 }
 
 /* ---------- loop ---------- */

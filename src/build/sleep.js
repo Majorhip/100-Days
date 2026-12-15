@@ -23,7 +23,8 @@ import { advanceTime } from '../world/days.js';
 function trySleep(s) {
   if (G.hour >= 6 && G.hour < 19) { hint('It\'s too early to sleep. Come back after sunset (7 pm).'); sfx('deny'); return; }
   if (R.raid) { hint('The wolves are howling. No sleep until the Wolf Moon is over!'); sfx('deny'); return; }
-  if (G.day % 10 === 0 && G.raidDone < G.day && G.hour >= 19) { startRaid(); return; }
+  if (R.noSleep) { const why = R.noSleep(); if (why) { hint(why, 5); sfx('deny'); return; } }   // (added after the migration) the Great Storm: Scout won't settle (src/story/scout-story.js)
+  if (G.day % 10 === 0 && G.raidDone < G.day && G.hour >= 19) { startRaid(); if (R.raid) return; }   // (if R.raid: added after the migration) no pack comes on a Great Storm night
   if (nearestHostile(24)) { hint('You can\'t sleep — something is prowling nearby!'); sfx('deny'); return; }
   R.sleeping = true; R.report = { rest: s.k === 'bed' ? 7 : 4, bed: s.k === 'bed' }; if (R.fish) stopFishing();
   uiFade(true, 1000, () => {

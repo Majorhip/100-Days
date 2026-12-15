@@ -181,6 +181,7 @@ body:not(.playing) #touchLayer, body:not(.playing) #tbtns { display:none; }
 #tEat { right:calc(190px + env(safe-area-inset-right)); bottom:calc(72px + env(safe-area-inset-bottom)); }
 #tDrink { right:calc(140px + env(safe-area-inset-right)); bottom:calc(94px + env(safe-area-inset-bottom)); }
 #tTorch { right:calc(96px + env(safe-area-inset-right)); bottom:calc(146px + env(safe-area-inset-bottom)); }
+#tWhistle { right:calc(190px + env(safe-area-inset-right)); bottom:calc(126px + env(safe-area-inset-bottom)); }
 .tb.pill { border-radius:20px; width:auto; height:38px; padding:0 12px; flex-direction:row; gap:6px; font-size:16px; }
 #tTake, #tCancel { left:50%; transform:translateX(-50%); bottom:calc(68px + env(safe-area-inset-bottom)); border-color:#ff8a7a; background:rgba(120,30,20,.55); }
 #tTake.down, #tCancel.down { transform:translateX(-50%) scale(.92); }

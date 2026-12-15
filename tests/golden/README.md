@@ -752,3 +752,89 @@ unchanged.
   - Ray's "family"; the ship ending's line
   - the box: 7 is refused, 8 opens it; the whistle calls Scout
 - **Screenshots:** `scout-shots.mjs` adds the storm, the beam, the dawn dog and the collar chip.
+
+## Review fixes: timing, the moons, story slips, small surprises (29 Nov 2026)
+A review of the whole game found timing clashes in Scout's story and a few slips in its text.
+They were fixed together, at Dad's request.
+
+**Timing:**
+- **The story's day starts at dawn (6:00), not midnight** (`storyDay` in `src/game/scout-story.js`).
+  You can't sleep through a Wolf Moon, so you were always awake at midnight, and chapters 1 to 6
+  started mid-raid. Chapter 4 made Scout limp while the Day 50 pack was still out. Chapters, daily
+  reminders, Scout's moon warnings and his finds now come at the first check after 6:00.
+- **The Day 100 ship comes from 6:00** too (`boot.js`), as its text says ("On the morning of Day 100").
+- **No Wolf Moon in the small hours** (`spawner.js`): it starts from 20:30 only. Before, staying up
+  past midnight on Day 9 brought it at 00:30, and a Storm Moon started at 1 am lasted 29.5 hours.
+- **No sleeping on a Great Storm night** while Scout is with you (`R.noSleep`, read by
+  `build/sleep.js`): "Scout won't lie down...". Sleep is allowed from 19:00 and the storm starts at
+  20:00, so a player who sleeps at 7 pm never saw the climax.
+- **No pack on a Great Storm night** (`moonKind(day, ch, stormNight)` gives `'none'`,
+  `greatStormDue`). Day 90 used to warn of a Storm Moon that never came. Scout's warning, the
+  "tonight" toast and the morning report now say the wolves are hiding.
+- **Scout's sunset howl is at 18:00 to 19:00** (was 19:00 to 20:00, bedtime). The far howl in
+  chapter 4 can come from 18:00 too, and that evening Scout doesn't howl twice.
+
+**The moons:**
+- **The Crystal Lantern keeps Snow Moon wolves away** (`creatures.js`). Raid wolves used to skip
+  every fear check, though the game said "Only a Crystal Lantern keeps snow wolves away". Campfires
+  and torches still don't scare raid wolves. A scared-off Snow Moon wolf comes back, it isn't removed.
+- **The morning report names the moon:** Snow Moon, Storm Moon, or "even the wolves are hiding".
+
+**Balance (each number was one thing and is now another):**
+| | Was | Now | Why |
+|---|---|---|---|
+| Wolf Moon pack, Days 60 to 90 | 14 | 16, 18, 20, 22 | The danger stopped growing at Day 50. Caspar picked "calm, then big nights" and a wilder island toward Day 100. |
+| Wolves out at once | 4 | 4, and 5 from Day 80 | The same reason. |
+| Snow Moon on Day 80 | 8 | 12 | Day 80 was easier than Day 70. Day 60 stays 8. |
+| Ray's breakfast | 2 cooked meat, 3 arrows | 1 cooked meat, 3 arrows | Two meat a day meant no hunting after "stay". One covers Scout. |
+
+**Story text:**
+- **Tomas's page 1:** the crew came for "the glowing crystals under the mountain" and the captain stole
+  "the three CIRCLE STONES", so they aren't mixed up with the bottle note's stones. Page 2: paws that
+  glow "like the mountain crystals".
+- **The whistle box** says "your best friend will come running". It used to say "any dog of Ember's
+  family", which gave away chapter 5's twist from chapter 2.
+- **The altar** after the Storm Spear: "The island has given you its storm" (was "The island is at
+  peace", just before the Great Storm). At the dawn, Ray ties the bottle's "storm" to Scout
+  (`scoutFamilyBottle`, `scoutFamilySpear`).
+- **Ray:** chapter 1 asks "Have you heard Scout at sunset?" (chapter 1 follows a Wolf Moon night, when
+  Scout doesn't howl). His chapter 5 hint adds the Crystal Lantern. Once the idols are home, his idle
+  line praises the Storm Spear instead of asking about idols (`rayIdleSpear`).
+- **A hungry Scout goes to Ray, wherever Ray lives** (`scoutHome()` in `scout.js`). After "stay" he
+  used to trot to the empty old camp.
+
+**The goal line and small surprises:**
+- **The goal line** (`R.storyGoal`, read by `quests.js`): while a chapter is under way, "Survive until
+  Day 100" shows its hint, such as "Scout keeps looking WEST. Follow him!". It's a hint, not a marker.
+- **Scout's finds:** every fourth morning once the story has begun (`scoutFind`), he brings an iron
+  bar, 4 arrows, a crystal, 2 herbs, 3 flint or a hide.
+- **Ray's campfire tales:** six short tales, the first 3 days after chapter 1 and then one 3 days after the last (`taleReady`). His
+  prompt shows 💬, and a chapter's hint comes first.
+- **Saves:** new `G.story` fields `findDay`, `tales` and `taleDay`. `nagT` is no longer saved; it was
+  a runtime timer and could silence Scout's bark at the circle after a reload.
+
+**Checks:**
+- `tests/scout-story.test.js`: the 'none' moon, `greatStormDue`, the pack sizes, the dawn day,
+  Scout's finds and Ray's tales.
+- **The smoke step "story: review fixes":** a Wolf Moon past midnight with no chapter until dawn;
+  a Snow Moon wolf kept off by the lantern; no sleep in the Great Storm; no pack on Day 90; no
+  Wolf Moon at 00:30; the goal line; a tale; a find; a hungry Scout beside Ray.
+- "scout's story" checks the howl at 18:12 (was 19:12).
+
+**The rest of the review (29 Nov 2026):**
+- **The unused dawn spot is gone** from `src/data/story-spots.js` and `tools/story/spots.mjs`. The
+  wild dog in chapter 8 shows itself about 22 m from Sam, towards Frostpeak, wherever Sam is that
+  dawn, so a fixed spot was never used.
+- **The help page** (J, How to play) lists riding (E on your horse, Shift to gallop), and H for the
+  whistle once you carry it, so the whistle isn't given away early. The phone help has the same
+  rows, and the riding hint and the whistle's tip are put into touch words.
+- **A touch button for the whistle** (🪈, `#tWhistle`). It's made the first time you carry the
+  whistle, so the buttons built at the start still match the original, which `touchcheck.mjs`
+  compares.
+- **Scout can't be stranded in the Great Storm.** While he led the way (`lead.far`) he was never
+  brought back to you, so swimming across a lake or galloping away could leave him behind and
+  the storm could never be calmed. He now comes back when he's more than 48 m away, as at any other
+  time. He still runs 12 m ahead of you towards the circle.
+- **Checks:** "story: review fixes" also leaves Scout 70 m behind in the storm and expects him back,
+  and checks the help page's H row. `touchcheck.mjs` checks the whistle button on the target only:
+  none at first, shown once you carry the whistle, and a tap calls Scout.

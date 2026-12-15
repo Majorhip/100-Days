@@ -217,10 +217,15 @@ function showMorningReport(cb) {
   if (p.warm < 40) lines.push('🥶 You got cold in the night. A fire or a roof would help.');
   if (r.fireRain) lines.push('🌧️ Rain put your campfire out. Build a <b>Thatch Roof</b> over it.');
   else if (r.fireOut) lines.push('🔥 Your campfire burned out in the night.');
-  if (r.scoutLeft) lines.push('🐕 <b>Scout got too hungry and went home</b> to Uncle Ray\'s camp. Take him some meat to win him back.');
+  if (r.scoutLeft) lines.push('🐕 <b>Scout got too hungry and went off</b> to ' + (G.flags.rayChoice === 'stay' ? 'sit with Uncle Ray' : 'Uncle Ray\'s camp') + '. Take him some meat to win him back.');
   else if (G.scout.friend) lines.push('🐕 Scout is hungry. <b>Feed him meat today</b> (raw is fine).');
   if (G.weather === 'rain' || G.weather === 'storm') lines.push('🌧️ It\'s raining this morning.');
-  if (G.day % 10 === 0) lines.push('🌕 <b>TONIGHT IS A WOLF MOON!</b> Get your base ready. Walls, spikes and a good weapon.');
+  // (the kinds of moon: added after the migration, src/story/scout-story.js)
+  const moon = G.day % 10 === 0 && R.raidKind ? R.raidKind() : 'red';
+  if (G.day % 10 === 0 && moon === 'none') lines.push('🌕 A Wolf Moon tonight... but the sky feels so wild that <b>even the wolves are hiding</b>.');
+  else if (G.day % 10 === 0 && moon === 'snow') lines.push('❄️ <b>TONIGHT IS A SNOW MOON!</b> Snow wolves laugh at torches. Only a <b>Crystal Lantern</b> keeps them away. Walls help too.');
+  else if (G.day % 10 === 0 && moon === 'storm') lines.push('⛈️ <b>TONIGHT IS A STORM MOON!</b> Wolves and a thunderstorm. A roof over your fire, a roof over your bed, and walls.');
+  else if (G.day % 10 === 0) lines.push('🌕 <b>TONIGHT IS A WOLF MOON!</b> Get your base ready. Walls, spikes and a good weapon.');
   else if (G.day % 10 === 9) lines.push('🌕 Tomorrow night is a Wolf Moon...');
   if (G.day === 100) lines.push('🚢 <b>The ship is coming today!</b>');
   const left = 100 - G.day;

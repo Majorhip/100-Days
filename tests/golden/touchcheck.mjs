@@ -36,9 +36,21 @@ async function probe(browser, t) {
   step('playing');
   await new Promise(r => setTimeout(r, 6000));
   const after = await page.evaluate(() => ({ started: window.__stranded.R.started, playing: document.body.classList.contains('playing'), hud: document.getElementById('hud').style.display !== 'none', tbtnsVisible: getComputedStyle(document.getElementById('tbtns')).display !== 'none' }));
+  // (added after the migration) the target only: Tomas's whistle gets its button once you carry it
+  let whistle = null;
+  if (t !== ORIGINAL) {
+    const shown = () => page.evaluate(() => { const b = document.getElementById('tWhistle'); return !!b && getComputedStyle(b).display !== 'none'; });
+    const none = await shown();
+    await page.evaluate(() => { window.__stranded.give('whistle', 1, true); });
+    await new Promise(r => setTimeout(r, 800));
+    const on = await shown();
+    const called = await page.evaluate(() => { const S = window.__stranded, b = document.getElementById('tWhistle'); S.G.scout.friend = true; S.R.teleScout = false; b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); return S.R.teleScout === true; });
+    whistle = { none, on, called };
+    step('whistle button: before ' + none + ', with the whistle ' + on + ', calls Scout ' + called);
+  }
   await page.close();
   if (dialogs.length) step('dialogs: ' + dialogs.join(' | '));
-  return { before, after: { ...after, dialogs }, errors };
+  return { before, after: { ...after, dialogs }, errors, whistle };
 }
 
 const { browser, close } = await launch({ gpu: true, width: 844, height: 390 });
@@ -49,4 +61,5 @@ show('original', a); show('target', b);
 [...a.errors.map(e => 'original: ' + e), ...b.errors.map(e => 'target: ' + e)].forEach(e => console.log('  ' + e));
 const same = JSON.stringify([a.before, a.after]) === JSON.stringify([b.before, b.after]);
 if (!same || b.errors.length || !b.before.touch) { console.error('FAIL: touch mode differs from the original, or has errors'); process.exit(1); }
+if (!b.whistle || b.whistle.none || !b.whistle.on || !b.whistle.called) { console.error('FAIL: the whistle button (none before, shown with the whistle, calls Scout)'); process.exit(1); }
 console.log('PASS: touch mode behaves the same as the original (detected, phone quality, touch buttons built and shown, a new game starts), zero page errors.');

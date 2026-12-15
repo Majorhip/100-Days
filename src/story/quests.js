@@ -54,7 +54,7 @@ const QUESTS = [
   { t: 'Repair the Radio Tower', wp: () => SITES.tower, done: () => G.flags.radio },
   { t: 'Free Uncle Ray from the Crystal Cavern', s: () => 'West face of Frostpeak. Bring an <b>Iron Pickaxe</b>' + (bestTool('pick') === 'ironpick' ? ' ✅' : ' (furnace + iron ore)') + '.', wp: () => SITES.crystal, done: () => G.flags.rayFree },
   { t: 'Talk to Uncle Ray at the Radio Tower', wp: () => R.rayPoi, done: () => !!G.flags.rayChoice },
-  { t: 'Survive until the ship arrives on Day 100', s: () => 'Day ' + G.day + ' of 100. Build, explore, find all ten idols!', done: () => G.day >= 100 },
+  { t: 'Survive until the ship arrives on Day 100', s: () => 'Day ' + G.day + ' of 100. ' + ((R.storyGoal && R.storyGoal()) || 'Build, explore, find all ten idols!'), done: () => G.day >= 100 },   // (R.storyGoal: added after the migration) Scout's story, src/story/scout-story.js
   { t: 'You are a legend of Kestrel Island', s: () => 'Keep exploring for as long as you like.', done: () => false }
 ];
 function updateQuests() {
@@ -78,7 +78,7 @@ function updateStory(dt) {
 /** runs at each dawn */
 function storyNewDay() {
   if (G.scout.friend && G.scout.fed < G.day - 1) scoutLeaves();
-  if (G.flags.rayChoice && G.flags.rayFree) { give('meat', 2, true); give('arrow', 3, true); toast('🧔 Uncle Ray cooked breakfast and made you some arrows.', 'ok'); placeRay(); }
+  if (G.flags.rayChoice && G.flags.rayFree) { give('meat', 1, true); give('arrow', 3, true); toast('🧔 Uncle Ray cooked breakfast and made you some arrows.', 'ok'); placeRay(); }   // (changed after the migration: 1 cooked meat, was 2, so hunting still matters in the middle days)
   if (G.day >= 10) badge('d10'); if (G.day >= 25) badge('d25'); if (G.day >= 50) badge('d50');
   if (G.day >= 100 && !G.flags.ship) { G.flags.ship = true; badge('d100'); G.ending = G.ending || 'ship'; R.pendingEnding = G.flags.rayFree ? 'ship' : 'alone'; }
 }

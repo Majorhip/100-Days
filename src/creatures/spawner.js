@@ -13,7 +13,7 @@ import { give, addXP } from '../player/inventory.js';
 import { spawnCreature, removeCreature } from './creatures.js';
 import { updateWildlife } from './wildlife.js';   // added after the migration: step C animals
 import { rareCap, rareRoll } from '../world/rarity.js';   // added after the migration: rarer animals
-import { SNOW_MOON_WOLVES } from '../game/scout-story.js';   // added after the migration: Scout's story (pure, imports nothing)
+import { snowMoonWolves, moonWolves, moonPack } from '../game/scout-story.js';   // added after the migration: Scout's story and the Wolf Moon sizes (pure, imports nothing)
 import { badge } from '../story/quests.js';
 import { toast, banner } from '../ui/hud.js';
 
@@ -55,17 +55,19 @@ function updateSpawner() {
   // Wolf Moon (a Snow Moon sends snow wolves: added after the migration, see startRaid)
   if (R.raid) {
     const alive = R.creatures.filter(c => c.raid && !c.dead).length;
-    if (R.raid.spawned < R.raid.total && alive < 4) { const s = spawnPoint(null, 30, 46); if (s) { const c = R.raid.kind === 'snow' ? spawnCreature('snowwolf', s.x, s.z, { raid: true }) : spawnCreature('wolf', s.x, s.z, { model: 'redwolf', raid: true, hpMul: 1.15 }); c.state = 'chase'; c.warned = true; R.raid.spawned++; if (Math.random() < 0.5) sfx('howl'); } }
+    if (R.raid.spawned < R.raid.total && alive < moonPack(R.raid.day || G.day)) { const s = spawnPoint(null, 30, 46); if (s) { const c = R.raid.kind === 'snow' ? spawnCreature('snowwolf', s.x, s.z, { raid: true }) : spawnCreature('wolf', s.x, s.z, { model: 'redwolf', raid: true, hpMul: 1.15 }); c.state = 'chase'; c.warned = true; R.raid.spawned++; if (Math.random() < 0.5) sfx('howl'); } }
     if (G.hour > 5.6 && G.hour < 12) endRaid(true);
-  } else if (G.day % 10 === 0 && G.raidDone < G.day && (G.hour >= 20.5 || G.hour < 3) && !R.sleeping) startRaid();
+  } else if (G.day % 10 === 0 && G.raidDone < G.day && G.hour >= 20.5 && !R.sleeping) startRaid();   // (changed after the migration: was also 0-3 am, which started it a night early)
 }
 function startRaid() {
   // (added after the migration) once Scout's story has begun, some Wolf Moons have a twist.
   // R.raidKind() (src/story/scout-story.js) says 'snow': snow wolves, which only fear the Crystal
   // Lantern; or 'storm': a thunderstorm until dawn as well
+  // 'none': the Great Storm blows tonight, and even the wolves hide
   const kind = R.raidKind ? R.raidKind() : 'red';
-  G.raidDone = G.day; const total = kind === 'snow' ? SNOW_MOON_WOLVES : Math.min(14, 4 + Math.floor(G.day / 10) * 2);
-  R.raid = { total, spawned: 0, killed: 0, kind };
+  G.raidDone = G.day; if (kind === 'none') return;
+  const total = kind === 'snow' ? snowMoonWolves(G.day) : moonWolves(G.day);
+  R.raid = { total, spawned: 0, killed: 0, kind, day: G.day };
   for (const c of R.creatures.slice()) if (c.type === 'wolf' && !c.raid && !c.lair) removeCreature(c);
   if (kind === 'snow') banner('❄️ SNOW MOON', total + ' snow wolves have come down from Frostpeak. Torches do not scare them!');
   else if (kind === 'storm') { G.weather = 'storm'; G.weatherHrs = 24 - G.hour + 6.5; sfx('thunder'); banner('⛈️ STORM MOON', total + ' red-eyed wolves, and a thunderstorm! Keep your fire under a roof.'); }

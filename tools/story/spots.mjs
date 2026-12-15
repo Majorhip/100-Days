@@ -16,7 +16,6 @@ const WANT = [
   ['trail3', 8, -146, 6, 'snow', 0.6],
   ['trail4', -2, -151, 6, 'snow', 0.6],
   ['blue', -12, -156, 8, 'snow', 0.6],          // ...south-west through the snowy trees
-  ['dawn', 120, 140, 25, 'any', 0.35],          // where Ember's family shows itself, seen from the Stone Circle
   ['whistle', 152.5, 168, 3, 'any', 0.35]       // the whistle box inside the circle
 ];
 
