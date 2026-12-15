@@ -1,4 +1,4 @@
-# The trees, the bush, the axe and the hand (REALISM-PLAN.md, step 2), built in Blender.
+# The trees, the bush and the axe (REALISM-PLAN.md, step 2), built in Blender.
 #
 #   downloads/blender/blender-4.5.17-windows-x64/blender.exe -b --factory-startup -P tools/nature/models.py
 #
@@ -48,33 +48,8 @@ def bush():
 
 objs = [conifer(PINE).obj('pine'), oak().obj('oak'), bush().obj('bush')]
 
-# ---------- the axe and the hand: shaped with Blender's modifiers, then made light ----------
-def along(a, b, n, r0, r1): return [(Vector(a).lerp(Vector(b), i / (n - 1)), r0 + (r1 - r0) * i / (n - 1)) for i in range(n)]
-# the game holds the handle along its Y (Blender Z) at x = z = 0; the fist is round it at about y = -.05.
-# The camera sees the back of the hand and the thumb, from behind (+z in the game is -y here).
-def hand():
-    B = []; R = 1.78
-    B += along((.052, -.012, -.085), (.046, -.010, .015), 4, .030 * R, .032 * R)                    # palm, to the right of the handle
-    B += along((.040, -.045, -.075), (.036, -.043, .012), 4, .024 * R, .026 * R)                    # heel of the hand
-    for i in range(4):                                                                               # fingers curl round the far side and back to the left
-        z = .022 - i * .0275; r = (.0165, .0175, .0168, .0150)[i] * R
-        pts = [(.046, .026, z), (.022, .046, z - .002), (-.008, .046, z - .003), (-.034, .026, z - .004), (-.038, -.002, z - .004), (-.022, -.020, z - .004)]
-        for p, q in zip(pts, pts[1:]): B += along(p, q, 3, r, r * .96)
-    pts = [(.040, -.040, .012), (.018, -.052, .034), (-.012, -.046, .046), (-.034, -.030, .050)]      # the thumb lies across the front
-    for p, q in zip(pts, pts[1:]): B += along(p, q, 3, .0185 * R, .0170 * R)
-    B += along((.048, -.030, -.085), (.052, -.048, -.17), 4, .030 * R, .027 * R)                     # wrist
-    o = metaball('hand', B, .007); apply(o, ('DECIMATE', dict(ratio=1100 / max(1, len(o.data.polygons)))), ('TRIANGULATE', {}))
-    def skin(p, n):
-        groove = 1.0
-        if p.z > -.085 and p.y > -.03: k = ((.022 - p.z) / .0275) % 1; groove = .80 + .20 * min(1, min(abs(k - .5), .28) / .28 * -1 + 1 + .35) if False else 1 - .16 * max(0, 1 - abs(k - .5) / .16)
-        warm = 1 - .10 * max(0, -n.z); return (.80 * groove * warm, .565 * groove * warm * .985, .435 * groove * warm * .97)
-    paint(o, skin); return o
-def sleeve():
-    b = Build(); P = []
-    for (p, r, s) in (((.050, -.044, -.135), .046, .62), ((.050, -.046, -.140), .056, .95), ((.052, -.052, -.165), .058, 1.0), ((.053, -.054, -.172), .053, .74), ((.056, -.075, -.26), .058, .98), ((.062, -.105, -.37), .062, .88), ((.070, -.15, -.55), .070, 1), ((.080, -.21, -.80), .078, .9)): P.append((p, r, s))
-    b.tube(P, 14, 0, 1); o = b.obj('sleeve'); me = o.data; col = me.color_attributes['Color']
-    for d in col.data: k = d.color[0]; d.color = (.62 * k, .19 * k, .13 * k, 1)
-    return o
+# ---------- the axe: shaped with Blender's modifiers, then made light ----------
+# the game holds the handle along its Y (Blender Z) at x = z = 0. The hand is in hand.py.
 def axe_handle():
     b = Build(); path = []
     for i in range(13):
@@ -124,7 +99,7 @@ def binding():
     o = b.obj('axeBinding')
     for d in o.data.color_attributes['Color'].data: k = d.color[0]; d.color = (.62 * k, .50 * k, .33 * k, 1)
     return o
-tools = [hand(), sleeve(), axe_handle(), axe_head(True), axe_head(False), binding()]
+tools = [axe_handle(), axe_head(True), axe_head(False), binding()]
 for o in objs + tools: print('MODEL', o.name, len(o.data.vertices), 'verts', sum(len(p.vertices) - 2 for p in o.data.polygons), 'triangles', [round(x, 2) for x in o.dimensions])
 
 for name, w, h in (('pine', 4.6, 6.6), ('oak', 5.0, 6.6)): picture(next(o for o in objs if o.name == name), w, h, 'foliage.webp', 'bark.webp', OUT, os.path.join(FAR, name + '.png'))

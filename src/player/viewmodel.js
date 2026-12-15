@@ -4,6 +4,7 @@
 // 27 Nov 2026 it is edited directly; the tests guard it (see CLAUDE.md).
 
 import './movement.js';   // load order: runs after the previous part of the original script
+import * as THREE from 'three';
 import { MAT_VC, MAT_VC_TOOL } from '../gfx/core.js';
 import { G, R } from '../state.js';
 import { toolModel } from '../models/tools.js';
@@ -21,6 +22,15 @@ function refreshViewModel() {
   if (R.torchLight) { R.torchLight.userData.on = R.vm.userData.cls === 'torch'; R.torchLight.color.setHex(R.vm.userData.crystal ? 0x7fdcff : 0xffa850); }
 }
 function swingNow(dur) { if (R.swing <= 0) { R.swing = R.swingDur = dur; R.swingHit = true; } }
+// (added after the migration) the forearm goes from the wrist to your elbow, wherever the tool turns the
+// hand; a wrist only bends so far
+const ELBOW = new THREE.Vector3(0.46, -0.60, -0.02), WRIST_BEND = 0.8, _elbow = new THREE.Vector3(), _back = new THREE.Vector3(0, 0, 1), _arm = new THREE.Vector3(), _hand = new THREE.Vector3(), _qi = new THREE.Quaternion();
+function aimSleeve(vm, lift, push) {   // lift, push: how far a swing raises the elbow and brings it forward
+  const { sleeve, arm } = vm.userData; if (!sleeve) return;
+  _arm.copy(sleeve.position).add(sleeve.parent.position).applyQuaternion(vm.quaternion).add(vm.position).sub(_elbow.set(ELBOW.x, ELBOW.y + lift, ELBOW.z - push)).applyQuaternion(_qi.copy(vm.quaternion).invert()).normalize();
+  const a = _arm.angleTo(arm); _hand.copy(arm); if (a > WRIST_BEND) _arm.lerpVectors(_hand, _arm, WRIST_BEND / a).normalize();
+  sleeve.quaternion.setFromUnitVectors(_back, _arm.negate());
+}
 function updateViewModel(dt) {
   refreshViewModel();
   const vm = R.vm, cls = vm.userData.cls, sway = Math.sin(R.bob) * 0.012, s2 = Math.cos(R.bob * 0.5) * 0.01;
@@ -30,18 +40,19 @@ function updateViewModel(dt) {
   if (cls === 'rod') { px = 0.34; py = -0.42; pz = -0.5; rx = -0.95; }
   if (cls === 'hands') { px = 0.3; py = -0.34; pz = -0.62; rx = -0.35; ry = 0.25; rz = 0.15; }
   if (cls === 'torch') { px = 0.42; py = -0.55; pz = -0.85; rx = -0.15; ry = -0.1; rz = 0.12; }
+  let lift = 0, push = 0;
   if (R.swing > 0) {
     R.swing -= dt; const t = 1 - Math.max(0, R.swing) / R.swingDur, a = Math.sin(t * Math.PI);
-    if (cls === 'spear') { pz -= a * 0.75; py += a * 0.05; }
+    if (cls === 'spear') { pz -= a * 0.75; py += a * 0.05; push = a * 0.45; }
     else if (cls === 'bow') { pz += a * 0.08; }
-    else if (cls === 'hands') { pz -= a * 0.45; py += a * 0.16; rx -= a * 0.4; }
-    else { rx -= a * 1.35; rz -= a * 0.35; px -= a * 0.12; py += a * 0.1; }
+    else if (cls === 'hands') { pz -= a * 0.45; py += a * 0.16; rx -= a * 0.4; push = a * 0.3; }
+    else { rx -= a * 1.05; rz -= a * 0.35; px -= a * 0.12; py += a * 0.1; pz -= a * 0.1; lift = a * 0.42; push = a * 0.1; }   // (changed after the migration: turned 1.35 and stayed as near, which no wrist can do)
     if (!R.swingHit && t >= 0.45) { R.swingHit = true; resolveSwing(); }
   }
   if (R.fish) {   // (changed after the migration) the rod leans back for the throw, and dips as the fish pulls
     const f = R.fish; rx += f.phase === 'power' ? 0.25 + f.power * 0.75 : f.phase === 'fight' ? 0.45 - f.fight.tension * 0.3 + (f.pull ? Math.sin(R.t * 16) * 0.012 : 0) : 0.25 + (f.phase === 'bite' ? Math.sin(R.t * 40) * 0.05 : 0);
   }
-  vm.position.set(px + sway, py + Math.abs(s2) - (G.p.vy !== 0 ? 0.02 : 0), pz); vm.rotation.set(rx, ry, rz);
+  vm.position.set(px + sway, py + Math.abs(s2) - (G.p.vy !== 0 ? 0.02 : 0), pz); vm.rotation.set(rx, ry, rz); aimSleeve(vm, lift, push);
   if (vm.userData.flame) { const f = vm.userData.flame; f.scale.set(0.55 + Math.sin(R.t * 23) * 0.05, 0.55 + Math.sin(R.t * 17) * 0.1, 0.55); }
   if (vm.userData.arrow) vm.userData.arrow.visible = inv('arrow') > 0 && R.bowCd <= 0;
   if (R.bowCd > 0) R.bowCd -= dt;

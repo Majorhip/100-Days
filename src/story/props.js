@@ -29,11 +29,15 @@ import { showNote } from '../ui/panels.js';
 const CHESTS = [];          // { id, x, y, z, loot }
 const LM_POS = {};          // landmark id -> { x, z, r }
 function prop(parts, x, y, z, ry, mat) { const m = vcMesh(parts, mat); m.position.set(x, y, z); m.rotation.y = ry || 0; R.scene.add(m); return m; }
+/** (added after the migration) draw this natural model instead of mesh m, where m is and as it moves and hides
+ *  (src/gfx/nature.js). Until the models have loaded, or if they can't, m itself is drawn. Returns m.
+ *  heap: for a cluster of rocks, its list */
+function look(m, name, heap) { if (R.propLook) R.propLook(m, name, heap); else (R.earlyLooks || (R.earlyLooks = [])).push([m, name, heap]); return m; }
 /** a cluster of big rocks: list of [dx, dz, size, heightScale, dy] */
 function rocks(cx, cy, cz, list, color, noCol) {
   const ps = [];
   list.forEach((r, i) => { ps.push(part(ico(1, 0), color || 0x77746e, [r[0], (r[4] || 0) + r[2] * (r[3] || 0.8) * 0.45, r[1]], [i * 1.3, i * 2.1, i * 0.7], [r[2], r[2] * (r[3] || 0.8), r[2]], 0.13)); if (!noCol && !(r[4] > 1.5)) addCollider({ x: cx + r[0], z: cz + r[1], r: r[2] * 0.85 }); });
-  return prop(ps, cx, cy, cz);
+  return look(prop(ps, cx, cy, cz), 'rocks', list);
 }
 function addPoi(o) { POIS.push(o); return o; }
 function readNote(id) {
@@ -45,6 +49,7 @@ function addChest(id, x, z, loot, ry) {
   const base = vcMesh([...planks(1.0, 0.45, 0.65, 3, true, 0, 0.25, 0), part(box(1.04, 0.08, 0.69), 0xd9a520, [0, 0.47, 0]), part(box(0.08, 0.5, 0.7), 0xd9a520, [-0.36, 0.26, 0]), part(box(0.08, 0.5, 0.7), 0xd9a520, [0.36, 0.26, 0])]);
   const lid = vcMesh([part(box(1.04, 0.22, 0.69), 0x9c7446, [0, 0.11, 0.345]), part(box(0.08, 0.24, 0.7), 0xd9a520, [-0.36, 0.11, 0.345]), part(box(0.08, 0.24, 0.7), 0xd9a520, [0.36, 0.11, 0.345]), part(box(0.14, 0.16, 0.05), 0xffd54a, [0, 0.06, 0.7])]);
   lid.position.set(0, 0.5, -0.345); g.add(base); g.add(lid); g.position.set(x, y, z); g.rotation.y = ry || 0; R.scene.add(g);
+  look(base, 'chestBox'); look(lid, 'chestLid');
   const c = { id, x, y, z, loot, lid }; CHESTS.push(c); addCollider({ x, z, r: 0.55 });
   if (G.chests[id]) lid.rotation.x = -1.9;
   addPoi({ id: 'chest_' + id, x, y: y + 0.4, z, reach: 3.6, on: () => !G.chests[id], label: 'Open the treasure chest', act: () => openChest(c) });
@@ -60,4 +65,4 @@ function openChest(c) {
 function nearestClosedChest() { let b = null, bd = 1e9; for (const c of CHESTS) { if (G.chests[c.id]) continue; const d = dist2(c.x, c.z, G.p.x, G.p.z); if (d < bd) { bd = d; b = c; } } return b; }
 // @end-moved
 
-export { CHESTS, LM_POS, prop, rocks, addPoi, readNote, addChest, openChest, nearestClosedChest };
+export { CHESTS, LM_POS, prop, look, rocks, addPoi, readNote, addChest, openChest, nearestClosedChest };

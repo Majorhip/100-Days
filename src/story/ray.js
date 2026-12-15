@@ -10,7 +10,7 @@ import { SITES, siteH, heightAt } from '../world/terrain.js';
 import { DIALOGS } from '../data/story.js';
 import { give } from '../player/inventory.js';
 import { groundAt } from '../player/movement.js';
-import { prop, addPoi, readNote } from './props.js';
+import { prop, look, addPoi, readNote } from './props.js';
 import { showDialog, showChoice, showEnding } from '../ui/panels.js';
 import { saveGame } from '../save.js';
 
@@ -18,7 +18,7 @@ import { saveGame } from '../save.js';
 function refreshPack() { const p = G.pack; R.packMesh.visible = !!p; if (p) { const h = heightAt(p.x, p.z); R.packMesh.position.set(p.x, h, p.z); R.packPoi.x = p.x; R.packPoi.y = h + 0.5; R.packPoi.z = p.z; } }
 function spawnPackNote() {
   if (R.packNote) return; const dn = SITES.den, h = siteH(dn);
-  prop([part(box(0.7, 0.5, 0.5), 0x4d6e3c, [0, 0.25, 0], [0, 0.3, 0.2]), part(box(0.4, 0.03, 0.3), 0xf2efe6, [0.5, 0.03, 0.3], [0, 0.5, 0])], dn.x, h, dn.z - 4.6);
+  look(prop([part(box(0.7, 0.5, 0.5), 0x4d6e3c, [0, 0.25, 0], [0, 0.3, 0.2]), part(box(0.4, 0.03, 0.3), 0xf2efe6, [0.5, 0.03, 0.3], [0, 0.5, 0])], dn.x, h, dn.z - 4.6), 'raypack');
   R.packNote = addPoi({ id: 'packNote', x: dn.x, y: h + 0.4, z: dn.z - 4.6, reach: 3.8, label: 'Search Ray\'s torn pack', act: () => { if (!G.flags.packLoot) { G.flags.packLoot = true; give('bandage', 2); give('rope', 2); } readNote('pack'); } });
 }
 function placeRay() {

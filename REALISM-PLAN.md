@@ -165,11 +165,48 @@ it, a barrel, a fur blanket. Nothing new was downloaded.
 | Medium | 36–42 | 40 |
 | High | 39–51 | 46–51 |
 
-### Steps 6 and 7
+### The hand (built 15 Dec 2026)
+
+Caspar's dad said the hand looked weird, and it did: no nails or knuckles, and an arm that came straight
+out of the bottom of the tool's handle. The new one has a proper grip, skin, nails and a sleeve, and a
+relaxed, open hand when nothing is held.
+
+- Made by `tools/nature/hand.py` into `hand.glb`, `hand.webp` and `handN.webp`. Nothing was downloaded.
+- **The arm points to your elbow** (`aimSleeve` in `src/player/viewmodel.js`). A swing lifts the elbow.
+- **Looks only:** a swing used to turn the tool by 1.35 and now turns it by 1.05, and reaches 0.1 m further
+  forward. No wrist could follow the old one. When a swing hits, how hard and how far are unchanged.
+
+### Step 6 — Landmarks and story props (built 15 Dec 2026)
+
+**What changes:** only how things look. Every landmark, chest and prop keeps its place, size, reach,
+collision and story, and the island check still reads the originals.
+
+| Where | Things |
+|---|---|
+| Shipwreck Cove | The wreck, what washed ashore, the supply crate |
+| Uncle Ray's camp | Tent, desk with his journal, the orange balloon and its mooring, the four arrow posts |
+| Radio tower | The steel mast, the radio cabinet, the dish |
+| Forest | Grizzle's den and its bones, the second cave, the grotto, the wolf den, the hollow stump |
+| Stone Circle | The eight stones, the altar, the golden idols |
+| Dust Flats | Outpost, mine, the bottle, the giant skeleton |
+| Frostpeak | Log cabin, ice hut and hole, crystal cavern and its cave-in, the fallen mast |
+| Everywhere | Ten treasure chests, three rowboats, your dropped backpack, the props in Scout's story |
+
+**How:** each original stays in place but isn't drawn (`look()` in `src/story/props.js`), and its natural
+model is drawn instead. A chest's lid or the cave-in still moves and hides as before. The models reuse the
+buildings' picture and the boulders' rock, so there is nothing to download and no new shader.
+
+**As built**
+- Models: `tools/nature/models5.py` into `nature5.glb`. The carpentry both model files share is in `joinery.py`.
+- The skeleton's backbone now runs along the top, with the ribs hanging from it. You could never bump into
+  the old one on the ground, so walking through it is the same.
+- **Speed:** no difference that stands out from the noise, at six landmarks on Low and Medium.
+- **Start-up:** about 1.5 s longer. **The file** is now 21.5 MB, mostly models.
+
+### Step 7
 
 | Step | What | Notes |
 |---|---|---|
-| 6 | Landmarks and story props | Cabin, tower, tent, bones, chests |
 | 7 | Animals and Uncle Ray | The hardest part; see below |
 
 **Animals are the weak spot.** They're smooth but simply coloured, so they'll look plainer next to

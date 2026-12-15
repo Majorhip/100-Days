@@ -51,7 +51,7 @@ into one file. The migration is finished (MIGRATION.md). Since then, new feature
   - `src/ui/about.js`: the credits
   - `src/gfx/cull.js`: draws only the trees, rocks and plants in view. `NODE_MESH` holds the master
     copies, which are never drawn
-  - `src/gfx/nature.js`: the natural look (trees, plants, rocks, ground textures, tools, hand, buildings). The
+  - `src/gfx/nature.js`: the natural look (trees, plants, rocks, ground textures, tools, hand, buildings, landmarks). The
     models and textures are made by `tools/nature/` from `downloads/` (not in Git) into
     `assets/nature/game/`.
     Rebuild with `sh tools/nature/build.sh`.
@@ -168,6 +168,10 @@ ledger (`tests/golden/approved-edits.mjs`). That part is retired.
   shape first, then their colours at exactly the same depth. Both shaders must work out the position
   in the same way, or the tree gets holes. The colours go after everything else that is solid
   (`renderOrder` 0.5); drawing them earlier costs 12 ms a frame in the snow.
+- **Landmarks and props are drawn as natural models** (`look()` in `src/story/props.js`, `propLook` in `nature.js`). The
+  original mesh stays, with a material that isn't drawn, because the island fingerprint reads it. The model is its child.
+- **The hand's fine shape is a picture** (`handN.webp`) of which way each bit of skin faces, in the hand model's own
+  directions. If you bend or rescale the model, make the picture again with `tools/nature/hand.py`.
 - **The browser can wipe 2D canvases** when the PC resets its graphics chip (after sleep, or under load).
   Anything drawn once and kept, like the map (`src/ui/map.js`), must be drawn again on `contextrestored`.
 - **New buttons in panels:** handle them with a capture-phase document click listener that calls

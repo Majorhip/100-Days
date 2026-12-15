@@ -257,6 +257,15 @@ try {
     return { kinds: S.BUILDS.length, plain, fire: fire.join(', '), left: G.structures.length - n, stuck };
   }), r => ({ ok: !r.plain.length && r.fire === 'ash, logs, logs+glow' && r.left === 0 && r.stuck === 0, info: `${r.kinds} kinds${r.plain.length ? ', still plain: ' + r.plain : ''}; campfire: ${r.fire}` }));
 
+  // landmarks and props: each original is there but not drawn, and its natural model moves with it
+  await step('landmark looks', () => ev(() => {
+    const S = window.__stranded, { R } = S, dressed = m => !m.material.visible && m.children.some(c => c.isMesh && c.material.visible !== false), plain = [];
+    for (const c of S.CHESTS) if (!dressed(c.lid)) plain.push('chest ' + c.id);
+    for (const k of ['towerDish', 'rockfall', 'packMesh']) if (!dressed(R[k])) plain.push(k);
+    let n = 0; R.scene.traverse(o => { if (o.isMesh && o.material.visible === false && dressed(o)) n++; });
+    return { plain, n, early: !!R.earlyLooks };
+  }), r => ({ ok: !r.plain.length && r.n > 60 && !r.early, info: `${r.n} things have natural models${r.plain.length ? ', still plain: ' + r.plain : ''}` }));
+
   // the map after the PC resets its graphics chip: the browser wipes the island's picture and the fog,
   // then says 'contextrestored'. (Here they are wiped by hand: a real reset would end the test.)
   await step('map after a reset', () => ev(async () => {

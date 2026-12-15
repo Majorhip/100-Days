@@ -1,7 +1,7 @@
-// The natural look (added after the migration; REALISM-PLAN.md, steps 2 to 5): real tree shapes,
-// leaves, bark, rocks and ground textures, the tools and the hand, the buildings.
+// The natural look (added after the migration; REALISM-PLAN.md, steps 2 to 6): real tree shapes,
+// leaves, bark, rocks and ground textures, the tools and the hand, the buildings and the landmarks.
 //
-// The models come from Blender (tools/nature/models.py to models4.py). The textures come from
+// The models come from Blender (tools/nature/models.py to models5.py, hand.py). The textures come from
 // ambientCG, CC0 (tools/nature/textures.mjs), or are drawn by a script (textures2.mjs, textures3.mjs). Both are embedded in the game file. They load behind the loading
 // bar; if they can't, the game keeps the simple shapes.
 //
@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { WORLD, HALF } from '../core/constants.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { gfxInject, litMat, litPatch, windGLSL, windOn, WIND_UNI } from './core.js';
+import { gfxInject, litMat, litPatch, MAT_GLOW, windGLSL, windOn, WIND_UNI } from './core.js';
 import { NODE_WIND } from './grass.js';
 import { GROUND } from './terrain.js';
 import { R } from '../state.js';
@@ -28,7 +28,11 @@ import foliage2Url from '../../assets/nature/game/foliage2.webp?url';
 import bark2Url from '../../assets/nature/game/bark2.webp?url';
 import glb3Url from '../../assets/nature/game/nature3.glb?url';
 import glb4Url from '../../assets/nature/game/nature4.glb?url';
+import glb5Url from '../../assets/nature/game/nature5.glb?url';
 import buildUrl from '../../assets/nature/game/build.webp?url';
+import handGlbUrl from '../../assets/nature/game/hand.glb?url';
+import handUrl from '../../assets/nature/game/hand.webp?url';
+import handNUrl from '../../assets/nature/game/handN.webp?url';
 import detailUrl from '../../assets/nature/game/detail.webp?url';
 
 const NAT = { geo: {}, tex: {}, ready: false, farTint: { pine: [0.78, 0.78, 0.79], oak: [0.64, 0.64, 0.66], snowpine: [1.0, 0.97, 0.93] } };
@@ -56,10 +60,10 @@ function fourInOne(img) {
 /** start loading (src/models/gltf-load.js); resolves to whether it worked */
 function loadNature() {
   if (loading) return loading;
-  loading = Promise.all([new GLTFLoader().loadAsync(glbUrl), picture(foliageUrl), picture(barkUrl), picture(grassUrl), picture(floorUrl), picture(woodUrl), new GLTFLoader().loadAsync(glb2Url), picture(foliage2Url), picture(bark2Url), picture(detailUrl), new GLTFLoader().loadAsync(glb3Url), new GLTFLoader().loadAsync(glb4Url), picture(buildUrl)]).then(([gltf, fo, ba, gr, fl, wo, gltf2, fo2, ba2, de, gltf3, gltf4, bu]) => {
-    for (const g of [gltf, gltf2, gltf3, gltf4]) g.scene.traverse(o => { if (o.isMesh) NAT.geo[o.name] = o.geometry; });
+  loading = Promise.all([new GLTFLoader().loadAsync(glbUrl), picture(foliageUrl), picture(barkUrl), picture(grassUrl), picture(floorUrl), picture(woodUrl), new GLTFLoader().loadAsync(glb2Url), picture(foliage2Url), picture(bark2Url), picture(detailUrl), new GLTFLoader().loadAsync(glb3Url), new GLTFLoader().loadAsync(glb4Url), picture(buildUrl), new GLTFLoader().loadAsync(handGlbUrl), picture(handUrl), picture(handNUrl), new GLTFLoader().loadAsync(glb5Url)]).then(([gltf, fo, ba, gr, fl, wo, gltf2, fo2, ba2, de, gltf3, gltf4, bu, gltf5, ha, hn, gltf6]) => {
+    for (const g of [gltf, gltf2, gltf3, gltf4, gltf5, gltf6]) g.scene.traverse(o => { if (o.isMesh) NAT.geo[o.name] = o.geometry; });
     for (const t of ['pine', 'oak', 'bush', 'snowpine', 'palm']) outsideIn(NAT.geo[t]);
-    NAT.tex = { foliage: cutOut(fo), bark: texture(ba, true), grass: texture(gr, true), floor: texture(fl, true), wood: texture(wo, true), foliage2: cutOut(fo2), bark2: texture(ba2, true), detail: fourInOne(de), build: texture(bu, true) };
+    NAT.tex = { foliage: cutOut(fo), bark: texture(ba, true), grass: texture(gr, true), floor: texture(fl, true), wood: texture(wo, true), foliage2: cutOut(fo2), bark2: texture(ba2, true), detail: fourInOne(de), build: texture(bu, true), hand: texture(ha), handN: texture(hn) };
     NAT.tex.build.anisotropy = 8; for (const k in NAT.geo) NAT.geo[k].userData.shared = true;   // one copy for every wall there is, so never thrown away (src/build/structures.js)
     return (NAT.ready = true);
   }).catch(e => { console.warn('The natural look did not load; using the simple shapes.', e); return false; });
@@ -204,6 +208,11 @@ const TOOL_PARTS = {
 };
 // the axe and the pickaxe are turned in the hand, so you see the side of the head and not just its end
 const TOOL_TURN = { axe: 0.85, pick: 0.7, sword: 0.6 };
+// where the wrist is, and which way the forearm points in each hand model (tools/nature/hand.py prints these).
+// src/player/viewmodel.js turns the sleeve about the wrist, towards the elbow
+const WRIST = new THREE.Vector3(0.040, -0.048, 0.066), ARM = { grip: new THREE.Vector3(-0.06, 0.621, -0.781), open: new THREE.Vector3(0.06, 0.691, -0.721) };
+// long tools lie across the palm, so the arm is more in line with them
+const HAND_TILT = { spear: 0.3, rod: 0.22 };
 /** the rod bends: how far its tip is pulled sideways, forwards and down (src/player/fishing.js) */
 const ROD_BEND = { value: new THREE.Vector3() }, ROD_LEN = 1.7;
 function bending(m, name) {
@@ -221,7 +230,10 @@ function toolMats() {
     W.map = NAT.tex.wood; W.customProgramCacheKey = () => 'lit|wood';
     return bend ? { P: bending(P, 'P'), W: bending(W, 'W'), M: bending(M, 'M') } : { P, W, M };
   };
-  return { still: make(false), rod: make(true), glow: {} };
+  // skin and cloth: their fine shape comes from a picture of which way each bit faces
+  const H = litMat({ spec: 0x1d1714, shininess: 16 }); H.map = NAT.tex.hand; H.normalMap = NAT.tex.handN; H.normalMapType = THREE.ObjectSpaceNormalMap; H.customProgramCacheKey = () => 'lit|hand';
+  NAT.tex.hand.anisotropy = NAT.tex.handN.anisotropy = 4;
+  return { still: make(false), rod: make(true), glow: {}, hand: H };
 }
 /** crystal that shines by itself: spear tips and the lantern */
 function glowMat(hex, k) { const T = NAT.toolMats; return T.glow[hex] || (T.glow[hex] = new THREE.MeshLambertMaterial({ vertexColors: true, color: hex, emissive: hex, emissiveIntensity: k })); }
@@ -231,7 +243,8 @@ function handModel(kind, iron, tool = {}) {
   const list = TOOL_PARTS[kind]; if (!list) return null;
   const g = new THREE.Group(), T = NAT.toolMats || (NAT.toolMats = toolMats()), mats = kind === 'rod' ? T.rod : T.still;
   const add = (name, mat, to = g) => { const m = new THREE.Mesh(NAT.geo[name], mat); m.castShadow = m.receiveShadow = false; if (kind === 'rod') m.frustumCulled = false; to.add(m); return m; };
-  add('hand', T.still.P); add('sleeve', T.still.P);
+  const tilt = HAND_TILT[kind] || 0, hand = add(kind === 'hands' ? 'handOpen' : 'handGrip', T.hand); hand.rotation.x = tilt;
+  const sleeve = add('handSleeve', T.hand); sleeve.position.copy(WRIST).applyEuler(hand.rotation); sleeve.frustumCulled = false; g.userData.sleeve = sleeve; g.userData.arm = ARM[kind === 'hands' ? 'open' : 'grip'].clone().applyEuler(hand.rotation);
   for (const name of list(iron, tool)) {
     const glows = name === 'spearCrystalP' ? tool.glow : name === 'lanternCrystalP' ? 0x8fefff : 0;
     const m = add(NAT.geo[name] ? name : name.slice(0, -1), glows ? glowMat(glows, name === 'lanternCrystalP' ? 0.75 : 0.4) : mats[name.slice(-1)]);   // (the axe's parts have no letter in nature.glb)
@@ -269,6 +282,36 @@ function buildingLook(id, g, drawOnly) {
  *  the island fingerprint */
 function dressEarly() { for (const [id, g] of R.earlyBuilds || []) if (buildingLook(id, g, true)) { g.userData.main.visible = false; if (g.userData.embers) g.userData.embers.visible = g.userData.flame.visible; } R.earlyBuilds = null; }
 
+/* ---------- landmarks and story props (step 6) ---------- */
+// Their models (nature5.glb, tools/nature/models5.py) are drawn instead of the originals, which keep their
+// place, shape and turning parts. The end of a part's name says what it is made of.
+const LOOK_PARTS = ['', 'In', 'Stone', 'Glow', 'Shine', 'Own'];
+const UNDRAWN = new THREE.MeshBasicMaterial(); UNDRAWN.visible = false;
+const PROP_MATS = { '': () => NAT.buildMats.B, Stone: () => NAT.propStone || (NAT.propStone = rockMat(0.42)), Glow: () => NAT.buildMats.Glow, In: () => NAT.propIn || (NAT.propIn = indoors()), Shine: () => MAT_GLOW };
+/** the buildings' material, but no snow settles on it: for rooms */
+function indoors() { const m = litMat({ vc: true, spec: 0x0b0a08, shininess: 9 }); m.map = NAT.tex.build; m.customProgramCacheKey = () => 'lit|wood'; return m; }
+/** a heap of rocks in one mesh. list: as rocks() in src/story/props.js has it */
+function heapOf(list) {
+  const geos = list.map((r, i) => {
+    const k = r[2], h = k * (r[3] || 0.8), flat = r[3] < 0.6;   // (the flat ones lie across two others, as a roof)
+    return NAT.geo['crag' + i % 4 + 'Stone'].clone().applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(r[0], (r[4] || 0) + h * 0.45, r[1]), new THREE.Quaternion().setFromEuler(new THREE.Euler(flat ? 0.1 : Math.sin(i * 1.3) * 0.25, i * 2.1, flat ? -0.08 : Math.sin(i * 0.7) * 0.25)), new THREE.Vector3(k * 1.1, h * (flat ? 1.5 : 1.12), k * 1.1)));
+  });
+  const out = new THREE.BufferGeometry(), index = []; let n = 0;
+  for (const g of geos) { for (const v of g.index.array) index.push(v + n); n += g.attributes.position.count; }
+  for (const a of ['position', 'normal', 'color', 'uv']) { const s = geos[0].attributes[a].itemSize, d = new Float32Array(n * s); let o = 0; for (const g of geos) { const A = g.attributes[a], f = A.normalized ? 1 / (A.array.BYTES_PER_ELEMENT === 2 ? 65535 : 255) : 1; for (let i = 0; i < A.count; i++) for (let c = 0; c < s; c++) d[o++] = [A.getX, A.getY, A.getZ, A.getW][c].call(A, i) * f; } out.setAttribute(a, new THREE.BufferAttribute(d, s)); }
+  out.setIndex(index); for (const g of geos) g.dispose(); return out;
+}
+/** draw a prop's natural model in place of mesh m (look() in src/story/props.js) */
+function propLook(m, name, heap) {
+  if (!NAT.buildMats) NAT.buildMats = buildMats();
+  const own = m.material, add = (geo, mat, shadow) => { const q = new THREE.Mesh(geo, mat); q.castShadow = shadow && m.castShadow; q.receiveShadow = shadow; q.userData.drawOnly = true; q.renderOrder = m.renderOrder; m.add(q); return q; };
+  let any = false;
+  if (heap) { add(heapOf(heap), PROP_MATS.Stone(), true); any = true; }
+  else if (name === 'stove') { any = true; }   // its fire is part of the cabin's model
+  else for (const end of LOOK_PARTS) { const g = NAT.geo[name + end]; if (g) { add(g, end === 'Own' ? own : PROP_MATS[end](), end !== 'Glow' && end !== 'Shine'); any = true; } }
+  if (any) m.material = UNDRAWN;
+}
+
 /** once, behind the loading bar (src/ui/loading.js): swap in what has loaded. Returns objects whose
  *  shaders should be ready before they are first seen: a falling tree, the tools */
 function applyNature() {
@@ -300,6 +343,7 @@ function applyNature() {
   GROUND.uTxGrass.value = NAT.tex.grass; GROUND.uTxFloor.value = NAT.tex.floor; GROUND.uTxOn.value = 1;
   if (R.grass) setShape(R.grass, tuft(), litMat({ vc: true, side: THREE.DoubleSide, rim: false, ao: false, foliage: true }));
   R.handModel = handModel;   // src/models/tools.js asks for it
+  for (const a of R.earlyLooks || []) propLook(...a); R.earlyLooks = null; R.propLook = propLook;   // src/story/props.js asks for it
   dressEarly(); R.buildingLook = buildingLook;   // src/models/structures.js asks for it
   if (R.vm) { R.vmId = null; refreshViewModel(); }
   const f = new THREE.Mesh(NAT.geo.pine, fall); f.customDepthMaterial = fall.userData.depth; f.castShadow = true;

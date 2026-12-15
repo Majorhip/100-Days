@@ -20,7 +20,7 @@ import { planks, structureModel } from '../models/structures.js';
 import { inv, give, take, bestTool, addXP } from '../player/inventory.js';
 import { refreshViewModel, swingNow } from '../player/viewmodel.js';
 import { startFishing } from '../player/fishing.js';
-import { LM_POS, prop, rocks, addPoi, readNote, addChest } from './props.js';
+import { LM_POS, prop, look, rocks, addPoi, readNote, addChest } from './props.js';
 import { refreshPack, placeRay, talkToRay } from './ray.js';
 import { badge, tipOnce } from './quests.js';
 import { hint, toast, banner, uiFlash } from '../ui/hud.js';
@@ -37,29 +37,29 @@ function buildLandmarks() {
 
   /* --- Shipwreck Cove --- */
   const st = R.start, wk = shorePoint(Math.PI / 2 + 0.05, -9);
-  prop([part(box(3.2, 1.6, 8), 0x7a4a2a, [0, 0.3, 0], [0, 0, 0.5]), part(box(3.0, 0.2, 7.6), 0x9c7446, [0.4, 1.0, 0], [0, 0, 0.5]), part(box(0.25, 6, 0.25), 0x5e4126, [1.4, 3.0, -1], [0.25, 0, 0.75]), part(box(2.6, 1.8, 0.08), 0xe9e2cf, [2.6, 3.8, -1.2], [0.25, 0, 0.75]), part(box(1.8, 1.2, 2.2), 0xf2efe6, [0.3, 1.6, 2.2], [0, 0, 0.5])], wk.x, -0.5, wk.z, 0.5);
-  prop([part(box(2.2, 0.12, 0.4), 0x8a623a, [3, 0.06, -2], [0, 0.6, 0]), part(box(1.8, 0.12, 0.4), 0x7d5833, [-4, 0.06, 1], [0, -0.4, 0]), part(cyl(0.35, 0.35, 0.8, 8), 0x8a623a, [5.5, 0.35, 2], [Math.PI / 2, 0.4, 0]), part(sph(0.5, 8, 6), 0xff7a1e, [-3, 0.2, -3], null, [1, 0.35, 1])], st.x, heightAt(st.x, st.z), st.z + 4);
+  look(prop([part(box(3.2, 1.6, 8), 0x7a4a2a, [0, 0.3, 0], [0, 0, 0.5]), part(box(3.0, 0.2, 7.6), 0x9c7446, [0.4, 1.0, 0], [0, 0, 0.5]), part(box(0.25, 6, 0.25), 0x5e4126, [1.4, 3.0, -1], [0.25, 0, 0.75]), part(box(2.6, 1.8, 0.08), 0xe9e2cf, [2.6, 3.8, -1.2], [0.25, 0, 0.75]), part(box(1.8, 1.2, 2.2), 0xf2efe6, [0.3, 1.6, 2.2], [0, 0, 0.5])], wk.x, -0.5, wk.z, 0.5), 'wreck');
+  look(prop([part(box(2.2, 0.12, 0.4), 0x8a623a, [3, 0.06, -2], [0, 0.6, 0]), part(box(1.8, 0.12, 0.4), 0x7d5833, [-4, 0.06, 1], [0, -0.4, 0]), part(cyl(0.35, 0.35, 0.8, 8), 0x8a623a, [5.5, 0.35, 2], [Math.PI / 2, 0.4, 0]), part(sph(0.5, 8, 6), 0xff7a1e, [-3, 0.2, -3], null, [1, 0.35, 1])], st.x, heightAt(st.x, st.z), st.z + 4), 'washed');
   const cr = { x: st.x + 2.5, z: st.z - 6 }; cr.y = heightAt(cr.x, cr.z);
-  prop([...planks(1.3, 0.9, 1.0, 4, true, 0, 0.47, 0), part(box(1.36, 0.1, 1.06), 0x5e4126, [0, 0.95, 0]), part(box(0.4, 0.3, 0.02), 0xf2efe6, [0, 0.55, 0.51])], cr.x, cr.y, cr.z, 0.3); addCollider({ x: cr.x, z: cr.z, r: 0.8 });
+  look(prop([...planks(1.3, 0.9, 1.0, 4, true, 0, 0.47, 0), part(box(1.36, 0.1, 1.06), 0x5e4126, [0, 0.95, 0]), part(box(0.4, 0.3, 0.02), 0xf2efe6, [0, 0.55, 0.51])], cr.x, cr.y, cr.z, 0.3), 'supplies'); addCollider({ x: cr.x, z: cr.z, r: 0.8 });
   addPoi({ id: 'crate', x: cr.x, y: cr.y + 0.6, z: cr.z, reach: 3.8, on: () => !G.flags.crate, label: 'Search the supply crate', act: () => { G.flags.crate = true; give('rawfish', 2); give('coconut', 2); give('bandage', 1); give('flint', 1); sfx('chest'); readNote('skipper'); } });
 
   /* --- Uncle Ray's camp + the orange balloon --- */
   const rc = S.rayCamp, ry = y('rayCamp');
-  prop([part(cone(2.1, 2.2, 4), 0x5d7d4c, [0, 1.1, 0], [0, Math.PI / 4, 0]), part(box(0.9, 1.3, 0.05), 0x2f3d28, [0, 0.65, 1.42], [-0.6, 0, 0])], rc.x - 3, ry, rc.z - 3, 0.4); addCollider({ x: rc.x - 3, z: rc.z - 3, r: 1.5 });
+  look(prop([part(cone(2.1, 2.2, 4), 0x5d7d4c, [0, 1.1, 0], [0, Math.PI / 4, 0]), part(box(0.9, 1.3, 0.05), 0x2f3d28, [0, 0.65, 1.42], [-0.6, 0, 0])], rc.x - 3, ry, rc.z - 3, 0.4), 'tent'); addCollider({ x: rc.x - 3, z: rc.z - 3, r: 1.5 });
   const cf = structureModel('campfire'); cf.position.set(rc.x + 1, ry, rc.z + 0.5); R.scene.add(cf); addCollider({ x: rc.x + 1, z: rc.z + 0.5, r: 0.6 });
-  prop([...planks(1.1, 0.7, 0.8, 3, true, 0, 0.36, 0), part(box(0.5, 0.05, 0.36), 0xf2efe6, [0, 0.74, 0], [0, 0.3, 0]), part(box(0.24, 0.02, 0.34), 0x8a3a2a, [0.02, 0.77, 0], [0, 0.3, 0])], rc.x - 0.5, ry, rc.z - 3.5, -0.2); addCollider({ x: rc.x - 0.5, z: rc.z - 3.5, r: 0.7 });
+  look(prop([...planks(1.1, 0.7, 0.8, 3, true, 0, 0.36, 0), part(box(0.5, 0.05, 0.36), 0xf2efe6, [0, 0.74, 0], [0, 0.3, 0]), part(box(0.24, 0.02, 0.34), 0x8a3a2a, [0.02, 0.77, 0], [0, 0.3, 0])], rc.x - 0.5, ry, rc.z - 3.5, -0.2), 'campdesk'); addCollider({ x: rc.x - 0.5, z: rc.z - 3.5, r: 0.7 });
   addPoi({ id: 'campNote', x: rc.x - 0.5, y: ry + 0.8, z: rc.z - 3.5, reach: 3.8, label: 'Read Uncle Ray\'s journal', act: () => readNote('camp') });
   R.balloon = new THREE.Group();
   const bm = new THREE.Mesh(merge([part(sph(3.4, 12, 9), 0xff7a1e, [0, 0, 0], null, [1, 1.15, 1], 0.04), part(cone(1.2, 1.6, 8), 0xe8650f, [0, -4.3, 0], [Math.PI, 0, 0]), part(box(0.5, 0.5, 0.5), 0xffffff, [0, -5.6, 0])]), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x7a3000, emissiveIntensity: 0.5, fog: false }));
-  bm.position.y = 44; R.balloon.add(bm);
+  bm.position.y = 44; R.balloon.add(bm); look(bm, 'balloon');
   const rope = new THREE.Mesh(UNIT_BOX, new THREE.MeshBasicMaterial({ color: 0xe9e2cf })); rope.scale.set(0.06, 38, 0.06); rope.position.y = 19.5; R.balloon.add(rope);
-  R.balloon.position.set(rc.x + 4, ry, rc.z - 4); R.scene.add(R.balloon); prop([part(box(0.2, 1, 0.2), 0x5e4126, [0, 0.5, 0])], rc.x + 4, ry, rc.z - 4);
+  R.balloon.position.set(rc.x + 4, ry, rc.z - 4); R.scene.add(R.balloon); look(prop([part(box(0.2, 1, 0.2), 0x5e4126, [0, 0.5, 0])], rc.x + 4, ry, rc.z - 4), 'mooring');
 
   /* --- carved arrow posts leading to the tower --- */
   const tw = S.tower, ty = y('tower');
   [0.14, 0.38, 0.62, 0.84].forEach((t, i) => {
     const x = lerp(rc.x, tw.x, t) + (i % 2 ? 4 : -4), z = lerp(rc.z, tw.z, t), h = heightAt(x, z), a = Math.atan2(tw.x - x, tw.z - z);
-    prop([part(box(0.16, 2.2, 0.16), 0x6b4a2b, [0, 1.1, 0]), part(box(0.1, 0.4, 1.2), 0xd9c9a0, [0, 1.8, 0.1]), part(cone(0.36, 0.5, 3), 0xd9c9a0, [0, 1.8, 0.9], [Math.PI / 2, 0, 0], [0.3, 1, 1]), part(box(0.11, 0.12, 0.7), 0xd9342b, [0, 1.8, 0.1])], x, h, z, a);
+    look(prop([part(box(0.16, 2.2, 0.16), 0x6b4a2b, [0, 1.1, 0]), part(box(0.1, 0.4, 1.2), 0xd9c9a0, [0, 1.8, 0.1]), part(cone(0.36, 0.5, 3), 0xd9c9a0, [0, 1.8, 0.9], [Math.PI / 2, 0, 0], [0.3, 1, 1]), part(box(0.11, 0.12, 0.7), 0xd9342b, [0, 1.8, 0.1])], x, h, z, a), 'arrowpost');
     addCollider({ x, z, r: 0.2 });
     addPoi({ id: 'arrow' + i, x, y: h + 1.6, z, reach: 3.6, label: 'Read the carving', act: () => readNote('arrow') });
   });
@@ -68,9 +68,9 @@ function buildLandmarks() {
   const tp = []; let w = 1.7;
   for (let i = 0; i < 6; i++) { const y0 = i * 3.6, w2 = w - 0.22; for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) tp.push(part(box(0.16, 3.7, 0.16), 0xb0b6bd, [sx * w, y0 + 1.8, sz * w])); tp.push(part(box(w * 2 + 0.2, 0.12, 0.12), 0x9aa1a9, [0, y0 + 3.6, w]), part(box(w * 2 + 0.2, 0.12, 0.12), 0x9aa1a9, [0, y0 + 3.6, -w]), part(box(0.12, 0.12, w * 2 + 0.2), 0x9aa1a9, [w, y0 + 3.6, 0]), part(box(0.12, 0.12, w * 2 + 0.2), 0x9aa1a9, [-w, y0 + 3.6, 0]), part(box(0.1, 0.1, w * 2.9), 0xc23b2b, [w, y0 + 1.8, 0], [0.9, 0, 0]), part(box(w * 2.9, 0.1, 0.1), 0xc23b2b, [0, y0 + 1.8, w], [0, 0, 0.9])); w = w2; }
   tp.push(part(box(0.14, 5, 0.14), 0xdfe5ea, [0, 24, 0]));
-  prop(tp, tw.x, ty, tw.z); addCollider({ x: tw.x, z: tw.z, r: 2.2 });
-  prop([part(box(1.2, 1.3, 0.7), 0x5a6a5a, [0, 0.65, 0]), part(box(0.9, 0.5, 0.04), 0x1c2a1c, [0, 0.9, 0.36]), part(box(0.5, 0.05, 0.36), 0xf2efe6, [0, 1.33, 0], [0, 0.2, 0])], tw.x + 3.4, ty, tw.z + 1, -0.6); addCollider({ x: tw.x + 3.4, z: tw.z + 1, r: 0.8 });
-  R.towerDish = prop([part(cone(1.1, 0.6, 10), 0xe9eef2, [0, 0, 0.3], [Math.PI / 2, 0, 0]), part(box(0.08, 0.08, 0.9), 0x9aa1a9, [0, 0, 0.7]), part(box(0.1, 3.4, 0.1), 0x9aa1a9, [0, 1.7, -0.2])], tw.x, ty + 21.6, tw.z, 0.8); R.towerDish.visible = !!G.flags.radio;
+  look(prop(tp, tw.x, ty, tw.z), 'tower'); addCollider({ x: tw.x, z: tw.z, r: 2.2 });
+  look(prop([part(box(1.2, 1.3, 0.7), 0x5a6a5a, [0, 0.65, 0]), part(box(0.9, 0.5, 0.04), 0x1c2a1c, [0, 0.9, 0.36]), part(box(0.5, 0.05, 0.36), 0xf2efe6, [0, 1.33, 0], [0, 0.2, 0])], tw.x + 3.4, ty, tw.z + 1, -0.6), 'radio'); addCollider({ x: tw.x + 3.4, z: tw.z + 1, r: 0.8 });
+  R.towerDish = look(prop([part(cone(1.1, 0.6, 10), 0xe9eef2, [0, 0, 0.3], [Math.PI / 2, 0, 0]), part(box(0.08, 0.08, 0.9), 0x9aa1a9, [0, 0, 0.7]), part(box(0.1, 3.4, 0.1), 0x9aa1a9, [0, 1.7, -0.2])], tw.x, ty + 21.6, tw.z, 0.8), 'dish'); R.towerDish.visible = !!G.flags.radio;
   R.towerLamp = new THREE.Mesh(sph(0.5, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff2a1a, fog: false })); R.towerLamp.position.set(tw.x, ty + 26.8, tw.z); R.scene.add(R.towerLamp);
   addPoi({
     id: 'radio', x: tw.x + 3.4, y: ty + 1.1, z: tw.z + 1, reach: 4,
@@ -88,7 +88,7 @@ function buildLandmarks() {
   /* --- Old Grizzle's den (west) + a second bear cave (east forest) --- */
   const dn = S.den, dy = y('den');
   rocks(dn.x, dy, dn.z - 7, [[-4.2, 0, 3.4, 1.1], [4.2, 0, 3.4, 1.1], [0, -3.4, 4, 1.2], [0, 0.2, 3.6, 0.5, 4.4], [-6.8, 2.5, 2.2], [6.6, 2.8, 2.4], [-2.5, -5.5, 2.6], [3, -5.8, 2.8]], 0x6b665f);
-  prop([part(box(1.4, 0.09, 0.09), 0xe9e2cf, [2, 0.06, 4], [0, 0.5, 0]), part(box(1.0, 0.08, 0.08), 0xe9e2cf, [-3, 0.06, 5], [0, -0.8, 0]), part(box(0.9, 0.08, 0.08), 0xe9e2cf, [0.5, 0.06, 7], [0, 1.3, 0]), part(ico(0.3, 0), 0xe9e2cf, [-1.5, 0.2, 6.5]), part(box(4.2, 5, 0.3), 0x0a0c0e, [0, 2, -7.6])], dn.x, dy, dn.z);
+  look(prop([part(box(1.4, 0.09, 0.09), 0xe9e2cf, [2, 0.06, 4], [0, 0.5, 0]), part(box(1.0, 0.08, 0.08), 0xe9e2cf, [-3, 0.06, 5], [0, -0.8, 0]), part(box(0.9, 0.08, 0.08), 0xe9e2cf, [0.5, 0.06, 7], [0, 1.3, 0]), part(ico(0.3, 0), 0xe9e2cf, [-1.5, 0.2, 6.5]), part(box(4.2, 5, 0.3), 0x0a0c0e, [0, 2, -7.6])], dn.x, dy, dn.z), 'den');
   const c2 = S.cave2, c2y = y('cave2');
   rocks(c2.x, c2y, c2.z - 4, [[-2.6, 0, 2.3, 1.1], [2.6, 0, 2.3, 1.1], [0, -2.2, 2.7, 1.1], [0, 0, 2.5, 0.5, 3.0]], 0x77746e);
   addChest('cave2', c2.x + 0.2, c2.z - 3.4, { rope: 2, arrow: 6, bandage: 1 }, 0);
@@ -98,17 +98,17 @@ function buildLandmarks() {
   rocks(gr.x, gy, gr.z, gl, 0x66705f); addChest('grotto', gr.x, gr.z, { bandage: 2, rope: 2, flint: 3 }, 2.6);
   const wd = S.wolfDen, wy = y('wolfDen'), wp = [];
   [[-5, -2, 1.3, 4.5], [-2.5, -5, 1.1, 5.6], [2, -5.5, 1.5, 4], [5, -2, 1.2, 5]].forEach(r => { wp.push(part(cone(r[2], r[3], 5), 0x6d6a66, [r[0], r[3] / 2, r[1]], [0, r[0], 0.08], null, 0.12)); addCollider({ x: wd.x + r[0], z: wd.z + r[1], r: r[2] * 0.8 }); });
-  prop(wp, wd.x, wy, wd.z); addChest('wolfDen', wd.x, wd.z - 3.4, { fang: 2, arrow: 8, meat: 2 }, 0);
+  look(prop(wp, wd.x, wy, wd.z), 'wolfden'); addChest('wolfDen', wd.x, wd.z - 3.4, { fang: 2, arrow: 8, meat: 2 }, 0);
   const sp = S.stump, sy = y('stump');
-  prop([part(cyl(1.25, 1.6, 1.5, 9), 0x5e4126, [0, 0.75, 0], null, null, 0.1), part(cyl(0.95, 0.95, 0.1, 9), 0x2a1c12, [0, 1.5, 0]), part(box(0.5, 0.5, 1.6), 0x5e4126, [1.5, 0.2, 0.8], [0, 0.6, 0.2]), part(ico(0.5, 0), 0x4a8c38, [-1.3, 0.3, 0.6])], sp.x, sy, sp.z); addCollider({ x: sp.x, z: sp.z, r: 1.4 });
+  look(prop([part(cyl(1.25, 1.6, 1.5, 9), 0x5e4126, [0, 0.75, 0], null, null, 0.1), part(cyl(0.95, 0.95, 0.1, 9), 0x2a1c12, [0, 1.5, 0]), part(box(0.5, 0.5, 1.6), 0x5e4126, [1.5, 0.2, 0.8], [0, 0.6, 0.2]), part(ico(0.5, 0), 0x4a8c38, [-1.3, 0.3, 0.6])], sp.x, sy, sp.z), 'stump'); addCollider({ x: sp.x, z: sp.z, r: 1.4 });
   addChest('stump', sp.x + 1.3, sp.z - 1.7, { rope: 1, herb: 3, arrow: 5 }, 2.2);
 
   /* --- Stone Circle + altar --- */
   const ci = S.circle, cy = y('circle'), cp = [];
   for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; cp.push(part(box(1.3, 3.6 + (i % 3) * 0.5, 0.8), i % 2 ? 0x807c74 : 0x8d8980, [Math.cos(a) * 8, 1.7, Math.sin(a) * 8], [(i % 3 - 1) * 0.06, -a + Math.PI / 2, (i % 2 ? 0.07 : -0.05)], null, 0.1)); addCollider({ x: ci.x + Math.cos(a) * 8, z: ci.z + Math.sin(a) * 8, r: 0.8 }); }
   cp.push(part(cyl(1.3, 1.6, 0.9, 8), 0x9a958b, [0, 0.45, 0]), part(cyl(1.0, 1.0, 0.06, 8), 0x5a5750, [0, 0.92, 0]));
-  prop(cp, ci.x, cy, ci.z); addCollider({ x: ci.x, z: ci.z, r: 1.5 });
-  R.idolMesh = []; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, m = new THREE.Mesh(cone(0.13, 0.4, 5), new THREE.MeshLambertMaterial({ color: 0xffd24a, emissive: 0x8a6200 })); m.position.set(ci.x + Math.cos(a) * 0.75, cy + 1.15, ci.z + Math.sin(a) * 0.75); m.visible = !!G.flags.storm; R.scene.add(m); R.idolMesh.push(m); }
+  look(prop(cp, ci.x, cy, ci.z), 'circle'); addCollider({ x: ci.x, z: ci.z, r: 1.5 });
+  R.idolMesh = []; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, m = new THREE.Mesh(cone(0.13, 0.4, 5), new THREE.MeshLambertMaterial({ color: 0xffd24a, emissive: 0x8a6200 })); m.position.set(ci.x + Math.cos(a) * 0.75, cy + 1.15, ci.z + Math.sin(a) * 0.75); m.visible = !!G.flags.storm; R.scene.add(m); R.idolMesh.push(m); look(m, 'idol'); }
   addPoi({
     id: 'altar', x: ci.x, y: cy + 1, z: ci.z, reach: 4.2,
     label: () => G.flags.storm ? 'The altar hums with power' : inv('idol') >= 10 ? 'Place the ten Golden Idols' : 'Stone altar — ten empty hollows (' + inv('idol') + '/10 idols)',
@@ -123,9 +123,9 @@ function buildLandmarks() {
 
   /* --- Dust Flats: outpost, mine, oasis, bone yard --- */
   const op = S.outpost, oy = y('outpost');
-  prop([...planks(4.4, 0.12, 4.4, 7, false, 0, 0.06, 0), ...planks(4.4, 2.5, 0.14, 8, true, 0, 1.3, -2.15), part(box(0.14, 2.5, 4.4), 0x86603a, [-2.15, 1.3, 0]), part(box(0.14, 2.5, 4.4), 0x7d5833, [2.15, 1.3, 0]), part(box(5, 0.14, 5), 0xa0886a, [0, 2.65, 0]), part(box(0.14, 2.5, 0.14), 0x5e4126, [-2.15, 1.3, 2.15]), part(box(0.14, 2.5, 0.14), 0x5e4126, [2.15, 1.3, 2.15]),
+  look(prop([...planks(4.4, 0.12, 4.4, 7, false, 0, 0.06, 0), ...planks(4.4, 2.5, 0.14, 8, true, 0, 1.3, -2.15), part(box(0.14, 2.5, 4.4), 0x86603a, [-2.15, 1.3, 0]), part(box(0.14, 2.5, 4.4), 0x7d5833, [2.15, 1.3, 0]), part(box(5, 0.14, 5), 0xa0886a, [0, 2.65, 0]), part(box(0.14, 2.5, 0.14), 0x5e4126, [-2.15, 1.3, 2.15]), part(box(0.14, 2.5, 0.14), 0x5e4126, [2.15, 1.3, 2.15]),
   part(box(1.4, 0.08, 0.7), 0x8a623a, [-1.2, 0.8, -1.6]), part(box(0.08, 0.8, 0.08), 0x5e4126, [-1.8, 0.4, -1.3]), part(box(0.08, 0.8, 0.08), 0x5e4126, [-0.6, 0.4, -1.3]), part(box(0.4, 0.04, 0.3), 0xf2efe6, [-1.2, 0.86, -1.6], [0, 0.2, 0]),
-  part(box(0.8, 1.9, 0.5), 0x5a6a78, [1.5, 0.95, -1.75]), part(box(0.06, 0.2, 0.04), 0xd9a520, [1.25, 1.0, -1.49])], op.x, oy, op.z);
+  part(box(0.8, 1.9, 0.5), 0x5a6a78, [1.5, 0.95, -1.75]), part(box(0.06, 0.2, 0.04), 0xd9a520, [1.25, 1.0, -1.49])], op.x, oy, op.z), 'outpost');
   addCollider({ x: op.x, z: op.z - 2.15, hw: 2.2, hd: 0.14 }); addCollider({ x: op.x - 2.15, z: op.z, hw: 0.14, hd: 2.2 }); addCollider({ x: op.x + 2.15, z: op.z, hw: 0.14, hd: 2.2 });
   R.worldRoofs.push({ x: op.x, z: op.z, r: 2.6 });
   addPoi({ id: 'outNote', x: op.x - 1.2, y: oy + 0.95, z: op.z - 1.5, reach: 3.4, label: 'Read the outpost notes', act: () => readNote('outpost') });
@@ -140,42 +140,42 @@ function buildLandmarks() {
   });
   const mi = S.mine, my = y('mine');
   rocks(mi.x, my, mi.z - 6, [[-3.4, 0, 3, 1.2], [3.4, 0, 3, 1.2], [0, -3, 3.6, 1.3], [0, 0, 3, 0.5, 3.6]], 0x8a5a3c);
-  prop([part(box(0.3, 3.2, 0.3), 0x5e4126, [-1.6, 1.6, 0]), part(box(0.3, 3.2, 0.3), 0x5e4126, [1.6, 1.6, 0]), part(box(3.9, 0.3, 0.34), 0x5e4126, [0, 3.2, 0]), part(box(3, 3, 0.2), 0x0a0c0e, [0, 1.5, -0.6]), part(box(0.1, 1.2, 0.1), 0x5e4126, [3, 0.6, 2]), part(box(0.9, 0.6, 0.06), 0xd9c9a0, [3, 1.3, 2.04])], mi.x, my, mi.z - 4.2);
+  look(prop([part(box(0.3, 3.2, 0.3), 0x5e4126, [-1.6, 1.6, 0]), part(box(0.3, 3.2, 0.3), 0x5e4126, [1.6, 1.6, 0]), part(box(3.9, 0.3, 0.34), 0x5e4126, [0, 3.2, 0]), part(box(3, 3, 0.2), 0x0a0c0e, [0, 1.5, -0.6]), part(box(0.1, 1.2, 0.1), 0x5e4126, [3, 0.6, 2]), part(box(0.9, 0.6, 0.06), 0xd9c9a0, [3, 1.3, 2.04])], mi.x, my, mi.z - 4.2), 'mine');
   addPoi({ id: 'mineNote', x: mi.x + 3, y: my + 1.3, z: mi.z - 2.2, reach: 3.6, label: 'Read the mine survey', act: () => readNote('mine') });
   addChest('mine', mi.x - 0.2, mi.z - 3.2, { iron: 2, arrow: 8, bandage: 2 }, 0);
   const oa = LAKES[2];
-  { const x = oa.x - 12.5, z = oa.z + 3, h = Math.max(0.1, heightAt(x, z)); prop([part(cyl(0.12, 0.16, 0.4, 7), 0x7fc9a0, [0, 0.12, 0], [1.3, 0, 0.4]), part(cyl(0.05, 0.07, 0.14, 6), 0x7a5632, [0.12, 0.2, 0.2], [1.3, 0, 0.4])], x, h, z, 0, MAT_GLOW); addPoi({ id: 'bottle', x, y: h + 0.2, z, reach: 3.4, label: 'Open the old bottle', act: () => readNote('oasis') }); }
+  { const x = oa.x - 12.5, z = oa.z + 3, h = Math.max(0.1, heightAt(x, z)); look(prop([part(cyl(0.12, 0.16, 0.4, 7), 0x7fc9a0, [0, 0.12, 0], [1.3, 0, 0.4]), part(cyl(0.05, 0.07, 0.14, 6), 0x7a5632, [0.12, 0.2, 0.2], [1.3, 0, 0.4])], x, h, z, 0, MAT_GLOW), 'bottle'); addPoi({ id: 'bottle', x, y: h + 0.2, z, reach: 3.4, label: 'Open the old bottle', act: () => readNote('oasis') }); }
   addChest('oasis', oa.x + 19.5, oa.z - 4, { coconut: 3, iron: 1, rope: 2 }, -1.5);
   const by = S.boneyard, byy = y('boneyard'), bp = [];
   for (let i = -3; i <= 3; i++) for (const s of [1, -1]) { bp.push(part(box(0.5, 4.2, 0.5), 0xe9e2cf, [s * 3.4, 2.0, i * 2.6], [0, 0, s * 0.25], null, 0.08), part(box(0.45, 3.2, 0.45), 0xddd5c0, [s * 2.3, 5.0, i * 2.6], [0, 0, -s * 0.95], null, 0.08)); addCollider({ x: by.x + s * 3.9, z: by.z + 8 + i * 2.6, r: 0.4 }); }
   bp.push(part(box(0.7, 0.7, 19), 0xe9e2cf, [0, 0.3, 0]), part(box(3, 2.2, 3.4), 0xe9e2cf, [0, 1.1, 11.6], null, null, 0.08), part(box(2.2, 0.8, 2.6), 0xddd5c0, [0, 0.4, 14.2]), part(box(0.6, 0.6, 0.2), 0x1a1a1a, [0.8, 1.5, 13.31]), part(box(0.6, 0.6, 0.2), 0x1a1a1a, [-0.8, 1.5, 13.31]), part(cone(0.4, 2, 5), 0xddd5c0, [1.4, 2.8, 10.6], [0, 0, -0.5]), part(cone(0.4, 2, 5), 0xddd5c0, [-1.4, 2.8, 10.6], [0, 0, 0.5]));
-  prop(bp, by.x, byy, by.z + 8); addCollider({ x: by.x, z: by.z + 19.6, r: 1.9 });
+  look(prop(bp, by.x, byy, by.z + 8), 'giant'); addCollider({ x: by.x, z: by.z + 19.6, r: 1.9 });
 
   /* --- Frostpeak: cabin, frozen lake, crystal cavern, summit --- */
   const cb = S.cabin, cby = y('cabin'), LOG = [0x7a5632, 0x6b4a2b, 0x86603a];
   const logs = (w, x, z, rot) => { const ps = []; for (let i = 0; i < 6; i++) ps.push(part(cyl(0.24, 0.24, w, 6), LOG[i % 3], [x, 0.24 + i * 0.46, z], [0, rot, Math.PI / 2])); return ps; };
-  prop([...planks(5.4, 0.12, 5.4, 8, false, 0, 0.06, 0), ...logs(5.6, 0, -2.6, 0), ...logs(5.6, -2.6, 0, Math.PI / 2), ...logs(5.6, 2.6, 0, Math.PI / 2), ...logs(1.7, -1.95, 2.6, 0), ...logs(1.7, 1.95, 2.6, 0),
+  look(prop([...planks(5.4, 0.12, 5.4, 8, false, 0, 0.06, 0), ...logs(5.6, 0, -2.6, 0), ...logs(5.6, -2.6, 0, Math.PI / 2), ...logs(5.6, 2.6, 0, Math.PI / 2), ...logs(1.7, -1.95, 2.6, 0), ...logs(1.7, 1.95, 2.6, 0),
   part(box(6.4, 0.2, 3.8), 0x6d5a48, [0, 3.6, -1.5], [0.5, 0, 0]), part(box(6.4, 0.2, 3.8), 0x7a6652, [0, 3.6, 1.5], [-0.5, 0, 0]), part(box(6.5, 0.14, 3.9), 0xf2f7fb, [0, 3.75, -1.5], [0.5, 0, 0]), part(box(6.5, 0.14, 3.9), 0xf2f7fb, [0, 3.75, 1.5], [-0.5, 0, 0]),
   part(box(0.9, 1.0, 0.8), 0x3b4046, [1.7, 0.5, -1.8]), part(box(0.3, 3.6, 0.3), 0x3b4046, [1.7, 2.8, -1.9]), part(box(1.3, 0.08, 0.8), 0x8a623a, [-1.6, 0.8, -1.9]), part(box(0.08, 0.8, 0.08), 0x5e4126, [-2.1, 0.4, -1.6]), part(box(0.08, 0.8, 0.08), 0x5e4126, [-1.1, 0.4, -1.6]), part(box(0.4, 0.04, 0.3), 0xf2efe6, [-1.6, 0.86, -1.9], [0, -0.2, 0]),
-  ...planks(0.9, 0.5, 0.6, 3, true, -2.0, 0.26, 0.6), part(box(0.94, 0.1, 0.64), 0x5e4126, [-2.0, 0.55, 0.6])], cb.x, cby, cb.z);
+  ...planks(0.9, 0.5, 0.6, 3, true, -2.0, 0.26, 0.6), part(box(0.94, 0.1, 0.64), 0x5e4126, [-2.0, 0.55, 0.6])], cb.x, cby, cb.z), 'cabin');
   addCollider({ x: cb.x, z: cb.z - 2.6, hw: 2.8, hd: 0.26 }); addCollider({ x: cb.x - 2.6, z: cb.z, hw: 0.26, hd: 2.8 }); addCollider({ x: cb.x + 2.6, z: cb.z, hw: 0.26, hd: 2.8 }); addCollider({ x: cb.x - 1.95, z: cb.z + 2.6, hw: 0.85, hd: 0.26 }); addCollider({ x: cb.x + 1.95, z: cb.z + 2.6, hw: 0.85, hd: 0.26 });
-  const stove = new THREE.Mesh(UNIT_BOX, new THREE.MeshBasicMaterial({ color: 0xff7a1e })); stove.scale.set(0.5, 0.3, 0.05); stove.position.set(cb.x + 1.7, cby + 0.45, cb.z - 1.38); R.scene.add(stove);
+  const stove = new THREE.Mesh(UNIT_BOX, new THREE.MeshBasicMaterial({ color: 0xff7a1e })); stove.scale.set(0.5, 0.3, 0.05); stove.position.set(cb.x + 1.7, cby + 0.45, cb.z - 1.38); R.scene.add(stove); look(stove, 'stove');
   R.worldFires.push({ x: cb.x + 1.7, y: cby, z: cb.z - 1.6 }); R.worldRoofs.push({ x: cb.x, z: cb.z, r: 3.1 });
   const wb = structureModel('bench'); wb.position.set(cb.x + 0.2, cby + 0.1, cb.z + 4.6); wb.rotation.y = 0.2; R.scene.add(wb); addCollider({ x: cb.x + 0.2, z: cb.z + 4.6, r: 0.8 }); R.worldStations.push({ x: cb.x + 0.2, z: cb.z + 4.6, type: 'bench' });
   addPoi({ id: 'cabBench', x: cb.x + 0.2, y: cby + 0.9, z: cb.z + 4.6, reach: 3.6, label: 'Use Ray\'s workbench', act: () => openPanel('craft', 'bench') });
   addPoi({ id: 'cabNote', x: cb.x - 1.6, y: cby + 0.95, z: cb.z - 1.7, reach: 3.4, label: 'Read Uncle Ray\'s journal', act: () => readNote('cabin') });
   addPoi({ id: 'cabChest', x: cb.x - 2.0, y: cby + 0.5, z: cb.z + 0.6, reach: 3.2, on: () => !G.flags.furs, label: 'Open Ray\'s fur chest', act: () => { G.flags.furs = true; sfx('chest'); give('fur', 4); give('hide', 2); give('rope', 1); give('meat', 2); tipOnce('coat', 'That is exactly enough for a <b>Fur Coat</b>. Use the workbench outside the cabin!'); } });
   const il = S.icelake, iy = y('icelake');
-  prop([...planks(2.6, 2.2, 0.12, 5, true, 0, 1.1, -1.3), part(box(0.12, 2.2, 2.6), 0x86603a, [-1.3, 1.1, 0]), part(box(0.12, 2.2, 2.6), 0x7d5833, [1.3, 1.1, 0]), part(box(3.1, 0.14, 3.1), 0xf2f7fb, [0, 2.3, 0]), part(box(0.5, 0.04, 0.36), 0xf2efe6, [-0.7, 0.9, -1.2], [1.2, 0, 0])], il.x + 9, iy, il.z + 3, -0.8);
+  look(prop([...planks(2.6, 2.2, 0.12, 5, true, 0, 1.1, -1.3), part(box(0.12, 2.2, 2.6), 0x86603a, [-1.3, 1.1, 0]), part(box(0.12, 2.2, 2.6), 0x7d5833, [1.3, 1.1, 0]), part(box(3.1, 0.14, 3.1), 0xf2f7fb, [0, 2.3, 0]), part(box(0.5, 0.04, 0.36), 0xf2efe6, [-0.7, 0.9, -1.2], [1.2, 0, 0])], il.x + 9, iy, il.z + 3, -0.8), 'hut');
   addCollider({ x: il.x + 9, z: il.z + 3, r: 1.5 }); R.worldRoofs.push({ x: il.x + 7.4, z: il.z + 4.4, r: 2.2 });
-  prop([part(cyl(1.0, 1.0, 0.05, 10), 0x16405f, [0, 0.03, 0]), part(cyl(1.25, 1.25, 0.03, 10), 0xd6ecf7, [0, 0.01, 0])], il.x, iy, il.z);
+  look(prop([part(cyl(1.0, 1.0, 0.05, 10), 0x16405f, [0, 0.03, 0]), part(cyl(1.25, 1.25, 0.03, 10), 0xd6ecf7, [0, 0.01, 0])], il.x, iy, il.z), 'icehole');
   addPoi({ id: 'icehole', x: il.x, y: iy + 0.1, z: il.z, reach: 4.2, label: () => bestTool('rod') ? 'Fish in the ice hole' : 'An ice-fishing hole. You need a Fishing Rod.', act: () => { if (!bestTool('rod')) { hint('Craft a Fishing Rod first: 3 sticks, 1 rope, 1 flint.'); sfx('deny'); return; } if (!R.fish) startFishing(il.x, il.z, true); } });
   addPoi({ id: 'lakeNote', x: il.x + 8, y: iy + 1.0, z: il.z + 3.6, reach: 3.6, label: 'Read the fishing log', act: () => readNote('lake') });
   addChest('icelake', il.x + 9.6, il.z + 4.4, { crystal: 1, iron: 2, fish: 2 }, -0.8);
   const cv = S.crystal, cvy = y('crystal');
   rocks(cv.x - 7, cvy, cv.z, [[-3, -4, 3.6, 1.3], [-3, 4, 3.6, 1.3], [-5.5, 0, 4.4, 1.5], [-2.6, 0, 3.4, 0.5, 4.2]], 0x586270);
-  prop([part(box(0.3, 4.4, 4.4), 0x04121c, [0, 2.2, 0])], cv.x - 8.2, cvy, cv.z);
-  const cg = prop([part(ico(0.5, 0), 0x6fe3ff, [0, 1.2, -1.4], null, [0.5, 1.6, 0.5]), part(ico(0.5, 0), 0x86ecff, [0, 2.3, 1.2], [0.4, 0, 0.3], [0.45, 1.4, 0.45]), part(ico(0.4, 0), 0x57c8f5, [0, 0.6, 0.5], null, [0.5, 1.2, 0.5])], cv.x - 8.0, cvy, cv.z, 0, MAT_GLOW); cg.castShadow = false;
+  look(prop([part(box(0.3, 4.4, 4.4), 0x04121c, [0, 2.2, 0])], cv.x - 8.2, cvy, cv.z), 'cavern');
+  const cg = look(prop([part(ico(0.5, 0), 0x6fe3ff, [0, 1.2, -1.4], null, [0.5, 1.6, 0.5]), part(ico(0.5, 0), 0x86ecff, [0, 2.3, 1.2], [0.4, 0, 0.3], [0.45, 1.4, 0.45]), part(ico(0.4, 0), 0x57c8f5, [0, 0.6, 0.5], null, [0.5, 1.2, 0.5])], cv.x - 8.0, cvy, cv.z, 0, MAT_GLOW), 'crystals'); cg.castShadow = false;
   R.rockfall = rocks(cv.x - 6.4, cvy, cv.z, [[0, -1.3, 1.5], [0, 1.2, 1.6], [0.9, 0, 1.3], [0.2, -0.2, 1.4, 0.8, 1.6], [0.3, 0.9, 1.0, 0.8, 2.3]], 0x6e7888, true);
   R.rockfallCol = addCollider({ x: cv.x - 6.2, z: cv.z, r: 2.4 });
   if (G.flags.rayFree) { R.rockfall.visible = false; R.rockfallCol.off = true; }
@@ -190,13 +190,13 @@ function buildLandmarks() {
     }
   });
   const sm = S.summit, smy = y('summit');
-  prop([part(box(0.3, 5, 0.3), 0xb0b6bd, [0, 1.4, 0], [0, 0, 1.1]), part(box(0.25, 3, 0.25), 0x9aa1a9, [2.9, 2.7, 0], [0, 0, 0.3]), part(cone(1.2, 0.7, 10), 0xe9eef2, [3.6, 4.2, 0], [0, 0, 0.9]), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => part(box(2.6, 0.2, 0.2), 0x6b4a2b, [Math.cos(i * 0.8) * 2.2 - 4, 0.15 + (i % 2) * 0.15, Math.sin(i * 0.8) * 2.2 + 3], [0, i * 0.8 + 1.5, 0]))], sm.x + 5, smy, sm.z - 5);
+  look(prop([part(box(0.3, 5, 0.3), 0xb0b6bd, [0, 1.4, 0], [0, 0, 1.1]), part(box(0.25, 3, 0.25), 0x9aa1a9, [2.9, 2.7, 0], [0, 0, 0.3]), part(cone(1.2, 0.7, 10), 0xe9eef2, [3.6, 4.2, 0], [0, 0, 0.9]), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => part(box(2.6, 0.2, 0.2), 0x6b4a2b, [Math.cos(i * 0.8) * 2.2 - 4, 0.15 + (i % 2) * 0.15, Math.sin(i * 0.8) * 2.2 + 3], [0, i * 0.8 + 1.5, 0]))], sm.x + 5, smy, sm.z - 5), 'fallen');
   addPoi({ id: 'sumNote', x: sm.x + 5.4, y: smy + 1.2, z: sm.z - 5, reach: 4, label: 'Read the scratched mast', act: () => readNote('summit') });
 
   /* --- three shore chests (old rowboats) --- */
   [['east', 0.12, { iron: 1, rope: 2, coconut: 2 }], ['north', -Math.PI / 2 - 0.42, { crystal: 1, fur: 2, bandage: 2 }], ['west', Math.PI + 0.22, { rope: 2, arrow: 8, bandage: 1 }]].forEach(([id, ang, loot]) => {
     const q = shorePoint(ang, 9), h = heightAt(q.x, q.z);
-    prop([part(box(1.5, 0.6, 3.6), 0x7a4a2a, [0, 0.2, 0], [0, 0, 0.5]), part(box(1.3, 0.1, 3.4), 0x9c7446, [0.2, 0.5, 0], [0, 0, 0.5]), part(box(0.1, 0.1, 2.6), 0xd9c9a0, [1.6, 0.1, 0.5], [0, 0.4, 0])], q.x + 2.4, h, q.z, ang);
+    look(prop([part(box(1.5, 0.6, 3.6), 0x7a4a2a, [0, 0.2, 0], [0, 0, 0.5]), part(box(1.3, 0.1, 3.4), 0x9c7446, [0.2, 0.5, 0], [0, 0, 0.5]), part(box(0.1, 0.1, 2.6), 0xd9c9a0, [1.6, 0.1, 0.5], [0, 0.4, 0])], q.x + 2.4, h, q.z, ang), 'rowboat');
     addChest(id, q.x, q.z, loot, -ang + Math.PI / 2); LM_POS['shore_' + id] = { x: q.x, z: q.z };
   });
 
@@ -205,7 +205,7 @@ function buildLandmarks() {
   R.rayPoi = addPoi({ id: 'ray', x: 0, y: 0, z: 0, reach: 4, on: () => !!G.flags.rayFree, label: 'Talk to Uncle Ray', act: talkToRay });
   placeRay();
   /* --- dropped backpack (after a blackout) --- */
-  R.packMesh = prop([part(box(0.6, 0.7, 0.4), 0xc23b2b, [0, 0.35, 0]), part(box(0.5, 0.2, 0.42), 0x8a2a1f, [0, 0.72, 0]), part(box(0.4, 0.3, 0.1), 0xd9a520, [0, 0.3, 0.24])], 0, 0, 0);
+  R.packMesh = look(prop([part(box(0.6, 0.7, 0.4), 0xc23b2b, [0, 0.35, 0]), part(box(0.5, 0.2, 0.42), 0x8a2a1f, [0, 0.72, 0]), part(box(0.4, 0.3, 0.1), 0xd9a520, [0, 0.3, 0.24])], 0, 0, 0), 'pack');
   R.packPoi = addPoi({ id: 'pack', x: 0, y: 0, z: 0, reach: 3.8, on: () => !!G.pack, label: 'Pick up your backpack', act: () => { for (const k in G.pack.items) give(k, G.pack.items[k], true); toast('🎒 You got all your things back!', 'ok'); sfx('chest'); G.pack = null; refreshPack(); } });
   refreshPack();
 }

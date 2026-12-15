@@ -59,7 +59,7 @@ import { STORY_SPOTS, STONES } from '../data/story-spots.js';
 import { inv, give, take, addXP } from '../player/inventory.js';
 import { POIS } from '../player/targeting.js';
 import { hearts, compassWord, rayAtHome } from '../creatures/scout.js';
-import { prop, readNote } from './props.js';
+import { prop, look, readNote } from './props.js';
 import { showDialog, showChoice } from '../ui/panels.js';
 import { toast, banner, hint, uiFlash } from '../ui/hud.js';
 import { chapterDue, howlsTonight, moonKind, greatStormDue, scoutFind, taleReady, storyDay, DAWN, LOCK_DIALS, LOCK_PICTURES, lockRight, isStormHour } from '../game/scout-story.js';
@@ -392,9 +392,9 @@ function buildProps() {
   const st = story();
   if ((st.ch >= 3 || G.notes.includes('tomas1')) && !made.box) {   // Tomas's box, by the Old Iron Mine
     const y = heightAt(B.x, B.z), dial = x => part(cyl(0.07, 0.07, 0.04, 8), 0xd9a520, [x, 0.25, 0.29], [Math.PI / 2, 0, 0], null, 0);
-    made.box = prop([part(box(0.8, 0.45, 0.55), 0x6e4a2c, [0, 0.225, 0], null, null, 0), part(box(0.84, 0.06, 0.59), 0x555a60, [0, 0.1, 0], null, null, 0),
-      part(box(0.84, 0.06, 0.59), 0x555a60, [0, 0.36, 0], null, null, 0), dial(-0.22), dial(0), dial(0.22)], B.x, y, B.z);
-    made.lid = prop([part(box(0.84, 0.1, 0.59), 0x7a5232, [0, 0, 0], null, null, 0), part(box(0.86, 0.04, 0.12), 0x555a60, [0, 0.05, 0], null, null, 0)], B.x, y + 0.5, B.z);
+    made.box = look(prop([part(box(0.8, 0.45, 0.55), 0x6e4a2c, [0, 0.225, 0], null, null, 0), part(box(0.84, 0.06, 0.59), 0x555a60, [0, 0.1, 0], null, null, 0),
+      part(box(0.84, 0.06, 0.59), 0x555a60, [0, 0.36, 0], null, null, 0), dial(-0.22), dial(0), dial(0.22)], B.x, y, B.z), 'tomasBox');
+    made.lid = look(prop([part(box(0.84, 0.1, 0.59), 0x7a5232, [0, 0, 0], null, null, 0), part(box(0.86, 0.04, 0.12), 0x555a60, [0, 0.05, 0], null, null, 0)], B.x, y + 0.5, B.z), 'tomasLid');
     addCollider({ x: B.x, z: B.z, r: 0.5 });
     if (G.story.boxOpen) openLid();
   }
@@ -410,8 +410,8 @@ function buildProps() {
     }
     made.paws = prop(ps, ox, oy, oz, 0, MAT_GLOW); made.paws.castShadow = false; made.paws.visible = night();
     const by = heightAt(BL.x, BL.z);
-    made.cairn = prop([part(ico(0.42, 0), 0x8a8f96, [0, 0.2, 0], null, [1, 0.6, 1], 0), part(ico(0.3, 0), 0x9aa0a8, [0.15, 0.48, -0.05], null, [1, 0.7, 1], 0), part(ico(0.2, 0), 0x7d828a, [-0.1, 0.7, 0.05], null, null, 0)], BL.x, by, BL.z);
-    made.blue = prop([part(ico(0.11, 0), 0x7fdcff, [0.28, 0.32, 0.22], null, null, 0)], BL.x, by, BL.z, 0, MAT_GLOW);
+    made.cairn = look(prop([part(ico(0.42, 0), 0x8a8f96, [0, 0.2, 0], null, [1, 0.6, 1], 0), part(ico(0.3, 0), 0x9aa0a8, [0.15, 0.48, -0.05], null, [1, 0.7, 1], 0), part(ico(0.2, 0), 0x7d828a, [-0.1, 0.7, 0.05], null, null, 0)], BL.x, by, BL.z), 'cairn');
+    made.blue = look(prop([part(ico(0.11, 0), 0x7fdcff, [0.28, 0.32, 0.22], null, null, 0)], BL.x, by, BL.z, 0, MAT_GLOW), 'blue');
     made.blue.visible = !st.blueFound;
     addCollider({ x: BL.x, z: BL.z, r: 0.45 });
   }
@@ -433,13 +433,13 @@ function buildProps() {
   }
   if (st.ch >= 2 && !made.whistleBox) {   // Tomas's little whistle box, inside the Stone Circle
     const y = heightAt(WH.x, WH.z);
-    made.whistleBox = prop([part(box(0.42, 0.24, 0.3), 0x6e4a2c, [0, 0.12, 0], null, null, 0), part(cyl(0.06, 0.06, 0.03, 8), 0xd9a520, [0, 0.12, 0.16], [Math.PI / 2, 0, 0], null, 0)], WH.x, y, WH.z, -Math.PI / 2);
-    made.whistleLid = prop([part(box(0.44, 0.06, 0.32), 0x7a5232, [0, 0, 0], null, null, 0)], WH.x, y + 0.27, WH.z, -Math.PI / 2);
+    made.whistleBox = look(prop([part(box(0.42, 0.24, 0.3), 0x6e4a2c, [0, 0.12, 0], null, null, 0), part(cyl(0.06, 0.06, 0.03, 8), 0xd9a520, [0, 0.12, 0.16], [Math.PI / 2, 0, 0], null, 0)], WH.x, y, WH.z, -Math.PI / 2), 'whistleBox');
+    made.whistleLid = look(prop([part(box(0.44, 0.06, 0.32), 0x7a5232, [0, 0, 0], null, null, 0)], WH.x, y + 0.27, WH.z, -Math.PI / 2), 'whistleLid');
     if (G.story.whistle) made.whistleLid.rotation.x = -1.2;
   }
   if (st.ch >= 2 && !made.hole && (st.ch > 2 || st.done)) {   // where Scout dug up the Green Stone
     const g = STORY_SPOTS.green, y = heightAt(g.x, g.z);
-    made.hole = prop([part(cyl(0.55, 0.6, 0.06, 8), 0x2e2116, [0, 0.03, 0], null, null, 0), part(cyl(0.25, 0.5, 0.22, 7), 0x6b4a2b, [0.85, 0.08, 0.2], null, null, 0)], g.x, y, g.z);
+    made.hole = look(prop([part(cyl(0.55, 0.6, 0.06, 8), 0x2e2116, [0, 0.03, 0], null, null, 0), part(cyl(0.25, 0.5, 0.22, 7), 0x6b4a2b, [0.85, 0.08, 0.2], null, null, 0)], g.x, y, g.z), 'dug');
   }
 }
 /** the E prompts for the story (once) */
