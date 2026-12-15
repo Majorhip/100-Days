@@ -58,6 +58,16 @@ try {
   const { page, errors, hook } = await openGame(browser, target);
   console.log(`reading game state via: ${hook}`);
   const data = await page.evaluate(collect);
+  // The natural look (src/gfx/nature.js) puts a different hand in the player's grip. So the models
+  // are read from a second start with its pictures blocked: the game must then fall back to the
+  // original shapes, still exactly the original's. Everything else is read with the new look on.
+  if (hook === 'module export' && await page.evaluate(() => !!(window.__stranded.NAT && window.__stranded.NAT.ready))) {
+    await page.close();
+    const plain = await openGame(browser, target, { beforeLoad: { fn: () => { window.Image = function () { setTimeout(() => this.onerror && this.onerror(new Event('error')), 0); }; } } });
+    if (await plain.page.evaluate(() => window.__stranded.NAT.ready)) throw new Error('The natural look loaded although its pictures were blocked.');
+    const was = await plain.page.evaluate(collect); data.models = was.models; errors.push(...plain.errors);
+    console.log('models read with the natural look blocked (the original shapes)');
+  }
   const parts = {};
   for (const k of Object.keys(data)) parts[k] = sha(JSON.stringify(data[k]));
   const counts = {};

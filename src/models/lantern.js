@@ -8,13 +8,13 @@ import { vcMesh } from '../gfx/core.js';
 
 const CRYSTAL = 0x8fefff, FRAME = 0x4a4f55, WOOD = 0x7a5632;
 
-function lanternModel(hand, arm, g) {
+function lanternModel(held, g) {
   const ps = [
     part(box(0.04, 0.3, 0.04), WOOD, [0, 0.1, 0]),             // grip
     part(box(0.2, 0.035, 0.2), FRAME, [0, 0.27, 0]),           // base
     part(box(0.2, 0.035, 0.2), FRAME, [0, 0.58, 0]),           // lid
     part(cone(0.13, 0.12, 4), FRAME, [0, 0.66, 0], [0, Math.PI / 4, 0]),
-    hand, arm
+    ...held
   ];
   for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) ps.push(part(box(0.025, 0.3, 0.025), FRAME, [x * 0.085, 0.425, z * 0.085]));
   const m = vcMesh(ps);

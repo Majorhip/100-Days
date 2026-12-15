@@ -73,7 +73,7 @@ to spend on step 2.
 other way round (250,000 triangles against 510,000), because each tree is drawn twice, once for
 its shadow.
 
-### Step 2 — The trial: one meadow
+### Step 2 — The trial: one meadow (built 15 Dec 2026, with Caspar to try)
 
 Only what shows in the meadow screenshot:
 - the pine, the oak and the berry bush
@@ -85,6 +85,25 @@ Only what shows in the meadow screenshot:
 
 **Then stop.** Compare before and after, and let Caspar play it. If it isn't clearly better, or
 Medium drops below 30 fps, the plan changes before any more work is done.
+
+**How it was built**
+- The models come from Blender (`tools/nature/models.py`), the textures from seven ambientCG sets
+  (`tools/nature/textures.mjs`). `sh tools/nature/build.sh` makes both again. The originals are in
+  `downloads/`, which Git ignores.
+- `src/gfx/nature.js` loads them behind the loading bar and swaps them in. If they can't load, the
+  game uses the original shapes.
+- Nothing about play changed: same trees in the same places, same reach, same collision sizes.
+
+**Numbers that changed** (looks only)
+
+| What | Was | Now | Why |
+|---|---|---|---|
+| Grass on Medium | 50,000 wide blades, 32 m | 35,000 tufts of 5 thin blades, 31 m | Thin blades need more of them |
+| Grass on High | 120,000 wide blades | 76,000 tufts | Same |
+| Grass on Ultra | 230,000 wide blades | 160,000 tufts | Same |
+| Edge smoothing on Medium | 4 samples | 2 samples | Speed: about 4 ms a frame |
+| Blade width | 8.5 cm | 1.5 cm | The wide blades looked like cut paper |
+| Detailed trees | everywhere | to 24 / 30 / 38 / 75 m (Low to Ultra), then flat pictures | Speed |
 
 ### Steps 3 to 7 — If the trial works
 
@@ -102,7 +121,7 @@ models and their movement, and add fur texture and more natural colours.
 
 ## How the models get made
 
-- **Blender** (free) for trees, tools and buildings. It isn't installed on this PC. Claude can
+- **Blender** (free) for trees, tools and buildings. It runs from `downloads/blender` (nothing is installed). Claude can
   write scripts that build the models and export `.glb` files, the format the animals already use.
 - **Textures** from [ambientCG](https://docs.ambientcg.com/license) and
   [Poly Haven](https://polyhaven.com/). Both are CC0: free to use, with no credit required.

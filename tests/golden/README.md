@@ -36,6 +36,8 @@ These are SHA-256 hashes of:
 - the landmark sites, including their flattened heights
 - the start point
 
+The models are the exception since the natural look (`src/gfx/nature.js`, REALISM-PLAN.md step 2): they are read from a second start with the new pictures blocked. That proves the original shapes are still there underneath, and that the game falls back to them if the new look can't load. The rest is read with the new look on.
+
 There's an overall hash plus one hash per part, so a failure names what changed. Checked: two runs give the same hash, and bumping `WORLD_SEED` by one fails it.
 
 ## Save fixture (`../fixtures/save-v3.json`)

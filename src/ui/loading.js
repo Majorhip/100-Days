@@ -13,6 +13,7 @@
 // those come from a separate generator, so the island's own sequence is the same unbroken one.
 import { R } from '../state.js';
 import { PP } from '../gfx/post.js';
+import { loadNature, applyNature } from '../gfx/nature.js';
 import { KINDS, loadAnimalModels, isLoaded, gltfAnimal } from '../models/gltf-animals.js';
 
 let main = null, side = null;
@@ -72,6 +73,9 @@ async function warmUp(firstFrame) {
         const m = gltfAnimal(kind); if (!m || !m.g) continue;
         m.g.position.set(0, -400, 0); R.scene.add(m.g); extra.push(m.g);
       }
+      // the natural trees, ground and tools
+      await Promise.race([loadNature(), new Promise(res => setTimeout(res, 20000))]);
+      for (const o of applyNature()) { o.position.set(0, -400, 0); R.scene.add(o); extra.push(o); }
     } finally { Math.random = main; }
 
     // the scene's shaders, one material at a time: take every material off, then put them

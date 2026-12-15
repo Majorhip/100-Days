@@ -19,17 +19,40 @@ import { CHESTS } from '../story/props.js';
 // @moved-from: original
 
 /* ---------- terrain: smooth shading, baked forest shade, detail, wetness, sparkle, caustics ---------- */
+/* (added after the migration; REALISM-PLAN.md, step 2) The ground textures. src/gfx/nature.js turns
+   them on once they have loaded; until then the ground has its plain colours. NATURAL_GLSL makes the
+   original's bright greens calmer, for the ground and the grass blades alike, and leaves sand, rock
+   and snow alone. GROUND_MEAN is each texture's average colour (tools/nature/textures.mjs prints it). */
+const GROUND = { uTxOn: { value: 0 }, uTxGrass: { value: null }, uTxFloor: { value: null } };
+const NATURAL_GLSL = `
+uniform float uTxOn;
+float greenOf(vec3 c){ return smoothstep(0.02, 0.14, c.g - max(c.r, c.b)) * uTxOn; }
+vec3 calm(vec3 c){ return mix(c, c * vec3(1.06, 0.72, 0.80), greenOf(c)); }
+`;
+const GROUND_GLSL = `
+  if (uTxOn > 0.5) {
+    vec3 bs = diffuseColor.rgb; float gg = greenOf(bs);
+    vec2 tq = mat2(0.8, 0.6, -0.6, 0.8) * tp;
+    float pn = nA.r + 0.5 * nB.g;   // ragged edges
+    vec3 g1 = texture2D(uTxGrass, tp * 0.40).rgb / vec3(0.596, 0.588, 0.329), g2 = texture2D(uTxGrass, tq * 0.093).rgb / vec3(0.596, 0.588, 0.329);
+    vec3 f1 = texture2D(uTxFloor, tp * 0.45).rgb;
+    vec3 turf = calm(bs) * mix(vec3(1.0), g1, 0.85) * mix(vec3(1.0), g2, 0.5);
+    vec3 soil = mix(vec3(dot(f1, vec3(0.333))), f1, 0.7) * (0.8 + 0.4 * nB.r) * 0.74 * clamp(dot(bs, vec3(0.333)) / 0.37, 0.4, 1.15);
+    float fl = smoothstep(0.35, 0.75, vT.w * 1.25 + (pn - 0.75) * 0.9);
+    diffuseColor.rgb = mix(bs, mix(turf, soil, fl), gg);
+  }`;
 function terrainMaterial() {
   const m = new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x8a96a6, shininess: 38 });
   m.customProgramCacheKey = () => 'terrain';
   m.onBeforeCompile = sh => {
-    gfxInject(sh);
+    gfxInject(sh); Object.assign(sh.uniforms, GROUND);
     sh.vertexShader = 'attribute vec4 aT; varying vec4 vT; varying vec3 vTW;\n' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vT = aT; vTW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = 'varying vec4 vT; varying vec3 vTW; uniform sampler2D uNoise; uniform float uTime; uniform float uWet; uniform float uNight; uniform vec3 uSunCol; uniform float uCloudSh; uniform float uCloudCov;\n#ifndef USE_FOG\nuniform vec3 fgSunDir;\n#endif\n' + GLSL_CLOUDSH + sh.fragmentShader
+    sh.fragmentShader = NATURAL_GLSL + 'uniform sampler2D uTxGrass; uniform sampler2D uTxFloor;\nvarying vec4 vT; varying vec3 vTW; uniform sampler2D uNoise; uniform float uTime; uniform float uWet; uniform float uNight; uniform vec3 uSunCol; uniform float uCloudSh; uniform float uCloudCov;\n#ifndef USE_FOG\nuniform vec3 fgSunDir;\n#endif\n' + GLSL_CLOUDSH + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
   vec2 tp = vTW.xz;
   vec4 nA = texture2D(uNoise, tp * 0.045), nB = texture2D(uNoise, tp * 0.21), nC = texture2D(uNoise, tp * 0.008);
   float green = (1.0 - vT.x) * (1.0 - vT.y) * (1.0 - vT.z);
+${GROUND_GLSL}
   diffuseColor.rgb *= 0.84 + 0.2 * nA.r + 0.14 * (nB.r - 0.5) + 0.1 * (nC.g - 0.5);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.12, 1.04, 0.72), green * smoothstep(0.45, 0.72, nC.b) * 0.7);
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.82, 0.95, 0.9), green * (1.0 - smoothstep(0.3, 0.55, nC.r)) * 0.5);
@@ -106,6 +129,7 @@ function gfxBakeTerrain() {
     // inland lakes get muddy, grassy banks instead of beach sand
     for (const Lk of LAKES) { if (w.desert > 0.5) continue; const d = Math.hypot(x - Lk.x, z - Lk.z); if (d < Lk.r * 2.7 && h < 2.4) { const t = sstep(Lk.r * 2.7, Lk.r * 1.6, d) * sstep(2.4, 1.2, h) * 0.85, mud = h < 0.4 ? [0.34, 0.33, 0.24] : [0.33, 0.45, 0.22]; r = lerp(r, mud[0] * s, t); gg = lerp(gg, mud[1] * s, t); b = lerp(b, mud[2] * s, t); } }
     col[v * 3] = r; col[v * 3 + 1] = gg; col[v * 3 + 2] = b;
+    g.attributes.aT.array[v * 4 + 3] = Math.max(sstep(0.98, 0.78, shade[v]), wear * 0.8);   // how much bare forest floor shows
     // grass density + colour
     const sl = Math.hypot(H2(i - 1, j) - H2(i + 1, j), H2(i, j - 1) - H2(i, j + 1)) / (2 * CELL);
     const patch = fbm(x * 0.03 + 11, z * 0.03 + 5, 2), ic = SITES.icelake, ice = Math.hypot(x - ic.x, z - ic.z) < ic.r * 1.1;
@@ -118,7 +142,7 @@ function gfxBakeTerrain() {
     mask[v * 4 + 2] = clamp(lerp(base[v * 3 + 2] * 0.8, 0.38, dry) * s * 255, 0, 255);
     mask[v * 4 + 3] = dens * 255;
   }
-  g.attributes.color.needsUpdate = true;
+  g.attributes.color.needsUpdate = true; g.attributes.aT.needsUpdate = true;
   const bio = new Uint8Array(N1 * N1 * 4); for (let j = 0; j <= GRID; j++) for (let i = 0; i <= GRID; i++) { const w = biomeW(-HALF + i * CELL, -HALF + j * CELL), v = (j * N1 + i) * 4; bio[v] = w.snow * 255; bio[v + 1] = w.desert * 255; bio[v + 3] = 255; }
   const bt = new THREE.DataTexture(bio, N1, N1, THREE.RGBAFormat); bt.magFilter = bt.minFilter = THREE.LinearFilter; bt.needsUpdate = true; GU.uBiome.value = bt;
   const mt = new THREE.DataTexture(mask, N1, N1, THREE.RGBAFormat); mt.magFilter = mt.minFilter = THREE.LinearFilter; mt.needsUpdate = true; GFX.grassMask = mt;
@@ -145,4 +169,4 @@ function gfxStampGrass() {
 }
 // @end-moved
 
-export { terrainMaterial, buildTerrain, gfxBakeTerrain, H2, gfxStampGrass };
+export { GROUND, NATURAL_GLSL, terrainMaterial, buildTerrain, gfxBakeTerrain, H2, gfxStampGrass };

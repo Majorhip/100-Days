@@ -5,6 +5,8 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 export default defineConfig({
   base: './',
   plugins: [viteSingleFile()],
+  // the originals of the models and textures (Blender is in there too); nothing in the game reads them
+  server: { watch: { ignored: ['**/downloads/**'] } },
   build: {
     // Keep the CSS exactly as written: the migration must not change how anything looks.
     cssMinify: false,

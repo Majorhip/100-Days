@@ -4,7 +4,8 @@
 //
 // target    a build of the game (default: dist/index.html)
 // --levels  graphics levels to measure: 1 Low, 2 Medium, 3 High, 4 Ultra (default 1,2,3)
-// --views   which of the six screenshot views (default: all)
+// --views   which of the six screenshot views, in the order given (default: all). The first one
+//           is timed while the game is still settling in, so repeat it at the end: --views=1,2,1
 // --parts   also time the frame with one thing left out at a time (grass, trees, shadows, post)
 //
 // A frame is drawn many times in a row with the game paused, and one pixel is read back each time
@@ -31,8 +32,7 @@ const ALL = [
   { name: '5-dust-flats', x: 160, z: 20, yaw: yawTo(222 - 160, -72 - 20), pitch: -0.03, hour: 13, weather: 'clear' },
   { name: '6-storm', x: 20, z: 70, yaw: 0, pitch: -0.02, hour: 14, weather: 'storm' }
 ];
-const pick = opt('views', '1,2,3,4,5,6').split(',').map(Number);
-const VIEWS = ALL.filter((v, i) => pick.includes(i + 1));
+const VIEWS = opt('views', '1,2,3,4,5,6').split(',').map(i => ALL[i - 1]).filter(Boolean);   // in the order given; a view can be repeated
 
 /** Runs in the page: the median time of a frame, and what was drawn. */
 function measure({ frames, off }) {

@@ -51,6 +51,9 @@ into one file. The migration is finished (MIGRATION.md). Since then, new feature
   - `src/ui/about.js`: the credits
   - `src/gfx/cull.js`: draws only the trees, rocks and plants in view. `NODE_MESH` holds the master
     copies, which are never drawn
+  - `src/gfx/nature.js`: the natural look (trees, bush, ground textures, axe, hand). The models and
+    textures are made by `tools/nature/` from `downloads/` (not in Git) into `assets/nature/game/`.
+    Rebuild with `sh tools/nature/build.sh`.
   - `src/story/scout-story.js` and `src/game/scout-story.js`: Scout's story for the middle days.
     The plan is `MIDDLE-DAYS-PLAN.md`, a spoiler file: never show it to Caspar or repeat it in the
     game.
@@ -152,8 +155,9 @@ ledger (`tests/golden/approved-edits.mjs`). That part is retired.
   change the start-up order. Riding talks to them through `c.calm`, `c.tame`, `c.tameUpdate`,
   `c.throwOff`, `R.riding` and `R.dismount` (`src/creatures/mount.js`).
 - **Draw copies:** meshes with `userData.drawOnly` (`cull.js`, the grass tiles) only speed up drawing,
-  and the island fingerprint skips them. To change how a tree looks, change its master in
-  `NODE_MESH` and the copies follow. `cullcheck.mjs` proves the picture is the same with and
+  and the island fingerprint skips them. To change how a tree looks, give it a new
+  shape with `setLook()` in `nature.js`; the master in `NODE_MESH` keeps the original's shape, which
+  the fingerprint checks. `cullcheck.mjs` proves the picture is the same with and
   without them.
 - **New buttons in panels:** handle them with a capture-phase document click listener that calls
   `stopPropagation`, as `savefile.js` and `about.js` do, so the panels' own handlers are untouched.

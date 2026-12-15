@@ -39,7 +39,8 @@ function depleteNode(n, quiet) {
   if (quiet) return;
   if (def.cls === 'tree') {
     // a real mesh takes the instance's place and topples over
-    const m = new THREE.Mesh(NODE_MESH[n.t].geo, MAT_VC); m.position.set(n.x, n.y, n.z); m.rotation.y = n.ry; m.scale.setScalar(n.s); m.castShadow = true;
+    const lk = NODE_MESH[n.t].look, m = new THREE.Mesh(lk ? lk.near : NODE_MESH[n.t].geo, lk ? lk.fall : MAT_VC); if (lk) m.customDepthMaterial = lk.fall.userData.depth;   // (lk: added after the migration) src/gfx/nature.js
+    m.position.set(n.x, n.y, n.z); m.rotation.y = n.ry; m.scale.setScalar(n.s); m.castShadow = true;
     const a = Math.atan2(n.x - G.p.x, n.z - G.p.z), piv = new THREE.Group();
     piv.position.copy(m.position); piv.rotation.order = 'YXZ'; piv.rotation.y = a; m.position.set(0, 0, 0); m.rotation.y = n.ry - a; piv.add(m);
     R.scene.add(piv); R.fx.push({ kind: 'fall', m: piv, t: 0 }); sfx('treefall');

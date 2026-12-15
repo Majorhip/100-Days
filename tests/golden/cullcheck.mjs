@@ -37,13 +37,11 @@ try {
       for (const pitch of [-0.5, 0, 0.35]) for (let i = 0; i < 8; i++) {
         G.p.yaw = i * Math.PI / 4 + 0.1; G.p.pitch = pitch; S.updatePlayerCamOnly(); S.updateSky(0); S.updateCull();
         const a = shot();
-        // the same frame with the masters and the whole field of grass
-        const undo = [], set = (o, k, v) => { const was = o[k]; o[k] = v; undo.push(() => { o[k] = was; }); };
-        R.scene.traverse(o => { if (o.userData.drawOnly) { if (o.isInstancedMesh) out.drawn += o.visible && o.receiveShadow ? o.count : 0; set(o, 'visible', false); } });
-        for (const t in NODE_MESH) { const nm = NODE_MESH[t]; set(nm.m, 'visible', true); if (nm.ov) set(nm.ov, 'visible', true); out.masters += nm.m.count; }
-        set(R.grass, 'visible', !!R.tuftsOn);
-        if (R.grassField) R.grassField.children.forEach(c => set(c, 'visible', true));   // every tile, after the line above hid them
-        const b = shot(); undo.forEach(f => f());
+        // the same frame with everything taken as seen, and the whole field of grass
+        R.scene.traverse(o => { if (o.userData.drawOnly && o.isInstancedMesh && o.visible && o.receiveShadow) out.drawn += o.count; });
+        for (const t in NODE_MESH) out.masters += NODE_MESH[t].m.count;
+        S.updateCull(true);
+        const b = shot();
         for (let k = 0; k < a.length; k++) { const d = Math.abs(a[k] - b[k]); if (d > out.worst) out.worst = d; if (d) out.pixels++; }
         out.turns++;
       }
