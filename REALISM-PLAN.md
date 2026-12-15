@@ -1,0 +1,143 @@
+# Stranded: 100 Days — Realism Plan
+
+**Status:** approved 15 December 2026. Steps 0 and 1 are done. Nothing has been downloaded.
+Next: step 2, the meadow trial.
+
+**Goal:** the island should look like a real, natural place, not a copy of Minecraft. Trees have
+branches and needles, the ground looks like ground, and tools look like wood and metal.
+
+**What stays the same:** the island's layout, the survival rules, the story and Caspar's save.
+
+## What makes it look blocky now
+
+Taken from the 29 November screenshots (`tests/golden/shots-latest/`) and the model code.
+
+| # | Cause | Where |
+|---|---|---|
+| 1 | **Trees and bushes are plain solids.** A pine is three 6-sided cones on a 5-sided trunk, about 75 triangles. A bush is three 20-sided lumps. | `src/world/nodes.js`, `nodeGeos()` |
+| 2 | **There are no surface textures.** Wood, stone, bark and leaves are flat colours. The shared model builder (`merge()`) doesn't keep texture coordinates. | `src/core/geometry.js` |
+| 3 | **The axe and hand are boxes,** and they're on screen all the time. | `src/models/tools.js` |
+| 4 | **The colours are too bright.** The grass is neon green and the sand is orange. | `terrainColor()`, `src/gfx/grass.js` |
+| 5 | **Grass blades are wide and few,** so they look like paper cut-outs. | `src/gfx/grass.js` |
+| 6 | **Buildings are boxes** with sharp edges. | `src/models/structures.js` |
+
+The sky, water, fire, shadows and glow already hold up well. They stay.
+
+## The limit: this PC's graphics chip
+
+The screenshots were made on an **Intel UHD Graphics 620**, a basic laptop chip. On High at
+1600×900 it ran at **24–28 frames a second**. Play in a normal window may differ a little.
+
+- **Auto graphics steps down below 30 fps.** On this PC it would leave High, and it can go as far
+  as Low, which has no grass, no shadows and no colour grading. Low is the blockiest look of all.
+- **So speed comes first.** Better models on top of today's frame rate would push the game down to
+  Low and make it look worse.
+- **Photo-realism isn't possible on this chip,** in this game or in a game engine. The target is a
+  natural, textured look with believable shapes.
+
+This plan assumes Caspar plays on this PC or a similar one. A PC with a proper graphics card could
+go further on High and Ultra.
+
+## Steps
+
+One step at a time. Each ends with before and after screenshots, frame rates, and the usual tests.
+
+### Step 0 — Commit the story work
+
+**Done 15 Dec 2026:** all tests passed, committed as `bbef3e3`.
+
+### Step 1 — Make room
+
+**Done 15 Dec 2026.** The picture is the same; the game just draws less.
+
+- **Only trees, rocks and plants in view are drawn,** and only the ones close enough to matter are
+  drawn again for shadows (`src/gfx/cull.js`).
+- **Only grass in view is drawn** (`updateGrassTiles` in `src/gfx/grass.js`). The blades are the same.
+- **The ground and sky are painted last,** so the parts hidden behind other things cost nothing.
+
+| Medium, 1600×900 on this PC | Before | After |
+|---|---|---|
+| Triangles in a frame | 850,000–880,000 | 240,000–380,000 |
+| Time to draw a frame (average) | 31 ms | 26 ms |
+| Frames a second in play (average) | 33 | 40 |
+
+The times are from two runs of each build, taken in turn, because this laptop slows down as it
+heats up. Single readings vary by a few milliseconds. 30 fps allows 33 ms, so there are about 7 ms
+to spend on step 2.
+
+**Moved to step 2,** because both only make sense with the new models:
+- **Simpler trees far away.** Today's trees are already simpler than a far-away model would be.
+- **Thinner grass in tufts.** That changes the look, so it belongs in the trial.
+
+**A correction:** this plan first said the grass cost far more than the trees. On Medium it was the
+other way round (250,000 triangles against 510,000), because each tree is drawn twice, once for
+its shadow.
+
+### Step 2 — The trial: one meadow
+
+Only what shows in the meadow screenshot:
+- the pine, the oak and the berry bush
+- ground texture: grass, soil and forest floor
+- thinner, more natural grass
+- calmer, more natural colours
+- the axe and the hand
+- simpler versions of the new trees for far away
+
+**Then stop.** Compare before and after, and let Caspar play it. If it isn't clearly better, or
+Medium drops below 30 fps, the plan changes before any more work is done.
+
+### Steps 3 to 7 — If the trial works
+
+| Step | What | Notes |
+|---|---|---|
+| 3 | Other plants, rocks and ground | Snowy pine, dead tree, palm, cactus, boulders, reeds, sand, snow and cliffs |
+| 4 | Other tools | Pickaxe, sword, spear, bow, torch, rod, lantern |
+| 5 | Buildings and campfire | Same sizes and snapping points, so bases in saves still line up |
+| 6 | Landmarks and story props | Cabin, tower, tent, bones, chests |
+| 7 | Animals and Uncle Ray | The hardest part; see below |
+
+**Animals are the weak spot.** They're smooth but simply coloured, so they'll look plainer next to
+a realistic forest. Free, realistic, animated animals are rare. The likely answer is to keep the
+models and their movement, and add fur texture and more natural colours.
+
+## How the models get made
+
+- **Blender** (free) for trees, tools and buildings. It isn't installed on this PC. Claude can
+  write scripts that build the models and export `.glb` files, the format the animals already use.
+- **Textures** from [ambientCG](https://docs.ambientcg.com/license) and
+  [Poly Haven](https://polyhaven.com/). Both are CC0: free to use, with no credit required.
+- **Ready-made models** where they fit. Poly Haven lists a pine, a fir, a boulder and shrubs.
+  Scanned trees are often far too detailed for a browser game, so each one needs checking and
+  probably simplifying.
+- **Before any download,** you get the file, the source and the size to approve.
+- **File size** will grow, mostly from textures. The game is 4.6 MB now. The trial will show by how
+  much.
+
+## Keeping Caspar's game safe
+
+- **Positions don't change.** Every tree and rock keeps its place, size, number and collision
+  radius. Saves record changes by those numbers.
+- **`NODE_MESH` keeps its layout.** Gathering, rare finds and the smoke test hide things through
+  it. The trees that are drawn are filled from it (`src/gfx/cull.js`).
+- **Falling trees** use the same model with a plain material (`src/world/gathering.js`). They need
+  the new material too.
+- **No random draws while loading.** Textures load behind the loading bar, like the animals.
+- **Finds stay easy to spot.** Berries, sticks, stones and flint must still stand out in the new
+  grass.
+
+## Two checks would need to change
+
+Both compare the game with the original's look, which this plan changes on purpose.
+
+1. **The island fingerprint** (`npm test`) has a part called `models`, covering every model's shape
+   and colour. That part would get a new reference at each step. The parts for terrain, trees and
+   rocks, tints, lakes, sites and start point stay locked to the original.
+2. **The reference screenshots** (`npm run parity`) would get a new reference at each step, after
+   you've approved the new look. The originals are kept.
+
+The survival, time and save tests don't change.
+
+## Not in this plan
+
+- **A game engine.** It would mean a rewrite, and the graphics chip would still be the limit.
+- **A newer three.js.** The current version can do everything here.

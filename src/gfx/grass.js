@@ -9,12 +9,13 @@ import { WORLD, HALF } from '../core/constants.js';
 import { GLSL_HGT, GLSL_CLOUDSH, gfxInject, litMat, MAT_VC, MAT_GLOW } from './core.js';
 import { R } from '../state.js';
 import { GFX } from './textures.js';
+import { heightAt } from '../world/terrain.js';
 
 // @moved-from: original
 
 /* ---------- dense grass: a field of blades that follows the player, swaying in gusts, parting as you walk ---------- */
 function gfxBuildGrass(n, rad) {
-  if (R.grassField) { R.scene.remove(R.grassField); R.grassField.geometry.dispose(); R.grassField = null; }
+  if (R.grassField) { R.scene.remove(R.grassField); R.grassField.geometry.dispose(); R.grassField.children.forEach(c => c.geometry.dispose()); R.grassField = null; }
   if (!n || !GFX.grassMask) return;
   const ys = [0, 0, 0.36, 0.36, 0.7, 0.7, 1], xs = [-0.5, 0.5, -0.4, 0.4, -0.24, 0.24, 0];
   const pos = new Float32Array(21), nor = new Float32Array(21), col = new Float32Array(21).fill(1);
@@ -67,6 +68,50 @@ function gfxBuildGrass(n, rad) {
   };
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.renderOrder = 1;
   R.scene.add(mesh); R.grassField = mesh;
+  grassTiles(mesh, off, rn, n, S);
+}
+/* (added after the migration; REALISM-PLAN.md, step 1) The blades above are one square field that
+   follows you, so half of them are always behind you. Here the same blades are sorted into
+   TILES x TILES tiles, and updateGrassTiles() draws only the tiles in view. A blade's place repeats
+   every S metres (the shader puts it in the copy nearest the camera), so a tile does the same,
+   and a tile over the edge of the field is partly on each side. */
+const TILES = 10, _gs = new THREE.Sphere();
+function grassTiles(mesh, off, rn, n, S) {
+  const w = S / TILES, at = new Uint16Array(n), size = new Uint32Array(TILES * TILES), tiles = [];
+  const cell = v => Math.min(TILES - 1, Math.floor((v % S) / w));
+  for (let i = 0; i < n; i++) { at[i] = cell(off[i * 2]) * TILES + cell(off[i * 2 + 1]); size[at[i]]++; }
+  for (let t = 0; t < TILES * TILES; t++) {
+    const g = new THREE.InstancedBufferGeometry(); g.index = mesh.geometry.index;
+    for (const k of ['position', 'normal', 'color']) g.setAttribute(k, mesh.geometry.attributes[k]);
+    g.setAttribute('aOff', new THREE.InstancedBufferAttribute(new Float32Array(size[t] * 2), 2)); g.setAttribute('aRnd', new THREE.InstancedBufferAttribute(new Float32Array(size[t] * 4), 4)); g.instanceCount = size[t];
+    const m = new THREE.Mesh(g, mesh.material); m.frustumCulled = false; m.receiveShadow = true; m.renderOrder = mesh.renderOrder; m.userData.drawOnly = true;
+    mesh.add(m); tiles.push({ m, x: (Math.floor(t / TILES) + 0.5) * w, z: (t % TILES + 0.5) * w, k: 0 });
+  }
+  for (let i = 0; i < n; i++) {
+    const t = tiles[at[i]], a = t.m.geometry.attributes, k = t.k++;
+    a.aOff.array[k * 2] = off[i * 2]; a.aOff.array[k * 2 + 1] = off[i * 2 + 1];
+    for (let j = 0; j < 4; j++) a.aRnd.array[k * 4 + j] = rn[i * 4 + j];
+  }
+  mesh.geometry.instanceCount = 0;   // the tiles draw it all
+  mesh.userData.tiles = tiles; mesh.userData.S = S;
+}
+/** show the tiles the camera can see (called from src/gfx/cull.js with the view's frustum) */
+function updateGrassTiles(frustum, camPos) {
+  const mesh = R.grassField; if (!mesh || !mesh.userData.tiles) return;
+  const S = mesh.userData.S, w = S / TILES, ox = camPos.x - S * 0.5, oz = camPos.z - S * 0.5, wrap = v => ((v % S) + S) % S;
+  const inView = (x, z) => {
+    // the ground can be steep: take the tile's lowest and highest points
+    let lo = 1e9, hi = -1e9;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const h = heightAt(x + i * w * 0.5, z + j * w * 0.5); if (h < lo) lo = h; if (h > hi) hi = h; }
+    _gs.center.set(x, (lo + hi) / 2, z); _gs.radius = Math.hypot(w * 0.71, (hi - lo) / 2 + 1) + 1;
+    return frustum.intersectsSphere(_gs);
+  };
+  for (const t of mesh.userData.tiles) {
+    const x = ox + wrap(t.x - ox), z = oz + wrap(t.z - oz), dx = x - camPos.x, dz = z - camPos.z;
+    // a tile over the edge of the field has the rest of its blades on the far side
+    const x2 = Math.abs(dx) > (S - w) / 2 ? x - Math.sign(dx) * S : x, z2 = Math.abs(dz) > (S - w) / 2 ? z - Math.sign(dz) * S : z;
+    t.m.visible = t.k > 0 && (inView(x, z) || (x2 !== x && inView(x2, z)) || (z2 !== z && inView(x, z2)) || (x2 !== x && z2 !== z && inView(x2, z2)));
+  }
 }
 
 /* ---------- plants sway, crystals glow: per-type materials for the instanced world nodes ---------- */
@@ -78,4 +123,4 @@ function gfxNodeMat(t) {
 }
 // @end-moved
 
-export { gfxBuildGrass, NODE_WIND, gfxNodeMat };
+export { gfxBuildGrass, grassTiles, updateGrassTiles, NODE_WIND, gfxNodeMat };

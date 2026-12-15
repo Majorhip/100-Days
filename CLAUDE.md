@@ -15,6 +15,7 @@ into one file. The migration is finished (MIGRATION.md). Since then, new feature
 | `npm test` | Build, then Vitest: survival and time rules, island fingerprint, save. Takes about 3 min. |
 | `npm run parity` | Build, then every browser check, screenshots included. Takes about 7 min. |
 | `npm run smoke` | Headless Chrome play-through of `dist/index.html` (37 steps, zero page errors; `--only=story` runs some) |
+| `node tools/perf.mjs` | How long a frame takes at each graphics level (`--parts` shows where the time goes). Close other programs first. |
 | `npm run ship` | Build, copy to `release/Stranded-100-Days-PC.html`, prove a save from the original shows up |
 
 - **While working:** run `npm run check` after each change.
@@ -48,6 +49,8 @@ into one file. The migration is finished (MIGRATION.md). Since then, new feature
   - `assets/animals/game/`: the working models. `assets/animals/packed/`: what the game embeds.
     After changing a model, run `node tools/animals/pack.mjs`.
   - `src/ui/about.js`: the credits
+  - `src/gfx/cull.js`: draws only the trees, rocks and plants in view. `NODE_MESH` holds the master
+    copies, which are never drawn
   - `src/story/scout-story.js` and `src/game/scout-story.js`: Scout's story for the middle days.
     The plan is `MIDDLE-DAYS-PLAN.md`, a spoiler file: never show it to Caspar or repeat it in the
     game.
@@ -148,5 +151,9 @@ ledger (`tests/golden/approved-edits.mjs`). That part is retired.
   targeting, health) must not import new modules that import later ones, because that would
   change the start-up order. Riding talks to them through `c.calm`, `c.tame`, `c.tameUpdate`,
   `c.throwOff`, `R.riding` and `R.dismount` (`src/creatures/mount.js`).
+- **Draw copies:** meshes with `userData.drawOnly` (`cull.js`, the grass tiles) only speed up drawing,
+  and the island fingerprint skips them. To change how a tree looks, change its master in
+  `NODE_MESH` and the copies follow. `cullcheck.mjs` proves the picture is the same with and
+  without them.
 - **New buttons in panels:** handle them with a capture-phase document click listener that calls
   `stopPropagation`, as `savefile.js` and `about.js` do, so the panels' own handlers are untouched.

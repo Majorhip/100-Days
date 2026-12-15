@@ -35,7 +35,8 @@ function collect() {
   const fnv = (h, arr) => { const b = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength); for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 16777619); } return h >>> 0; };
   let mh = 2166136261, meshes = 0, verts = 0;
   window.__stranded.R.scene.traverse(o => {
-    if (!o.isMesh || !o.geometry || !o.geometry.attributes) return;
+    // (src/gfx/cull.js, grass.js) copies that only speed up drawing; the meshes they copy are checked
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes || o.userData.drawOnly) return;
     const a = o.geometry.attributes; if (!a.position) return;
     meshes++; verts += a.position.count;
     mh = fnv(mh, a.position.array); if (a.color) mh = fnv(mh, a.color.array);

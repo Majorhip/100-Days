@@ -36,6 +36,7 @@ if (!quick) {
   ok = run('round trip', 'roundtrip.mjs', [target]) && ok;
   ok = run('save files', 'savefile.mjs', [target]) && ok;
   ok = run('backups', 'backups.mjs', [target]) && ok;
+  if (/dist[\\/]index\.html$/.test(target)) ok = run('same view', 'cullcheck.mjs', [target]) && ok;   // the original has no draw copies to check
 }
 ok = run('smoke', '../smoke.mjs', quick ? [target, '--quick'] : [target]) && ok;
 if (argv.includes('--shots') && !quick) ok = run('screenshots', 'screenshots.mjs', [target]) && ok;

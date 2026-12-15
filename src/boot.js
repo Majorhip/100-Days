@@ -54,6 +54,7 @@ import { setFinds } from './world/rarity.js';
 import { checkSightings } from './creatures/sightings.js';   // added after the migration: the animal journal
 import { updateMount } from './creatures/mount.js';   // added after the migration: riding
 import { updateScoutStory, updateStoryFx } from './story/scout-story.js';
+import { initCull, updateCull } from './gfx/cull.js';   // added after the migration: draw only what can be seen
 import { HOTBAR } from './data/items.js';   // added after the migration: choosing a tool in a hotbar slot
 import { slotTools } from './player/inventory.js';   // added after the migration: Scout's story (MIDDLE-DAYS-PLAN.md)
 
@@ -67,7 +68,7 @@ function setQuality(q) {
   R.sun.castShadow = Q.shadow > 0;
   if (Q.shadow && R.sun.shadow.mapSize.x !== Q.shadow) { R.sun.shadow.mapSize.set(Q.shadow, Q.shadow); if (R.sun.shadow.map) { R.sun.shadow.map.dispose(); R.sun.shadow.map = null; } }
   R.shExt = Q.shExt; const sc = R.sun.shadow.camera; sc.left = -Q.shExt; sc.right = Q.shExt; sc.top = Q.shExt; sc.bottom = -Q.shExt; sc.updateProjectionMatrix();
-  if (R.grass) R.grass.visible = Q.tufts || !gl2;
+  R.tuftsOn = Q.tufts || !gl2;   // (changed after the migration: was R.grass.visible) src/gfx/cull.js draws them
   gfxBuildGrass(gl2 ? Q.grass : 0, Q.gR);
   gfxLightPool(Q.lights, Q.fireShadow);
   GU.uAO.value = gl2 ? Q.ao : 0;
@@ -86,7 +87,7 @@ async function initWorld() {
   await loadStep(0.02, 'Raising the island'); buildTerrain(R.scene);
   R.start = shorePoint(Math.PI / 2 - 0.06, 7);
   await loadStep(0.08, 'Painting the sky'); buildSky(R.scene); buildPrecip(R.scene); buildFx(R.scene);
-  await loadStep(0.11, 'Growing the trees'); placeNodes(R.scene); buildLandmarks(); initScout();
+  await loadStep(0.11, 'Growing the trees'); placeNodes(R.scene); initCull(R.scene); buildLandmarks(); initScout();
   await loadStep(0.17, 'Planting grass and flowers'); gfxBakeTerrain(); buildLife(R.scene); ppInit();
   R.torchLight = new THREE.PointLight(0xffa850, 0, 18, 1.6); R.torchLight.position.set(0.3, 0.1, -0.5); R.torchLight.userData.on = false; R.camera.add(R.torchLight);
   await loadStep(0.23, 'Drawing the map'); prerenderMap(); buildHUD();
@@ -227,6 +228,7 @@ function renderFrame(dt) {
   updateSky(dt); updatePrecip(dt); updateFx(dt); audioAmbient(dt);
   R.camera.rotation.order = 'YXZ';
   gfxUpdate(dt);
+  updateCull();
   gfxRender();
 }
 function titleCamera(dt) {

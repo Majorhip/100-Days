@@ -838,3 +838,26 @@ They were fixed together, at Dad's request.
 - **Checks:** "story: review fixes" also leaves Scout 70 m behind in the storm and expects him back,
   and checks the help page's H row. `touchcheck.mjs` checks the whistle button on the target only:
   none at first, shown once you carry the whistle, and a tap calls Scout.
+
+## Realism step 1: draw only what can be seen (15 Dec 2026)
+The plan is `REALISM-PLAN.md`. This step makes room for better models. It doesn't change the look,
+the rules or the saves.
+
+**What changed:**
+- **Trees, rocks and plants** (`src/gfx/cull.js`): every one on the island used to be drawn every
+  frame, twice with its shadow. The meshes in `NODE_MESH` are now master copies that aren't drawn.
+  Two draw copies of each are refilled from them: the ones in view, and the ones near enough to cast
+  a shadow.
+- **Grass** (`src/gfx/grass.js`): the same blades, sorted into 10 x 10 tiles that are drawn only when
+  they're in view.
+- **Order:** the ground is painted after the things standing on it, and the sky after everything
+  solid.
+
+**Checks:**
+- **`cullcheck.mjs`** (in `npm run parity` as "same view"): freezes the game and draws 24 directions
+  from 6 places, as the game does and with everything drawn. Every pixel must match exactly.
+- **The order of the ground and sky** isn't covered by that check. Compared the same way, it changed
+  up to about 7 scattered pixels in an 800 x 450 view, where two surfaces are at exactly the same depth.
+- **The island fingerprint** skips meshes marked `userData.drawOnly`. The masters are still checked,
+  shape and colour, and the golden reference is unchanged.
+- **`tools/perf.mjs`** times a frame. The results are in `REALISM-PLAN.md`.

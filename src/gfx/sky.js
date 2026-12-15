@@ -22,7 +22,7 @@ function buildSky(scene) {
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, glow: { value: 1 },
       moonDir: { value: new THREE.Vector3(0, -1, 0) }, uCloud: { value: 0.2 }, uAurora: { value: 0 }, uMoonC: { value: new THREE.Color(0.6, 0.7, 1) } },
-    vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = (projectionMatrix * modelViewMatrix * vec4(position,1.0)).xyww; }',   // (.xyww: changed after the migration) as far away as can be, so it can be painted last
     fragmentShader: `uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; uniform float glow; uniform vec3 moonDir; uniform float uCloud; uniform float uAurora; uniform vec3 uMoonC;
       uniform float uNight; uniform float uTime; uniform sampler2D uNoise; varying vec3 vD;
       float hash3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -95,7 +95,7 @@ function buildSky(scene) {
         gl_FragColor = vec4(c, cl);
       }`
   });
-  R.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), mat); R.sky.frustumCulled = false; R.sky.renderOrder = -10; scene.add(R.sky);
+  R.sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), mat); R.sky.frustumCulled = false; R.sky.renderOrder = 5; scene.add(R.sky);   // (changed after the migration: was -10) the last solid thing, so hidden sky costs nothing
   R.stars = null; R.clouds = [];
   R.moon = new THREE.Mesh(new THREE.SphereGeometry(26, 20, 14), new THREE.MeshBasicMaterial({ color: 0xe8ecff, fog: false })); R.moon.renderOrder = -9; scene.add(R.moon);
   R.hemi = new THREE.HemisphereLight(0xbfd9ff, 0x4a5a3a, 0.7); scene.add(R.hemi);

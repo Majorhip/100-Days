@@ -74,7 +74,7 @@ function buildTerrain(scene) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aT', new THREE.BufferAttribute(tt, 4));
   g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, terrainMaterial()); m.receiveShadow = true; scene.add(m); R.terrain = m;
+  const m = new THREE.Mesh(g, terrainMaterial()); m.receiveShadow = true; m.renderOrder = 2; scene.add(m); R.terrain = m;   // (renderOrder: added after the migration) after the things on it, so ground they hide is not painted
   GFX.baseCol = col.slice();
   // heightmap for the GPU (grass placement, water depth, contact shadows)
   const ht = new THREE.DataTexture(HGT, N1, N1, THREE.RedFormat, THREE.FloatType);
