@@ -136,7 +136,5 @@ const fishCount = () => Object.values(schools).reduce((n, s) => n + s.length, 0)
 R.schoolAt = (x, z) => Object.values(schools).reduce((d, s) => s.scared > 0 ? d : s.reduce((e, f) => Math.min(e, dist2(x, z, f.m.g.position.x, f.m.g.position.z)), d), 99);
 /** they dive and swim off; back after a while */
 R.scareSchool = (x, z) => { for (const s of Object.values(schools)) if (s.some(f => dist2(x, z, f.m.g.position.x, f.m.g.position.z) < 4)) s.scared = 9; };
-/** a fish with these colours, [back, belly] */
-R.fishModel = c => { const m = isLoaded('fish') && gltfAnimal('fish'); if (!m) return null; for (const t of m.mats) t.color.setHex(t.name === 'Bottom' ? c[1] : c[0]); return m; };
 
 export { deepSea, updateSea, updateShark, schoolSpot, updateFish, fishCount };

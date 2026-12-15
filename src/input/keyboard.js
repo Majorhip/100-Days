@@ -12,7 +12,7 @@ import { bestTool, switchTool, slotTools, slotTool, pickTool, allTools, heldId }
 import { quickEat, drinkCanteen } from '../player/health.js';
 import { refreshViewModel } from '../player/viewmodel.js';
 import { primaryAction, interact } from '../player/targeting.js';
-import { stopFishing } from '../player/fishing.js';
+import { stopFishing, tryCast } from '../player/fishing.js';
 import { cancelBuild, tryDismantle } from '../build/placement.js';
 import { hint } from '../ui/hud.js';
 import { openPanel, closePanel, switchInvTab } from '../ui/panels.js';
@@ -63,10 +63,10 @@ function setupInput(canvas) {
   canvas.addEventListener('mousedown', e => {
     audioInit(); if (!R.started || R.panel) return;
     if (!document.pointerLockElement && !R.dragLook) { lockPointer(); return; }
-    if (e.button === 0) { R.mouseDown = true; R.dragMoved = 0; if (!R.dragLook) primaryAction(); }
+    if (e.button === 0) { R.mouseDown = true; R.dragMoved = 0; if (!R.dragLook) primaryAction(); else { if (G.p.held === 'rod' && !R.fish && !R.build && !R.cinematic && !R.sleeping && !R.riding && R.started) tryCast(); R.fishPress = !!R.fish; } }
     if (e.button === 2 && R.build) cancelBuild();
   });
-  window.addEventListener('mouseup', e => { if (e.button === 0) { if (R.dragLook && R.mouseDown && R.dragMoved < 6 && !R.panel) primaryAction(); R.mouseDown = false; } });
+  window.addEventListener('mouseup', e => { if (e.button === 0) { if (R.dragLook && R.mouseDown && R.dragMoved < 6 && !R.panel && !R.fishPress) primaryAction(); R.mouseDown = false; } });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   window.addEventListener('mousemove', e => {
     if (!R.started || R.panel || R.cinematic) return;

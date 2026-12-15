@@ -142,13 +142,33 @@ Pickaxes, sword, spears, bow, torch, Crystal Lantern and fishing rod, made by
   seconds to a first start on this PC; half of that is back. (Chrome normally keeps the finished
   shaders, so later starts are quicker.)
 
-### Steps 5 to 7
+### Step 5 — Buildings and campfire (built 15 Dec 2026)
 
+All fifteen: real boards with grain and nails, thatch made of straw, a stone furnace with a fire in
+it, a barrel, a fur blanket. Nothing new was downloaded.
 
+- Models: `tools/nature/models4.py` into `nature4.glb`. One picture, `build.webp`, covers boards,
+  thatch and cloth (`tools/nature/textures3.mjs`). Corners and cracks are darkened in the models.
+- **Sizes, snapping points, collisions and costs are the same,** so bases in saved games line up.
+- **The campfire shows its state:** only ash when it's empty, logs when it's loaded, flames and glowing
+  embers when it's lit. Before, the logs were always there.
+- **The shelter's open side now faces you** when you put it down. The old one had its roof sloping
+  the other way. Shelters in saved games turn round too; their place is the same.
+- Uncle Ray's campfire and workbench have the new look too. Their originals stay, hidden, for the
+  island check (`dressEarly` in `src/gfx/nature.js`).
+
+**Speed on this PC** (ms a frame, at a test base with 24 rooms and two of everything, 2 runs each)
+
+| Level | Before | Now |
+|---|---|---|
+| Low | 22–27 | 32 |
+| Medium | 36–42 | 40 |
+| High | 39–51 | 46–51 |
+
+### Steps 6 and 7
 
 | Step | What | Notes |
 |---|---|---|
-| 5 | Buildings and campfire | Same sizes and snapping points, so bases in saves still line up |
 | 6 | Landmarks and story props | Cabin, tower, tent, bones, chests |
 | 7 | Animals and Uncle Ray | The hardest part; see below |
 

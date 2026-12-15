@@ -51,7 +51,7 @@ function spawnStructure(s) {
 }
 function removeStructure(s) {
   GFX.noGrassDirty = true;
-  R.scene.remove(s._g); s._g.traverse(o => { if (o.geometry && o.geometry !== UNIT_BOX) o.geometry.dispose(); });
+  R.scene.remove(s._g); s._g.traverse(o => { if (o.geometry && o.geometry !== UNIT_BOX && !o.geometry.userData.shared) o.geometry.dispose(); });
   s._cols.forEach(removeCollider);
   if (s.k === 'floor') FLOORS.delete(cellKey(s.x, s.z)); if (s.k === 'roof') ROOFS.delete(cellKey(s.x, s.z));
   if (s.k === 'wall' || s.k === 'door') WALLS.delete(Math.round(s.x * 2) + ',' + Math.round(s.z * 2));

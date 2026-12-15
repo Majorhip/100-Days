@@ -51,12 +51,12 @@ into one file. The migration is finished (MIGRATION.md). Since then, new feature
   - `src/ui/about.js`: the credits
   - `src/gfx/cull.js`: draws only the trees, rocks and plants in view. `NODE_MESH` holds the master
     copies, which are never drawn
-  - `src/gfx/nature.js`: the natural look (trees, plants, rocks, ground textures, tools, hand). The
+  - `src/gfx/nature.js`: the natural look (trees, plants, rocks, ground textures, tools, hand, buildings). The
     models and textures are made by `tools/nature/` from `downloads/` (not in Git) into
     `assets/nature/game/`.
     Rebuild with `sh tools/nature/build.sh`.
   - `src/player/fishing.js`, `src/game/fishing.js`, `src/data/fish.js`, `src/ui/fishing.js`: the fishing
-    game (FISHING-PLAN.md). `fish.js` holds the numbers to tune.
+    game (FISHING-PLAN.md). `fish.js` holds the numbers to tune. `src/models/fish.js`: how each fish looks.
   - `src/story/scout-story.js` and `src/game/scout-story.js`: Scout's story for the middle days.
     The plan is `MIDDLE-DAYS-PLAN.md`, a spoiler file: never show it to Caspar or repeat it in the
     game.
@@ -168,5 +168,7 @@ ledger (`tests/golden/approved-edits.mjs`). That part is retired.
   shape first, then their colours at exactly the same depth. Both shaders must work out the position
   in the same way, or the tree gets holes. The colours go after everything else that is solid
   (`renderOrder` 0.5); drawing them earlier costs 12 ms a frame in the snow.
+- **The browser can wipe 2D canvases** when the PC resets its graphics chip (after sleep, or under load).
+  Anything drawn once and kept, like the map (`src/ui/map.js`), must be drawn again on `contextrestored`.
 - **New buttons in panels:** handle them with a capture-phase document click listener that calls
   `stopPropagation`, as `savefile.js` and `about.js` do, so the panels' own handlers are untouched.

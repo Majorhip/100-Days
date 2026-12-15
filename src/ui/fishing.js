@@ -1,12 +1,12 @@
 // What fishing shows on screen (added after the migration; FISHING-PLAN.md): the power bar, the
 // tension bar, the card for a catch, and the Fish page of the journal.
-import { G } from '../state.js';
+import { G, R } from '../state.js';
 import { $ } from './dom.js';
 import { FISH, FIGHT } from '../data/fish.js';
 import { levelOf } from '../data/difficulty.js';
 import { FISH_KINDS } from '../game/fishing.js';
 
-let bar = null, card = null, cardT = 0, shown = '';
+let bar = null, card = null, shown = '';
 const make = (id, html) => { const d = document.createElement('div'); d.id = id; d.innerHTML = html; $('hud').appendChild(d); return d; };
 const pct = v => (v * 100).toFixed(1) + '%';
 
@@ -28,13 +28,13 @@ function fishUI(f) {
 /** the line under the crosshair (src/ui/hud.js) */
 const fishPrompt = f => f.phase === 'bite' ? '🐟 <b>CLICK NOW!</b>' : f.phase === 'wait' || f.phase === 'nibble' ? '🎣 Waiting for a bite...' : '';
 
-/** what you caught. r: from recordCatch() in src/game/fishing.js */
+/** what you caught, until hideCatch() (it stays while you hold the fish up). r: from recordCatch() in src/game/fishing.js */
 function showCatch(id, cm, r) {
   const d = FISH[id]; if (!card) card = make('fishcard', '');
   card.innerHTML = '<div class="fe">' + d.e + '</div><div class="fn">' + d.n + '</div>' + (cm ? '<div class="fc">' + cm + ' cm</div>' : '') +
     (r.first ? '<div class="fr">New in your fish book!</div>' : r.record ? '<div class="fr">Your biggest yet!</div>' : '') + '<div class="fd">' + d.d + '</div>' +
-    '<div class="fv">' + (d.raw ? '+' + d.raw + ' raw fish' : '+1 rope') + '</div>';
-  card.className = 'on' + (d.legend ? ' legend' : ''); clearTimeout(cardT); cardT = setTimeout(hideCatch, d.legend ? 8000 : 4800);
+    '<div class="fv">' + (d.raw ? '+' + d.raw + ' raw fish' : '+1 rope') + '</div><div class="fk">' + (R.touch ? 'Tap 🎣' : 'Click') + ' when you\'ve had a good look</div>';
+  card.className = 'on' + (d.legend ? ' legend' : '');
 }
 function hideCatch() { if (card) card.className = ''; }
 

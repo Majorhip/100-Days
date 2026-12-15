@@ -10,6 +10,7 @@ import { box, cyl, cone, ico, sph, part } from '../core/geometry.js';
 import { MAT_VC_DS, vcMesh } from '../gfx/core.js';
 import { flameGroup } from '../gfx/fx.js';
 import { UNIT_BOX } from './animals.js';
+import { R } from '../state.js';
 
 // @moved-from: original
 
@@ -21,6 +22,14 @@ function planks(w, h, d, n, vertical, x, y, z) {
 }
 function structureModel(id) {
   const THATCH = 0xb9a55a, g = new THREE.Group(); let m;
+  // (added after the migration) the natural buildings: src/gfx/nature.js. The simple ones below are for when
+  // those can't load, and for what is built before they have
+  if (R.buildingLook) {
+    const size = { campfire: [1.9, 0.12], torchpost: [0.9, 2.02] }[id];
+    if (size) { const f = flameGroup(size[0]); f.position.y = size[1]; f.visible = id !== 'campfire'; g.add(f); g.userData.flame = f; }
+    if (R.buildingLook(id, g)) return g;
+    g.clear(); g.userData = {};
+  } else (R.earlyBuilds || (R.earlyBuilds = [])).push([id, g]);
   switch (id) {
     case 'campfire': {
       const ps = []; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; ps.push(part(ico(0.2, 0), 0x8a8a86, [Math.cos(a) * 0.62, 0.1, Math.sin(a) * 0.62], [a, a * 2, 0], [1.1, 0.8, 1], 0.12)); }

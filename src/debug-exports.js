@@ -83,3 +83,4 @@ export * from './story/scout-story.js';
 export * from './data/story-spots.js';
 export * from './gfx/cull.js';
 export * from './gfx/nature.js';
+export * from './models/fish.js';

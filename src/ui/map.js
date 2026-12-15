@@ -14,7 +14,7 @@ import { LANDMARKS } from '../data/story.js';
 import { NT, NODES } from '../world/nodes.js';
 import { LM_POS } from '../story/props.js';
 import { wpPos } from './hud.js';
-import { bindPanel } from './panels.js';
+import { bindPanel, renderPanel } from './panels.js';
 
 // @moved-from: original
 
@@ -34,7 +34,7 @@ function fogCanvas() {
     for (let i = 0; i < f.length; i++) { const n = hash2(i, 7) * 18; img.data[i * 4] = 226 + n * 0.5; img.data[i * 4 + 1] = 212 + n * 0.4; img.data[i * 4 + 2] = 180 + n * 0.2; img.data[i * 4 + 3] = f[i] ? 0 : 255; }
     ctx.putImageData(img, 0, 0);
     // blur a 4x copy so explored edges fade softly instead of looking blocky
-    if (!R.fogSoft) { R.fogSoft = document.createElement('canvas'); R.fogSoft.width = R.fogSoft.height = FOG_N * 4; }
+    if (!R.fogSoft) { R.fogSoft = document.createElement('canvas'); R.fogSoft.width = R.fogSoft.height = FOG_N * 4; R.fogSoft.addEventListener('contextrestored', () => { R.fogDirty = true; redrawOpenMap(); }); }
     const sc = R.fogSoft.getContext('2d'); sc.clearRect(0, 0, FOG_N * 4, FOG_N * 4); sc.imageSmoothingEnabled = true;
     try { sc.filter = 'blur(5px)'; } catch (e) { }
     sc.drawImage(R.fogCv, -2, -2, FOG_N * 4 + 4, FOG_N * 4 + 4); sc.filter = 'none';
@@ -50,11 +50,17 @@ function prerenderMap() {
     const sh = clamp(1 + (heightAt(x - 2, z - 2) - h) * 0.12, 0.7, 1.25); terrainColor(x, z, h, 1, c);
     img.data[o] = clamp(c[0] * 255 * sh, 0, 255); img.data[o + 1] = clamp(c[1] * 255 * sh, 0, 255); img.data[o + 2] = clamp(c[2] * 255 * sh, 0, 255); img.data[o + 3] = 255;
   }
-  ctx.putImageData(img, 0, 0);
-  // forests as darker dots
-  ctx.fillStyle = 'rgba(20,60,25,.55)'; for (const n of NODES) if (NT[n.t].cls === 'tree' && n.t !== 'deadtree') { ctx.fillRect((n.x + HALF) / 2 - 1, (n.z + HALF) / 2 - 1, 2, 2); }
-  R.mapImg = cv;
+  const paint = () => {
+    ctx.putImageData(img, 0, 0);
+    // forests as darker dots
+    ctx.fillStyle = 'rgba(20,60,25,.55)'; for (const n of NODES) if (NT[n.t].cls === 'tree' && n.t !== 'deadtree') { ctx.fillRect((n.x + HALF) / 2 - 1, (n.z + HALF) / 2 - 1, 2, 2); }
+  };
+  paint(); R.mapImg = cv;
+  // (added after the migration) when the PC resets its graphics chip (after sleep, or under load), the
+  // browser wipes this picture: the map was blank and the minimap all blue until the game was reloaded
+  cv.addEventListener('contextrestored', () => { paint(); redrawOpenMap(); });
 }
+function redrawOpenMap() { setTimeout(() => { if (R.panel === 'map') renderPanel(); }, 100); }
 const toMap = (v, S) => (v + HALF) / WORLD * S;
 function drawMarkers(ctx, S, scale, mini) {
   const p = G.p;

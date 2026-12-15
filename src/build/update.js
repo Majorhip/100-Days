@@ -61,6 +61,7 @@ function updateStructures(dt) {
   for (const L of R.lightPool) L.intensity = L.userData.on ? L.userData.base * fl * (0.35 + nightAmount() * 0.75) : 0;
   for (const s of G.structures) {
     const f = s._g.userData.flame; if (f && f.visible) { const k = s.k === 'campfire' ? 1.9 : 0.9; f.scale.set(k * (1 + Math.sin(R.t * 21 + s.id) * 0.1), k * (1 + Math.sin(R.t * 15 + s.id * 2) * 0.18), k); if (s.k === 'campfire' && Math.random() < dt * 2.5) puff(s.x, s.y + 1.2, s.z, 0x777777, 1, { size: 0.16, up: 1.4, g: -1.2, speed: 0.3, life: 2.2, grow: 3 }); }
+    if (s._g.userData.logs) { s._g.userData.logs.visible = s.d.fuel > 0; const e = s._g.userData.embers; e.visible = !!s.d.lit; if (s.d.lit) e.material.color.setScalar(1.05 + Math.sin(R.t * 2.1) * 0.18 + Math.sin(R.t * 5.3) * 0.1); }   // (added after the migration) an empty fire has only ash in it
     const c = s._g.userData.cloth; if (c) c.rotation.y = Math.sin(R.t * 2.2 + s.id) * 0.25;
   }
 }

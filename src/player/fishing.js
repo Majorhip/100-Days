@@ -6,19 +6,20 @@
 //   'power' holding the button, the bar fills      'bite'  the float is under: click now!
 //   'fly'   the float is in the air                'fight' hold to reel, let go to give line
 //   'wait'  nothing yet                            'land'  the fish comes out of the water
-//   'nibble' the float twitches; don't click
+//   'nibble' the float twitches; don't click       'show'  holding it up for a good look; click to go on
 // The ice hole (src/story/landmarks.js) starts at 'wait': the line goes straight down.
 import './bow.js';   // load order: runs after the previous part of the original script
 import * as THREE from 'three';
 import { dist2, lerp } from '../core/math.js';
-import { box, cyl, sph, part } from '../core/geometry.js';
+import { cyl, sph, part } from '../core/geometry.js';
 import { vcMesh } from '../gfx/core.js';
+import { caughtFish, paintFish, oldBoot } from '../models/fish.js';
 import { G, R } from '../state.js';
 import { sfx } from '../audio/audio.js';
 import { heightAt, LAKES } from '../world/terrain.js';
-import { puff } from '../world/sky.js';
+import { puff, nightAmount } from '../world/sky.js';
 import { give, addXP } from './inventory.js';
-import { _fwd } from './movement.js';
+import { _fwd, groundAt } from './movement.js';
 import { refreshViewModel } from './viewmodel.js';
 import { badge, tipOnce } from '../story/quests.js';
 import { hint } from '../ui/hud.js';
@@ -68,6 +69,7 @@ function startFishing(x, z, ice) {
   const f = R.fish, school = ice || !R.schoolAt ? 99 : R.schoolAt(x, z), scared = school < 1.1;
   R.bobber.visible = true; R.bobber.position.set(x, ice ? heightAt(x, z) + 0.1 : 0.05, z);
   Object.assign(f, { phase: 'wait', x, z, ice: !!ice, y0: R.bobber.position.y, click: false, twitch: 0, water: ice ? 'ice' : waterName(x, z) });
+  f.id = pickFish({ water: f.water, hour: G.hour, rain: G.weather === 'rain' || G.weather === 'storm' }, Math.random); f.cm = fishLength(f.id, Math.random);   // which fish will bite
   f.t = waitTime({ near: school < 6, scared }, Math.random); f.nib = nibbles(Math.random);
   if (scared && R.scareSchool) R.scareSchool(x, z);
   sfx('splash'); puff(x, f.y0 + 0.1, z, 0xeaf6ff, 6, { size: 0.12, speed: 1.2, up: 1.6 });
@@ -77,7 +79,7 @@ function startFishing(x, z, ice) {
 }
 function waterName(x, z) { const l = LAKES.find(q => dist2(x, z, q.x, q.z) < q.r + 12); return l ? l.id : 'sea'; }
 function stopFishing() {
-  R.fish = null; if (R.bobber) R.bobber.visible = false; if (R.fishLine) R.fishLine.visible = false;
+  R.fish = null; hideCatch(); if (R.bobber) R.bobber.visible = false; if (R.fishLine) R.fishLine.visible = false;
   if (hooked) hooked.g.visible = false;
   if (bend()) bend().set(0, 0, 0);
   fishUI(null);
@@ -90,12 +92,13 @@ function fishClick() { if (R.fish && !R.dragLook) R.fish.click = true; }
 function updateFishing(dt) {
   const f = R.fish; if (!f) return;
   if (dist2(G.p.x, G.p.z, f.px, f.pz) > 3 || G.p.held !== 'rod') { if (f.phase === 'fight') hint('You walked off, and the fish got away.'); stopFishing(); return; }
-  if (G.p.hp < f.hp - 1) { hint('Something hit you! You dropped the line.'); stopFishing(); return; }
+  if (G.p.hp < f.hp - 1) { hint(f.phase === 'show' ? 'Something hit you!' : 'Something hit you! You dropped the line.'); stopFishing(); return; }
   f.hp = G.p.hp;
   const down = held(); if (R.dragLook && down && !f.down) f.click = true; f.down = down;
   f.t -= dt;
   const b = R.bobber && R.bobber.position;
   if (f.phase === 'power') {
+    if (R.dragLook && R.dragMoved > 12) { stopFishing(); return; }   // looking round with the button held, not throwing
     f.hold += dt; f.power = castPower(f.hold);
     if (!down) throwFloat(f);
   } else if (f.phase === 'fly') {
@@ -106,14 +109,13 @@ function updateFishing(dt) {
       startFishing(f.x, f.z, false);
     }
   } else if (f.phase === 'wait' || f.phase === 'nibble') {
-    f.twitch = Math.max(0, f.twitch - dt);
+    f.twitch = Math.max(0, f.twitch - dt); paintFish(f.id, 3);
     b.y = f.y0 + Math.sin(R.t * 2.5) * 0.03 - (f.twitch > 0 ? Math.sin(f.twitch / 0.28 * Math.PI) * 0.07 : 0);
     if (f.click) { if (f.phase === 'nibble') { hint('Too soon! That was only a <b>nibble</b>. Wait until the float goes right under.', 3.5); sfx('deny'); } else hint('You reeled in.', 1.5); stopFishing(); return; }
     if (f.t <= 0) {
       f.phase = 'nibble';
       if (f.nib.length) { f.t = f.nib.shift(); f.twitch = 0.28; sfx('nibble'); puff(f.x, f.y0, f.z, 0xffffff, 2, { size: 0.07, speed: 0.5 }); }
       else {
-        f.id = pickFish({ water: f.water, hour: G.hour, rain: G.weather === 'rain' || G.weather === 'storm' }, Math.random); f.cm = fishLength(f.id, Math.random);
         f.phase = 'bite'; f.t = BITE_TIME; sfx('bite'); puff(f.x, f.y0 + 0.1, f.z, 0xffffff, 7, { size: 0.12 });
       }
     }
@@ -122,6 +124,7 @@ function updateFishing(dt) {
     if (f.click) hook(f); else if (f.t <= 0) { hint('Too slow: the fish got away.'); stopFishing(); return; }
   } else if (f.phase === 'fight') fight(f, dt);
   else if (f.phase === 'land') landing(f, dt);
+  else if (f.phase === 'show') { f.up += dt; holdUp(f, dt, 1); if (f.up > 0.7 && f.click || f.up > SHOW_TIME) { stopFishing(); return; } }
   if (!R.fish) return;
   f.click = false; fishUI(f);
 }
@@ -159,11 +162,11 @@ function fight(f, dt) {
 /** up out of the water and into your hands */
 function landing(f, dt) {
   f.go = Math.min(1, f.go + dt / 0.85);
-  const k = f.go, c = R.camera.position, b = R.bobber.position, near = 1 + FISH[f.id].size * 0.45;
-  b.set(lerp(f.from.x, c.x + _fwd.x * near, k), lerp(f.from.y, c.y + _fwd.y * near - 0.12 * near, k) + Math.sin(k * Math.PI) * 0.9, lerp(f.from.z, c.z + _fwd.z * near, k));
-  if (hooked) { R.bobber.visible = false; hooked.g.position.copy(b); hooked.g.rotation.set(-0.35 + Math.sin(R.t * 20) * 0.22, G.p.yaw + Math.PI / 2, 0, 'YXZ'); hooked.swim(dt, 2); }   // side on, so you see what it is
-  if (k < 1) return;
-  const id = f.id, cm = f.cm, d = FISH[id], r = recordCatch(G.fish, id, cm); stopFishing();
+  f.up = 0; holdUp(f, dt, f.go);
+  if (f.go < 1) return;
+  // it is yours now, whatever happens while you look at it
+  f.phase = 'show'; f.click = false;
+  const id = f.id, cm = f.cm, d = FISH[id], r = recordCatch(G.fish, id, cm);
   G.fish = r.book;   // only in a save once something has been caught, so older saves are unchanged
   if (d.raw) { give('rawfish', d.raw); G.stats.fish++; if (G.stats.fish >= 5) badge('angler'); }
   for (const it in d.junk || {}) give(it, d.junk[it]);
@@ -172,22 +175,41 @@ function landing(f, dt) {
   if (caughtAll(G.fish)) badge('allfish');
 }
 
+/** the fish in front of your eyes, side on and turning a little. k: how far it has come from the water */
+const SHOW_TIME = 20;   // seconds before it goes in the pack by itself
+const _at = new THREE.Vector3(), _nose = new THREE.Vector3();
+function holdUp(f, dt, k) {
+  const c = R.camera.position, len = hooked.len, near = 0.46 + len * 0.52, pitch = Math.max(-0.4, Math.min(0.6, G.p.pitch)), flat = Math.cos(pitch) * near, e = k * k * (3 - 2 * k), up = f.up;
+  _at.set(c.x - Math.sin(G.p.yaw) * flat, c.y + Math.sin(pitch) * near - 0.03 * near, c.z - Math.cos(G.p.yaw) * flat);
+  _at.y = Math.max(_at.y, groundAt(_at.x, _at.z) + len * 0.2 + 0.08);
+  const g = hooked.g, calm = Math.max(0, 1 - up / 3.5), flap = Math.max(0, Math.sin(up * 1.1 - 1.2)) ** 6;   // it flaps at first, then now and then
+  g.position.set(lerp(f.from.x, _at.x, e), lerp(f.from.y, _at.y, e) + Math.sin(k * Math.PI) * 0.9, lerp(f.from.z, _at.z, e));
+  g.rotation.set(-0.16 + Math.sin(R.t * 19) * 0.16 * (1 - k * 0.7) * Math.max(calm, flap * 0.6), G.p.yaw + Math.PI / 2 + Math.sin(up * 0.75) * 0.62, 0, 'YXZ');
+  hooked.swim(dt, 0.35 + calm * 1.6 + flap * 1.5);
+  if (hooked.mat) hooked.mat.color.setScalar(1.2 + nightAmount() * 6);   // bright enough to see at night
+  R.bobber.visible = false; g.updateMatrixWorld(); g.localToWorld(_nose.set(0, 0, len * 0.49)); R.bobber.position.copy(_nose); R.bobber.position.y -= 0.1 * k;   // the line runs to its mouth
+  if (Math.random() < dt * 7 * calm) puff(g.position.x, g.position.y - len * 0.1, g.position.z, 0xbfe6ff, 1, { size: 0.025, speed: 0.12, up: 0 });
+}
+
 /* ---------- what you see ---------- */
 function makeBobber() {
   if (R.bobber) return;
   R.bobber = vcMesh([part(sph(0.12, 10, 8), 0xe2334c, [0, 0.05, 0]), part(sph(0.1, 10, 8), 0xffffff, [0, -0.03, 0]), part(cyl(0.012, 0.012, 0.16, 5), 0x222222, [0, 0.2, 0])]);
   R.bobber.castShadow = false; R.scene.add(R.bobber);
 }
-let hooked = null;   // the fish on the line: { id, g, yaw, swim() }
-/** the lake fish's model, coloured and sized for this kind (R.fishModel: src/creatures/sea.js), or a boot */
+let hooked = null;   // the fish on the line: { id, cm, len, g, mat, yaw, swim() }
+/** metres long in the game: a bit bigger than life, so you can see the small ones */
+const lengthOf = cm => 0.24 + cm * 0.011;
+/** this kind of fish (src/models/fish.js) as long as the one you hooked, or a boot */
 function showFish(f) {
-  const d = FISH[f.id]; if (hooked && hooked.id !== f.id) { R.scene.remove(hooked.g); hooked = null; }
+  const d = FISH[f.id]; if (hooked && (hooked.id !== f.id || hooked.cm !== f.cm)) { R.scene.remove(hooked.g); hooked = null; }
   if (!hooked) {
-    const g = new THREE.Group(), m = d.cm && R.fishModel && R.fishModel(d.c); let swim = () => { };
-    if (m) { m.g.scale.multiplyScalar(d.size * 1.25); g.add(m.g); const pose = { state: 'idle', st: 0, moving: 1, flash: 0, dead: false }; swim = (dt, fast) => m.anim(pose, dt * fast); }
-    else if (!d.cm) g.add(vcMesh([part(box(0.16, 0.34, 0.17), d.c[0], [0, 0.12, -0.06]), part(box(0.16, 0.13, 0.34), d.c[0], [0, -0.08, 0.04]), part(box(0.18, 0.035, 0.38), d.c[1], [0, -0.16, 0.04]), part(box(0.175, 0.04, 0.19), 0x6b4a30, [0, 0.28, -0.06])]));
-    R.scene.add(g); hooked = { id: f.id, g, yaw: f.ang || 0, swim };
+    const g = new THREE.Group(), m = d.cm && caughtFish(f.id), len = d.cm ? lengthOf(f.cm) : 0.42; let swim = () => { };
+    if (m) { m.g.scale.setScalar(len); g.add(m.g); swim = m.swim; }
+    else g.add(oldBoot());
+    R.scene.add(g); hooked = { id: f.id, cm: f.cm, len, g, mat: m && m.mat, yaw: f.ang || 0, swim };
   }
+  if (hooked.mat) hooked.mat.color.setScalar(1);
   hooked.g.visible = true; moveFish(f, 0);
 }
 function moveFish(f, dt) {
@@ -215,7 +237,7 @@ function drawFishing(dt) {
   const t = f.phase === 'fight' ? f.fight.tension : 0, b = R.bobber && R.bobber.position;
   if (bend() && b) {   // the tip is drawn towards the float: the tighter the line, the more
     R.camera.updateMatrixWorld(); _v.copy(b); R.vm.worldToLocal(_v); _v.sub(R.vm.userData.tip).normalize();
-    _v.multiplyScalar(f.phase === 'fight' ? 0.12 + t * 0.62 : f.phase === 'bite' ? 0.16 : f.phase === 'power' ? 0 : 0.02); bend().lerp(_v, Math.min(1, dt * 12));
+    _v.multiplyScalar(f.phase === 'fight' ? 0.12 + t * 0.62 : f.phase === 'bite' ? 0.16 : f.phase === 'show' ? 0.1 : f.phase === 'power' ? 0 : 0.02); bend().lerp(_v, Math.min(1, dt * 12));
   }
   if (f.phase === 'power') return;
   if (!R.fishLine) {
@@ -223,7 +245,7 @@ function drawFishing(dt) {
     R.fishLine = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xf2f6f4, transparent: true, opacity: 0.65 })); R.fishLine.frustumCulled = false; R.scene.add(R.fishLine);
   }
   rodTip(_tip);
-  const pos = R.fishLine.geometry.attributes.position, sag = f.phase === 'fight' ? Math.max(0, 0.6 - t) * 1.1 : f.phase === 'fly' || f.phase === 'land' ? 0.15 : 0.9, floor = Math.min(f.ice ? f.y0 : 0.02, b.y);
+  const pos = R.fishLine.geometry.attributes.position, sag = f.phase === 'fight' ? Math.max(0, 0.6 - t) * 1.1 : f.phase === 'fly' || f.phase === 'land' || f.phase === 'show' ? 0.1 : 0.9, floor = Math.min(f.ice ? f.y0 : 0.02, b.y);
   for (let i = 0; i < LINE_N; i++) { const k = i / (LINE_N - 1); pos.setXYZ(i, lerp(_tip.x, b.x, k), Math.max(floor, lerp(_tip.y, b.y + 0.1, k) - Math.sin(k * Math.PI) * sag), lerp(_tip.z, b.z, k)); }
   pos.needsUpdate = true; R.fishLine.visible = true;
 }

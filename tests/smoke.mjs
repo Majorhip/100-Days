@@ -233,16 +233,37 @@ try {
       const go = () => { const f = R.fish; if (!f || f.phase !== 'fight') { R.mouseDown = false; return done(f ? f.phase : 'lost'); } R.mouseDown = f.fight.mode === 'run' ? f.fight.tension < 0.35 : f.fight.tension < 0.58; if (performance.now() - t0 > 60000) done('too long'); else requestAnimationFrame(go); };
       go();
     }));
-    await phase('none', 6000);
+    await phase('show', 6000); await wait(2000); r.held = await ev(() => { const f = window.__stranded.R.fish; return !!f && f.phase === 'show' && document.getElementById('fishcard').className === 'on'; });   // held up until you click
+    await press(true); await wait(200); await press(false); await phase('none', 3000);
     Object.assign(r, await ev(() => { const { G } = window.__stranded; return { got: window.__stranded.inv('rawfish'), caught: G.stats.fish, book: JSON.stringify(G.fish), card: document.getElementById('fishcard').textContent }; }));
     await bite(); await phase('none', 15000); await press(false); r.snap = await ev(() => document.getElementById('hint').textContent);
     r.after = await ev(() => JSON.stringify(window.__stranded.G.fish));
     await ev(h => { const S = window.__stranded, p = S.G.p; p.x = h[0]; p.z = h[1]; p.yaw = h[2]; p.held = h[3]; p.y = S.groundAt(p.x, p.z); S.G.hour = 11; S.refreshViewModel(); }, home);
     return r;
   }, r => ({
-    ok: /fight/.test(r.bar) && r.land === 'land' && r.got === r.raw + 2 && r.caught === r.fish + 1 && r.book === '{"trout":{"n":1,"best":47}}' && /Trout/.test(r.card) && /47 cm/.test(r.card) && /snapped/.test(r.snap) && r.after === r.book,
-    info: `bar "${r.bar}", trout: ${r.land}, raw fish ${r.raw} -> ${r.got}, book ${r.book}; holding on: "${r.snap.slice(0, 22)}"`
+    ok: /fight/.test(r.bar) && r.land === 'land' && r.held && r.got === r.raw + 2 && r.caught === r.fish + 1 && r.book === '{"trout":{"n":1,"best":47}}' && /Trout/.test(r.card) && /47 cm/.test(r.card) && /snapped/.test(r.snap) && r.after === r.book,
+    info: `bar "${r.bar}", trout: ${r.land}, held up: ${r.held}, raw fish ${r.raw} -> ${r.got}, book ${r.book}; holding on: "${r.snap.slice(0, 22)}"`
   }));
+
+  // every building has its natural look and leaves nothing behind when it is taken apart; an empty
+  // campfire has no logs, a loaded one has, and only a lit one glows.
+  await step('building looks', () => ev(async () => {
+    const S = window.__stranded, { G, R } = S, two = () => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res))), n = G.structures.length, plain = [], fire = []; let stuck = 0;
+    for (const b of S.BUILDS) {
+      const s = { k: b.id, x: G.p.x + 4, y: G.p.y, z: G.p.z + 4, ry: 0, r: 0, d: {}, id: 9999 }; G.structures.push(s); S.spawnStructure(s); const u = s._g.userData; if (u.main || !s._g.children.some(o => o.isMesh)) plain.push(b.id);
+      if (b.id === 'campfire') for (const [fuel, lit] of [[0, false], [3, false], [3, true]]) { s.d.fuel = fuel; s.d.lit = lit; await two(); fire.push((u.logs.visible ? 'logs' : 'ash') + (u.embers.visible ? '+glow' : '')); }
+      S.removeStructure(s); if (s._g.parent) stuck++;
+    }
+    return { kinds: S.BUILDS.length, plain, fire: fire.join(', '), left: G.structures.length - n, stuck };
+  }), r => ({ ok: !r.plain.length && r.fire === 'ash, logs, logs+glow' && r.left === 0 && r.stuck === 0, info: `${r.kinds} kinds${r.plain.length ? ', still plain: ' + r.plain : ''}; campfire: ${r.fire}` }));
+
+  // the map after the PC resets its graphics chip: the browser wipes the island's picture and the fog,
+  // then says 'contextrestored'. (Here they are wiped by hand: a real reset would end the test.)
+  await step('map after a reset', () => ev(async () => {
+    const S = window.__stranded, { R } = S, at = c => [...c.getContext('2d').getImageData(150, 200, 60, 60).data].reduce((a, b) => a + b, 0), shot = () => { S.fogCanvas(); return [at(R.mapImg), at(R.fogSoft)]; };
+    const before = shot(); for (const c of [R.mapImg, R.fogSoft]) c.width = c.width; const wiped = [at(R.mapImg), at(R.fogSoft)];
+    for (const c of [R.mapImg, R.fogSoft]) c.dispatchEvent(new Event('contextrestored')); return { before, wiped, after: shot() };
+  }), r => ({ ok: r.before.every(n => n > 0) && r.wiped.every(n => n === 0) && r.after.every((n, i) => Math.abs(n / r.before[i] - 1) < 0.01), info: `picture and fog: ${r.before} -> ${r.wiped} -> ${r.after}` }));
 
   // snow wolves ignore a hand-held torch; the Crystal Lantern scares them (and ordinary wolves).
   // On the Frozen Lake, far from the campfire, which would scare them anyway.
@@ -795,7 +816,7 @@ try {
     await ev(() => {
       const S = window.__stranded, { G, R } = S, p = G.p; S.clearCreatures(); delete G.mount; R.riding = null;
       p.x = 0; p.z = 60; p.y = S.groundAt(p.x, p.z); p.vy = 0; p.yaw = 0; p.pitch = -0.3; S.give('berries', 5);
-      const c = S.spawnCreature('horse', p.x, p.z - 2.6); c.st = 99; c.tx = null; window.__horse = c;
+      const c = S.spawnCreature('horse', p.x, p.z - 2.6); c.calm = true; c.st = 99; c.tx = null; window.__horse = c;   // calm from the start: one frame before slowTick and it has bolted
     });
     for (let day = 0; day < 3; day++) {
       await ev(() => { const S = window.__stranded, c = window.__horse; c.x = S.G.p.x; c.z = S.G.p.z - 2.6; c.st = 99; c.tx = null; S.slowTick(); });

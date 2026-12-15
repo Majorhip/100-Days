@@ -135,7 +135,10 @@ than anything else here, and the numbers will need tuning.
 - **A legend** is about 1 bite in 15, only in its own water at its own time.
 - **"Fish caught"** in the stats, and the Angler badge, now count fish. They used to count raw fish, so
   one good catch could count twice.
-- The fish on your line is the lake fish's model, coloured and sized for its kind.
+- **Each kind has its own model** (`src/models/fish.js`): its shape, fins, scales and markings are made from
+  a few numbers. The one on your line is as long as the size on its card says.
+- **You hold your catch up** until you click (or 20 seconds), with its card beside it. It's already in
+  your pack by then, so nothing is lost if something attacks.
 
 ## Decisions (answered 15 December 2026: go ahead)
 

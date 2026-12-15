@@ -1,8 +1,8 @@
-// The natural look (added after the migration; REALISM-PLAN.md, steps 2 and 3): real tree shapes,
-// leaves, bark, rocks and ground textures, the tools and the hand.
+// The natural look (added after the migration; REALISM-PLAN.md, steps 2 to 5): real tree shapes,
+// leaves, bark, rocks and ground textures, the tools and the hand, the buildings.
 //
-// The models come from Blender (tools/nature/models.py, models2.py, models3.py). The textures come from
-// ambientCG, CC0 (tools/nature/textures.mjs), or are drawn by a script (textures2.mjs). Both are embedded in the game file. They load behind the loading
+// The models come from Blender (tools/nature/models.py to models4.py). The textures come from
+// ambientCG, CC0 (tools/nature/textures.mjs), or are drawn by a script (textures2.mjs, textures3.mjs). Both are embedded in the game file. They load behind the loading
 // bar; if they can't, the game keeps the simple shapes.
 //
 // The original shapes in NODE_MESH stay as the hidden master copies that gathering, saves and the
@@ -27,6 +27,8 @@ import glb2Url from '../../assets/nature/game/nature2.glb?url';
 import foliage2Url from '../../assets/nature/game/foliage2.webp?url';
 import bark2Url from '../../assets/nature/game/bark2.webp?url';
 import glb3Url from '../../assets/nature/game/nature3.glb?url';
+import glb4Url from '../../assets/nature/game/nature4.glb?url';
+import buildUrl from '../../assets/nature/game/build.webp?url';
 import detailUrl from '../../assets/nature/game/detail.webp?url';
 
 const NAT = { geo: {}, tex: {}, ready: false, farTint: { pine: [0.78, 0.78, 0.79], oak: [0.64, 0.64, 0.66], snowpine: [1.0, 0.97, 0.93] } };
@@ -54,10 +56,11 @@ function fourInOne(img) {
 /** start loading (src/models/gltf-load.js); resolves to whether it worked */
 function loadNature() {
   if (loading) return loading;
-  loading = Promise.all([new GLTFLoader().loadAsync(glbUrl), picture(foliageUrl), picture(barkUrl), picture(grassUrl), picture(floorUrl), picture(woodUrl), new GLTFLoader().loadAsync(glb2Url), picture(foliage2Url), picture(bark2Url), picture(detailUrl), new GLTFLoader().loadAsync(glb3Url)]).then(([gltf, fo, ba, gr, fl, wo, gltf2, fo2, ba2, de, gltf3]) => {
-    for (const g of [gltf, gltf2, gltf3]) g.scene.traverse(o => { if (o.isMesh) NAT.geo[o.name] = o.geometry; });
+  loading = Promise.all([new GLTFLoader().loadAsync(glbUrl), picture(foliageUrl), picture(barkUrl), picture(grassUrl), picture(floorUrl), picture(woodUrl), new GLTFLoader().loadAsync(glb2Url), picture(foliage2Url), picture(bark2Url), picture(detailUrl), new GLTFLoader().loadAsync(glb3Url), new GLTFLoader().loadAsync(glb4Url), picture(buildUrl)]).then(([gltf, fo, ba, gr, fl, wo, gltf2, fo2, ba2, de, gltf3, gltf4, bu]) => {
+    for (const g of [gltf, gltf2, gltf3, gltf4]) g.scene.traverse(o => { if (o.isMesh) NAT.geo[o.name] = o.geometry; });
     for (const t of ['pine', 'oak', 'bush', 'snowpine', 'palm']) outsideIn(NAT.geo[t]);
-    NAT.tex = { foliage: cutOut(fo), bark: texture(ba, true), grass: texture(gr, true), floor: texture(fl, true), wood: texture(wo, true), foliage2: cutOut(fo2), bark2: texture(ba2, true), detail: fourInOne(de) };
+    NAT.tex = { foliage: cutOut(fo), bark: texture(ba, true), grass: texture(gr, true), floor: texture(fl, true), wood: texture(wo, true), foliage2: cutOut(fo2), bark2: texture(ba2, true), detail: fourInOne(de), build: texture(bu, true) };
+    NAT.tex.build.anisotropy = 8; for (const k in NAT.geo) NAT.geo[k].userData.shared = true;   // one copy for every wall there is, so never thrown away (src/build/structures.js)
     return (NAT.ready = true);
   }).catch(e => { console.warn('The natural look did not load; using the simple shapes.', e); return false; });
   return loading;
@@ -239,6 +242,33 @@ function handModel(kind, iron, tool = {}) {
   return g;
 }
 
+/* ---------- buildings (step 5) ---------- */
+// What each building is made of, if it is more than the one part with its own name (nature4.glb,
+// tools/nature/models4.py). Stone: the rock material; Glow: embers, which shine.
+const BUILD_PARTS = { campfire: ['campfire', 'campfireStone', 'campfireLogs', 'campfireGlow'], furnace: ['furnaceStone', 'furnaceGlow'], garden: ['garden', 'gardenBerries'], flag: ['flag', 'flagCloth'] };
+const FIRE_TONGUES = [[0.13, 0.05, 0.62], [-0.12, 0.09, 0.55], [0.02, -0.14, 0.58]];   // beside the tall flame in the middle: x, z, size
+function buildMats() {
+  const B = litMat({ vc: true, snow: true, spec: 0x0b0a08, shininess: 9 }); B.map = NAT.tex.build;
+  return { B, Stone: rockMat(1.9), Glow: new THREE.MeshBasicMaterial({ vertexColors: true }) };
+}
+/** put this building's parts into g, and note the moving ones (src/models/structures.js). Returns whether there are any */
+function buildingLook(id, g, drawOnly) {
+  const names = BUILD_PARTS[id] || [id]; if (!NAT.geo[names[0]]) return false;
+  const M = NAT.buildMats || (NAT.buildMats = buildMats()), u = g.userData;
+  for (const n of names) {
+    const glow = n.endsWith('Glow'), m = new THREE.Mesh(NAT.geo[n], n.endsWith('Stone') ? M.Stone : glow ? M.Glow : M.B);
+    m.castShadow = !glow && n !== 'floor' && n !== 'gardenBerries'; m.receiveShadow = !glow; if (drawOnly) m.userData.drawOnly = true;
+    if (n === 'campfireLogs') u.logs = m; if (n === 'campfireGlow') u.embers = m; if (n === 'gardenBerries') u.berries = m;
+    if (n === 'flagCloth') { m.position.set(0.04, 2.95, 0); u.cloth = m; }
+    g.add(m);
+  }
+  if (id === 'campfire' && u.flame) for (const [x, z, s] of FIRE_TONGUES) { const t = u.flame.children[0].clone(); t.scale.set(s, s * 0.8, 1); t.position.set(x, 0, z); if (drawOnly) t.userData.drawOnly = true; u.flame.add(t); }
+  return true;
+}
+/** the few that were built before the models had loaded (Uncle Ray's camp and cabin): the original stays, hidden, for
+ *  the island fingerprint */
+function dressEarly() { for (const [id, g] of R.earlyBuilds || []) if (buildingLook(id, g, true)) { g.userData.main.visible = false; if (g.userData.embers) g.userData.embers.visible = g.userData.flame.visible; } R.earlyBuilds = null; }
+
 /** once, behind the loading bar (src/ui/loading.js): swap in what has loaded. Returns objects whose
  *  shaders should be ready before they are first seen: a falling tree, the tools */
 function applyNature() {
@@ -270,10 +300,12 @@ function applyNature() {
   GROUND.uTxGrass.value = NAT.tex.grass; GROUND.uTxFloor.value = NAT.tex.floor; GROUND.uTxOn.value = 1;
   if (R.grass) setShape(R.grass, tuft(), litMat({ vc: true, side: THREE.DoubleSide, rim: false, ao: false, foliage: true }));
   R.handModel = handModel;   // src/models/tools.js asks for it
+  dressEarly(); R.buildingLook = buildingLook;   // src/models/structures.js asks for it
   if (R.vm) { R.vmId = null; refreshViewModel(); }
   const f = new THREE.Mesh(NAT.geo.pine, fall); f.customDepthMaterial = fall.userData.depth; f.castShadow = true;
   const h = new THREE.Group(); h.add(f);
   for (const [k, iron, tool] of [['axe', true], ['axe', false], ['spear', true, { glow: 0x55e0ff }], ['torch', true, { crystal: true }], ['rod', false], ['bow', false]]) h.add(handModel(k, iron, tool));
+  buildingLook('furnace', h); buildingLook('wall', h);
   return [h];
 }
 
