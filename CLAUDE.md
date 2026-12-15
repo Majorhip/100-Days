@@ -45,9 +45,11 @@ into one file. The migration is finished (MIGRATION.md). Since then, new feature
   - `src/world/rarity.js`: how often finds and animals appear
   - `src/data/difficulty.js`: Easy, Normal and Hard. Saved as `G.diff` only when it isn't Normal,
     so Normal saves are exactly as before.
-  - `src/models/gltf-animals.js`: the animated animal models
+  - `src/models/gltf-animals.js`: the animated animal models. `src/models/coats.js`: their fur and skin
   - `assets/animals/game/`: the working models. `assets/animals/packed/`: what the game embeds.
-    After changing a model, run `node tools/animals/pack.mjs`.
+    After changing a model, run `node tools/animals/pack.mjs`. It calls `coat.mjs`, which smooths each animal and
+    paints its coat (the `COATS` table). `bodies.mjs` makes the rabbit, goat, boar, crab, scorpions and Uncle Ray;
+    `hides.mjs` draws the fur, skin, scale and cloth pictures.
   - `src/ui/about.js`: the credits
   - `src/gfx/cull.js`: draws only the trees, rocks and plants in view. `NODE_MESH` holds the master
     copies, which are never drawn
@@ -149,6 +151,9 @@ ledger (`tests/golden/approved-edits.mjs`). That part is retired.
 - **Animal materials:** `gltfAnimal()` makes one game material per material name, with separate
   copies for skinned and plain meshes. The bat's eyes and body share "Main", and a skinned mesh
   drawn with a plain material ignores its skeleton. Packed models make that mistake show up huge.
+- **Don't put big things in a model mesh's `userData`:** three.js copies it as text with every new animal. Fur kept there
+  cost 0.3 s for each animal that appeared. `coats.js` keeps it on the geometry.
+- **Graphics levels are 1 (Low) to 4 (Ultra).** `setQuality(0)` gives High.
 - **Packed models:** they store vertex data as scaled whole numbers. `unquantize()` in
   `gltf-animals.js` turns them back into floats at load, because r128's CPU-side reads (`getX`,
   `boneTransform`) don't scale them. `pack.mjs` must not `dedup()`, because it would merge

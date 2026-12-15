@@ -203,15 +203,27 @@ buildings' picture and the boulders' rock, so there is nothing to download and n
 - **Speed:** no difference that stands out from the noise, at six landmarks on Low and Medium.
 - **Start-up:** about 1.5 s longer. **The file** is now 21.5 MB, mostly models.
 
-### Step 7
+### Step 7 — Animals and Uncle Ray (built 16 Dec 2026)
 
-| Step | What | Notes |
-|---|---|---|
-| 7 | Animals and Uncle Ray | The hardest part; see below |
+**What changes:** only how they look. Sizes, speeds, health, bites, loot and behaviour are the same. The sting, bite
+and boss moves land at the same moment as before.
 
-**Animals are the weak spot.** They're smooth but simply coloured, so they'll look plainer next to
-a realistic forest. Free, realistic, animated animals are rare. The likely answer is to keep the
-models and their movement, and add fur texture and more natural colours.
+**Coats** (`tools/animals/coat.mjs`, `src/models/coats.js`)
+- Each animal is joined into one smooth skin and painted the way the real one is marked: a pale belly, dark legs, a
+  fox's white tail tip.
+- Furry animals near you grow real fur: 8 see-through layers, every second one on Low. It's drawn within 9 m on Low,
+  16 m on Medium, 26 m on High and 34 m on Ultra. Further off, the painted coat does the job.
+- Frogs, crabs, sharks, fish, snakes and scorpions have skin or scales.
+
+**New bodies** (`tools/animals/bodies.mjs`), because the old ones were boxes or cartoons: rabbit and hare, mountain
+goat, wild boar (it was a pink pig recoloured), crab, scorpion and Dune King. Each has its own skeleton and movements.
+
+**Uncle Ray** has a new body too: grey beard, checked shirt, boots and a bush hat. He still stands and claps as before.
+
+**As built**
+- Nothing was downloaded.
+- **Speed on this PC:** six furry animals close by add about 3 to 5 ms a frame. Single readings vary by about as much.
+- **Start-up:** about 1 s longer. **The file** is now 26.6 MB.
 
 ## How the models get made
 

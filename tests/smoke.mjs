@@ -87,7 +87,7 @@ try {
     await ev(() => {
       const S = window.__stranded, p = S.G.p; S.clearCreatures();
       window.__w = ['wolf', 'redwolf', 'snowwolf'].map((m, i) => { const c = S.spawnCreature(m === 'snowwolf' ? 'snowwolf' : 'wolf', p.x + 6 + i, p.z + 4, { model: m, raid: true }); c.state = 'chase'; c.warned = true; return c; });
-      window.__bear = S.spawnCreature('goat', p.x - 30, p.z - 30);   // a kind that is still hand-built
+      window.__bear = S.spawnCreature('goat', p.x - 30, p.z - 30);   // (hand-built until step 7 of REALISM-PLAN.md)
     });
     let bit = false; for (let i = 0; i < 40 && !bit; i++) { await wait(100); bit = await ev(() => window.__w.some(c => c.state === 'wind')); }
     const mid = await ev(() => window.__w.map(c => ({ m: c.model.gltf || null, clip: c.model.mixer ? c.model.mixer._actions.filter(a => a.isRunning()).map(a => a.getClip().name).join('+') : '' })));
@@ -98,9 +98,9 @@ try {
     await wait(2500);
     return { mid, bit, loot0, falling };
   }, r => ev(rr => {
-    const S = window.__stranded, left = window.__w.filter(c => S.R.creatures.includes(c)).length, bear = !window.__bear.model.gltf && window.__bear.model.legs.length === 4;
+    const S = window.__stranded, left = window.__w.filter(c => S.R.creatures.includes(c)).length, bear = window.__bear.model.gltf === 'goat';
     const models = rr.mid.every(m => m.m), fur = S.inv('fur') - rr.loot0;
-    return { ok: models && rr.bit && rr.falling === 3 && left === 0 && fur >= 4 && bear, info: `${rr.mid.map(m => (m.m || 'hand-built') + ':' + m.clip).join(', ')}; bite ${rr.bit}; ${rr.falling} falling, ${left} left, +${fur} fur; goat ${bear ? 'hand-built' : 'WRONG'}` };
+    return { ok: models && rr.bit && rr.falling === 3 && left === 0 && fur >= 4 && bear, info: `${rr.mid.map(m => (m.m || 'hand-built') + ':' + m.clip).join(', ')}; bite ${rr.bit}; ${rr.falling} falling, ${left} left, +${fur} fur; goat ${bear ? 'natural' : 'WRONG'}` };
   }, r));
 
   // step B: deer come as does and stags, the fox (and white arctic fox) is new, Scout is a Shiba
@@ -266,6 +266,21 @@ try {
     return { plain, n, early: !!R.earlyLooks };
   }), r => ({ ok: !r.plain.length && r.n > 60 && !r.early, info: `${r.n} things have natural models${r.plain.length ? ', still plain: ' + r.plain : ''}` }));
 
+  // natural coats: every animal and Uncle Ray has one, its eyes are its own, and fur is drawn only near you
+  await step('animal coats', () => ev(async () => {
+    const S = window.__stranded, { R } = S, bad = [], furry = []; await S.loadAnimalModels();
+    for (const k in S.KINDS) {
+      const m = S.gltfAnimal(k), skin = []; m.g.traverse(o => { if (o.isSkinnedMesh && /^(Coat|Hide|Cloth)$/.test(o.material.name)) skin.push(o); });
+      if (!m.gltf || !skin.length || skin.some(o => !o.material.map || !o.geometry.attributes.color || !o.geometry.attributes.color.array.every(Number.isFinite))) { bad.push(k); continue; }
+      if (!m.furs.length) continue; furry.push(k);
+      const at = d => { m.g.position.copy(R.camera.position); m.g.position.x += d; S.furNear(m); return m.furs.every(f => f.visible); };
+      if (!at(3) || at(150)) bad.push(k + ' fur');
+    }
+    // the fur must not be copied with each new animal: that once took 0.3 s for each
+    const t = performance.now(); for (let i = 0; i < 10; i++) S.gltfAnimal('wolf'); const ms = (performance.now() - t) / 10;
+    return { n: Object.keys(S.KINDS).length, bad, furry: furry.length, ms };
+  }), r => ({ ok: !r.bad.length && r.furry >= 17 && r.ms < 60, info: `${r.n} kinds, ${r.furry} with fur; a new wolf takes ${r.ms.toFixed(1)} ms${r.bad.length ? '; wrong: ' + r.bad : ''}` }));
+
   // the map after the PC resets its graphics chip: the browser wipes the island's picture and the fog,
   // then says 'contextrestored'. (Here they are wiped by hand: a real reset would end the test.)
   await step('map after a reset', () => ev(async () => {
@@ -378,7 +393,7 @@ try {
     await wait(1500);
     const r = await ev(() => {
       const S = window.__stranded, r = S.R.ray, m = r.model;
-      let hat = false; r.g.traverse(o => { if (o.isBone && o.name === 'Head') o.traverse(h => { if (h.geometry && h.geometry.type === 'BoxGeometry') hat = true; }); });
+      let hat = false; r.g.traverse(o => { if (!o.isSkinnedMesh || o.material.name !== 'Cloth') return; const J = o.geometry.attributes.skinIndex, head = o.skeleton.bones.findIndex(b => b.name === 'Head'); for (let i = 0; i < J.count; i++) if (J.getX(i) === head) { hat = true; break; } });   // cloth on his head
       const facing = Math.abs(S.angDiff(r.g.rotation.y, Math.atan2(S.G.p.x - r.x, S.G.p.z - r.z)));
       const clip = m.mixer._actions.filter(a => a.isRunning() && a.getEffectiveWeight() > 0.5).map(a => a.getClip().name).join('+');
       return { model: m.gltf, inScene: S.R.scene.children.includes(r.g), visible: r.g.visible, hat, facing: +facing.toFixed(2), clip, clapT: +(m.clapT || 0).toFixed(1) };

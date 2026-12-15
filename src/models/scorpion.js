@@ -7,8 +7,8 @@
 // Returns the same shape as scorpionModel() in animals.js ({ g, legs, head, tail, mats, stride,
 // scorp: true, h }), so the creature code animates it exactly as before: the leg groups skitter
 // (rotation.y), the tail raises to strike (rotation.x), and the body materials take the hit flash.
-// gltfAnimal() in gltf-animals.js returns this for the 'scorpion' and 'duneking' kinds, so the
-// hand-built scorpionModel() stays untouched as the fallback.
+// Since the realism work (REALISM-PLAN.md, step 7) the scorpion and the Dune King have natural models of the same
+// size and stance (tools/animals/bodies.mjs). gltfAnimal() in gltf-animals.js returns this one only if those fail to load.
 import * as THREE from 'three';
 import { cone, cyl, ico } from '../core/geometry.js';
 import { litMat } from '../gfx/core.js';

@@ -1,7 +1,8 @@
-// Animated animal models (glTF, by Quaternius, CC0), added after the migration (ANIMALS.md).
+// Animated animal models (glTF), added after the migration (ANIMALS.md). Most are by Quaternius (CC0), given natural
+// coats by tools/animals/coat.mjs; tools/animals/bodies.mjs makes the rabbit, goat, boar, crab, scorpions and Ray.
 //
 // The models are embedded in the game file, compressed (assets/animals/packed/*.glb, packed by
-// tools/animals/pack.mjs from assets/animals/game/, made by tools/animals/build.mjs). loadAnimalModels() parses them once, while the title screen is up;
+// tools/animals/pack.mjs from assets/animals/game/, made by tools/animals/build.mjs and bodies.mjs). loadAnimalModels() parses them once, while the title screen is up;
 // gltfAnimal(kind) then gives each new creature its own copy, shaped like the hand-built models
 // in src/models/animals.js ({ g, legs, head, mats, h, stride, ... }) so the creature code can
 // use either, plus anim(c, dt), which picks and plays the clip for the creature's state.
@@ -16,13 +17,18 @@ import { litMat } from '../gfx/core.js';
 import { G, R } from '../state.js';
 import { quadruped } from './animals.js';
 import { scorpion } from './scorpion.js';
+import scorpionUrl from '../../assets/animals/packed/Scorpion.glb?url';
+import duneKingUrl from '../../assets/animals/packed/DuneKing.glb?url';
 import { posedBox } from './posed-box.js';
+import { loadHides, readCoat, dress, furNear } from './coats.js';
+import rabbitUrl from '../../assets/animals/packed/Rabbit.glb?url';
+import goatUrl from '../../assets/animals/packed/Goat.glb?url';
 import wolfUrl from '../../assets/animals/packed/Wolf.glb?url';
 import foxUrl from '../../assets/animals/packed/Fox.glb?url';
 import shibaUrl from '../../assets/animals/packed/ShibaInu.glb?url';
 import deerUrl from '../../assets/animals/packed/Deer.glb?url';
 import stagUrl from '../../assets/animals/packed/Stag.glb?url';
-import pigUrl from '../../assets/animals/packed/Pig.glb?url';
+import boarUrl from '../../assets/animals/packed/Boar.glb?url';
 import snakeUrl from '../../assets/animals/packed/Snake.glb?url';
 import crabUrl from '../../assets/animals/packed/Crab.glb?url';
 import spiderUrl from '../../assets/animals/packed/Spider.glb?url';
@@ -39,16 +45,17 @@ import fishUrl from '../../assets/animals/packed/Fish.glb?url';
 import bearUrl from '../../assets/animals/packed/Bear.glb?url';
 import grizzleUrl from '../../assets/animals/packed/Grizzle.glb?url';
 import frostclawUrl from '../../assets/animals/packed/Frostclaw.glb?url';
-// Uncle Ray: 'Man' by Quaternius (CC0), recoloured, with Ray's hat added here
-import manUrl from '../../assets/animals/packed/Man.glb?url';
+// Uncle Ray: a new body (tools/animals/bodies.mjs) on the skeleton of 'Man' by Quaternius (CC0)
+import rayUrl from '../../assets/animals/packed/Ray.glb?url';
 
-const FILES = { Wolf: wolfUrl, Fox: foxUrl, ShibaInu: shibaUrl, Deer: deerUrl, Stag: stagUrl, Pig: pigUrl, Snake: snakeUrl, Crab: crabUrl, Spider: spiderUrl, Frog: frogUrl, Bat: batUrl, Horse: horseUrl, Horse_White: horseWhiteUrl, Donkey: donkeyUrl, Alpaca: alpacaUrl, Shark: sharkUrl, Fish: fishUrl, Bear: bearUrl, Grizzle: grizzleUrl, Frostclaw: frostclawUrl, Man: manUrl };
+const FILES = { Rabbit: rabbitUrl, Goat: goatUrl, Wolf: wolfUrl, Fox: foxUrl, ShibaInu: shibaUrl, Deer: deerUrl, Stag: stagUrl, Boar: boarUrl, Snake: snakeUrl, Crab: crabUrl, Spider: spiderUrl, Frog: frogUrl, Bat: batUrl, Horse: horseUrl, Horse_White: horseWhiteUrl, Donkey: donkeyUrl, Alpaca: alpacaUrl, Shark: sharkUrl, Fish: fishUrl, Bear: bearUrl, Grizzle: grizzleUrl, Frostclaw: frostclawUrl, Scorpion: scorpionUrl, DuneKing: duneKingUrl, Ray: rayUrl };
 
 /**
  * Which model each creature (or model name in spawnCreature's o.model) uses.
  *   height  top of the model in metres at scale 1 (the hand-built model's height)
  *   scale   the creature's size, as the hand-built model had it: the creature code multiplies
  *           collision radius and reach by it, so it must stay the same
+ *   coat    which of the model's coats it wears, where several kinds share a model (tools/animals/coat.mjs)
  *   colors  recolours by material name; glow: the material lights itself (eyes at night)
  *   walk, run  ground speed (m/s at scale 1) at which the Walk and Gallop clips' feet don't
  *           slide; the clip is sped up or slowed to match how fast the creature moves
@@ -61,21 +68,26 @@ const FILES = { Wolf: wolfUrl, Fox: foxUrl, ShibaInu: shibaUrl, Deer: deerUrl, S
  *           howling at Frostpeak: src/story/scout-story.js)
  *   turn    the model faces backwards in its file: turn it round
  *   fly     flies this high (m) above the ground, bobbing (bats)
- *   colors on a textured material tint the texture (the boar is the pig, tinted brown)
  */
 const foxBox = (c, c2, c3) => () => quadruped({ c, c2, c3, body: [0.26, 0.28, 0.62], leg: 0.24, legT: 0.07, belly: true, head: [0.24, 0.22, 0.22], snout: [0.12, 0.1, 0.18], ears: 'point', tail: [0.15, 0.15, 0.45], tailC: c3, tailA: -0.4, headUp: 0.35, stride: 14 });
 const KINDS = {
+  rabbit: { file: 'Rabbit', height: 0.5, scale: 1, colors: {} },
+  hare: { file: 'Rabbit', height: 0.5, scale: 1, coat: 1, colors: {} },
+  goat: { file: 'Goat', height: 1.335, scale: 1, colors: {} },
   wolf: { file: 'Wolf', height: 1.05, scale: 1, colors: { Eyes_Black: { c: 0xffd640, glow: true } } },
-  redwolf: { file: 'Wolf', height: 1.08, scale: 1.08, colors: { Main: { c: 0x3a3338 }, Main_Light: { c: 0x5a4f55 }, Eyes_Black: { c: 0xff3020, glow: true } } },
-  snowwolf: { file: 'Wolf', height: 1.08, scale: 1.1, colors: { Main: { c: 0xe4eaef }, Main_Light: { c: 0xffffff }, Eyes_Black: { c: 0x4fd0ff, glow: true } } },
+  redwolf: { file: 'Wolf', height: 1.08, scale: 1.08, coat: 1, colors: { Eyes_Black: { c: 0xff3020, glow: true } } },
+  snowwolf: { file: 'Wolf', height: 1.08, scale: 1.1, coat: 2, colors: { Eyes_Black: { c: 0x4fd0ff, glow: true } } },
   deer: { variants: [{ file: 'Deer', height: 1.55, weight: 0.65 }, { file: 'Stag', height: 2.0, weight: 0.35 }], scale: 1, colors: {} },
   fox: { file: 'Fox', height: 0.62, scale: 1, colors: {}, fallback: foxBox(0xc0652e, 0x8a4420, 0xf3e6d6) },
-  arcticfox: { file: 'Fox', height: 0.62, scale: 1, colors: { Main: { c: 0xf2f4f6 }, Main_Light: { c: 0xffffff }, Grey: { c: 0xd3d9df } }, fallback: foxBox(0xf2f4f6, 0xd3d9df, 0xffffff) },
-  scout: { file: 'ShibaInu', height: 0.75, scale: 1, colors: { Main: { c: 0xc98a3c } }, collar: 0xd9342b, lift: 'Neck1' },
-  stormdog: { file: 'ShibaInu', height: 0.9, scale: 1, colors: { Main: { c: 0xb4582a } }, lift: 'Neck1' },   // Scout's wild family (Scout's story, chapter 8)
-  boar: { file: 'Pig', height: 0.8, scale: 1, colors: { AtlasMaterial: { c: 0x93806f } } },
-  snake: { file: 'Snake', height: 0.7, scale: 1, colors: {}, turn: true },
-  crab: { file: 'Crab', height: 0.45, scale: 1, colors: {}, turn: true },
+  arcticfox: { file: 'Fox', height: 0.62, scale: 1, coat: 1, colors: {}, fallback: foxBox(0xf2f4f6, 0xd3d9df, 0xffffff) },
+  scout: { file: 'ShibaInu', height: 0.75, scale: 1, colors: {}, collar: 0xd9342b, lift: 'Neck1' },
+  stormdog: { file: 'ShibaInu', height: 0.9, scale: 1, coat: 1, colors: {}, lift: 'Neck1' },   // Scout's wild family (Scout's story, chapter 8)
+  boar: { file: 'Boar', height: 0.8, scale: 1, colors: {} },
+  snake: { file: 'Snake', height: 0.7, scale: 1, colors: { Yellow: { c: 0xc8922a }, DarkRed: { c: 0x120a06 } }, turn: true },
+  crab: { file: 'Crab', height: 0.215, scale: 1, colors: {} },
+  // (their fallbacks: the hand-built ones, src/models/scorpion.js)
+  scorpion: { file: 'Scorpion', height: 1.5, scale: 1, colors: { Eyes: { c: 0xd83418, glow: true }, Sting: { c: 0x6effb0, glow: true } }, fallback: () => scorpion(1, false) },
+  duneking: { file: 'DuneKing', height: 1.5, scale: 2.6, colors: { Eyes: { c: 0xffd24a, glow: true }, Sting: { c: 0xffcf5a, glow: true }, Crown: { c: 0xffd24a, glow: true } }, fallback: () => scorpion(2.6, true) },
   spider: { file: 'Spider', height: 0.5, scale: 1, colors: {}, turn: true },
   frog: { file: 'Frog', height: 0.22, scale: 1, colors: {} },
   bat: { file: 'Bat', height: 0.4, scale: 1, colors: {}, fly: 1.7 },
@@ -88,8 +100,8 @@ const KINDS = {
   bear: { file: 'Bear', height: 1.5, scale: 1, colors: {} },
   grizzle: { file: 'Grizzle', height: 1.5, scale: 1.55, colors: { Eyes: { c: 0xff9a2a, glow: true } } },
   frostclaw: { file: 'Frostclaw', height: 1.82, scale: 1.7, colors: { Eyes: { c: 0x39d0ff, glow: true }, Ice: { c: 0x8fdcff, glow: true } } },
-  // Uncle Ray, in the hand-built Ray's colours (green shirt, brown trousers, greying hair) and hat
-  ray: { file: 'Man', height: 1.78, scale: 1, colors: { Shirt: { c: 0x4d6e3c }, Pants: { c: 0x5a4632 }, Hair: { c: 0x6b5a4a }, Skin: { c: 0xe2b48c } }, hat: 0x8c6c3c }
+  // Uncle Ray, in the hand-built Ray's colours (green shirt, brown trousers, greying hair) and hat. Height: to the top of it
+  ray: { file: 'Ray', height: 1.8285, scale: 1, colors: { Eyes_White: { c: 0xd8cfc2 } } }
 };
 // measured by tools/animals/measure.mjs at height 'at' (speeds scale with the model's height);
 // runAt: the speed from which it gallops; attack: the clip used for attacks
@@ -99,10 +111,13 @@ const CLIP_INFO = {
   ShibaInu: { at: 0.75, walk: 0.64, run: 1.7, bite: 0.667, runAt: 1.3, attack: 'Attack' },
   Deer: { at: 1.55, walk: 0.96, run: 4.14, bite: 0.375, runAt: 2.4, attack: 'Attack_Headbutt' },
   Stag: { at: 2.0, walk: 0.97, run: 4.29, bite: 0.383, runAt: 2.4, attack: 'Attack_Headbutt' },
-  Pig: { at: 0.8, walk: 0.59, run: 1.65, bite: 0.458, runAt: 2.0, attack: 'Attack' },
+  Boar: { at: 0.8, walk: 0.47, run: 2.9, bite: 0.40, runAt: 2.0, attack: 'Attack' },
   // no foot bones to measure (or ones that don't touch the ground): walk speeds set by eye
   Snake: { at: 0.55, walk: 0.8, run: 0.8, bite: 0.233, runAt: 99, attack: 'Attack' },
-  Crab: { at: 0.35, walk: 0.7, run: 0.7, bite: 0.125, runAt: 99, attack: 'Attack' },
+  // (made by bodies.mjs: the length of a step over the time it takes)
+  Crab: { at: 0.215, walk: 0.55, run: 0.8, bite: 0.36, runAt: 1.6, attack: 'Attack' },
+  Scorpion: { at: 1.5, walk: 0.85, run: 1.7, bite: 0.40, runAt: 2.4, attack: 'Attack' },
+  DuneKing: { at: 1.5, walk: 0.85, run: 1.7, bite: 0.40, runAt: 2.4, attack: 'Attack' },
   Spider: { at: 0.5, walk: 1.2, run: 1.2, bite: 0.333, runAt: 99, attack: 'Attack' },
   Frog: { at: 0.22, walk: 1.4, run: 1.4, bite: 0.417, runAt: 99, attack: 'Attack' },
   Bat: { at: 0.4, walk: 1, run: 1, bite: 0.258, runAt: 99, attack: 'Attack', noSync: true },
@@ -113,12 +128,15 @@ const CLIP_INFO = {
   // swimming: Swim (as Idle and Walk), Swim_Fast (as Gallop); speeds by eye
   Shark: { at: 1.1, walk: 3, run: 6, bite: 0.25, runAt: 6.5, attack: 'Attack' },
   Fish: { at: 0.14, walk: 1, run: 1, bite: 0, runAt: 99, attack: 'Attack', noSync: true },
+  // made by tools/animals/bodies.mjs; speeds from the length of their bounds and steps
+  Rabbit: { at: 0.5, walk: 0.8, run: 2.6, bite: 0, runAt: 2.4, attack: 'Attack' },
+  Goat: { at: 1.335, walk: 0.51, run: 3.4, bite: 0, runAt: 2.4, attack: 'Attack' },
   // the bears (measured with feet Toe[LR]$); extra clips Roar and Slam for the bosses' specials
   Bear: { at: 1.5, walk: 0.92, run: 3.58, bite: 0.517, runAt: 2.4, attack: 'Attack' },
   Grizzle: { at: 1.5, walk: 0.92, run: 3.58, bite: 0.517, runAt: 2.4, attack: 'Attack' },
   Frostclaw: { at: 1.82, walk: 0.92, run: 3.58, bite: 0.517, runAt: 2.4, attack: 'Attack' },
   // Uncle Ray stands (Idle) and claps (Clap); he doesn't walk or fight
-  Man: { at: 1.78, walk: 1, run: 1, bite: 0, runAt: 99, attack: 'Attack', noSync: true }
+  Ray: { at: 1.78, walk: 1, run: 1, bite: 0, runAt: 99, attack: 'Attack', noSync: true }
 };
 
 const MODELS = {};   // file -> { scene, clips: {name: AnimationClip}, fit: {s, x, y, z} }
@@ -145,9 +163,9 @@ function unquantize(geo) {
 function loadAnimalModels() {
   if (loading) return loading;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  loading = Promise.all(Object.entries(FILES).map(([name, url]) => loader.loadAsync(url).then(gltf => {
+  loading = Promise.all([loadHides(), ...Object.entries(FILES).map(([name, url]) => loader.loadAsync(url).then(gltf => {
     const scene = gltf.scene, clips = {};
-    scene.traverse(o => { if (o.isMesh) unquantize(o.geometry); });
+    scene.traverse(o => { if (o.isMesh) unquantize(o.geometry); }); readCoat(scene);
     for (const a of gltf.animations) clips[a.name] = a;
     // size in the Idle pose (the meshes are stored tiny and sized by the skin)
     const mixer = new THREE.AnimationMixer(scene);
@@ -157,7 +175,7 @@ function loadAnimalModels() {
     mixer.stopAllAction(); mixer.uncacheRoot(scene);
     scene.traverse(o => { if (o.isMesh) o.geometry.userData.shared = true; });
     MODELS[name] = { scene, clips, box };
-  }).catch(e => console.warn('Animal model ' + name + ' did not load; using the hand-built one.', e))));
+  }).catch(e => console.warn('Animal model ' + name + ' did not load; using the hand-built one.', e)))]);
   return loading;
 }
 
@@ -174,11 +192,6 @@ function variant(k) {
 /** a new animated model for this kind; if it is not loaded, the kind's fallback or null (the
  *  caller then builds the hand-built one) */
 function gltfAnimal(kind) {
-  // the scorpion and the Dune King: a hand-built faceted black scorpion (src/models/scorpion.js),
-  // not a glTF — the reference model has no skeleton and only a skitter clip. Returned here so the
-  // creature code gets it before falling back to the original scorpionModel() in animals.js.
-  if (kind === 'scorpion') return scorpion(1, false);
-  if (kind === 'duneking') return scorpion(2.6, true);
   const k0 = KINDS[kind]; if (!k0) return null;
   const k = variant(k0), src = MODELS[k.file];
   if (!src) return k.fallback ? k.fallback() : null;
@@ -188,14 +201,15 @@ function gltfAnimal(kind) {
   // colours are linear; the game uses its colours as they are, so convert back to sRGB).
   // Skinned and plain meshes get separate copies: the bat's eyes (plain) and body (skinned) share
   // the material "Main", and a skinned mesh drawn with a plain material ignores its skeleton.
-  const byName = {}, mats = [];
+  const byName = {}, mats = [], furs = [], skins = [], from = {}; src.scene.traverse(o => { if (o.isMesh && o.material.userData.coat) from[o.name] = o; });
   inner.traverse(o => {
     if (!o.isMesh) return;
+    if (from[o.name]) { skins.push(o); o.castShadow = true; o.frustumCulled = false; return; }   // (its coat goes on below)
     const conv = m => {
       const key = m.name + (o.isSkinnedMesh ? '|skinned' : '');
       if (byName[key]) return byName[key];
       const re = k.colors[m.name], hex = re ? re.c : m.color.clone().convertLinearToSRGB().getHex();
-      const g = litMat({ color: hex, emissive: re && re.glow ? hex : 0 });
+      const eye = /^Eye/.test(m.name), g = litMat({ color: eye && !re ? 0x1a100a : hex, emissive: re && re.glow ? hex : 0, spec: eye ? 0xa0a0a0 : 0, shininess: eye ? 70 : 6 });   // (wet, dark eyes)
       g.skinning = !!o.isSkinnedMesh; g.name = m.name;
       if (m.map) { m.map.encoding = THREE.LinearEncoding; g.map = m.map; }   // (as the hex colours: no colour management)
       if (!(re && re.glow)) mats.push(g);   // the hit flash lights these; glowing eyes keep their glow
@@ -204,6 +218,7 @@ function gltfAnimal(kind) {
     o.material = Array.isArray(o.material) ? o.material.map(conv) : conv(o.material);
     o.castShadow = true; o.frustumCulled = false;   // skinned: the bind-pose bounds don't follow the animation
   });
+  for (const o of skins) { const f = dress(o, from[o.name], k.coat || 0, mats); if (f) furs.push(f); }
   const b = src.box, s = k.height / (b.max.y - b.min.y);
   inner.scale.multiplyScalar(s);
   const turn = k.turn ? -1 : 1;
@@ -212,7 +227,6 @@ function gltfAnimal(kind) {
   const baseY = inner.position.y;
   const g = new THREE.Group(); g.add(inner); g.scale.setScalar(k.scale);
   if (k.collar) addCollar(inner, k.collar, k.height);
-  if (k.hat) addHat(g, inner, k.hat, k.height);
   // lifting the head (k.lift): the turn is undone before the mixer runs each frame, so it can
   // never build up, even on a bone no clip moves
   let liftB = null, lifted = false; const liftQ = new THREE.Quaternion(), _m = new THREE.Matrix4(), _ax = new THREE.Vector3();
@@ -235,10 +249,10 @@ function gltfAnimal(kind) {
     g, legs: [new THREE.Object3D(), new THREE.Object3D(), new THREE.Object3D(), new THREE.Object3D()], head: new THREE.Object3D(), tail: new THREE.Object3D(), body: null,
     mats, eye: null, stride: 10, h: (k.height + (k.fly || 0)) * k.scale, gltf: kind, file: k.file,
     deathT: (src.clips.Death ? src.clips.Death.duration : 0) + 0.45,   // play the fall, then shrink away as before
-    mixer, play,
+    mixer, play, furs,
     /** called every frame by updateCreatures after it has moved the creature */
     anim(c, dt) {
-      lock -= dt;
+      lock -= dt; furNear(model);
       if (c.dead) play('Death', 0.12);
       else if (c.state === 'wind') {
         // time the bite: the game bites when 'wind' runs out (c.st reaches 0), so start the
@@ -295,28 +309,11 @@ function addCollar(inner, color, height) {
   let neck = null, head = null; inner.traverse(o => { if (o.isBone && o.name === 'Neck1') neck = o; if (o.isBone && o.name === 'Head') head = o; });
   if (!neck || !head) return;
   // a third of the way from the base of the neck to the head (lower down, the shoulders hide it)
-  const ws = neck.getWorldScale(new THREE.Vector3()).x, r = height * 0.13;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.24, 5, 12), litMat({ color }));
+  const ws = neck.getWorldScale(new THREE.Vector3()).x, r = height * 0.150;   // (outside its fur)
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.13, 8, 20), litMat({ color }));
   ring.position.copy(neck.worldToLocal(head.getWorldPosition(new THREE.Vector3()))).multiplyScalar(0.35);
   ring.rotation.x = Math.PI / 2; ring.scale.setScalar(1 / ws); ring.castShadow = true;
   neck.add(ring);
-}
-
-/** Ray's hat, as the hand-built Ray wore it (a wide brim and a crown), on the Head bone. Placed in
- *  metres on top of the head, level, whatever way the bone points */
-const HAT_DOWN = 0.07;   // how far the brim sits below the top of the head (m)
-function addHat(g, inner, color, height) {
-  g.updateMatrixWorld(true);
-  let head = null; inner.traverse(o => { if (o.isBone && o.name === 'Head') head = o; });
-  if (!head) return;
-  const mat = litMat({ color }), hat = new THREE.Group();
-  const brim = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.04, 0.48), mat), crown = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.14, 0.27), mat);
-  crown.position.y = 0.09; brim.castShadow = crown.castShadow = true; hat.add(brim, crown);
-  const at = head.getWorldPosition(new THREE.Vector3()); at.y = height - HAT_DOWN;
-  hat.position.copy(head.worldToLocal(at));
-  hat.quaternion.copy(head.getWorldQuaternion(new THREE.Quaternion()).invert());
-  hat.scale.setScalar(1 / head.getWorldScale(new THREE.Vector3()).x);
-  head.add(hat);
 }
 
 /** Uncle Ray: swap the hand-built model for the animated one once it is loaded, as for Scout.
@@ -334,6 +331,7 @@ function upgradeRay(r) {
 const CLAP_NEAR = 7, CLAP_RESET = 16, CLAP_SECS = 3.3;   // metres, metres, seconds (two claps)
 function rayAnim(r, dt) {
   const m = r.model; if (!m.gltf) return;
+  furNear(m);
   const d = Math.hypot(G.p.x - r.x, G.p.z - r.z);
   if (d > CLAP_RESET) m.met = false;
   if (!m.met && d < CLAP_NEAR) { m.met = true; m.clapT = CLAP_SECS; m.play('Clap', 0.25); }
