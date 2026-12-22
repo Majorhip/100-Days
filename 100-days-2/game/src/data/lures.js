@@ -1,0 +1,23 @@
+// The tackle box: what to tie on, and what line to use. Standing rule: no three.js, no page.
+// You start with prawns and soft plastics; Old Mick sells the rest (src/data/shop.js). G.box is what you have.
+//
+//   way    the rhythm it likes (src/game/lure.js): 'tap': one tap every gap[0] to gap[1] seconds; 'pair': two quick
+//          taps, then that gap; 'wind': hold for hold[0] to hold[1] seconds, then a pause of gap[0] to gap[1];
+//          'fast': hold and never stop; 'wait': bait, just leave it there
+//   wind   metres a second when you hold; top: it works on the surface; c: its colours
+const LURES = {
+  bait: { n: 'Prawn on a hook', e: '🦐', way: 'wait', how: 'Throw it out and wait for the float to go right under.', for: 'A bit of everything. Whiting love it.', c: [0xe2334c, 0xffffff] },
+  popper: { n: 'Popper', e: '🔴', way: 'tap', gap: [0.55, 1.6], wind: 1.4, top: 1, how: 'Tap... tap... tap. Each one goes BLOOP on the surface.', for: 'Big hunters that look up.', c: [0xd8342a, 0xf6f0e0] },
+  minnow: { n: 'Minnow', e: '🐟', way: 'pair', gap: [0.7, 2.2], wind: 1.4, how: 'Twitch-twitch, then wait. They grab it when it stops.', for: 'Fish that hide in the snags.', c: [0x2f8f86, 0xe9e2b0] },
+  plastic: { n: 'Soft plastic prawn', e: '🦞', way: 'tap', gap: [1.2, 3.0], wind: 1.2, how: 'One tap to hop it up, then let it sink back to the bottom.', for: 'Fish that lie on the bottom.', c: [0xc9824a, 0xf0b27a] },
+  slug: { n: 'Metal slug', e: '🔩', way: 'fast', wind: 3.4, how: 'Hold and wind flat out. Never slow down!', for: 'Fast silver fish in open water.', c: [0xc9d2da, 0x8fa3b5] },
+  spinner: { n: 'Little spinner', e: '✨', way: 'wind', hold: [0.5, 2.4], gap: [0.25, 1.3], wind: 1.5, how: 'Wind a little, let it flutter down, wind a little more.', for: 'Small, clever fish in clear water.', c: [0xe8c23a, 0xd8d8d8] }
+};
+/* kg: what it can hold; thick: how easily a fish sees it, 0 to 1; cast: how far it throws, against medium */
+const LINES = {
+  light: { n: 'Light line', kg: 4, thick: 0, cast: 1.15, d: 'Throws furthest, and shy fish can\'t see it. Big fish snap it.' },
+  medium: { n: 'Medium line', kg: 10, thick: 0.4, cast: 1, d: 'Good for most things.' },
+  heavy: { n: 'Heavy line', kg: 24, thick: 1, cast: 0.85, d: 'For big fish and bad snags. Shy fish see it and swim away.' }
+};
+
+export { LURES, LINES };

@@ -1,0 +1,62 @@
+// The boat and the tide: get in, drive, run aground, be left dry, push it back, swim to it, fish from it.
+// (Game 1's saves sit in the same browser: the last test checks they were never touched.)
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { player, wait, CLEAN } from './browser.js';
+
+let q, page, run;
+beforeAll(async () => { q = await player(); ({ page, run } = q); await q.begin(); await run((S, G) => { Object.assign(G.own, { tinny: 1, hp: 4, fuel: 25 }); S.setBoat('tinny'); }); });
+afterAll(() => q && q.close());
+const hold = async (keys, ms) => { for (const k of keys) await page.keyboard.down(k); await wait(ms); for (const k of keys) await page.keyboard.up(k); };
+const at = () => run((S, G) => ({ x: G.boat.x, z: G.boat.z, yaw: G.boat.yaw, in: G.boat.in, u: S.R.boat.b.u, aboard: !!S.R.aboard, px: G.p.x, pz: G.p.z, cam: S.R.camera.position.y - S.seaLevel() }));
+/** put the boat (and you in it) somewhere */
+const put = (x, z, yaw, hour) => run((S, G, a) => { if (S.R.aboard) S.leaveBoat(); if (a.hour !== undefined) G.hour = a.hour; Object.assign(G.boat, { x: a.x, z: a.z, yaw: a.yaw, in: true }); S.placeBoat(); G.p.yaw = a.yaw; G.p.pitch = -0.1; G.p.hp = G.p.food = G.p.water = 100; }, { x, z, yaw, hour });
+
+describe('the tinny', () => {
+  it('is offered from the jetty, and E gets you in', async () => {
+    await run((S, G) => { const d = S.DECKS[0], b = G.boat; G.p.x = d.x1 - 0.5; G.p.z = b.z; G.p.y = d.y; G.p.yaw = -Math.PI / 2; G.p.pitch = -0.8; }); await wait(400);
+    expect(await page.$eval('#prompt', e => e.textContent)).toMatch(/Get in the boat/); await page.keyboard.press('KeyE'); await wait(500);
+    const b = await at(); expect(b.aboard && b.in).toBe(true); expect(b.cam).toBeGreaterThan(0.8); expect(b.cam).toBeLessThan(1.7); await run((S, G) => { G.p.pitch = -0.12; }); await wait(200); await q.shot('boat');
+  });
+  it('drives on W, turns on D, and takes you with it', async () => {
+    await put(-20, 330, -Math.PI / 2, 9); await wait(200); await hold(['KeyW'], 5000); const b = await at(); expect(b.x).toBeGreaterThan(-17); expect(Math.abs(b.z - 330)).toBeLessThan(1); expect(Math.hypot(b.px - b.x, b.pz - b.z)).toBeLessThan(1.2);
+    await hold(['KeyW', 'KeyD'], 2500); const c = await at(); expect(c.yaw).toBeLessThan(b.yaw - 0.3); await q.shot('driving');
+  });
+  it('each motor is faster than the last, and burns more', async () => {
+    const top = []; for (const hp of [4, 8, 15, 20]) { await run((S, G, hp) => { G.boat.hp = hp; G.boat.fuel = 25; }, hp); await put(-40, 330, -Math.PI / 2, 9); top.push(await run((S, G) => { const b = S.R.boat.b; S.R.keys.KeyW = true; for (let i = 0; i < 1200; i++) S.R.aboard(1 / 30); S.R.keys.KeyW = false; const u = b.u; return [G.boat.hp, Math.round(u * 10) / 10, 25 - G.boat.fuel]; })); }
+    expect(top.map(t => t[0])).toEqual([4, 8, 15, 20]); for (const [hp, u] of top) expect(Math.abs(u - { 4: 6, 8: 9, 15: 12, 20: 14 }[hp])).toBeLessThan(0.3); top.slice(1).forEach((t, i) => expect(t[2]).toBeGreaterThan(top[i][2]));
+  });
+  it('without fuel it only creeps; Jo tows you home for $40, and it is where you tied it up', async () => {
+    await put(-40, 330, -Math.PI / 2, 9); const u = await run((S, G) => { G.boat.fuel = 0; G.money = 100; S.R.keys.KeyW = true; for (let i = 0; i < 900; i++) S.R.aboard(1 / 30); S.R.keys.KeyW = false; return S.R.boat.b.u; }); expect(u).toBeGreaterThan(0.6); expect(u).toBeLessThan(1.4);
+    await wait(300); expect(await page.$eval('#prompt', e => e.textContent)).toMatch(/Out of fuel/); await page.keyboard.press('KeyE'); await wait(400); await q.shot('nofuel'); await page.evaluate(() => [...document.querySelectorAll('#panelBox .choice')].find(b => /Call Jo/.test(b.textContent)).click()); await page.waitForFunction(() => window.__days2.R.panel === 'dialog', { timeout: 8000 });
+    expect(await run((S, G) => [G.money, !!S.R.aboard, Math.hypot(G.boat.x - S.MOORING.x, G.boat.z - S.MOORING.z) < 3, S.depthAt(G.p.x, G.p.z) > 0 && !S.R.swim, G.hour > 11])).toEqual([60, false, true, true, true]); for (let i = 0; i < 8 && await run(S => S.R.panel); i++) { await page.keyboard.press('KeyE'); await wait(250); } await run((S, G) => { G.boat.fuel = 25; });
+  });
+  it('stops in the shallows without going up the beach', async () => {
+    await put(-60, 520, Math.PI / 2, 9); await run((S) => { S.R.keys.KeyW = true; for (let i = 0; i < 1500; i++) S.R.aboard(1 / 30); S.R.keys.KeyW = false; }); const d = await run((S, G) => S.depthAt(G.boat.x, G.boat.z)); expect(d).toBeGreaterThan(0.3); expect(d).toBeLessThan(1);
+  });
+  it('is left dry when the tide goes out; you can push it back to the water', async () => {
+    const s = await run((S, G) => { G.day = 1; G.hour = S.nextTurn(1, G.hour).high ? G.hour : G.hour; let hi = 0, lo = 0, a = -9, b = 9; for (let h = 0; h < 24; h += 0.1) { const y = S.tideAt(1, h); if (y > a) { a = y; hi = h; } if (y < b) { b = y; lo = h; } } return { hi, lo, a, b }; });
+    expect(s.a - s.b).toBeGreaterThan(1.8);
+    await run((S, G, s) => { G.hour = s.hi; let x = S.shoreX(520) + 30; while (S.depthAt(x, 520) > 0.7) x -= 0.5; S.leaveBoat(); Object.assign(G.boat, { x, z: 520, yaw: Math.PI / 2, in: false }); S.placeBoat(); G.hour = s.lo; G.p.x = x + 0.4; G.p.z = 522; G.p.y = S.heightAt(G.p.x, G.p.z); G.p.yaw = 0.2; G.p.pitch = -0.5; }, s); await wait(500);
+    expect(await run(S => S.highAndDry())).toBe(true); expect(await page.$eval('#prompt', e => e.textContent)).toMatch(/Push the boat/); await q.shot('dry'); const x0 = (await at()).x;
+    await page.keyboard.press('KeyE'); await page.waitForFunction(() => !window.__days2.R.pushing && !window.__days2.highAndDry(), { timeout: 45000 }); expect((await at()).x).toBeGreaterThan(x0 + 3); await wait(300);
+    await page.keyboard.press('KeyE'); await wait(300); expect((await at()).aboard).toBe(true);
+  });
+  it('E gets you out: onto the jetty beside it, or into the water when there is nothing else', async () => {
+    const moor = await run(S => S.MOORING); await put(moor.x, moor.z, moor.yaw, 9); await wait(200); await page.keyboard.press('KeyE'); await wait(500); expect(await run((S, G) => [!!S.R.aboard, Math.round((G.p.y - S.DECKS[0].y) * 10)])).toEqual([false, 0]);
+    await put(60, 420, 0, 9); await wait(200); await page.keyboard.press('KeyE'); await wait(1200); expect(await run(S => [!!S.R.aboard, !!S.R.swim])).toEqual([false, true]);
+    await page.keyboard.press('KeyE'); await wait(300);
+  });
+  it('you can fish from it, and it holds still while you do', async () => {
+    await put(-60, 420, -Math.PI / 2, 9); await run((S, G) => { G.inv.rod = 1; S.selectSlot('rod'); G.p.pitch = -0.1; S.startFishing(S.R.boat.b.x + 9, 420); }); const a = await at(); await hold(['KeyW'], 1200); const b = await at();
+    expect(await run(S => !!S.R.fish)).toBe(true); expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(0.3); expect(await run(S => Math.abs(S.R.fish.y0 - S.seaLevel() - 0.05))).toBeLessThan(0.02); await q.shot('boatfish'); await run(S => { S.stopFishing(); S.selectSlot('hands'); });
+  });
+  it('is where you left it after saving and coming back, and you are still in it', async () => {
+    await put(150, 300, 0.7, 11); await run(S => S.saveGame()); const a = await at(); await q.reload(); run = q.run; await page.click('#tContinue'); await page.waitForFunction(() => window.__days2.R.started); await wait(500); const b = await at();
+    expect(b.aboard).toBe(true); expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(0.5);
+  });
+  it('blacking out leaves the boat where it is and you on land', async () => {
+    await run((S, G) => { G.p.food = 0; S.blackout('hunger'); }); await wait(2600); expect(await run((S, G) => [!!S.R.aboard, G.boat.in, S.heightAt(G.p.x, G.p.z) > S.DRY])).toEqual([false, false, true]);
+  });
+});
+
+it('game 1\'s saves are exactly as they were, nothing wrote to them, and there were no errors', async () => { expect(await q.clean()).toEqual(CLEAN); });

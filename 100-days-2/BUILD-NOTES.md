@@ -1,0 +1,529 @@
+# 100 Days 2: build notes
+
+Claude's working notes, one section per step of [PLAN.md](PLAN.md) section 14. Nobody has to read these.
+No story in here: that stays in STORIES.md.
+
+## Step 2: the big rough map, the tide and one boat
+
+**The question:** does a map 11 times bigger run smoothly on this PC? If not, find out now.
+
+### Pass marks
+
+Measured with `node tools/perf.mjs` in the new game, on this PC, with other programs closed.
+
+| Level | A frame may take | That is |
+|---|---|---|
+| Low | 17 ms | 60 a second |
+| Medium | 25 ms | 40 a second |
+| High | 33 ms | 30 a second |
+| Any level | no more than 25% over the empty beach of step 1 | |
+
+Also: start-up no more than 5 s longer than step 1, and no page errors.
+
+### The map
+
+2,400 m across, a height every 3 m (801 × 801). x runs west to east, z north to south, 0 in the middle.
+The layout is in `src/data/coast.js`: a list of rivers, islands and reefs that is easy to move about.
+
+| Part | How it's made for now |
+|---|---|
+| Hills in the west, up to about 110 m | noise, thick forest |
+| Creek and river at sea level | cut along a line of points, wider and deeper towards the mouth |
+| Estuary | flats between low and high tide, with mangroves and side creeks |
+| Beach, headland, jetty | gentle slope of 7 cm a metre, so 2 m of tide moves the water's edge about 30 m |
+| Three inshore islands | round hills with a reef flat that nearly dries at a very low tide |
+| Outer reef | a broken line of shallows in the far east, with one sand cay |
+
+Not yet: fresh water above sea level, waterfalls, coral, the town. Those are steps 5, 6 and 10.
+
+### Keeping it fast
+
+- **Ground:** 25 × 25 squares of 96 m. Each is drawn at one of four levels of detail, by distance. A skirt round
+  each square hides the cracks. Squares that are deep under water aren't drawn at all.
+- **Trees:** kept in the same squares, so only squares in view are looked at. Far trees stop at a distance set
+  by the graphics level, and shrink over the last part so they don't pop.
+- **Sea:** one flat sheet that follows the player.
+
+### The tide
+
+`src/game/tide.js`, pure rules. Three waves added together:
+
+| Wave | Height | Length | What it does |
+|---|---|---|---|
+| Moon | 0.80 m | 12.42 h | two highs and two lows a day, about 50 minutes later each day |
+| Sun | 0.42 m | 12 h | in step with the moon every 14.8 days: big tides, then small ones |
+| Daily | 0.20 m | 24.84 h | one high of the day is higher than the other |
+
+So the range is about 2.8 m at most and 0.8 m at least. Cairns' published range is 3.57 m
+([Maritime Safety Queensland](https://msq.qld.gov.au/Tides/King-tides)); ours is smaller and simplified on purpose.
+The tide comes from the day and the hour alone, so nothing about it needs saving. Height 0 is the average sea.
+
+**Everything that asked "is this under water?" compared with 0. All of it now asks for the sea level.**
+
+### The boat
+
+`src/game/boat.js`, pure rules; `src/data/boats.js`, the numbers.
+
+- **Speed:** thrust against drag, worked out so that full throttle settles at the speed in PLAN.md section 7.
+- **The hump:** drag is worst at about half the "Froude number" (3 m/s for a 3.7 m boat), where the bow rides up.
+  Past it the boat planes, levels out and drag drops. The 4 hp only just gets over it; the 20 hp jumps over.
+- **Steering:** an outboard steers by pushing the back sideways, so with no throttle it hardly steers.
+- **Sliding:** the boat keeps going the old way for a moment in a turn, and leans in.
+- **Shallows:** it needs 0.35 m of water. Hit the bottom and it stops. If the tide goes out it is left dry; you can
+  push it back.
+- **For trying out only:** a key swaps the motor (4, 8, 15, 20 hp). Buying them is step 5; fuel is step 5 too.
+
+### Order
+
+1. sea level in one place, tide rules, tests
+2. the coast's shape, ground in squares, trees in squares
+3. map screen, start, jetty
+4. boat rules, tests, model, driving
+5. browser tests, frame times, screenshots
+
+### What came of it
+
+**Fast enough on the beach and water; the forest is a little over the marks.** Milliseconds a frame, 1600 × 900, this PC:
+
+| Level | Mark | Start | Forest at the end of step 2 | Forest after step 4 |
+|---|---|---|---|---|
+| Low | 17 | 15 | 17.3 | 18.2 |
+| Medium | 25 | 23 | 25.7 | 27 to 28 |
+| High | 33 | 29 to 30 | 34.4 | 38 to 39 |
+
+- Part of the last column is the PC itself: step 1's untouched build also went from 28.5 to 31.4 ms on High in the same
+  hour, though not on Medium (22.9 and 22.8). Taking out the two later changes that touch the forest (the reed fix, the
+  grass colour) made it no faster.
+- Start-up is about 10 s, against 7 s for step 1. The limit was 5 s longer.
+- What helped most: the ground drops its fine textures between 35 and 60 m away.
+- **To do in step 6,** when the creek and river are made properly: thinner forest in the distance.
+
+## Step 3: the fight
+
+**The question:** do eight fish feel different with one button?
+
+### What the fish do (`src/game/fight.js`, numbers in `src/data/fish.js`)
+
+| The fish | What you should do | Who does it most |
+|---|---|---|
+| runs | let go; the reel slips | GT, whiting |
+| jumps | let go while it's in the air (the line comes up 0.3 s before, as a warning) | barra, queenfish |
+| dives for the snags | hold on | jack, coral trout |
+| lies like a dead weight | reel gently | flathead |
+| shakes its head | short pulls | several |
+| rests | reel hard | all |
+
+- **Leaning the rod** (A and D) away from the fish turns it sooner. It helps; you never need it.
+- **Pull** is the fish's weight and vigour against the line's strength. On the wrong line a jack or GT can't be held.
+- **Weights** come from length³ with a factor for each fish. My own approximations, good to look at, not science.
+- **Tested with simulated players** who react late by a set time. Lands on the right line, share out of 100:
+
+| | 0.45 s late, Normal | 0.75 s late, Normal | 0.75 s late, Easy | 0.45 s late, Hard |
+|---|---|---|---|---|
+| Whiting, flathead | 100 | 100 | 100 | 100 |
+| Jungle perch | 100 | 92 | 100 | 100 |
+| Barra | 100 | 50 | 98 | 100 |
+| Queenfish | 100 | 52 | 97 | 100 |
+| Jack, GT, coral trout | 100 | 100 | 100 | 100 |
+
+  Somebody who never lets go of a jumping barra lands almost none.
+- **The first try was a brick wall:** 0.45 s late landed everything, 0.75 s late landed no jack, trout or barra, and Hard
+  could not be won at all. Averages hid it. There is now a test for every fish at every level.
+
+### Lures and line
+
+Each lure has its own rhythm (`src/game/lure.js`): popper *tap, tap*; minnow *twitch-twitch, wait*; plastic *hop and
+sink*; slug *flat out*; spinner *wind and flutter*. Fish follow a lure that looks alive. Light line casts further and
+shy fish can't see it; heavy line holds big fish near snags.
+
+What I read for it: drag of about a quarter to a third of the line's strength
+([Shimano](https://fish.shimano.com/en-AU/content/c/Articles/how-to/playing-fish.html)); flathead take a plastic as it
+sinks ([Tackle Tactics](https://www.tackletactics.com.au/blogs/learn-to-fish/flathead-fundamentals-how-to-catch-flathead-on-soft-plastics));
+queenfish lose interest if the lure slows ([Ryan Moody](https://ryanmoodyfishing.com/queenfish-love-or-hate-them));
+jacks live in snags ([NT Government](https://nt.gov.au/marine/recreational-fishing/fish-species/mangrove-jack)); jungle perch
+are bold but wary ([Daiwa](https://daiwafishing.com.au/blogs/news/how-to-catch-jungle-perch)). Letting go when a fish
+jumps is common advice, but I found no source to point to.
+
+### Numbers that changed
+
+| What | Was | Now | Why |
+|---|---|---|---|
+| Longest cast | 18 m | 22 m (25 light line, 19 heavy) | bigger water; line choice should matter |
+| Raw fish from a catch | fixed for each kind | 1 to 6, by weight | a 10 kg fish should feed you longer |
+| Start | no rod | rod and all tackle, bait never runs out | only while the game is being made |
+
+The empty hand looked like a claw. It's now out of sight until it reaches for something. A proper hand model is still
+to do if Simon wants one.
+
+## Step 4: the clock
+
+| What | Was | Now | Why |
+|---|---|---|---|
+| A day | 8 minutes | 20 minutes | time for a tide to turn while you fish |
+| When you can sleep | after 7 pm | when rest is under 70, about 12 h after a full sleep | night fishing |
+| Rest | none | 2.5 an hour awake; 8 h in a bed fills it, 10 h under a lean-to, 12.5 h on the ground | |
+| Under 30, under 10, at 0 | | yawns and slower reeling; blurry edges and no healing; you sleep where you stand | it slows you, it never takes anything |
+| Warmth | a meter that could kill you | gone | these are the tropics |
+| Midday sun, 11 to 3 | desert ×2 thirst | ×1.3 in the hot months, ×1.2 on the water, none in shade | |
+
+Rates are still per game hour, so hunger and thirst are the same per day and 2.5 times slower by the real clock.
+
+### The season (`src/game/season.js`)
+
+| | Day 1 to 30 | 31 to 60 | 61 to 90 | 91 to 100 |
+|---|---|---|---|---|
+| Noon, midnight | 26°, 17° | 32°, 24° | 31°, 25° | 30°, 25° |
+| Barra bites (also depends on how warm the water is: see "How the fish behave") | ×0.55 | ×1.0 | ×1.5 | ×2.0 |
+| Biggest barra | 78 cm | 92 cm | 112 cm | 125 cm |
+| Weather | dry | afternoon storms | rain most days | the big wet |
+
+These are the middle of each stage; it changes a little every day. The grass goes from straw to green. Barra bite
+×1.35 for two days after a storm. Nothing is ever closed.
+
+### Not built yet
+
+Whether 20 minutes a day *feels* right needs a person to play it.
+
+## Step 5: the town and money
+
+One street down to the jetty: Jo's co-op, Old Mick's bait shop, Nev's shed, Ray's ranger station, Mags' museum. Where
+things are is in `src/data/town.js`; prices are in `src/data/shop.js`; the rules are `src/game/money.js`, `esky.js` and
+`ranger.js`; what happens when you click is `src/player/purse.js`. The people are made by `tools/people/people.mjs`
+(run it again after changing a face), on the skeleton of game 1's Man.
+
+### How it works
+
+- **You start with** $20, 12 prawns, 2 soft plastics, a medium line, a small esky with 12 hours of ice, and no boat.
+- **A kept fish goes in the esky** whole. Without ice it's off after 30 hours; on ice it ages five times slower. `K`
+  opens the esky, where you can clean a fish to cook.
+- **Prices** move up to a fifth each way from day to day. Each fish of a kind you sell takes 5% off the next, and
+  just over half of that is left the next day. An order on the board every fourth day pays half as much again.
+- **Ray** looks in your esky every few days when you are in town. Wrong-size fish are taken; $50, then $100. Half on
+  Easy, double on Hard. He keeps count of how honest you are, for his story later.
+- **You can't get stuck.** With no bait, no lures and no money, Old Mick gives you six prawns. With no fuel you can
+  paddle by hand, or Jo tows you for $40 or whatever you have.
+
+### Numbers that changed
+
+| What | Was | Now | Why |
+|---|---|---|---|
+| Fish prices, first guess to now: whiting, flathead, jungle perch | $7, 13, 12 | $12, 28, 20 | with the first guess a usual player got the kayak on day 25 and the tinny on day 58 |
+| barra, jack, GT, queenfish, coral trout | $24, 20, 16, 15, 30 | $55, 46, 48, 42, 85 | the same |
+| Off the price for each one sold | 7% | 5% | selling a good morning's catch felt like a punishment |
+| Lures and bait | never ran out | counted: a bite eats a prawn, a snapped line takes the lure | so Old Mick has a job |
+| Kayak's drag | climbed its bow wave like the tinny, 2.6 m/s | cuts through it, 4 m/s as planned | kayaks are slim |
+
+### When you could have what (`tests/unit/money-player.js`, 10 made-up players of each kind)
+
+| | Plan | Casual | Usual | Keen |
+|---|---|---|---|---|
+| Kayak | day 10 | 14 | 8 | 5 |
+| Tinny, 4 hp | 18 | 33 | 22 | 12 |
+| 8 hp | 25 | 43 | 26 | 25 (the ticket) |
+| 15 hp | 29 | 68 | 39 | 25 |
+| 20 hp | 36 | 91 | 53 | 30 |
+
+A usual player makes $58 a day on foot, $82 with the kayak and $140 with the tinny: less than the plan's $150 and $220.
+I left it there because crab pots, comps and ranger jobs come later and pay too. **Check it again in those steps.**
+Over 40 days, moving about earns a third more than standing on the beach. In the first ten, on foot, it earns no more.
+
+### Speed
+
+Milliseconds a frame with `tools/perf.mjs`, before far people stopped casting shadows (that saved 1 to 2 ms on Medium in
+a separate check): the town is a little over the marks on Low.
+
+| | Mark | Start | Town | Forest |
+|---|---|---|---|---|
+| Low | 17 | 15 | 18.5 | 18.4 |
+| Medium | 25 | 22.9 | 25.4 | 27.7 |
+| High | 33 | 32.5 | 31 | 38.6 |
+
+Start-up is still about 10 s. The town adds about 1 MB to the file: 10.3 MB.
+
+### Not built yet
+
+Trading in a boat, better prices from being liked, the Thursday barge. Trees moved to make room for the town, so a test
+save from steps 1 to 4 can show different plants picked. Old saves with a boat keep it as their own tinny.
+
+## Step 6: the creek, the river, the beach and the boats
+
+The country made properly, so that days 1 to 20 are worth playing without a story.
+
+### What is there now
+
+- **The rainforest creek** climbs from the river in clear pools, one step above another, to an 11 m waterfall. There is
+  a way up beside it on foot, and a hidden pool at the top. Its water stands above the sea and doesn't follow the tide
+  (`rise` in `src/data/coast.js`, `pondAt` in `src/world/terrain.js`, drawn by `src/gfx/creek.js`).
+- **The river** has a deep hole, an old camp beside it, sunken logs, and three rock bars. At low tide you can wade over a
+  bar; boats go through the gap near one side.
+- **The beach** has gutters (deeper channels) and driftwood. **The headland** has a hill with a bench, where the view fills in
+  the map, and a flat rock shelf with eight rockpools that only show at low tide.
+- **Rockpools** give 3 to 5 baits a tide and one of eight creatures to meet. **Three old tackle tins** are hidden in hard
+  places.
+- **Good water:** the waterfall pool, the hole, logs, bars, gutters and the edge of the shelf bring bites 1.25 to 1.5
+  times as often. The game says why, once.
+- **Four more fish,** 12 in all: sooty grunter, long-finned eel, tarpon and school mackerel. Mackerel teeth cut light line.
+
+### The boats
+
+- A kayak only carries the small esky (12 kg), even if you own the big one.
+- **Fixed: boats stuck to things.** Touching a log or a post used to take away 70% of the speed every frame, so you could sit
+  against one for ever. Now they glance off and slide along.
+- Neither boat can leave the tidal water. The creek's first step stops them.
+
+### Numbers that changed
+
+| What | Was | Now | Why |
+|---|---|---|---|
+| A fish after 45 seconds of fighting | as strong as ever | tires, down to 45% of its pull at 110 s | a trevally on medium line could go on for over 200 s: 11 fights in 60 |
+| Tarpon (new), its first move | a jump at once | a run, then the jump | slower players had no warning, and on Easy lost half of them |
+| Kayak trips in the money test | 3 hours, there and back | measured: mangroves 3.6, headland 8, creek 8.5 | it was a guess, and wrong |
+| Trees drawn in full detail at once, Low to Ultra | no limit | 10, 14, 22, 80 of a kind | speed in the rainforest |
+| Shadows | redrawn every frame | every second frame | 5 ms in the forest |
+
+### Days 1 to 20, played by a script (`tests/browser/twenty.test.js`)
+
+It uses the real game, half a second late on every bite, and misses one bite in five. It builds a lean-to on day 1, sleeps in
+it each night, eats, sells, and never blacks out. The day by day log goes to `tests/shots/twenty.txt`.
+
+- It has the kayak on day 4 or 5 and the money for a tinny and motor by about day 18. It never dawdles or gets lost,
+  so **a real player will be slower.** The money test's usual player gets the kayak on days 6 to 11, and the tinny on days
+  19 to 26.
+- **By kayak, the creek and the headland are whole-day trips:** about 3½ real minutes each way. The deep hole is over 4.
+  Leave at first light, or camp there. If it feels too long when somebody plays it, the paddling speed is the thing to change.
+- By tinny (4 hp), the reef and back takes 6 to 7 game hours and 14 of the 25 litres.
+- The biggest trevally (130 cm) snap even heavy line within seconds. That was so before this step.
+
+### Speed
+
+Milliseconds a frame with `tools/perf.mjs`. Another program was using some of the PC for the last column, and the start, which
+hardly changed, measured about 8% slower with it.
+
+| | Mark | Start | Town | Forest | Creek (new) |
+|---|---|---|---|---|---|
+| Low | 17 | 15.1 | 16.4 | 17.7 | not measured |
+| Medium | 25 | 22.4 | 24.4 | 26.4 | 27.9 |
+| High | 33 | 28.7 | 31.2 | 35.5 | 37.9 |
+
+**The rainforest is still over the marks on Medium and High.** The cost is spread evenly, so there is no one thing left to fix;
+the game turns its own graphics down a level if it runs slowly. Start-up is about 12 s (10.6 before the new country).
+
+### Not built yet
+
+Trading in boats, the Thursday barge, and touch controls for fishing and the shops have not been tried on a phone or tablet.
+
+## After step 6: the trees, and the fight's arrows (Simon's play test)
+
+Simon played it and said it plays well, but the A and D hints in a fight were unclear, the mangroves looked weird, and there
+are no oaks in Cairns.
+
+### The trees
+
+Every oak, and the oak-shaped mangroves and rainforest trees, are gone. In their place is what grows on that coast:
+
+| Where | What | In the game |
+|---|---|---|
+| Back of the beach | Casuarina (beach she-oak), beauty leaf, pandanus, coconut palm | casuarina gives wood; the rest are left alone |
+| Low, damp ground | Weeping paperbark: thick white bark, hanging leaves | gives wood |
+| Dry bush and hills | Moreton Bay ash: a gum with a dark, cracked "stocking" and a smooth white trunk | gives wood |
+| Mud, lower | Stilt mangrove, on arching roots | protected |
+| Mud, higher | Grey mangrove, with pencil roots round it | protected |
+| Rainforest | Tall buttressed trees with vines and basket ferns, strangler figs, king palms, fan palms, tree ferns, young trees, ferns | left alone |
+
+- **Sources:** the Queensland regional ecosystem descriptions 7.2.3, 7.2.4 and 7.2.7 (beach ridges and foredunes), the JCU
+  campus plant pages, WetlandInfo on mangroves, and the Daintree park pages.
+- **They are about half their real height.** A real paperbark is 20 m. At full size you would only ever see trunks.
+- **How they are made:** `tools/nature/textures.mjs` draws the leaves and bark, `tools/nature/trees.py` builds the shapes in
+  Blender, and `tools/nature/build.sh` runs both (about a minute). Nothing was downloaded.
+- **Where they go:** `placeNodes()` in `src/world/nodes.js`. How bright they are, near and far: `FAR` in `src/gfx/nature.js`.
+- Old saves load, but anything picked or cut down has grown back (`MAP_VERSION` is now 3).
+- Far hills are blue now, not white, and the white foam no longer lies on the mudflats, where it looked like snow.
+
+### Numbers that changed
+
+| What | Was | Now | Why |
+|---|---|---|---|
+| Trees you can chop | 15,000 oaks | 13,020 (9,000 ash, 3,400 paperbark, 620 casuarina) | The new ones have wider crowns. Each still gives 5 wood and 2 sticks for 6 chops |
+| Mangroves | 2,600 | 3,100 (2,100 stilt, 1,000 grey) | To close up the edge of the creeks |
+| Rainforest trees | 4,300 | 5,730, with 800 king palms, 520 tree ferns and 3,200 young trees under them | It looked like a park, not a rainforest |
+| Trees drawn in detail | 10/14/22/80 of each kind | a share of that for each kind (`SHARE` in `cull.js`) | More kinds stand together now |
+
+### The fight
+
+- When a fish runs or dives, one **big arrow** shows which way to lean, with the key on it. It goes green when you do, red if
+  you lean the wrong way. The left and right arrow keys lean too (in a fight they no longer turn your head).
+- Under what the fish is doing there is now one big word: **HOLD**, **LET GO** or **SHORT PULLS**.
+- The rules and numbers of the fight are the same.
+
+### Text for a slow reader
+
+**Caspar reads slowly** (Simon). This is a rule for everything still to be built, the stories above all:
+
+- **How long:** `readSecs()` in `src/game/reading.js` decides: 2 seconds to notice a message, then 0.65 seconds a word (about
+  90 words a minute), never under 4 seconds. A caller can ask for longer, never for less.
+- **Anything he must read before going on is a lesson** (`lesson()` in `src/ui/tips.js`): a big card, two to four short
+  sentences, and the game stands still until he clicks. The first second doesn't count, in case he is still holding the button.
+- **Nothing to read with his hands full.** While a fish is on, messages at the side are hidden and their clocks stop. They
+  come one at a time, and wait while a panel is open.
+- **A caught fish stays up until he chooses.** It used to swim off by itself after 60 seconds.
+- **Bigger and darker:** messages 14 to 20 px, the line in the middle 18 to 23, people talking 20 to 26, shop and craft
+  descriptions 12 to 16, all on nearly solid backgrounds.
+- **Things you don't have yet are easier to read** in the tackle box, the shops and the journal: 50% faded, now about 22%.
+- **The fish book** has wider cards and bigger text (15 to 17 px), one fact to a line. The big DAY banner hides behind open panels.
+- The tests turn lessons off (`R.noLessons`), except the test about them.
+
+### Paddling and swimming take both hands
+
+- The kayak paddled backwards: the blade in the water went from back to front. Now it goes in at the front and comes back past
+  you, backwards when you back up, and on the other side when you turn.
+- **Your own two hands hold the paddle** (`src/player/arms.js`). Choose the rod and the paddle lies on the deck; paddle, and
+  the rod goes away. With a line in the water you can't paddle until you reel in.
+- **You can't fish, or hold anything, while you swim.** What you held comes back when you can stand. Drifting out of your
+  depth with a line out drops it.
+
+### Checks that changed
+
+- The 20-day robot may now have the kayak from day 2 (it was day 4). Two other runs of the first six days got it on day 4, as
+  before; one very good second day at the river can do it sooner. Try others with
+  `SEED=5 DAYS=6`.
+- It slows the tinny down before it stops, as the game teaches. It used to slide up the river bank and get stuck there as the
+  tide fell. (You can drive off again.)
+
+### Speed
+
+Milliseconds a frame, `tools/perf.mjs`, one after the other on the same evening. "Before" is an older build from 22 December, before
+the creek and these trees. High was only measured while the PC was running slowly: no clear difference there.
+
+| | Mark | Town: before, now | Forest: before, now | Mangroves: before, now |
+|---|---|---|---|---|
+| Low | 17 | 16.8, 17.3 | 18.8, 20.5 | 18.5, 19.9 |
+| Medium | 25 | 24.0, 24.7 | 27.6, 29.8 | 26.8, 27.7 |
+
+**The forest and the mangroves are over the marks**, by up to 5 ms on Medium (about 34 pictures a second). The game turns its own
+graphics down if it runs slowly. The first things to try: fewer trees in detail (`SHARE` in `cull.js`), then fewer young trees.
+Start-up is about 13 s. The game is 12.2 MB (10.3 before): the new trees are the difference.
+
+## How the fish behave: warmth, tide and time
+
+**Rule for every fish, now and later (Simon):** look up how it really behaves first (when, which tide, how warm, where), write the
+source here, and say what is a guess.
+
+### What was wrong
+
+Barra bit ×0.6 in the dry, and best at dawn. On its favourite lure that still made it the commonest fish in the river in week one.
+Every fish liked the tide either "in" or "out", worth 30%, even in the creek above the salt.
+
+### What it does now
+
+- **The water has a temperature** (`waterAt`): the river averages 22.5° in the dry, 27.5° around day 45 and 29.5° in the wet. It is
+  warmest at three in the afternoon. Mangrove shallows warm up most, the open sea hardly at all, and the creek is 1.5° cooler.
+- **Fish that like it warm eat by that** (`keenAt`; `warm` in `fish.js`). A cold fish also pulls up to 25% less, and may
+  follow your lure, look, and swim off: "The water is too cold."
+- **The tide has four parts** (`tidePart`): rising, high, falling, low. High and low last about two hours each side of the turn.
+- **The fish book shows it** in a few words: "Best: sunset, low tide". The Tides page says how warm the river is and how awake
+  the barra are.
+
+| Fish | Was | Now | From |
+|---|---|---|---|
+| Barra | dawn and dusk, tide out | nothing at 20°, flat out at 27.5°. In the dry: asleep in the morning, best in the afternoon. Last of the run-out and low | [Queensland Government](https://www.business.qld.gov.au/industries/farms-fishing-forestry/fisheries/aquaculture/species/barramundi) (eats almost nothing at 20°, most at 27 to 29°; farmed fish), [winter](https://bnbfishing.com.au/techniques-for-catching-winter-barramundi/), [tide](https://fishradar.ai/learn/how-to-catch-barramundi/) |
+| Mangrove jack | tide out, hot months ×1.3 | by warmth, 16 to 25°. In the mangroves at high tide, back in the river at low | [Hooked Up](https://hookedupmagazine.com.au/how-to-catch/mangrove-jack/mangrove-jack-on-hardbodies/) (Noosa: hunts from about 20 to 24°) |
+| Dusky flathead | tide out | low tide, two hours each side | last two hours out, first hour in ([AFN](https://afn.com.au/flathead-on-the-move/)); likes about 20° ([Gold Coast](https://bnbfishing.com.au/?p=51902)) |
+| Sand whiting | mild months ×1.2 | rising tide; all year the same, because guides disagree about the season | [Moreton Bay guide](https://www.moretondaily.com.au/news/how-to-catch-snapper-whiting-and-more-in-moreton-bay) |
+| Queenfish | no season | cooler months; rising tide, and up the river at high tide | [Fishing Cairns](https://www.fishingcairns.com.au/target-species/queenfish/), [run-in tides and creek mouths](https://bitecompass.com/qld/species/queenfish). High tide for the river is my guess from that |
+| Giant trevally | no season, night ×0.6 | cooler months, night ×0.9; rising and high tide | [tagged on the Barrier Reef](https://link.springer.com/10.1186/s40317-015-0024-0) (heard more at night and in cooler water), [tide](https://tropicalnorthqueensland.org.au/articles/an-anglers-guide-to-fishing-in-cairns/). Both only seen as search summaries |
+| School mackerel | cooler months, tide in | the same, checked | [Fishes of Australia](https://fishesofaustralia.net.au/home/species/2544) (inshore in winter and spring) |
+| Coral trout | no season | eats more as it warms, less over 30°. Slightly better on a rising tide | [Scientific Reports](https://www.nature.com/articles/s41598-017-13277-4), only seen as a search summary |
+| Jungle perch | cooler months | the same, and ×0.4 for two days after a storm: it can't see in dirty water | [Hooked Up](https://hookedupmagazine.com.au/how-to-catch/welcome-to-the-jungle/) |
+| Sooty grunter | hot months ×1.3 | by warmth, 10 to 24°, so nearly all year | lives in 12 to 34° ([Fishes of Australia](https://fishesofaustralia.net.au/home/species/691)) |
+| Long-finned eel | hot months ×1.3 | by warmth; still a night fish | [night feeder](https://fishbase.se/summary/7512). The warmth is a guess from other eels |
+| Tarpon | hot months ×1.3 | by warmth, 14 to 25° | a guess: I found nothing about its season, time or tide |
+
+The exact numbers are mine: the sources say "more" and "less", not how much. Sea temperatures: Cairns averages
+[23.4° in July](https://seatemperature.info/july/cairns-water-temperature.html) and about 29° in summer. I found none for the river.
+
+### What it means for a player
+
+Barra landed by a fair angler in three game hours at the river (200 made-up games):
+
+| | Morning, minnow | Afternoon, minnow | Afternoon, prawn |
+|---|---|---|---|
+| Day 3 | 0.2 | 0.6 | 0.1 |
+| Day 25 | 0.6 | 1.0 | 0.2 |
+| Day 45 | 1.4 | 1.9 | 0.5 |
+| Day 75 | 1.8 | 2.1 | 0.8 |
+
+Other fish fill the gap: about 2.5 fish of all kinds each time. Boats come at much the same pace (kayak day 8, tinny 23, 8 hp 28,
+15 hp 40, 20 hp 54). The money test now plays 27 games for the usual and the slow player instead of 9, because 9 was down to luck.
+
+## Step 7: the story engine, the first week, and the first chapters
+
+What the stories say stays in STORIES.md (spoilers). This is how they work.
+
+### Where things are
+
+| File | What it does |
+|---|---|
+| `src/data/stories.js` | which chapters there are, the first day of each, where things stand, the Creek Cup's numbers, the journal's notes |
+| `src/data/story-words.js` | every line anybody says |
+| `src/game/story.js` | the rules: when a chapter can happen, hints, the cup's points. Saved as `G.story` |
+| `src/world/story.js` | what happens in the running game |
+| `src/world/mayor.js`, `src/world/scout.js` | the pelican and the dog |
+| `src/ui/story.js` | "Things I've seen" in the journal, and the first week's one line |
+| `src/models/story-things.js`, `src/models/animals.js` | the models: made from numbers, and game 1's dog and shark |
+
+To add a chapter: put `made: 1` on it in `stories.js`, write its words, and give it something to walk up to in `story.js`.
+
+### The rules of it
+
+- **A chapter has a first day and no last day.** Only a competition has its own day; miss it and the story goes on.
+- **One step a day at most** in each story, so no story can end before its day. `tests/unit/story.test.js` plays a perfect
+  player, a slow one, and one who isn't interested.
+- **Nothing is locked.** The 20-day robot now plays with the stories on and ignores all of them; it earns and eats the same.
+- **The first week** has one short line at the top and a star on the compass. "Skip the introduction" leaves it out.
+- **Slow readers:** a line is 125 letters at most and waits for a key. Nothing talks while a fish is on.
+- **You can type your name** on the last page before the game starts. If you don't, it is Sam.
+
+### Numbers
+
+| What | Number | Why |
+|---|---|---|
+| Kai's score, Easy, Normal, Hard | 26, 58, 78 | first guess 48, 68, 82. With made-up players (`tests/unit/cup-player.js`), somebody who fishes all day now wins about half the time on Normal; a beginner about a third on Easy |
+| Prizes in the Creek Cup | $80, $40, $20 | about a day's fishing for first |
+| Old line | $3 a bundle | a little extra, not a job |
+| Dinner with Ray | +45 food, +25 water | two cooked fish, and a drink |
+| Good water by the big log and the old boat | ×1.35, ×1.4 | the same as the river's other hiding places |
+
+### Guesses
+
+- The barge comes on Thursdays, 8 am to 4.40 pm.
+- The size of the shark (about a metre) and how fast it swims off are for looks.
+
+### What is real
+
+- Lost nets do go on catching turtles, sharks and fish for months or years
+  ([CSIRO](https://www.csiro.au/en/news/all/news/2013/january/phantom-fishing-targets-turtles-in-northern-australia)).
+- In Queensland you report a hurt or tangled turtle and wait for help
+  ([Queensland Government](https://www.qld.gov.au/environment/plants-animals/wildlife/marine-strandings/what-you-can-do)). So the
+  story has Ray and a vet do it. "Don't pull the line" is common sense; I found no official page that says it.
+
+### Fixed on the way
+
+- The news that a new season has started was never shown. It was stuck behind a comment on the same line.
+
+### Speed
+
+Milliseconds a frame (`tools/perf.mjs`), against the version from before step 6, one straight after the other:
+
+| Place | Low, before | Low, now | Medium, before | Medium, now |
+|---|---|---|---|---|
+| Town | 15.9 | 16.6 | 23.4 | 25.9 |
+| Mangroves | 18.3 | 20.8 | 25.6 | 29.0 |
+| Forest | 18.6 | 20.7 | 27.6 | 29.3 |
+
+So steps 6 and 7 together cost 1 to 3.5 ms. Mangroves and forest were over the marks (17 and 25) already, and still are. The game turns
+its own graphics down when it has to.
+
+### Tests that were wrong, not the game
+
+With three browsers running at once, four tests failed: the test looked, and then pressed the key too late. They now look and press in the
+same instant (`use()` in `tests/browser/story-helper.js`).
