@@ -187,6 +187,7 @@ function panelAction(a, id, el) {
     case 'ptab': switchInvTab(id); break;
     case 'mapall': R.mapAll = !R.mapAll; renderPanel(); break;
     case 'asked': { const v = cleanName($('askIn').value) || s.hint; R.panelOnClose = null; closePanel(); s.then(v); break; }
+    case 'season': R.showSeason(() => { R.jTab = 'notes'; openPanel('journal'); }); break;   // (src/ui/season.js)
     case 'recipe': R.showRecipe(() => { R.jTab = 'notes'; openPanel('journal'); }); break;   // (src/world/story.js)
     case 'choose': { const o = s.opts[+id]; R.panelOnClose = null; closePanel(); o[2](); break; }
     case 'save': saveGame(); toast('💾 Game saved', 'ok'); break;
@@ -236,7 +237,7 @@ function showMorningReport(cb) {
   else if (r.fireOut) lines.push('🔥 Your campfire burned out in the night.');
   if (G.weather === 'rain' || G.weather === 'storm') lines.push('🌧️ It\'s raining.');
   const left = 100 - G.day;
-  openPanel('morning', { sub: left > 0 ? left + ' days to go' : 'You made it to Day 100!', lines, tip: TIPS[G.day % TIPS.length] }, { onClose: cb });
+  openPanel('morning', { sub: left > 1 ? left + ' days to go' : left === 1 ? 'One day to go' : left === 0 ? 'You made it to Day 100!' : 'No hurry', lines, tip: TIPS[G.day % TIPS.length] }, { onClose: cb });
 }
 
 R.choose = (q, opts) => showChoice(q, opts);

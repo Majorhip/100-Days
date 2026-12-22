@@ -23,6 +23,7 @@ function groundAt(x, z) {
 }
 const _fwd = new THREE.Vector3();
 function updatePlayer(dt) {
+  if (R.ride) { R.ride(dt); R.camera.getWorldDirection(_fwd); return; }   // somebody is taking you: src/world/cyclone.js
   if (R.aboard) { R.aboard(dt); R.camera.getWorldDirection(_fwd); return; }   // in a boat: src/player/boat.js
   if (R.dive) { R.diveStep(dt); R.camera.getWorldDirection(_fwd); return; }   // under water: src/player/dive.js
   const p = G.p, k = R.keys, free = !R.panel && !R.cinematic && !R.sleeping;

@@ -2,7 +2,9 @@
 // src/game/story.js, the words in src/data/story-words.js, and what happens in src/world/story.js.
 // Standing rule: no three.js, no page. Chapters that are not made yet give nothing away here: they have a day only.
 import { HOLLOW } from './coast.js';
+import { SPOTS } from './fish.js';
 import { MID_NOTES } from './story-words-mid.js';
+import { END_NOTES } from './story-words-end.js';
 
 /* made: it is in the game. on: it happens on that day and no other (the comps). end: the story finishes with it.
    No story can finish before the day of its last chapter; tests/unit/story.test.js plays a perfect player to prove it */
@@ -11,7 +13,7 @@ const STORIES = {
   legend: [{ id: 'log', day: 5, made: 1 }, { id: 'l2', day: 22, made: 1 }, { id: 'l3', day: 41, made: 1 }, { id: 'l4', day: 62, made: 1 }, { id: 'l5', day: 86, made: 1, end: 1 }],
   wreck: [{ id: 'bottle', day: 8, made: 1 }, { id: 'w2', day: 25, made: 1 }, { id: 'w3', day: 44, made: 1 }, { id: 'w4', day: 70, made: 1 }, { id: 'w5', day: 80, made: 1 }, { id: 'w6', day: 83, made: 1, end: 1 }],
   boat: [{ id: 'hull', day: 10, made: 1 }, { id: 'b2', day: 24, made: 1 }, { id: 'b3', day: 40, made: 1 }, { id: 'b4', day: 54, made: 1 }, { id: 'b5', day: 66, made: 1 }, { id: 'b6', day: 70, made: 1, end: 1 }],
-  comps: [{ id: 'creekcup', day: 16, on: 1, made: 1 }, { id: 'c2', day: 37, on: 1, made: 1 }, { id: 'c3', day: 58, on: 1, made: 1 }, { id: 'c4', day: 79, on: 1, made: 1 }, { id: 'c5', day: 100, on: 1, end: 1 }]
+  comps: [{ id: 'creekcup', day: 16, on: 1, made: 1 }, { id: 'c2', day: 37, on: 1, made: 1 }, { id: 'c3', day: 58, on: 1, made: 1 }, { id: 'c4', day: 79, on: 1, made: 1 }, { id: 'c5', day: 100, on: 1, made: 1, end: 1 }]
 };
 
 /* ---------- where things are (metres, as in src/data/coast.js) ---------- */
@@ -68,7 +70,8 @@ const COMPS = {
   creekcup: { ...CUP, n: 'Creek Cup', day: 16, rival: 'Kai', sub: 'River and creek fish' },
   c2: { ...CUP, n: 'Mangrove Classic', day: 37, rival: 'Kai', sub: 'Jacks, javelin fish, cod, snapper', ids: ['jack', 'grunter', 'cod', 'golden'], spots: ['river', 'mangrove', 'creek'], bite: 3, kai: { easy: 20, normal: 41, hard: 58 }, prize: [120, 60, 30] },
   c3: { ...CUP, n: 'Barra Cup', day: 58, rival: 'Kai', sub: 'Barramundi only', ids: ['barra'], best: 4, bite: 3, spots: ['river', 'mangrove', 'creek', 'beach', 'headland'], kai: { easy: 38, normal: 55, hard: 72 }, short: 14, prize: [200, 100, 50] },
-  c4: { ...CUP, n: 'Reef Day', day: 79, rival: 'Ray and Mags', sub: 'Reef fish, in pairs', spots: ['reef', 'outer', 'deep'], best: 8, mate: 34, kai: { easy: 56, normal: 104, hard: 126 }, prize: [300, 150, 75] }
+  c4: { ...CUP, n: 'Reef Day', day: 79, rival: 'Ray and Mags', sub: 'Reef fish, in pairs', spots: ['reef', 'outer', 'deep'], best: 8, mate: 34, kai: { easy: 56, normal: 104, hard: 126 }, prize: [300, 150, 75] },
+  c5: { ...CUP, n: 'Grand Final', day: 100, rival: 'Kai', sub: 'Any fish, any water', spots: Object.keys(SPOTS), best: 8, tie: 2, kai: { easy: 26, normal: 72, hard: 117 }, prize: [500, 250, 100] }
 };
 
 /* ---------- the first week: one new thing a day, and only an offer ---------- */
@@ -106,7 +109,8 @@ const NOTES = {
   turtlesick: ['🐢', 'There is a turtle by the jetty with fishing line round her flipper. The vet comes when it gets dark.'],
   turtle: ['🐢', ''],
   line: ['🧵', 'We cleaned up the old line round the jetty. Now there is a bin for it.'],
-  ...MID_NOTES
+  ...MID_NOTES,
+  ...END_NOTES
 };
 
 export { STORIES, AT, BIG, TANGLES, LINE_PAY, CUP, COMPS, WEEK_LAST, NOTES };

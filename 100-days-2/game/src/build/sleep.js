@@ -16,13 +16,14 @@ import { nightRate } from '../game/camp.js';
 /* ---------- sleep ---------- */
 /** E on a bed or a lean-to. In the evening you may sleep until morning, or only until you are rested */
 function trySleep(s) {
+  if (R.noSleep && R.noSleep()) return;   // (the night of the cyclone: src/world/cyclone.js)
   const kind = s.k, n = R.nightAt(s, G.hour), rate = nightRate(n.hut, n.bites), q = sleepPlan(G.hour, G.p.rest, kind, rate), at = h => hourStr((G.hour + h) % 24);
   if (!q.ok) { hint('You\'re not sleepy yet. Come back in about <b>' + Math.max(1, Math.round(q.wait)) + (q.wait < 1.5 ? ' hour' : ' hours') + '</b>.'); sfx('deny'); return; }
   if (q.morning === null || q.full >= q.morning - 0.5) { sleepFor(q.morning === null ? q.full : q.morning, kind, n); return; }
   showChoice('😴 How long?', [['🌅 Until morning', 'Wake up at 6 am', () => sleepFor(q.morning, kind, n)], ['⏰ Just until you\'re rested', 'Wake up at about ' + at(q.full) + ', for night fishing', () => sleepFor(q.full, kind, n)]]);
 }
 /** too tired to stand: you lie down right here (src/player/climate.js) */
-function fallAsleep() { if (R.sleeping || R.cinematic) return; if (R.panel) return; hint('😴 You can\'t keep your eyes open...', 3); sleepFor(7, 'ground', R.nightAt({ x: G.p.x, z: G.p.z, k: 'ground' }, G.hour)); }
+function fallAsleep() { if (R.sleeping || R.cinematic) return; if (R.panel) return; if (R.noSleep && R.noSleep(true)) return; hint('😴 You can\'t keep your eyes open...', 3); sleepFor(7, 'ground', R.nightAt({ x: G.p.x, z: G.p.z, k: 'ground' }, G.hour)); }
 R.fallAsleep = fallAsleep; R.trySleep = trySleep;
 /** n: the hut and the mosquitoes, from R.nightAt (src/player/crafts.js) */
 function sleepFor(hours, kind, n = {}) {

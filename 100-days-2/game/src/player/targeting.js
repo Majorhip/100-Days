@@ -21,6 +21,7 @@ import { hint } from '../ui/hud.js';
 /* ---------- targeting (dot-product, forgiving) ---------- */
 const POIS = [];   // { id, x, y, z, reach, tall, label(), act(), on() }
 function findTarget() {
+  if (R.ride) return null;
   if (R.aboard) return R.boatTarget();   // src/player/boat.js
   const p = G.p, cx = p.x, cy = R.camera.position.y, cz = p.z, f = _fwd;
   let best = null, bestScore = -1e9;
@@ -56,7 +57,7 @@ const key = k => R.touch && TKEY[k] ? '<kbd class="tk">' + TKEY[k] + '</kbd>' : 
 
 /* ---------- actions ---------- */
 function primaryAction() {
-  if (R.panel || R.cinematic || R.sleeping || !R.started) return;
+  if (R.panel || R.cinematic || R.sleeping || R.ride || !R.started) return;
   if (R.build) { placeBuild(); return; }
   const t = R.target, cls = heldDef().tool.cls;
   if (R.fish) { fishClick(); return; }

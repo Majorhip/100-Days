@@ -97,7 +97,7 @@ function build(sceneNow) {
 }
 /** once the people have loaded: the statues are made from two of them */
 function arrives() { const put = (o, p) => { let y = 9; for (const a of [-0.7, 0.7]) for (const b of [-0.7, 0.7]) y = Math.min(y, heightAt(p.x + a, p.z + b)); o.position.set(p.x, y, p.z); o.rotation.y = -Math.PI / 2; R.scene.add(o); return o; }; W.cap = put(statue(false), AT.captain); W.cook = put(statue(true), AT.cook); W.cook.visible = false; }
-function ring() { W.swing = 1; sfx('till'); setTimeout(() => sfx('till'), 500); hint('Dong. Everybody looks up. Then they wave.', 3); }
+function ring() { const night = R.bellRung && R.bellRung(); if (night === true) return; W.swing = 1; sfx('till'); setTimeout(() => sfx('till'), 500); if (!night) hint('Dong. Everybody looks up. Then they wave.', 3); }
 
 /* ---------- every frame ---------- */
 const _p = new THREE.Vector3();

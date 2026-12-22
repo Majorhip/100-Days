@@ -10,7 +10,7 @@ import { angDiff, clamp } from '../core/math.js';
 import { G, R } from '../state.js';
 import { STORIES, AT, TANGLES, LINE_PAY, COMPS, WEEK_LAST } from '../data/stories.js';
 import { SCENES, MICK_SEES, GONE, KAI_SAYS, KAI_MORE, GOALS, TURTLES, TORCH, fill } from '../data/story-words.js';
-import { open, finish, newDay, tried, hintDue, has, mark, note, mickSees, counts, cupScore, cupPlace, rivalHas, tanglesOn, yours } from '../game/story.js';
+import { open, finish, newDay, tried, hintDue, has, mark, note, mickSees, counts, cupScore, cupPlace, cupTie, rivalHas, tanglesOn, yours } from '../game/story.js';
 import { tideTable } from '../game/tide.js';
 import { shopOpen, dayName } from '../game/money.js';
 import { mayKeep } from '../game/limits.js';
@@ -27,6 +27,7 @@ import { seaLevel } from './sea.js';
 import { spotAt } from './spots.js';
 import { addCollider } from './collision.js';
 import { puff, nightAmount } from './sky.js';
+import { NAMES } from '../data/names.js';
 import { flyTo, snatch, mayorPost, MAYOR } from './mayor.js';
 import { SCOUT, scoutHome, camp } from './scout.js';
 import { DECKS } from '../player/movement.js';
@@ -51,7 +52,7 @@ const N = { cine: null, look: null, t: 0, kick: 0, torch: null, sharkGo: null, b
 const s = () => G.story, on = (id, ch) => !R.noStory && open(G.story, id, ch, G.day), did = k => has(G.story, k), far = (x, z) => Math.hypot(G.p.x - x, G.p.z - z);
 const busy = () => !!(R.panel || R.cinematic || R.sleeping || R.lesson || R.fish || R.build || R.aboard || N.cine);
 const lowToday = () => { const t = tideTable(G.day).filter(q => !q.high && q.hour > 6 && q.hour < 19.5)[0]; return t ? hourStr(t.hour) : 'night time'; };
-const words = () => ({ name: s().name, turtle: s().turtle || 'the turtle', low: lowToday(), boat: s().boat.name || 'the boat', ...compWords('creekcup'), ...N.words });
+const words = () => ({ name: s().name, turtle: s().turtle || 'the turtle', low: lowToday(), boat: s().boat.name || 'the boat', storm: NAMES.cyclone, town: s().town || NAMES.towns[0], left: R.leftNow ? R.leftNow() : 0, ...compWords('creekcup'), ...N.words });
 
 /* ---------- talking ---------- */
 /** play a scene from story-words.js, then go on with then() */
@@ -67,6 +68,7 @@ const dinnerFish = () => { const i = G.esky.map((q, i) => [q, i]).filter(([q]) =
 /** true: a scene is playing (a shop opens by itself afterwards) */
 R.storyTalk = id => {
   if (R.noStory) return false; const q = s(), shop = said => R.openShop(id, said), go = (scn, then) => { scene(scn, then); return true; };
+  for (const m of MORE) if (m.first && m.first(id, go, shop)) return true;   // (the night of the cyclone, and the last evening, come before anything else)
   if (id === 'ranger') {
     if (q.week && !did('rod')) { meetRay(); return true; }
     if (q.week && G.day === 1 && !did('dinner') && dinnerFish() !== null) { dinner(); return true; }
@@ -257,7 +259,7 @@ function weighIn() {
     P.kai.g.visible = true; P.kai.g.rotation.y = Math.atan2(G.p.x - P.kai.g.position.x, G.p.z - P.kai.g.position.z); }
   const result = () => {
     n.points = cupPoints(k); n.place = cupPlace(n.points, levelOf(G), c); finish(q, 'comps', k, G.day); mark(q, k === 'creekcup' ? 'cup' : 'done_' + k, G.day); mark(q, 'kai', G.day); G.stats.cups = (G.stats.cups || 0) + (n.place === 1 ? 1 : 0); addXP([80, 50, 25][n.place - 1]);
-    N.words = compWords(k); const said = k === 'creekcup' ? ['cupfirst', 'cupsecond', 'cupnone'] : ['won', 'second', 'nothing'];
+    N.words = compWords(k); const said = k === 'creekcup' ? ['cupfirst', 'cupsecond', 'cupnone'] : k === 'c5' ? [cupTie(n.points, levelOf(G), c) ? 'c5tie' : 'c5won', 'c5second', 'c5nothing'] : ['won', 'second', 'nothing'];
     scene(said[n.place - 1], () => { N.words = null; earn(c.prize[n.place - 1]); if (n.place === 1) { banner('YOU WON THE ' + c.n.toUpperCase() + '!', ''); sfx('levelup'); } toast('🏆 Prize: <b>$' + c.prize[n.place - 1] + '</b>', 'ok', 5000); jot(k === 'creekcup' ? 'cup' : 'r_' + k); saveGame(); for (const m of MORE) if (m.weighed) m.weighed(k, n); });
   };
   if (!MORE.some(m => m.weigh && m.weigh(k, result))) result();
@@ -266,6 +268,7 @@ const kaiHere = () => !R.noStory && G.day >= 14 && G.hour >= 8 && G.hour < 17.7;
 /** what he says when there is nothing special: more of it as he gets to know you */
 const kaiSays = () => { const q = s(), n = ['c2', 'c3', 'c4'].filter(k => did('done_' + k) || q.missed.includes(k)); return n.length ? KAI_MORE[n[n.length - 1]] : KAI_SAYS; };
 function kaiAct() {
+  for (const m of MORE) if (m.firstKai && m.firstKai()) return;
   const q = s(); if (mark(q, 'kai', G.day)) { const k = SCENES.kai; scene(G.day <= 15 ? k : { say: k.say, ask: k.ask }, () => { if (G.day <= 15) jot('cupsoon'); }); return; }
   for (const m of MORE) if (m.kai && m.kai()) return;
   if (q.missed.includes('creekcup') && mark(q, 'cupmissed', G.day)) { scene('cupmissed', () => jot('cup')); return; }

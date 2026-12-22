@@ -30,7 +30,7 @@ function gfxLightPool(n, fireShadow) {
 function gfxUpdate(dt) {
   GU.uTime.value = R.t; GU.uCamPos.value.copy(R.camera.position);
   const storm = G.weather === 'storm', rain = G.weather === 'rain', night = GU.uNight.value, forest = R.biome === 'forest', desert = R.biome === 'desert';
-  const wa = (storm ? 2.3 : rain ? 1.2 : G.weather === 'cloudy' ? 0.75 : 0.45) + (desert ? 0.25 : 0) + (R.biome === 'snow' ? 0.3 : 0);
+  const wa = (storm ? 2.3 : rain ? 1.2 : G.weather === 'cloudy' ? 0.75 : 0.45) + (desert ? 0.25 : 0) + (R.biome === 'snow' ? 0.3 : 0) + (R.gale || 0) * 2.2;   // (R.gale: the cyclone)
   GU.uWindAmp.value = lerp(GU.uWindAmp.value, wa * (0.85 + 0.15 * Math.sin(R.t * 0.21)), Math.min(1, dt * 0.4));
   const wd = 0.45 + Math.sin(R.t * 0.013) * 0.7; GU.uWind.value.set(Math.cos(wd), 0, Math.sin(wd));
   GU.uPlayer.value.set(G.p.x, G.p.y, G.p.z);

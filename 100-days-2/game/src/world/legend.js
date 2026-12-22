@@ -154,7 +154,7 @@ function step(dt, live) {
   const lit = R.lamps && L.glow; if (lit) { const i = R.lamps.indexOf(L.glow); if (lamp.visible) { L.glow.x = lamp.position.x; L.glow.y = lamp.position.y + 0.9; L.glow.z = lamp.position.z; if (i < 0) R.lamps.push(L.glow); } else if (i >= 0) R.lamps.splice(i, 1); }
   if (L.lure) L.lure.visible = !R.noStory && did('pool') && !did('tlure') && far(AT.tlure.x, AT.tlure.z) < 60;
   // "Take it, Mick": the rod is in his hands, and you stand beside him
-  const his = !!(f && f.mickFights); R.handsOff = his; if (L.rod) L.rod.visible = his; R.mickTip = null;
+  const his = !!(f && f.mickFights); R.handsOff = his || !!R.ride; if (L.rod) L.rod.visible = his; R.mickTip = null;
   if (his) { const a = L.mick, w = a.yaw, t = f.fight.tension, r = L.rod; r.position.set(a.x + Math.sin(w) * 0.32, a.y + 0.95, a.z + Math.cos(w) * 0.32); r.rotation.set(0.45 + t * 0.35, w, 0, 'YXZ'); r.updateMatrixWorld(); R.mickTip = r.localToWorld((L.tip = L.tip || new THREE.Vector3()).set(0, 2.5, 0)); }
   if (!live) return;
   if (!R.noStory && did('log') && (L.boof -= dt) < 0) { L.boof = 45 + Math.random() * 70; const P = [AT.logwater, AT.pool, AT.mouth].find(p => far(p.x, p.z) < 45); if (P && !busy() && (G.hour < 8 || G.hour > 16)) { const a = Math.random() * 6.28, x = P.x + Math.cos(a) * 5, z = P.z + Math.sin(a) * 5; if (depthAt(x, z) > 1) { boil(x, z); tipOnce('boof', '<b>BOOF.</b> Something big is out there.'); } } }

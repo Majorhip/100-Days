@@ -52,7 +52,7 @@ const SIGN = { w: 1024, h: 172 };
 function paintSigns() {
   const c = T.signCv.getContext('2d'), ids = Object.keys(PLACES); c.textAlign = 'center'; c.textBaseline = 'middle';
   ids.forEach((id, i) => { const p = PLACES[id], y = i * SIGN.h; c.fillStyle = '#' + new THREE.Color(p.trim).getHexString(); c.fillRect(0, y, SIGN.w, SIGN.h); c.strokeStyle = '#3b2d1c'; c.lineWidth = 10; c.strokeRect(8, y + 8, SIGN.w - 16, SIGN.h - 16); c.fillStyle = p.trim === 0xf0ead8 ? '#24404c' : '#f4ead0'; c.font = '900 88px Impact, "Arial Black", sans-serif'; c.fillText(p.n, SIGN.w / 2, y + 68); c.font = 'italic 34px Georgia, serif'; c.fillText(p.sub, SIGN.w / 2, y + 134); });
-  const y = ids.length * SIGN.h; c.fillStyle = '#2f6f82'; c.fillRect(0, y, SIGN.w, SIGN.h); c.strokeStyle = '#f4ead0'; c.lineWidth = 8; c.strokeRect(10, y + 10, SIGN.w - 20, SIGN.h - 20); c.fillStyle = '#f4ead0'; c.font = '900 66px Impact, "Arial Black", sans-serif'; c.fillText('WELCOME TO _________', SIGN.w / 2, y + 62); c.font = 'italic 34px Georgia, serif'; c.fillText('(name to be decided. Meeting on Tuesday)', SIGN.w / 2, y + 126);
+  const y = ids.length * SIGN.h; c.fillStyle = '#2f6f82'; c.fillRect(0, y, SIGN.w, SIGN.h); c.strokeStyle = '#f4ead0'; c.lineWidth = 8; c.strokeRect(10, y + 10, SIGN.w - 20, SIGN.h - 20); c.fillStyle = '#f4ead0'; c.font = '900 66px Impact, "Arial Black", sans-serif'; { const t = G.story.town; T.town = t; if (t) { let z = 70; do { z -= 4; c.font = '900 ' + z + 'px Impact, "Arial Black", sans-serif'; } while (c.measureText('WELCOME TO ' + t.toUpperCase()).width > SIGN.w - 70); } c.fillText(t ? 'WELCOME TO ' + t.toUpperCase() : 'WELCOME TO _________', SIGN.w / 2, y + 62); } c.font = 'italic 34px Georgia, serif'; c.fillText(T.town ? '(decided. No more meetings)' : '(name to be decided. Meeting on Tuesday)', SIGN.w / 2, y + 126);
   T.signTex.needsUpdate = true;
 }
 /** a sign w wide in the middle of the front, at height y */
@@ -64,6 +64,7 @@ function onBoard() { const mine = Object.keys(WORTH).filter(id => (G.fish || {})
 function paintBoard() {
   const c = T.cv.getContext('2d'), W = 512, H = 640; c.fillStyle = '#22302c'; c.fillRect(0, 0, W, H); c.strokeStyle = '#a07c50'; c.lineWidth = 22; c.strokeRect(0, 0, W, H);
   const say = (s, x, y, font, al = 'left', col = '#f2efe2') => { c.font = font; c.textAlign = al; c.fillStyle = col; c.fillText(s, x, y); }; c.textBaseline = 'middle';
+  if (R.thanks) { say('THANKS', W / 2, H / 2, 'bold 104px "Comic Sans MS", "Segoe Print", cursive', 'center', '#ffe28a'); T.board.needsUpdate = true; return; }   // (the last evening: src/world/finale.js)
   say(dayName(G.day).toUpperCase() + '\'S PRICES', W / 2, 54, 'bold 34px "Comic Sans MS", "Segoe Print", cursive', 'center', '#ffe28a'); let y = 102;
   for (const id of onBoard()) { say(FISH[id].n, 40, y, '29px "Comic Sans MS", "Segoe Print", cursive'); say('$' + Math.round(boardPrice(id, G.day, G.glut)), W - 40, y, 'bold 31px "Comic Sans MS", "Segoe Print", cursive', 'right'); y += 36; }
   say('Complaints', 40, y, '29px "Comic Sans MS", "Segoe Print", cursive'); say('$20', W - 40, y, 'bold 31px "Comic Sans MS", "Segoe Print", cursive', 'right'); y += 35;
@@ -131,7 +132,7 @@ function placeFolk(id, at) {
 function updateTown(dt) {
   if (!T.lamps) return; const p = G.p, dx = Math.max(TOWN.x0 - p.x, p.x - TOWN.x1, 0), dz = Math.max(TOWN.z0 - p.z, p.z - TOWN.z1, 0), far = Math.hypot(dx, dz);
   T.lamps.emissiveIntensity = nightAmount() * 0.95; const gone = far > 260; if (gone && !Object.keys(PLACES).some(id => T.folk[id] && T.folk[id].away)) { for (const id in PLACES) if (T.folk[id]) T.folk[id].g.visible = false; return; }   // (somebody who is out with you is still there)
-  const key = G.day + '|' + Object.keys(G.fish || {}).length + '|' + JSON.stringify(G.glut || {}) + '|' + (G.order ? G.order.id + G.order.got : ''); if (!gone && key !== T.boardKey) { T.boardKey = key; paintBoard(); }
+  const key = G.day + '|' + Object.keys(G.fish || {}).length + '|' + JSON.stringify(G.glut || {}) + '|' + (G.order ? G.order.id + G.order.got : '') + (R.thanks ? '!' : ''); if (!gone && key !== T.boardKey) { T.boardKey = key; paintBoard(); } if (!gone && (G.story.town || '') !== (T.town || '')) paintSigns();
   for (const id in PLACES) {
     const open = placeOpen(id), q = T.folk[id]; if (T.doors[id]) T.doors[id].visible = !open; if (T.folk[id + '_c']) T.folk[id + '_c'].off = !open || !!(q && q.away); if (!q || !q.g) continue;
     const d = Math.hypot(q.g.position.x - p.x, q.g.position.z - p.z); q.g.visible = (open && !gone || q.away) && !q.hide && d < 70; if (!q.g.visible) continue; q.body.castShadow = d < 16; if (d > 45) continue;   // (a far one's shadow costs time and can't be seen)

@@ -21,7 +21,7 @@ describe('the speed-run', () => {
   it('a player who never touches a story loses nothing, and can start any of them on day 90', () => {
     const { s } = play(() => false); for (const id of IDS.filter(i => i !== 'comps')) expect(S.open(s, id, STORIES[id][0].id, 90), id).toBe(true); expect(s.missed.length).toBe(4);   // (the last comp is on day 100 itself)
   });
-  it('chapters that are not made yet stay shut in the game', () => { const s = S.newStory(); s.at.comps = [4, 79]; expect(S.open(s, 'comps', 'c5', 100)).toBe(false); expect(S.open(s, 'comps', 'c5', 100, true)).toBe(true); });
+  it('nothing new starts while the cyclone is here, and the Grand Final is on day 100', () => { const s = S.newStory(); for (const d of [91, 93, 95]) expect(S.open(s, 'legend', 'log', d)).toBe(false); expect(S.open(s, 'legend', 'log', 90)).toBe(true); expect(S.open(s, 'legend', 'log', 96)).toBe(true); s.at.comps = [4, 79]; expect(S.open(s, 'comps', 'c5', 99)).toBe(false); expect(S.open(s, 'comps', 'c5', 100)).toBe(true); });
   it('a missed comp lets the story go on', () => { const s = S.newStory(); expect(S.newDay(s, 16)).toEqual([]); expect(S.open(s, 'comps', 'creekcup', 16)).toBe(true); expect(S.newDay(s, 17)).toEqual(['creekcup']); expect(S.open(s, 'comps', 'c2', 37, true)).toBe(true); });
 });
 describe('nobody nags', () => {
@@ -49,7 +49,7 @@ describe('Kai', () => {
     expect(day).toBeGreaterThan(0.38); expect(day).toBeLessThan(0.65); expect(learner).toBeGreaterThan(0.22); expect(learner).toBeLessThan(0.55); expect(good).toBeGreaterThan(0.6); expect(plain).toBeLessThan(0.2);
   });
   it('so can he in the later comps, and Reef Day\'s other pair', () => {
-    const how = { c2: { spots: ['mangrove'] }, c3: { spots: ['river', 'mangrove'], with: ['minnow', 'popper', 'bait'] }, c4: { spots: ['reef'], with: ['bait', 'plastic'] } };
+    const how = { c2: { spots: ['mangrove'] }, c3: { spots: ['river', 'mangrove'], with: ['minnow', 'popper', 'bait'] }, c4: { spots: ['reef'], with: ['bait', 'plastic'] }, c5: { spots: ['river', 'mangrove'] } };
     for (const cup in how) {
       const wins = (level, q) => { let n = 0; for (let i = 1; i <= 300; i++) if (S.cupPlace(cupDay({ cup, ...how[cup], ...q, seed: i }), level, COMPS[cup]) === 1) n++; return n / 300; };
       const day = wins('normal', {}), learner = wins('easy', { busy: 0.25, skill: 0.5 }), good = wins('hard', { busy: 0.6, skill: 0.9 }), plain = wins('hard', {});
@@ -75,5 +75,5 @@ describe('the words', () => {
   });
   it('twelve names, short cards, and boat names that fit on her back', () => { expect(new Set(W.CREW).size).toBe(12); for (const l of [...W.CARDS, ...W.BOATS_CALLED]) expect(l.length, l).toBeLessThanOrEqual(80); for (const k in AT) if (AT[k].x !== undefined) expect(Math.abs(AT[k].x) + Math.abs(AT[k].z), k).toBeLessThan(2400); });
   it('every question has two answers, short enough for a button', () => { for (const [k, q] of scenes) if (q.ask) { expect(q.ask.length, k).toBe(2); for (const a of q.ask) expect(a[0].length, a[0]).toBeLessThanOrEqual(30); } });
-  it('names in the words are ones the game can fill in', () => { const v = { name: 'Zed', turtle: 'Turbo', low: '9:00', points: 3, kai: 4, boat: 'Gull', rival: 'Kai' }; for (const l of all.concat(Object.values(W.GOALS))) expect(W.fill(l, v), l).not.toMatch(/[{}]|undefined/); });
+  it('names in the words are ones the game can fill in', () => { const v = { name: 'Zed', turtle: 'Turbo', low: '9:00', points: 3, kai: 4, boat: 'Gull', rival: 'Kai', storm: 'Nigel', town: 'Soggy Point', left: 3 }; for (const l of all.concat(Object.values(W.GOALS))) expect(W.fill(l, v), l).not.toMatch(/[{}]|undefined/); });
 });

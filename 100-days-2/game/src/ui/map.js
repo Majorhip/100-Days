@@ -1,5 +1,7 @@
 // Fog of war, the minimap and the big map.
 
+import { ISLANDS } from '../data/coast.js';
+import { NAMES } from '../data/names.js';
 import './hud.js';   // load order: runs after this
 import { TAU, clamp } from '../core/math.js';
 import { $ } from './dom.js';
@@ -121,6 +123,7 @@ function renderMap(box) {
   for (const s of G.structures) if (s.k === 'floor' || s.k === 'wall' || s.k === 'roof') { const [px, pz] = C(s.x, s.z), w = Math.max(3, 3 * k); ctx.fillStyle = '#7a5632'; ctx.fillRect(px - w / 2, pz - w / 2, w, w); }
   ctx.font = '18px sans-serif';
   for (const s of G.structures) if (s.k === 'flag' || s.k === 'bed' || s.k === 'campfire' || s.k === 'shelter' || s.k === 'landing') { const [px, pz] = C(s.x, s.z); ctx.fillText({ flag: '🚩', bed: '🛏️', campfire: '🔥', shelter: '⛺', landing: '⚓' }[s.k], px, pz); }
+  ISLANDS.forEach((o, i) => { const [px, pz] = C(o.x, o.z); if (px < 0 || px > S || pz < 0 || pz > S) return; ctx.font = 'italic bold 17px Georgia,serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,248,225,.85)'; ctx.fillStyle = '#4a3216'; ctx.strokeText(NAMES.islands[i], px, pz); ctx.fillText(NAMES.islands[i], px, pz); });
   if (v.span < 900) for (const id in PLACES) { const [px, pz] = C(PLACES[id].x, PLACES[id].z); mark(ctx, id, px, pz, 15); } else { const [px, pz] = C(-222, 240); ctx.font = '18px sans-serif'; ctx.fillText('🏘️', px, pz); }
   ctx.font = '20px sans-serif';
   if (G.boat && !R.aboard) { const [px, pz] = C(G.boat.x, G.boat.z); ctx.fillText(G.boat.kind === 'kayak' ? '🛶' : '🛥️', px, pz); }

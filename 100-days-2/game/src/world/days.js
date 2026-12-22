@@ -17,7 +17,7 @@ function onNewDay(quiet) {
   respawnNodes(); structuresNewDay(); updateSeason(); if (R.newDay) R.newDay(quiet);   // (R.newDay, R.timePassed: src/player/purse.js)
   if (R.storyDay) R.storyDay(quiet);   // (src/world/story.js)
   const news = seasonNews(G.day); if (news && !quiet) toast(news, 'tip', 12000);   // (after a night's sleep the morning report says it)
-  if (!quiet && R.started) { banner('DAY ' + G.day, (100 - G.day > 0 ? (100 - G.day) + ' days to go' : 'You made it to Day 100!')); sfx('quest'); saveGame(); }
+  if (!quiet && R.started) { banner('DAY ' + G.day, (G.day < 99 ? (100 - G.day) + ' days to go' : G.day === 99 ? 'One day to go' : G.day === 100 ? 'You made it to Day 100!' : 'No hurry')); sfx('quest'); saveGame(); }
 }
 function weatherChanged(n, was) {
   if (!R.started) return; updateSeason();

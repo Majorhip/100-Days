@@ -68,6 +68,8 @@ import './world/wreck.js';
 import './world/ranger.js';
 import './world/comps.js';
 import './world/friends.js';
+import './world/cyclone.js';
+import './world/finale.js';
 import { updatePots } from './player/pots.js';
 import { buildReef, updateReef, updateUnder } from './world/reef.js';
 import { buildStingers, updateStingers } from './world/stingers.js';
@@ -206,7 +208,7 @@ function frame(now) {
   R.t += dt;
   if (!R.started) { titleCamera(dt); renderFrame(dt); return; }
   const live = !R.panel && !R.sleeping && !R.lesson;
-  if (live && !R.cinematic) {
+  if (live && !R.cinematic && !R.waits) {   // (R.waits: the clock waits for you, src/world/cyclone.js)
     R.acc += dt;
     while (R.acc >= TICK) {
       R.acc -= TICK; const gh = TICK / HOUR_SECONDS;

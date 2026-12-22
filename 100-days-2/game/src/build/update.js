@@ -41,7 +41,7 @@ function nearestFlame(x, z, maxD, firesOnly) {
 function updateStructures(dt) {
   const p = G.p;
   // shelter + warmth sources around the player
-  let sh = isRoofed(p.x, p.z);
+  let sh = isRoofed(p.x, p.z) || !!R.indoors;
   if (!sh) for (const s of G.structures) if (s.k === 'shelter' && dist2(s.x, s.z, p.x, p.z) < 2.3) { sh = true; break; }
  
   R.sheltered = sh;

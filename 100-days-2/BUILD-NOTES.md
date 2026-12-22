@@ -964,3 +964,74 @@ instead of the line breaking, so this is also closer to the truth.
 
 - **The twelve names on the *Wren*** (`CREW` in `story-words-mid.js`) are made up. They come from the places pearling crews really came from: Japan, Malaya, the
   Philippines, the Pacific islands and Europe. No life stories go with them, and none is meant to be Aboriginal or Torres Strait Islander.
+
+---
+
+## Step 13: the cyclone, the Grand Final and the season card
+
+Days 90 to 100, and what comes after. **This section gives away the ending: keep it from Caspar.**
+
+| What | Where |
+|---|---|
+| Days, places, jobs, the brown water | `src/data/ending.js` |
+| The rules: weather, jobs, what your stories change, the card | `src/game/ending.js` |
+| The words | `src/data/story-words-end.js` |
+| All the made-up names (town, islands, cyclone) | `src/data/names.js` |
+| The meeting, the jobs, the hall, the bell, the boat ride, the clean-up | `src/world/cyclone.js` |
+| Tess, the ribbon, the evening, the last talk, the baby turtles, the shark | `src/world/finale.js` |
+| The season card | `src/ui/season.js` |
+| The hall, bowling green, sandbags, piano, lanterns and the rest | `src/models/story-end.js` |
+
+### How it works
+
+- **It happens to everybody, whatever they have done.** Somebody who has never talked to anyone still gets the hall, the ride, the last talk (on the radio, if far away)
+  and a card.
+- **Finished stories change it:** the *Wren*'s bell or the bend in the river brings Mick home, your restored boat carries the piano, and the Ranger's story tells you where Trevor
+  is. Without them Jo talks Mick in, and Ray finds Trevor himself.
+- **The jobs can be left.** Kai does half of what is left on day 92. The storm comes either way, and nothing you own is damaged.
+- **The clock waits** while you are in the hall, and from 9 pm on day 100 until you sit down with Ray. Slow readers lose nothing.
+- **No new chapter starts from day 91 to 95.**
+- **After day 100 the game goes on.** The card stays in the journal ("Look back").
+- **Old radio messages are thrown away** when the hall doors shut and when the ride ends, so nobody reads "the cyclone gets here tonight" two days late.
+
+### Numbers
+
+| What | Value | Why |
+|---|---|---|
+| Rival's points in the Grand Final (Easy, Normal, Hard) | 26, 72, 117 | The first guess was 50, 100, 125. With made-up players nobody would have won on Normal. Now an all-day fisher wins about half the time |
+| A tie | 2 points either way | Both win, and you get first prize |
+| Fish that count | your best 8, any kind, any water | |
+| Prizes | $500, $250, $100 | |
+| Bites in the creeks, days 94 to 97 | a quarter of usual (river 0.8) | brown water, see below |
+| Bites at the beach and headland, days 94 to 97 | 1.6 times usual | |
+| Water in the street | 4.24 m, up to the step of the museum | |
+
+### What is real
+
+- **Boats go up a mangrove creek,** tied to several trees with long ropes
+  ([Maritime Safety Queensland](https://www.msq.qld.gov.au/safety/preparing-for-severe-weather),
+  [Get Ready Queensland](https://www.getready.qld.gov.au/get-prepared/protect-your-vehicle-caravan-and-boat/boats)).
+- **Before a cyclone** people fill drums with clean water, put up shutters and stay inside
+  ([Get Ready Queensland](https://getready.qld.gov.au/cyclone-frequently-asked-questions)). The sea can rise into the streets
+  ([Queensland Government](https://www.business.qld.gov.au/running-business/protecting-business/disaster-resilience/preparing-disasters/cyclone-storm-surge)).
+- **After a flood** the creeks run brown and the fish wait where the dirty water meets the clean, near the river mouth
+  ([Cairns Post](https://www.pressreader.com/australia/the-cairns-post/20210423/281887301149110),
+  [Hooked Up](https://hookedupmagazine.com.au/how-to-catch/barramundi/fishing-for-barra-in-january),
+  [the run-off in the NT](https://northernterritory.com/jp/ja/things-to-do/outdoor-activities/fishing/fishing-seasons/the-run-off)).
+  **Guesses:** the exact numbers, and that it lasts four days.
+
+### Made simpler than it is
+
+- The calm eye of the cyclone is left out. In a real one you must stay inside when it goes quiet.
+- The flood is gone by midday on day 94. A real one takes days, and people do not go boating down a flooded street for fun. Ray drives, and he is checking on everybody.
+- The nest hatches soon after day 100, whenever you go and look. The babies are drawn about 15 cm long, twice their real size, so they can be seen.
+
+### Faults found by playing it
+
+The boat ride happened on day 93 instead of day 94; Ray's boat went backwards; the baby turtles were sixty small tangles of fishing line; Jo stood behind her own sign;
+people in the hall kept to their everyday lines; grass grew through the hall floor. All fixed, and the tests check the first one.
+
+### Tests
+
+`tests/unit/ending.test.js`, `tests/browser/cyclone.test.js` and `finale.test.js` (each played by somebody who has done everything and by somebody who has done nothing), and
+`tests/browser/hundred.test.js`: **all hundred days one after the other**, once saying yes to everything and once saying no.

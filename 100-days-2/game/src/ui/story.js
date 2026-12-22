@@ -10,6 +10,8 @@ const PLACE = ['First', 'Second', 'Third'];
 function noteText(id) {
   const s = G.story; if (id === 'cup') return s.cup && s.cup.place ? PLACE[s.cup.place - 1] + ' in the Creek Cup, with ' + s.cup.points + ' points. ' + (s.cup.place === 1 ? 'Kai had a new hat.' : 'Kai was first. He has mentioned it.') : 'I missed the Creek Cup. Kai told me about it. All of it.';
   if (id === 'turtle') return s.turtle + ' the turtle is with the vet. She is getting better. I held the torch.';
+  if (id === 'town') return 'Our town has a name now: ' + s.town + '. The sign is finished, after eleven years.';
+  if (id === 'hall') return 'Everybody slept in the hall. ' + ['Mick was out late, but he came home.', 'Mick was lost in the dark. I rang the Wren\'s bell until he found us.', 'Mick waited in the bend behind the log. We worked out that spot together.', 'Jo talked Mick home on the radio. Her hands were shaking.'][s.is.mickhow || 0];
   if (id === 'named') return s.boat.name + ' is in the water again. Nev carved her name. The crab came too.';
   if (id === 'nest') return s.turtle + ' came up the beach and laid a hundred eggs. She threw sand at Ray.';
   if (id.startsWith('r_')) { const c = COMPS[id.slice(2)], q = s.comps[id.slice(2)] || {}; return PLACE[(q.place || 3) - 1] + ' in the ' + c.n + (id === 'r_c4' ? ', with Kai' : '') + ': ' + (q.points || 0) + ' points.'; }
@@ -18,7 +20,7 @@ function noteText(id) {
 /** the journal page: the newest first, in big letters */
 function notesHTML() {
   const s = G.story, ids = Object.keys(s.notes).reverse(); if (!ids.length) return '<p class="center dim">Nothing yet. This page fills up by itself, when you see something worth remembering.</p>';
-  return '<div class="notes">' + ids.map(id => '<div class="noteone"><i>' + NOTES[id][0] + '</i><div><small>Day ' + s.notes[id] + '</small><p>' + esc(noteText(id)) + '</p>' + (id === 'bottle' ? '<button data-a="recipe">Look at it</button>' : '') + '</div></div>').join('') + '</div>';
+  return '<div class="notes">' + ids.map(id => '<div class="noteone"><i>' + NOTES[id][0] + '</i><div><small>Day ' + s.notes[id] + '</small><p>' + esc(noteText(id)) + '</p>' + (id === 'bottle' ? '<button data-a="recipe">Look at it</button>' : id === 'season' ? '<button data-a="season">Look back</button>' : '') + '</div></div>').join('') + '</div>';
 }
 /** the paper from the bottle: the map on one side, the recipe on the other */
 const MAP = '<svg viewBox="0 0 300 170" width="100%" style="max-height:150px"><path d="M8 10 L210 6 L198 34 L214 60 L196 92 L212 120 L200 162 L10 160 Z" fill="#ead6a4" stroke="#8a6a3a" stroke-width="2"/><g fill="none" stroke="#5a3a1a" stroke-width="3" stroke-linecap="round"><path d="M40 14 C60 40 30 60 52 84 C70 104 96 100 104 118 C100 136 66 134 54 158"/><path d="M112 118 L196 96" stroke-dasharray="3 9"/><path d="M150 26 l0 26 m-7 -18 l7 -9 l7 9"/><path d="M118 40 q8 -8 16 0 M128 64 q8 -8 16 0 M150 140 q8 -8 16 0"/></g><g fill="#5a3a1a" font-family="Georgia,serif" font-style="italic" font-size="15"><text x="16" y="116">headland</text><text x="160" y="44" font-size="13">N</text><text x="98" y="152" font-size="12">out here somewhe</text></g></svg>';

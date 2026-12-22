@@ -42,6 +42,8 @@ function toast(msg, kind, ms) {
   if (![...showing, ...waiting].some(o => o.msg === msg && !o.quick)) waiting[kind === 'warn' ? 'unshift' : 'push'](m);   // (a warning goes to the front)
 }
 /** is something still waiting to be read? Things that can wait ask first */
+/** old news: whatever nobody has read yet is out of date (src/world/cyclone.js) */
+R.clearToasts = () => { waiting.length = 0; for (const m of showing.splice(0)) m.d.remove(); };
 R.toastBusy = () => waiting.length > 0 || showing.some(o => !o.quick);
 function updateToasts(dt) {
   const box = $('toasts'), busy = handsFull(); box.classList.toggle('quiet', busy); $('banner').classList.toggle('quiet', busy || !!R.panel); if (busy) return;

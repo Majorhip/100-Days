@@ -103,11 +103,11 @@ function sfx(name, arg) { if (AU.ready && SFX[name]) { try { SFX[name](arg); } c
 function audioAmbient(dt) {
   if (!AU.ready) return;
   const t = AU.ctx.currentTime, night = nightAmount(), b = R.biome;
-  const rain = G.weather === 'rain' ? 0.16 : G.weather === 'storm' ? 0.26 : 0;
+  const rain = (G.weather === 'rain' ? 0.16 : G.weather === 'storm' ? 0.26 : 0) * (R.indoors ? 0.55 : 1), gale = R.gale || 0;
   AU.loops.rain.g.gain.setTargetAtTime(b === 'snow' ? rain * 0.25 : rain, t, 0.8);
-  const wind = 0.035 + (b === 'snow' ? 0.11 : b === 'desert' ? 0.06 : 0.02) + (G.weather === 'storm' ? 0.1 : 0) + Math.sin(R.t * 0.31) * 0.02;
+  const wind = 0.035 + (b === 'snow' ? 0.11 : b === 'desert' ? 0.06 : 0.02) + (G.weather === 'storm' ? 0.1 : 0) + Math.sin(R.t * 0.31) * 0.02 + gale * (0.16 + 0.07 * Math.sin(R.t * 0.9));
   AU.loops.wind.g.gain.setTargetAtTime(Math.max(0, wind), t, 1.2);
-  AU.loops.wind.f.frequency.setTargetAtTime(380 + Math.sin(R.t * 0.2) * 140, t, 1);
+  AU.loops.wind.f.frequency.setTargetAtTime(380 + Math.sin(R.t * 0.2) * 140 + gale * (160 + 220 * Math.sin(R.t * 0.55)), t, 1);
   const fd = R.nearFireDist === undefined ? 99 : R.nearFireDist;
   AU.loops.fire.g.gain.setTargetAtTime(fd < 14 ? 0.07 * (1 - fd / 14) : 0, t, 0.3);
   if (fd < 10 && Math.random() < dt * 5) burst('highpass', 2500 + rnd(2500), 0.03, 0.12 * (1 - fd / 10));

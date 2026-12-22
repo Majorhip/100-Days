@@ -5,20 +5,21 @@
 //   - Nobody nags: a hint is only for somebody who has tried, and is still stuck two days later.
 // The state is G.story (newStory()); the chapters are in src/data/stories.js.
 import { STORIES, CUP, COMPS, TANGLES, NOTES } from '../data/stories.js';
+import { STORM } from '../data/ending.js';
 import { FISH } from '../data/fish.js';
 import { mayKeep } from './limits.js';
 import { chance } from './money.js';
 
 /** what is saved. at: { story: [chapters done, the day of the last] }; is: things that have happened, and on which day;
  *  notes: what the journal says, and since when; week: 1 while the guided first week is on */
-const newStory = () => ({ name: 'Sam', week: 0, at: {}, is: {}, notes: {}, tried: {}, missed: [], cuts: 0, comps: {}, boat: { jobs: {}, stage: 0, days: 0, name: '' }, trip: null, lent: [], photos: {}, line: 0, cleared: 0, tangles: {}, cup: null, turtle: '', dry: 0, today: [0, 0], buns: 0 });
+const newStory = () => ({ name: 'Sam', week: 0, at: {}, is: {}, notes: {}, tried: {}, missed: [], cuts: 0, comps: {}, boat: { jobs: {}, stage: 0, days: 0, name: '' }, trip: null, lent: [], photos: {}, line: 0, cleared: 0, tangles: {}, cup: null, turtle: '', dry: 0, today: [0, 0], buns: 0, storm: null, town: '' });
 
 const doneIn = (s, id) => s.at[id] ? s.at[id][0] : 0;
 /** the next chapter of this story, or null: it is finished */
 const nextIn = (s, id) => STORIES[id][doneIn(s, id)] || null;
 /** can this chapter happen today? all: count the ones that aren't made yet too (for the tests) */
 function open(s, id, chapter, day, all) {
-  const c = nextIn(s, id); if (!c || c.id !== chapter || !c.made && !all) return false;
+  const c = nextIn(s, id); if (!c || c.id !== chapter || !c.made && !all) return false; if (day >= STORM.meet && day <= STORM.clean && !all) return false;   // (nobody has time for anything else while the cyclone is here)
   return (c.on ? day === c.day : day >= c.day) && !(s.at[id] && s.at[id][1] >= day);
 }
 /** it has happened. False: it can't have, and nothing changes */
@@ -60,7 +61,9 @@ function cupScore(fish, cup = CUP) {
   return { points: used.reduce((n, q) => n + pts(q), 0) + kinds * cup.kind, used, kinds };
 }
 /** 1: you won, 2: Kai won, 3: you caught nothing, and the Mayor was second */
-const cupPlace = (points, level, cup = CUP) => !points ? 3 : points >= rivalHas(cup, level) ? 1 : 2;
+const cupPlace = (points, level, cup = CUP) => !points ? 3 : points >= rivalHas(cup, level) - (cup.tie || 0) ? 1 : 2;
+/** as good as the same (only in the Grand Final): there is one cup, and you share it */
+const cupTie = (points, level, cup) => !!cup.tie && points > 0 && Math.abs(points - rivalHas(cup, level)) <= cup.tie;
 /** the other side's points. (short: what the fish that was too short had been worth) */
 const rivalHas = (cup, level) => cup.kai[level] - (cup.short || 0);
 
@@ -73,4 +76,4 @@ function tanglesOn(s, day) {
 /** how many of the first six are yours: one for each line you have broken, up to three */
 const yours = lost => Math.min(3, lost || 0);
 
-export { newStory, doneIn, nextIn, open, finish, newDay, tried, hintDue, has, mark, note, mickSees, counts, compBites, cupScore, cupPlace, rivalHas, tanglesOn, yours };
+export { newStory, doneIn, nextIn, open, finish, newDay, tried, hintDue, has, mark, note, mickSees, counts, compBites, cupScore, cupPlace, cupTie, rivalHas, tanglesOn, yours };

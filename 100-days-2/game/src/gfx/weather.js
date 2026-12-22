@@ -80,9 +80,9 @@ function makeBolt() {
 function updatePrecip(dt) {
   const wet = G.weather === 'rain' || G.weather === 'storm', inSnow = R.biome === 'snow', storm = G.weather === 'storm', Q = R.Q || GFXQ[3];
   R.overcast = lerp(R.overcast || 0, wet ? 1 : G.weather === 'cloudy' ? 0.45 : 0, Math.min(1, dt * 0.5));
-  R.rain.visible = wet && !inSnow; R.snow.visible = inSnow;
+  R.rain.visible = wet && !inSnow && !R.indoors; R.snow.visible = inSnow;
   R.rain.geometry.instanceCount = Math.floor(R.rain.userData.n * Q.part * (storm ? 1 : 0.6));
-  R.rain.material.uniforms.uVel.value.set(GU.uWind.value.x * (storm ? 9 : 3), storm ? -32 : -25, GU.uWind.value.z * (storm ? 9 : 3));
+  R.rain.material.uniforms.uVel.value.set(GU.uWind.value.x * (storm ? 9 + 12 * (R.gale || 0) : 3), storm ? -32 : -25, GU.uWind.value.z * (storm ? 9 + 12 * (R.gale || 0) : 3));
   R.rain.material.uniforms.uCol.value.copy(GU.uSkyHor.value).multiplyScalar(0.85).addScalar(0.12);
   R.snow.geometry.setDrawRange(0, Math.floor(R.snow.userData.n * Q.part * (wet ? 1 : 0.45)));
   R.snow.material.uniforms.uVel.value.set(0.6 + GU.uWind.value.x * (wet ? 3 : 1), wet ? -2.6 : -1.5, GU.uWind.value.z * (wet ? 3 : 1));

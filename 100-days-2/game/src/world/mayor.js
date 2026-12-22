@@ -16,7 +16,7 @@ const M = { g: null, at: null, fly: null, gulp: 0, yaw: 0, poi: null, n: 0, flap
 /** his post */
 const post = () => { const d = DECKS[0]; return { x: d.x1, y: d.y + 0.75, z: d.z0 + 0.3, yaw: 0 }; };
 /** where he should be: the judge's table on the day of the Creek Cup */
-const seat = () => Object.values(COMPS).some(c => c.day === G.day) && G.hour > 5.5 && G.hour < 18 ? { x: AT.cup.x - 0.62, y: R.cupTop || heightAt(AT.cup.x, AT.cup.z) + 0.88, z: AT.cup.z - 0.1, yaw: Math.PI / 2 } : post();
+const seat = () => R.mayorAt && R.mayorAt() || (Object.values(COMPS).some(c => c.day === G.day) && G.hour > 5.5 && G.hour < 18 ? { x: AT.cup.x - 0.62, y: R.cupTop || heightAt(AT.cup.x, AT.cup.z) + 0.88, z: AT.cup.z - 0.1, yaw: Math.PI / 2 } : post());
 function buildMayor(scene) {
   M.g = pelican(); scene.add(M.g); sit(post());
   M.poi = { id: 'pelican', x: 0, y: 0, z: 0, reach: 3, tall: 0.3, on: () => !M.fly, label: 'Greet the Mayor', act: greet }; POIS.push(M.poi);
@@ -27,6 +27,7 @@ function flyTo(to, secs, then) { M.fly = { from: M.g.position.clone(), to, t: 0,
 /** he has it. show: what he carries is a sandwich */
 function snatch(show) { M.g.userData.lunch.visible = !!show; if (!show) { M.gulp = 1; sfx('eat'); } }
 function greet() {
+  if (R.mayorSays && R.mayorSays()) return;
   if (inv('pie') && !R.noStory && G.day >= (G.story.is.pie === undefined ? 0 : G.story.is.pie + 4)) {   // (once in a while)
     take('pie', 1); G.story.is.pie = G.day; G.story.buns++; M.gulp = 1; sfx('eat'); mark(G.story, 'mayor', G.day); hint('🥧 The Mayor eats your pie. Then he looks at you, as if YOU did it.', 5); return;
   }
