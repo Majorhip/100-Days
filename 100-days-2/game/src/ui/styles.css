@@ -139,7 +139,7 @@ table.stats, table.help { border-collapse:collapse; width:100%; font-size:18px; 
 .choice { width:250px; padding:18px; border-radius:16px; background:rgba(255,255,255,.07); border:3px solid rgba(255,255,255,.2); cursor:pointer; text-align:center; }
 .choice:hover { border-color:var(--gold); transform:translateY(-3px); } .choice b { font-size:20px; display:block; margin-bottom:6px; } .choice small { font-size:14px; opacity:.85; }
 .morning { text-align:center; } .mday { font:900 64px/1 Impact,"Arial Black",sans-serif; color:var(--gold); -webkit-text-stroke:2px #5a2a0a; text-shadow:0 4px 0 #c2541a; } .msub { font-size:16px; opacity:.8; margin:4px 0 10px; }
-.morning ul { text-align:left; list-style:none; padding:0; font-size:16px; line-height:1.5; } .morning li { padding:5px 0; border-bottom:1px solid rgba(255,255,255,.07); }
+.morning ul { text-align:left; list-style:none; padding:0; font-size:20px; line-height:1.5; } .morning li { padding:5px 0; border-bottom:1px solid rgba(255,255,255,.07); }
 .tipbox { background:rgba(199,155,255,.15); border-radius:10px; padding:10px 14px; font-size:20px; line-height:1.4; }
 .ending { text-align:center; max-width:700px; } .ending h1 { font:900 40px/1.1 Impact,"Arial Black",sans-serif; color:var(--gold); letter-spacing:2px; } .ending p { font-size:18px; line-height:1.6; }
 .estats { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; } .estats span { background:rgba(255,255,255,.08); padding:6px 12px; border-radius:10px; font-weight:bold; }
@@ -306,3 +306,6 @@ body.touch .toast { font-size:16px; } body.touch #prompt { font-size:16px; } bod
 .p_msg .paper { max-width:620px; margin:0 auto; } .p_msg .pbody p { margin:5px 0; }
 .choice b { font-size:23px; line-height:1.3; } .choice small { font-size:17px; opacity:1; }
 body.touch #goal { top:calc(38px + env(safe-area-inset-top)); font-size:15px; padding:4px 12px; max-width:44vw; } body.touch .noteone p { font-size:17px; } body.touch #iName, body.touch #askIn { font-size:18px; width:170px; }
+/* the camp: what is helping you, and your skills (src/ui/camp.js) */
+#helping { font-size:16px; color:#ffe9a8; line-height:1.35; } #helping:empty { display:none; } body.touch #helping { font-size:12px; }
+.skills { display:grid; gap:6px; margin-top:12px; } .skills > div { display:grid; grid-template-columns:40px 1fr auto; align-items:center; padding:8px 12px; border-radius:12px; background:rgba(255,255,255,.07); } .skills i { font-style:normal; font-size:26px; grid-row:span 2; } .skills b { font-size:19px; } .skills span { color:var(--gold); font-size:22px; } .skills u { text-decoration:none; color:#fff3; } .skills small { grid-column:2 / span 2; font-size:16px; opacity:.9; }

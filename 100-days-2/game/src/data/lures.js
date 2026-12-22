@@ -13,6 +13,13 @@ const LURES = {
   slug: { n: 'Metal slug', e: '🔩', way: 'fast', wind: 3.4, how: 'Hold and wind flat out. Never slow down!', for: 'Fast silver fish in open water.', c: [0xc9d2da, 0x8fa3b5] },
   spinner: { n: 'Little spinner', e: '✨', way: 'wind', hold: [0.5, 2.4], gap: [0.25, 1.3], wind: 1.5, how: 'Wind a little, let it flutter down, wind a little more.', for: 'Small, clever fish in clear water.', c: [0xe8c23a, 0xd8d8d8] }
 };
+/* how to tie on bait. You start with the float; make the others once and you know how. for: how much more often each
+   fish takes it, others: everybody else; grip: how much longer you have when a fish heads for the snags */
+const RIGS = {
+  float: { n: 'Float', e: '🔴', d: 'The bait hangs in the water. Good for most things.', for: {}, others: 1 },
+  bottom: { n: 'Bottom rig', e: '🪨', d: 'A stone takes it down to the sand. Whiting, flathead and eels look there.', for: { whiting: 1.5, flathead: 1.8, eel: 1.5 }, others: 0.6 },
+  snag: { n: 'Snag rig', e: '🌿', d: 'Wire above the hook, for the roots. Jacks and barra live there.', for: { jack: 1.8, barra: 1.6, sooty: 1.4, coraltrout: 1.4 }, others: 0.6, grip: 1.3 }
+};
 /* kg: what it can hold; thick: how easily a fish sees it, 0 to 1; cast: how far it throws, against medium */
 const LINES = {
   light: { n: 'Light line', kg: 4, thick: 0, cast: 1.15, d: 'Throws furthest, and shy fish can\'t see it. Big fish snap it.' },
@@ -20,4 +27,4 @@ const LINES = {
   heavy: { n: 'Heavy line', kg: 24, thick: 1, cast: 0.85, d: 'For big fish and bad snags. Shy fish see it and swim away.' }
 };
 
-export { LURES, LINES };
+export { LURES, LINES, RIGS };

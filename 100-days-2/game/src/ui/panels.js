@@ -7,6 +7,7 @@ import { G, R } from '../state.js';
 import { audioInit, sfx } from '../audio/audio.js';
 import { ITEMS } from '../data/items.js';
 import { RECIPES } from '../data/recipes.js';
+import { LURES, RIGS } from '../data/lures.js';
 import { BUILD_BY_ID } from '../data/buildings.js';
 import { TIPS } from '../data/text.js';
 import { inv, give, take, canAfford, pay, bestTool, pickTool, unpick, wearStat, armorValue, addXP } from '../player/inventory.js';
@@ -58,9 +59,12 @@ function itemSlot(id, n, act) { const d = ITEMS[id]; return '<div class="item" d
 const ITEM_ORDER = Object.keys(ITEMS);
 const PACK_GROUPS = [['tools', '🪓 Tools', 'click to hold'], ['food', '🍗 Food and medicine', 'click to eat'], ['mat', '🪵 Materials', 'for crafting and building']];
 function packGroup(id) { const d = ITEMS[id]; return d.tool || id === 'canteen' ? 'tools' : d.food ? 'food' : 'mat'; }
-const CRAFT_GROUPS = [['tools', '🪓 Tools'], ['supp', '🎒 Supplies']];
-function craftGroup(id) { const d = ITEMS[id]; return d.tool ? 'tools' : 'supp'; }
-const BUILD_GROUPS = [['🔥 Survival', ['campfire', 'shelter', 'bed', 'collector', 'garden', 'torchpost']], ['🏠 Cabin pieces', ['floor', 'wall', 'door', 'roof']], ['📦 Camp', ['chest', 'flag']]];
+const CRAFT_GROUPS = [['tackle', '🎣 Tackle'], ['tools', '🪓 Tools'], ['supp', '🎒 Supplies']];
+function craftGroup(id) { const d = ITEMS[id]; return !d || id === 'hook' || id === 'berley' ? 'tackle' : d.tool ? 'tools' : 'supp'; }
+/** what a recipe makes: its name, picture and a line about it. Tackle goes in the box, not the pack (src/data/recipes.js) */
+const STRIPS = { n: 'Bait strips', e: ['🥓'], d: 'Cut from a frame. Fish take them like prawns.' };
+const makes = r => r.lure ? { n: LURES[r.id].n, e: [LURES[r.id].e], d: LURES[r.id].for } : r.rig ? { n: RIGS[r.id].n, e: [RIGS[r.id].e], d: RIGS[r.id].d } : r.bait ? STRIPS : ITEMS[r.id];
+const BUILD_GROUPS = [['🔥 Survival', ['campfire', 'shelter', 'swag', 'bed', 'collector', 'tank', 'garden', 'torchpost']], ['🎣 Fishing camp', ['table', 'smokehouse', 'landing', 'chest', 'flag']], ['🏠 Cabin pieces', ['floor', 'wall', 'door', 'screen', 'sdoor', 'roof']]];
 const INV_TABS = [['inv', '🎒 Pack', 'TAB', 'What you are carrying'], ['craft', '🛠️ Craft', 'C', 'Make tools and gear to carry'], ['build', '🏠 Build', 'B', 'Place things in the world — fires, shelters, walls'], ['esky', '🧊 Esky', 'K', 'Your catch: sell it to Jo, or clean it to cook']];
 function invTabs(P) {
   const cur = INV_TABS.find(t => t[0] === P);
@@ -89,12 +93,12 @@ function renderPanel() {
     h += '<div class="rgrid">';
     for (const [gid, gname] of CRAFT_GROUPS) {
       const list = RECIPES.filter(r => r.station !== 'fire' && craftGroup(r.id) === gid).map(r => {
-        const d = ITEMS[r.id], near = !r.station || stationNear(r.station), owned = d.tool && bestTool(d.tool.slot) && ITEMS[bestTool(d.tool.slot)].tool.tier >= d.tool.tier;
-        return { r, d, near, owned, can: near && canAfford(r.cost) };
+        const d = makes(r), near = !r.station || stationNear(r.station), owned = r.rig ? !!G.box.rigs[r.id] : d.tool && bestTool(d.tool.slot) && ITEMS[bestTool(d.tool.slot)].tool.tier >= d.tool.tier;
+        return { r, d, near, owned, can: near && canAfford(r.cost) && !(r.rig && owned) };
       }).sort((x, y) => (y.can - x.can) || (x.owned - y.owned) || (y.near - x.near));
       h += '<div class="grp"><h4>' + gname + '</h4><div class="recipes">';
       for (const { r, d, near, owned, can } of list)
-        h += '<div class="rec ' + (can ? 'can' : '') + (owned ? ' owned' : '') + '"><span class="ric">' + d.e[0] + '</span><div class="rt"><b>' + d.n + (r.n ? ' ×' + r.n : '') + '</b>' + (owned ? ' <span class="dim">(you have one)</span>' : '') + '<div class="rd">' + d.d + '</div><div>' + costHTML(r.cost) + '</div></div><button data-a="craft" data-id="' + r.id + '" ' + (can ? '' : 'disabled') + '>Make</button></div>';
+        h += '<div class="rec ' + (can ? 'can' : '') + (owned ? ' owned' : '') + '"><span class="ric">' + d.e[0] + '</span><div class="rt"><b>' + d.n + (r.n || r.bait ? ' ×' + (r.n || r.bait) : '') + '</b>' + (owned ? ' <span class="dim">(' + (r.rig ? 'you know this one: press Q' : 'you have one') + ')</span>' : r.lure && G.box.lures[r.id] ? ' <span class="dim">(you have ' + G.box.lures[r.id] + ')</span>' : '') + '<div class="rd">' + d.d + '</div><div>' + costHTML(r.cost) + '</div></div><button data-a="craft" data-id="' + r.id + '" ' + (can ? '' : 'disabled') + '>Make</button></div>';
       h += '</div></div>';
     }
     h += '</div><p class="foot">🍳 Cooking happens at a lit campfire — look at the fire and press <kbd>E</kbd>.</p>';
@@ -114,7 +118,8 @@ function renderPanel() {
     for (const r of RECIPES.filter(r => r.station === 'fire')) { const can = d.lit && canAfford(r.cost), it = ITEMS[r.id]; h += '<div class="rec ' + (can ? 'can' : '') + '"><span class="ric">' + it.e[0] + '</span><div class="rt"><b>' + it.n + '</b><div class="rd">' + it.d + '</div><div>' + costHTML(r.cost) + '</div></div><button data-a="craft" data-id="' + r.id + '" ' + (can ? '' : 'disabled') + '>Cook</button><button data-a="cookall" data-id="' + r.id + '" ' + (can ? '' : 'disabled') + '>All</button></div>'; }
     if (!inv('rawfish') && G.esky.length) h += '<p class="center">🧊 There ' + (G.esky.length > 1 ? 'are ' + G.esky.length + ' fish' : 'is a fish') + ' in your esky: press <kbd>K</kbd> to clean one, then cook it here.</p>';
     h += '</div><p class="foot">Cooked food fills you up much more than raw. Rain puts out fires without a roof.</p>';
-  } else if (P === 'chest') {
+  } else if (P === 'smoke') h += R.smokePage(R.panelArg);   // (src/ui/camp.js)
+  else if (P === 'chest') {
     const s = R.panelArg, ci = s.d.items, mine = ITEM_ORDER.filter(id => inv(id) > 0 && !ITEMS[id].story), stored = ITEM_ORDER.filter(id => ci[id] > 0);
     h += closeBtn + '<h2>📦 Storage Chest</h2><div class="cols"><div class="col"><h3>Your pack <button class="mini" data-a="depositall">Store all materials ➜</button></h3><div class="grid">' + (mine.map(id => itemSlot(id, inv(id), 'put')).join('') || '<p class="dim">Empty</p>') + '</div></div>';
     h += '<div class="col"><h3>In the chest <button class="mini" data-a="takeall">⬅ Take all</button></h3><div class="grid">' + (stored.map(id => itemSlot(id, ci[id], 'get')).join('') || '<p class="dim">Empty</p>') + '</div></div></div><p class="foot">Click an item to move it. Things in chests are safe if you black out.</p>';
@@ -124,7 +129,7 @@ function renderPanel() {
     if (tab === 'notes') h += notesHTML();
     if (tab === 'fish') h += fishHTML();
     if (tab === 'tides') h += tidesHTML();
-    if (tab === 'stats') { const st = G.stats; h += '<table class="stats">' + [['📅 Day', G.day + ' / 100'], ['⭐ Level', p.level], ['🌳 Trees chopped', st.wood], ['🐟 Fish caught', st.fish], ['💰 Money earned', '$' + (st.earned || 0)], ['🔨 Things built', st.built], ['🛠️ Things crafted', st.crafted], ['👣 Distance walked', (st.dist / 1000).toFixed(1) + ' km'], ['💫 Blackouts', st.blackouts]].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>'; }
+    if (tab === 'stats') { const st = G.stats; h += '<table class="stats">' + [['📅 Day', G.day + ' / 100'], ['⭐ Level', p.level], ['🌳 Trees chopped', st.wood], ['🐟 Fish caught', st.fish], ['💰 Money earned', '$' + (st.earned || 0)], ['🔨 Things built', st.built], ['🛠️ Things crafted', st.crafted], ['👣 Distance walked', (st.dist / 1000).toFixed(1) + ' km'], ['🕸️ Old nets cleared', st.cleared || 0], ['💫 Blackouts', st.blackouts]].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>' + R.skillsHTML(); }
     if (tab === 'help') h += helpHTML();
     h += '</div>';
   } else if (P === 'tackle') h += closeBtn + tackleHTML();
@@ -154,7 +159,7 @@ function bindPanel(box) {
 }
 function panelAction(a, id, el) {
   audioInit();
-  const s = R.panelArg; if (R.shopClick(a, id)) return;
+  const s = R.panelArg; if (R.shopClick(a, id) || R.panel === 'smoke' && R.smokeClick(a, id)) return;
   switch (a) {
     case 'close': closePanel(); break;
     case 'next': if (R.panelNext) R.panelNext(); else closePanel(); break;
@@ -163,6 +168,7 @@ function panelAction(a, id, el) {
       if (d.food) { eat(id); renderPanel(); }
       else if (d.tool) { G.p.held = pickTool(id); refreshViewModel(); closePanel(); }   // (pickTool:) this tool, not just the best of its kind
       else if (id === 'canteen') { drinkCanteen(); renderPanel(); }
+      else if (id === 'berley') { closePanel(); R.useBerley(); }
       else { if (R.touch) renderPanel(); else hint(d.d); }
       break;
     }
@@ -174,7 +180,7 @@ function panelAction(a, id, el) {
     case 'get': give(id, s.d.items[id], true); delete s.d.items[id]; sfx('click'); renderPanel(); break;
     case 'depositall': for (const k of ITEM_ORDER) { const d = ITEMS[k]; if (inv(k) && !d.tool && !d.wear && !d.story && !d.food && k !== 'canteen') { s.d.items[k] = (s.d.items[k] || 0) + inv(k); delete G.inv[k]; } } uiDirty(); sfx('click'); renderPanel(); break;
     case 'takeall': for (const k in s.d.items) give(k, s.d.items[k], true); s.d.items = {}; sfx('click'); renderPanel(); break;
-    case 'lure': case 'line': if (!G.box[a + 's'][id]) { sfx('deny'); hint('You haven\'t got one of those. <b>Old Mick</b> sells them.'); break; } G.tackle[a] = id; sfx('click'); renderPanel(); break;
+    case 'lure': case 'line': case 'rig': if (!G.box[a + 's'][id]) { sfx('deny'); hint(a === 'rig' ? 'You don\'t know that one yet. Make it once: press <b>C</b>.' : 'You haven\'t got one of those. <b>Old Mick</b> sells them.'); break; } G.tackle[a] = id; sfx('click'); renderPanel(); break;
     case 'jtab': R.jTab = id; renderPanel(); break;
     case 'ptab': switchInvTab(id); break;
     case 'mapall': R.mapAll = !R.mapAll; renderPanel(); break;
@@ -192,12 +198,13 @@ function craft(id, all) {
   do {
     if (r.station && !stationNear(r.station)) { hint('You need to be next to ' + STATION_NAME[r.station] + '.'); sfx('deny'); break; }
     if (!canAfford(r.cost)) { if (!made) { hint('Not enough materials.'); sfx('deny'); } break; }
-    pay(r.cost); give(id, r.n || 1, true); made++;
+    if (r.rig && G.box.rigs[id]) break;
+    pay(r.cost); made++; if (r.lure) { G.box.lures[id] = (G.box.lures[id] || 0) + 1; G.box.mine[id] = (G.box.mine[id] || 0) + 1; R.practise('lure'); } else if (r.rig) { G.box.rigs[id] = 1; G.tackle.rig = id; } else if (r.bait) G.box.lures.bait = (G.box.lures.bait || 0) + r.bait; else give(id, r.n || 1, true);
     G.stats.crafted++; addXP(r.xp || 3);
     if (r.station === 'fire') G.stats.cooked++;
   } while (all && made < 30);
   if (!made) return;
-  const d = ITEMS[id]; sfx(r.station === 'fire' ? 'sizzle' : 'craft');
+  const d = makes(r); sfx(r.station === 'fire' ? 'sizzle' : 'craft');
   toast((r.station === 'fire' ? '🍳 Cooked ' : '🔨 Made ') + d.e[0] + ' ' + d.n + (made * (r.n || 1) > 1 ? ' ×' + made * (r.n || 1) : ''), 'ok', 2500);
  
   if (d.tool) { const best = bestTool(d.tool.slot); if (best === id) { unpick(d.tool.slot); G.p.held = d.tool.slot; refreshViewModel(); } }   // (unpick:) a new best tool replaces a picked one
@@ -220,7 +227,7 @@ function showAsk(q, hint, then) { openPanel('ask', { q, hint, then }, { onClose:
 function showMorningReport(cb) {
   const p = G.p, r = R.report, lines = [];
   const hp = ' Health: <b>' + Math.ceil(p.hp) + '/' + p.maxHp + '</b>', news = G.day !== r.day && seasonNews(G.day);
-  lines.push((r.kind === 'bed' ? '🛏️ You slept in your bed.' : r.kind === 'ground' ? '😴 You fell asleep where you were. The ground is not a good bed.' : '⛺ You slept in your shelter.') + hp); if (news) lines.push(news);
+  lines.push((r.kind === 'bed' ? '🛏️ You slept in your bed.' : r.kind === 'ground' ? '😴 You fell asleep where you were. The ground is not a good bed.' : r.kind === 'swag' ? '🛌 You slept in your swag, under the stars.' : '⛺ You slept in your shelter.') + (r.hut ? ' <b>Your hut is a good place to sleep.</b>' : '') + hp); if (r.bites > 0) lines.push(r.hut ? '🦟 Mosquitoes came in the doorway. Build a <b>Screen Door</b>.' : '🦟 The mosquitoes had dinner. It was you. A <b>fire</b>, a <b>swag</b> or a <b>hut with fly screens</b> keeps them off.'); if (r.smoked) lines.push('💨 Your smoked fish is ready.'); if (news) lines.push(news);
   if (p.food < 30) lines.push('🍗 Your tummy is rumbling. <b>Eat something soon!</b>');
   if (p.water < 30) lines.push('💧 You are very thirsty. <b>Find water!</b>');
   if (r.fireRain) lines.push('🌧️ Rain put your campfire out. Build a <b>Thatch Roof</b> over it.');

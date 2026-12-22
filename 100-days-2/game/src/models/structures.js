@@ -6,6 +6,7 @@ import { TAU } from '../core/math.js';
 import { UNIT_BOX, box, cyl, cone, ico, sph, part } from '../core/geometry.js';
 import { MAT_VC_DS, vcMesh } from '../gfx/core.js';
 import { flameGroup } from '../gfx/fx.js';
+import { campModel } from './camp-things.js';
 import { R } from '../state.js';
 
 
@@ -15,7 +16,8 @@ function planks(w, h, d, n, vertical, x, y, z) {
   const ps = []; for (let i = 0; i < n; i++) { const c = WOODC[i % 4]; ps.push(vertical ? part(box(w / n - 0.02, h, d), c, [x - w / 2 + (i + 0.5) * w / n, y, z]) : part(box(w, h, d / n - 0.02), c, [x, y, z - d / 2 + (i + 0.5) * d / n])); }
   return ps;
 }
-function structureModel(id) {
+function structureModel(id, d) {
+  const own = campModel(id, d); if (own) return own;   // (src/models/camp-things.js)
   const THATCH = 0xb9a55a, g = new THREE.Group(); let m;
   // the natural buildings: src/gfx/nature.js. The simple ones below are for when
   // those can't load, and for what is built before they have

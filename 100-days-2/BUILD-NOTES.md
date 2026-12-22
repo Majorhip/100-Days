@@ -527,3 +527,100 @@ its own graphics down when it has to.
 
 With three browsers running at once, four tests failed: the test looked, and then pressed the key too late. They now look and press in the
 same instant (`use()` in `tests/browser/story-helper.js`).
+
+## Step 8: crafting and the camp
+
+Everything here can be left alone: shops sell what you need to fish. Making things saves money and works a little better.
+
+### Where things are
+
+| File | What it does |
+|---|---|
+| `src/game/camp.js` | the rules: what counts as a hut, mosquitoes, the smokehouse, meals, skills, what the tide brings, berley |
+| `src/data/skills.js`, `src/data/washup.js` | the skills and their steps; what washes up, and where |
+| `src/data/recipes.js`, `src/data/buildings.js` | what everything costs |
+| `src/player/crafts.js`, `src/world/washup.js` | the same rules in the running game |
+| `src/ui/camp.js` | the smokehouse page, the skills, the line under the tide |
+| `src/models/camp-things.js` | the models, all made from numbers |
+
+Older modules ask through `R`: `R.practise`, `R.goodness`, `R.campTime`, `R.kept`, `R.nightAt`, `R.byTable`, `R.fitted`, `R.tankSize`.
+
+### What you can do now
+
+- **Finds.** 26 places on the beach, in the mangroves and on the islands. Each is refilled every third day, two times in three. Old nets give
+  net and rope, shells give shells and feathers, junk gives wire and now and then a spoon or a drum.
+- **Tackle.** Hooks, four lures, two rigs, bait strips and berley. They go in the tackle box. A lure you made says so.
+- **A hut.** Walls or screens all round and a roof over every square, up to 16 squares. Fly screens and a screen door keep mosquitoes out.
+- **The fishing camp.** Cleaning table, smokehouse, rain tank, swag and your own jetty. The jetty finds the edge of the bank by itself.
+  Nev brings your boat round to it for an hour of your day.
+- **The tinny.** Shade, spotlight, big fuel tank, sounder.
+
+### Numbers
+
+New ones, except where "was" is given.
+
+| What | Number | Why |
+|---|---|---|
+| A hut | rest comes 1.2 times as fast, +2 health an hour | 8 hours in a bed becomes 6 h 40 |
+| Mosquitoes | take 10% of your rest in the dry, 25% in the wet | from 4.30 pm to 5 am, unless you have a fire, a swag or screens. They never hurt you |
+| Swag | rest 10.5 an hour, health 4 | between the lean-to (10) and the bed (12.5). $35 |
+| Smokehouse | 6 fish, 6 hours, 2 wood, sells for 25% more | see the money below |
+| Cleaning table | one more piece from each fish, and the frame | |
+| Rain tank | holds 30, 4 an hour in rain | the collector holds 10 and gets 1.5 |
+| Bed on the open ground | mosquitoes bite there too | they didn't at first |
+| Your own lure | 5% more bites, up to 20% with practice | |
+| Skills, five steps each | casting +3% a step; the green part 1 point wider at each end a step; own lures +3% a step | small on purpose. No points to spend |
+| Lime fish, coconut curry | 60 food each; steady hands 4 hours, or 40% less thirst for 6 | a cooked fish gives 32 |
+| Bottom rig | flathead ×1.8, whiting and eel ×1.5, the rest ×0.6 | |
+| Snag rig | jack ×1.8, barra ×1.6, sooty and trout ×1.4, the rest ×0.6; 1.3 times as long before a fish is in the snags | |
+| Berley | 35% more bites within 30 m, 3 hours | only from a boat at sea |
+| Boat fittings | shade $60, light $45, tank $90 (25 to 40 litres), sounder $150 | |
+| The big net in the story | gives 4 old net and 2 rope. Was 12 fibre | so that it is good for fly screens |
+
+**Money, with the smokehouse used every night from day 6** (`tests/unit/money-player.js`, `smoke`), the middle one of 13 made-up players:
+
+| | Kayak | Tinny | 8 hp | 15 hp | 20 hp |
+|---|---|---|---|---|---|
+| Usual player, no smokehouse | day 8 | 25 | 29 | 40 | 54 |
+| Usual player, smokehouse | 9 | 23 | 27 | 39 | 50 |
+| Slow player, no smokehouse | 14 | 42 | 50 | 74 | 97 |
+| Slow player, smokehouse | 13 | 36 | 47 | 63 | 82 |
+
+It helps the slow player most, and jumps over nothing.
+
+**The 20-day robot**, which never builds a smokehouse, has the money for a tinny and motor on day 12 or 13 (three runs) and earned
+$3,008 to $3,452. On step 7's version it was day 13 to 15 and $2,685 to $3,014 (three runs). So the skills it picks up by fishing
+make it a little richer at most. "About day 18", in step 6's notes, is from before the fish kept real hours.
+
+One of those runs (seed 5) failed its check: at low tide on day 11 the robot ran its kayak aground in the narrow neck of the river near
+-677, 33, and kept steering at the bank. Step 7's river is the same. A person can paddle out of there, but watch for it in a play test.
+
+### What is real
+
+- **Frames, scraps and bait near the water bring crocodiles**
+  ([Queensland Government](https://www.des.qld.gov.au/our-department/news-media/mediareleases/fish-frames-form-dangerous-feed-boat-ramps),
+  [and here](https://www.qld.gov.au/recreation/activities/boating-fishing/rec-fishing/bait)). I found no rule about berley itself. "Only from a boat, out at
+  sea" is my own careful reading of that.
+- **Hot smoking a whole fish takes about 3 to 8 hours** ([University of Alaska](https://www.uaf.edu/ces/publications/database/food/smoking-fish.php),
+  [Taste of Artisan](https://tasteofartisan.com/hot-smoked-mackerel/)).
+- **A running sinker finds whiting and flathead** ([Tackle Tactics](https://tackletactics.com.au/blogs/learn-to-fish/running-sinker-rig)), and
+  **a weedless hook suits barra and jacks in the snags** ([BCF](https://bcf.com.au/be-a-bcfing-expert/fishing/buyers-guide/fishing-weedless-lures.html)).
+- **Limes come from the co-op.** The wild lime that grows near Cairns is endangered
+  ([Queensland species page](https://apps.des.qld.gov.au/species-search/details/?id=18818)), so you can't pick one.
+
+### Made simpler than it is
+
+- Smoked fish never goes off. Really it keeps for days or weeks, and only somewhere cold.
+- How much each rig helps, berley's 35%, and the mosquitoes' share of your sleep are guesses.
+- Nev will bring your boat to any jetty, wherever it was left.
+
+### Speed
+
+No slower than step 7, measured one straight after the other: Low 16 to 21 ms and Medium 27 to 30 ms, in the town, the forest and the mangroves.
+The tinny's spotlight is worked out in the water shader (`uLamp`), because the water takes no notice of ordinary lights.
+
+### Not built yet
+
+- Crab pots, the cast net and a bait tank: step 9. Rod holders and the electric motor: step 11.
+- The slipway and repairs at home: step 12, with the old boat. A longer breath, the third skill in the plan, comes with diving in step 10.
+- Nobody has played it, and touch is not tested.

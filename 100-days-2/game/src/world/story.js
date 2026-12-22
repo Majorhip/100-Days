@@ -146,7 +146,7 @@ function netAct() {
   if (kicking()) { sfx('hurt'); R.shake = 0.25; hint('Snap! <b>Wait until she is still.</b>', 3); return; }
   q.cuts++; sfx('chop'); P.net.userData.cuts.forEach((m, i) => { m.visible = i >= q.cuts; }); N.kick = 1.1; addXP(3); if (q.cuts < 5) return;
   finish(q, 'ranger', 'net', G.day); N.sharkGo = 0; sfx('splash'); G.ranger.trust = Math.min(20, G.ranger.trust + 2);
-  N.cine = { wait: true, t: 0 }; R.cinematic = true; setTimeout(() => { R.cinematic = false; N.cine = null; scene('free', () => scene('netend', () => { jot('net'); addXP(40); give('fibre', 12); toast('🕸️ You keep the good bits of the net.', 'ok', 5000); saveGame(); })); }, 3200);
+  N.cine = { wait: true, t: 0 }; R.cinematic = true; setTimeout(() => { R.cinematic = false; N.cine = null; scene('free', () => scene('netend', () => { jot('net'); addXP(40); give('net', 4); give('rope', 2); toast('🕸️ You keep the good bits of the net.', 'ok', 5000); saveGame(); })); }, 3200);
 }
 /** she kicks for a second and a half, then lies still for three */
 const kicking = () => { const t = R.t % 4.6; return t < 1.6 || N.kick > 0; };

@@ -14,10 +14,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** how hard this fish pulls on this line, 0.2 (a nibble) to 2.2 (hopeless) */
 const pullOn = (id, cm, line) => FISH[id].vig ? clamp(0.15 + 1.15 * FISH[id].vig * Math.pow(weightOf(id, cm), 0.7) / lineOf(line).kg, 0.2, 2.2) : 0.2;
 
-/** o: { line, cover: how near the snags are, 0 to 1; keen: how lively the water makes it (keenNow): a cold fish pulls less } */
+/** the green part of the bar: a little wider for a practised hand (f.wide) */
+const band = (f, level) => { const k = FIGHT[level] || FIGHT.normal, w = f && f.wide || 0; return w ? { ...k, lo: Math.max(0.1, k.lo - w), hi: Math.min(0.92, k.hi + w) } : k; };
+/** o: { line, wide: how much wider the green part is, grip: how much longer it takes to reach the snags (1: as usual), cover: how near the snags are, 0 to 1; keen: how lively the water makes it (keenNow): a cold fish pulls less } */
 function newFight(id, cm, o = {}) {
   const d = FISH[id];
-  return { id, cm, p: pullOn(id, cm, o.line) * (0.75 + 0.25 * (o.keen === undefined ? 1 : o.keen)), cut: d.teeth && o.line === 'light' ? 2.5 : 1, cover: o.cover || 0, work: d.work * (d.cm ? Math.pow(cm / d.cm[1], 0.9) : 1), plan: [...(d.first || [])],
+  return { id, cm, p: pullOn(id, cm, o.line) * (0.75 + 0.25 * (o.keen === undefined ? 1 : o.keen)), cut: d.teeth && o.line === 'light' ? 2.5 : 1, cover: o.cover || 0, wide: o.wide || 0, grip: o.grip || 1, work: d.work * (d.cm ? Math.pow(cm / d.cm[1], 0.9) : 1), plan: [...(d.first || [])],
     tension: 0.5, left: 1, mode: 'swim', modeT: d.first ? 0.35 : 0.9, rise: 0, hook: 1, dir: 1, flipT: 0.5, over: 0, slack: 0, air: 0, snag: 0, time: 0, end: null, leap: false, tried: false };
 }
 const FRESH = 45, SPENT = 110;   // seconds: a fish fights this long before it starts to tire, and by then it has hardly half its pull left
@@ -51,7 +53,7 @@ function begin(f, d, m, rand) {
  */
 function stepFight(f, reeling, lean, level, dt, rand) {
   if (f.end) return f;
-  const d = FISH[f.id], k = FIGHT[level] || FIGHT.normal, p = f.p * (0.6 + 0.4 * Math.min(1, f.left)) * (1 - 0.55 * clamp((f.time - FRESH) / (SPENT - FRESH), 0, 1));
+  const d = FISH[f.id], k = band(f, level), p = f.p * (0.6 + 0.4 * Math.min(1, f.left)) * (1 - 0.55 * clamp((f.time - FRESH) / (SPENT - FRESH), 0, 1));
   f.time += dt; f.leap = false; f.modeT -= dt;
   if (f.modeT <= 0) next(f, d, k, rand);
   if (f.rise > 0 && (f.rise -= dt) <= 0) f.leap = true;
@@ -72,9 +74,9 @@ function stepFight(f, reeling, lean, level, dt, rand) {
   f.over = f.tension > k.hi ? f.over + dt * strain * (f.cut || 1) : Math.max(0, f.over - dt * 1.5);
   if (m === 'leap') { if (f.rise <= 0 && (reeling || f.tension > k.hi)) f.air += dt; f.slack = Math.max(0, f.slack - dt); }   // (slack is just what you want while it is in the air)
   else f.slack = f.tension < k.lo ? f.slack + dt * (m === 'shake' ? 1.5 : 1) : Math.max(0, f.slack - dt * 1.5);
-  f.snag = m === 'dive' ? f.snag + dt * (reeling && f.tension > 0.42 ? 0.22 : 1) * (0.6 + 0.4 * f.cover) * (1 - 0.35 * help) / k.snag : Math.max(0, f.snag - dt * 0.7);
+  f.snag = m === 'dive' ? f.snag + dt * (reeling && f.tension > 0.42 ? 0.22 : 1) * (0.6 + 0.4 * f.cover) * (1 - 0.35 * help) / (k.snag * (f.grip || 1)) : Math.max(0, f.snag - dt * 0.7);
   if (f.left <= 0) f.end = 'land'; else if (f.over >= k.snap) f.end = 'snap'; else if (f.slack >= k.spit) f.end = 'spit'; else if (f.air >= k.air * f.hook) f.end = 'threw'; else if (f.snag >= 1) f.end = 'cover'; else if (f.left > 1.6) f.end = 'spool';
   return f;
 }
 
-export { pullOn, newFight, stepFight };
+export { pullOn, band, newFight, stepFight };

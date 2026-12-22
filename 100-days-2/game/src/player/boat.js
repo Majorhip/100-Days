@@ -11,6 +11,7 @@ import { BOATS, fuelUsed } from '../data/boats.js';
 import { TOW } from '../data/shop.js';
 import { newBoat, stepBoat } from '../game/boat.js';
 import { tinnyModel, kayakModel } from '../models/boat.js';
+import { fittings } from '../models/camp-things.js';
 import { heightAt } from '../world/terrain.js';
 import { seaDepth, seaLevel } from '../world/sea.js';
 import { collide } from '../world/collision.js';
@@ -24,7 +25,7 @@ import { lesson } from '../ui/tips.js';
 
 const SEATS = { tinny: { y: 1.2, z: 1.0 }, kayak: { y: 1.02, z: 0.42 } };     // your eyes: above the water, and this far behind the middle
 const PUSH_SPEED = 1.3, ROW = 1.1;   // metres a second: walking a boat back to the water; paddling a tinny with your hands
-const MODELS = {}; let KIND = BOATS.tinny, SEAT = SEATS.tinny;
+const MODELS = {}; let FIT = null, KIND = BOATS.tinny, SEAT = SEATS.tinny;
 const dry = () => !KIND.paddle && !(G.boat.fuel > 0);   // out of fuel
 const POI = { id: 'boat', x: 0, y: 0, z: 0, reach: 4.6, on: () => !!R.boat && !R.aboard, label: () => { const n = G.boat.kind === 'kayak' ? 'kayak' : 'boat'; return highAndDry() ? (R.pushing ? 'Let go of the ' + n : 'Push the ' + n + ' to the water') : 'Get in the ' + n; }, act: () => { if (highAndDry()) push(); else getIn(); } };
 const OUT = { id: 'boatout', label: () => R.boat.b.u > 2.5 ? '' : dry() ? 'Out of fuel: what now?' : 'Get out of the ' + (KIND.paddle ? 'kayak' : 'boat'), act: () => { if (dry()) outOfFuel(); else getOut(); } };
@@ -32,20 +33,25 @@ const highAndDry = () => seaDepth(R.boat.b.x, R.boat.b.z) < KIND.draft + 0.05;
 
 /** once, when the world is built (src/boot.js) */
 function buildBoat(scene) {
-  for (const [k, make] of [['tinny', tinnyModel], ['kayak', kayakModel]]) { const g = MODELS[k] = make(); g.rotation.order = 'YXZ'; g.position.y = -300; scene.add(g); } R.boatModel = MODELS.tinny; POIS.push(POI); makeWake(scene);
+  for (const [k, make] of [['tinny', tinnyModel], ['kayak', kayakModel]]) { const g = MODELS[k] = make(); g.rotation.order = 'YXZ'; g.position.y = -300; scene.add(g); } R.boatModel = MODELS.tinny; MODELS.tinny.add(FIT = fittings()); POIS.push(POI); makeWake(scene);
 }
 /** put the boat where the save says. You may not have one yet */
 function placeBoat() {
+  fitBoat();
   WAKE.pts.length = 0; for (const k in MODELS) MODELS[k].visible = !!G.boat && G.boat.kind === k; R.pushing = false;
   if (!G.boat) { R.boat = null; R.aboard = null; return; }
   KIND = BOATS[G.boat.kind]; SEAT = SEATS[G.boat.kind]; R.boatModel = MODELS[G.boat.kind]; R.boat = { b: newBoat(G.boat.x, G.boat.z, G.boat.yaw) }; if (R.boatModel.userData.power) R.boatModel.userData.power(G.boat.hp);
   R.aboard = G.boat.in ? drive : null; float(0);
 }
 
+/** what Nev has bolted on (src/data/shop.js) */
+function fitBoat() { const own = G.own.fit || {}; for (const k in FIT.userData) FIT.userData[k].visible = !!own[k]; }
+const fitted = k => !!R.aboard && G.boat.kind === 'tinny' && !!(G.own.fit || {})[k];
+R.fitBoat = fitBoat; R.fitted = fitted;
 /** what is in the water goes back on the rack: remember its motor and its fuel */
 function stowBoat() { if (G.boat && G.boat.kind === 'tinny') { G.own.hp = G.boat.hp; G.own.fuel = G.boat.fuel; } }
-/** put this one in the water, at the jetty (src/player/purse.js) */
-function setBoat(kind) { stowBoat(); if (R.aboard) leaveBoat(); G.boat = { kind, x: MOORING.x, z: MOORING.z, yaw: MOORING.yaw, hp: kind === 'tinny' ? G.own.hp || 4 : 0, fuel: kind === 'tinny' ? G.own.fuel || 0 : 0, in: false }; placeBoat(); }
+/** put this one in the water: at the town's jetty (src/player/purse.js), or at yours (src/player/crafts.js) */
+function setBoat(kind, at = MOORING) { stowBoat(); if (R.aboard) leaveBoat(); G.boat = { kind, x: at.x, z: at.z, yaw: at.yaw, hp: kind === 'tinny' ? G.own.hp || 4 : 0, fuel: kind === 'tinny' ? G.own.fuel || 0 : 0, in: false }; placeBoat(); }
 /** no fuel left, out on the water */
 function outOfFuel() {
   const cost = Math.min(G.money, TOW);

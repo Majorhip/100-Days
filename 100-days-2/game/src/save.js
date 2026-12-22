@@ -32,7 +32,7 @@ function mergeSave(s) {
   if (s.map !== MAP_VERSION) { s.nodeState = {}; s.map = MAP_VERSION; }   // saved on an older map: what was picked or cut down has grown back, because the numbers of the trees have changed
   const d = newGameState();
   for (const k in d) if (s[k] === undefined) s[k] = d[k];
-  for (const k of ['p', 'stats', 'story']) for (const q in d[k]) if (s[k][q] === undefined) s[k][q] = d[k][q];
+  for (const k of ['p', 'stats', 'story', 'tackle', 'box', 'skill', 'camp']) for (const q in d[k]) if (s[k][q] === undefined) s[k][q] = d[k][q];
   return s;
 }
 /** bring the already-built world in line with a loaded save */

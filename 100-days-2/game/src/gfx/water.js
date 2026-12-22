@@ -24,7 +24,7 @@ function waterMaterial(creek) {
       vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
       #include <fog_vertex>
       }`,
-    fragmentShader: `uniform sampler2D uNoise; uniform sampler2D uBiome; uniform float uTime; uniform float uWet; uniform float uNight; uniform vec3 uSkyTop; uniform vec3 uSkyHor; uniform vec3 uSunCol; uniform vec3 uWSun; uniform float uWindAmp;
+    fragmentShader: `uniform sampler2D uNoise; uniform sampler2D uBiome; uniform float uTime; uniform float uWet; uniform float uNight; uniform vec3 uSkyTop; uniform vec3 uSkyHor; uniform vec3 uSunCol; uniform vec3 uWSun; uniform float uWindAmp; uniform vec3 uLamp;
       varying vec3 vW;
       #ifdef CREEK
       varying vec3 vF;
@@ -69,6 +69,10 @@ function waterMaterial(creek) {
         if (vF.z < -0.5) col = mix(col, vec3(0.16, 0.50, 0.50) * light, 0.55);   // a rockpool
         #endif
         col = mix(col, vec3(0.92, 0.96, 1.0) * light, clamp(foamLine, 0.0, 1.0) * 0.85);
+        if (uLamp.y > 0.0) {   // the spotlight: a cone from where you stand
+          vec2 lv = vW.xz - cameraPosition.xz; float ll = length(lv), beam = uLamp.y * smoothstep(0.86, 0.985, dot(lv / max(ll, 0.01), uLamp.xz)) * smoothstep(1.5, 7.0, ll) / (1.0 + ll * ll * 0.0016);
+          col += (mix(shallow, deep, smoothstep(0.0, 6.0, depth)) * 0.9 + vec3(0.10, 0.10, 0.08) + vec3(0.55) * pow(clamp(abs(N.x) + abs(N.z), 0.0, 1.0), 2.0)) * beam * 2.0;
+        }
         float alpha = mix(mix(0.22, 0.10, clear), mix(0.93, 0.82, clear), smoothstep(0.0, mix(mix(4.5, 1.5, mud), 3.4, clear), depth));
         alpha = max(alpha, clamp(foamLine, 0.0, 1.0) * 0.9); alpha = mix(alpha, 1.0, F * 0.6);
         alpha = mix(alpha, 0.96, smoothstep(60.0, 200.0, dist));

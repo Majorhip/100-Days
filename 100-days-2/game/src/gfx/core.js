@@ -16,6 +16,7 @@ const GU = {
   uWind: { value: new THREE.Vector3(1, 0, 0.35).normalize() },
   uWindAmp: { value: 0.5 },
   uPlayer: { value: new THREE.Vector3() },
+  uLamp: { value: new THREE.Vector3() },               // the tinny's spotlight on the water: x, z where it points, y how bright (0: off)
   uCamPos: { value: new THREE.Vector3() },             // camera position (three.js skips cameraPosition for Lambert/Basic)
   uSkyHor: { value: new THREE.Color(0xc6e6ff) },
   uSkyTop: { value: new THREE.Color(0x3b8ee6) },

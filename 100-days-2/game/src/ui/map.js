@@ -63,7 +63,7 @@ function redrawOpenMap() { setTimeout(() => { if (R.panel === 'map') renderPanel
 const toMap = (v, S) => (v + HALF) / WORLD * S;
 function drawMarkers(ctx, S, scale, mini) {
   const p = G.p;
-  for (const s of G.structures) if (s.k === 'flag' || s.k === 'bed' || s.k === 'campfire') { ctx.font = (mini ? 11 : 18) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.k === 'flag' ? '🚩' : s.k === 'bed' ? '🛏️' : '🔥', toMap(s.x, S), toMap(s.z, S)); }
+  for (const s of G.structures) if (s.k === 'flag' || s.k === 'bed' || s.k === 'campfire' || s.k === 'landing') { ctx.font = (mini ? 11 : 18) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s.k === 'flag' ? '🚩' : s.k === 'bed' ? '🛏️' : s.k === 'landing' ? '⚓' : '🔥', toMap(s.x, S), toMap(s.z, S)); }
   ctx.fillStyle = '#7a5632'; for (const s of G.structures) if (s.k === 'floor' || s.k === 'wall' || s.k === 'roof') ctx.fillRect(toMap(s.x, S) - 1.5 * scale, toMap(s.z, S) - 1.5 * scale, 3 * scale, 3 * scale);
   if (!mini || Math.hypot(p.x + 222, p.z - 240) < 130) for (const id in PLACES) mark(ctx, id, toMap(PLACES[id].x, S), toMap(PLACES[id].z, S), mini ? 11 : 16);
   if (G.boat && !R.aboard) { ctx.font = (mini ? 13 : 20) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(G.boat.kind === 'kayak' ? '🛶' : '🛥️', toMap(G.boat.x, S), toMap(G.boat.z, S)); }
@@ -120,7 +120,7 @@ function renderMap(box) {
   // your base
   for (const s of G.structures) if (s.k === 'floor' || s.k === 'wall' || s.k === 'roof') { const [px, pz] = C(s.x, s.z), w = Math.max(3, 3 * k); ctx.fillStyle = '#7a5632'; ctx.fillRect(px - w / 2, pz - w / 2, w, w); }
   ctx.font = '18px sans-serif';
-  for (const s of G.structures) if (s.k === 'flag' || s.k === 'bed' || s.k === 'campfire' || s.k === 'shelter') { const [px, pz] = C(s.x, s.z); ctx.fillText({ flag: '🚩', bed: '🛏️', campfire: '🔥', shelter: '⛺' }[s.k], px, pz); }
+  for (const s of G.structures) if (s.k === 'flag' || s.k === 'bed' || s.k === 'campfire' || s.k === 'shelter' || s.k === 'landing') { const [px, pz] = C(s.x, s.z); ctx.fillText({ flag: '🚩', bed: '🛏️', campfire: '🔥', shelter: '⛺', landing: '⚓' }[s.k], px, pz); }
   if (v.span < 900) for (const id in PLACES) { const [px, pz] = C(PLACES[id].x, PLACES[id].z); mark(ctx, id, px, pz, 15); } else { const [px, pz] = C(-222, 240); ctx.font = '18px sans-serif'; ctx.fillText('🏘️', px, pz); }
   ctx.font = '20px sans-serif';
   if (G.boat && !R.aboard) { const [px, pz] = C(G.boat.x, G.boat.z); ctx.fillText(G.boat.kind === 'kayak' ? '🛶' : '🛥️', px, pz); }

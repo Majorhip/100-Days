@@ -26,10 +26,11 @@ import { tipOnce, lesson } from '../ui/tips.js';
 import { hint } from '../ui/hud.js';
 import { FISH } from '../data/fish.js';
 import { levelOf } from '../data/difficulty.js';
-import { LURES } from '../data/lures.js';
+import { LURES, RIGS } from '../data/lures.js';
 import { keenNow, onlyLooks, castPower, castDistance, CAST_MIN, CAST_MAX, pickFish, fishLength, weightOf, waitTime, activity, nibbles, BITE_TIME, recordCatch } from '../game/fishing.js';
 import { fits } from '../game/esky.js';
 import { newFight, stepFight } from '../game/fight.js';
+import { castMore, greener } from '../game/camp.js';
 import { newWork, stepWork, followRate, takesIt } from '../game/lure.js';
 import { mayKeep, ifWrong } from '../game/limits.js';
 import { tidePart, tideSpeed } from '../game/tide.js';
@@ -66,14 +67,14 @@ function tryCast() {
   return true;
 }
 function throwFloat(f) {
-  const d = castDistance(f.power, G.tackle.line), a = ahead(d);
+  const d = castDistance(f.power, G.tackle.line, castMore(G.skill)), a = ahead(d); R.practise('cast');
   makeBobber(G.tackle.lure); f.from = rodTip(new THREE.Vector3());
   Object.assign(f, { phase: 'fly', x: a.x, z: a.z, d, go: 0, fly: 0.35 + d * 0.035 });
   R.bobber.visible = true; R.bobber.position.copy(f.from);
   sfx('swish'); R.swing = R.swingDur = 0.4; R.swingHit = true;
 }
 /** what the fish go by, where the line is now */
-const conditions = f => ({ spot: f.spot, hour: G.hour, tide: tideSpeed(G.day, G.hour), part: tidePart(G.day, G.hour), lure: G.tackle.lure, line: G.tackle.line, season: R.season, hold: f.hold ? f.hold[0] : 1 });
+const conditions = f => ({ spot: f.spot, hour: G.hour, tide: tideSpeed(G.day, G.hour), part: tidePart(G.day, G.hour), lure: G.tackle.lure, line: G.tackle.line, rig: G.tackle.rig, good: f.x === undefined ? 1 : R.goodness(f), season: R.season, hold: f.hold ? f.hold[0] : 1 });
 const sizeNow = id => R.season && R.season[id] || undefined;
 /** the float or the lure is in the water at x, z */
 function startFishing(x, z) {
@@ -179,7 +180,7 @@ function bigStep(f, dt) {
   return k;
 }
 function hook(f) {
-  const b = R.bobber.position; Object.assign(f, { phase: 'fight', fight: newFight(f.id, f.cm, { line: G.tackle.line, cover: coverAt(b.x, b.z), keen: keenNow(f.id, conditions(f)) }), reach: Math.max(2.4, dist2(b.x, b.z, G.p.x, G.p.z)), ang: Math.atan2(b.x - G.p.x, b.z - G.p.z), side: 0, tick: 0, leap: 0 });
+  const b = R.bobber.position; Object.assign(f, { phase: 'fight', fight: newFight(f.id, f.cm, { line: G.tackle.line, wide: greener(G.skill, G.p.perk), grip: f.lure === 'bait' && (RIGS[G.tackle.rig] || {}).grip || 1, cover: coverAt(b.x, b.z), keen: keenNow(f.id, conditions(f)) }), reach: Math.max(2.4, dist2(b.x, b.z, G.p.x, G.p.z)), ang: Math.atan2(b.x - G.p.x, b.z - G.p.z), side: 0, tick: 0, leap: 0 });
   sfx('splash'); puff(f.x, f.y0 + 0.15, f.z, 0xbfe6ff, 10, { size: 0.15, up: 2 }); showFish(f);
   if (f.id !== 'barra') hint('');
   lesson('fishfight', '🐟', 'Fish on!', '<b>Hold</b> the button to reel it in.', 'When it runs, <b>let go</b>.', 'Keep the white mark in the <b>green</b>.');
@@ -221,8 +222,8 @@ function landing(f, dt) {
   f.up = 0; holdUp(f, dt, f.go);
   if (f.go < 1) return;
   f.phase = 'show'; f.click = false; const d = FISH[f.id], kg = weightOf(f.id, f.cm), r = recordCatch(G.fish, f.id, f.cm);
-  G.fish = r.book; G.stats.fish++; addXP(Math.round(d.xp * (d.cm ? 0.6 + 0.4 * f.cm / d.cm[1] : 1)));
-  f.may = mayKeep(f.id, f.cm, G.esky); tell('caught', f);
+  G.fish = r.book; G.stats.fish++; if (d.cm) R.practise('line'); addXP(Math.round(d.xp * (d.cm ? 0.6 + 0.4 * f.cm / d.cm[1] : 1)));
+  f.may = mayKeep(f.id, f.cm, R.kept()); tell('caught', f);
   showCatch(f.id, f.cm, kg, r, f.may, levelOf(G)); sfx(r.first || r.record ? 'discover' : 'catch');
 }
 /** the keys while a fish is on the mat (src/input/keyboard.js asks R.fishKey first). True: used */

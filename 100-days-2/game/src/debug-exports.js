@@ -102,3 +102,8 @@ export * from './world/mayor.js';
 export * from './world/scout.js';
 export * from './world/story.js';
 export * from './ui/story.js';
+export { hutAt, mozzies, smokeStep, skillLevel, washedUp } from './game/camp.js';
+export * from './models/camp-things.js';
+export * from './world/washup.js';
+export * from './player/crafts.js';
+export * from './ui/camp.js';

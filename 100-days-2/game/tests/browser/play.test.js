@@ -64,7 +64,7 @@ describe('making things', () => {
     expect(await run((S, G) => [G.inv.wood, G.stats.wood])).toEqual([5, 1]);
   });
   it('make every recipe, and hold every tool', async () => {
-    const made = await run((S, G) => { delete G.inv.axe; const out = {}; for (const r of S.RECIPES.filter(r => r.station !== 'fire')) { for (const k in r.cost) G.inv[k] = (G.inv[k] || 0) + r.cost[k]; const n = G.inv[r.id] || 0; S.craft(r.id); out[r.id] = (G.inv[r.id] || 0) > n; } return out; });
+    const made = await run((S, G) => { delete G.inv.axe; const out = {}; for (const r of S.RECIPES.filter(r => r.station !== 'fire')) { for (const k in r.cost) G.inv[k] = (G.inv[k] || 0) + r.cost[k]; const has = () => r.rig ? G.box.rigs[r.id] || 0 : r.lure || r.bait ? G.box.lures[r.bait ? 'bait' : r.id] || 0 : G.inv[r.id] || 0, n = has(); S.craft(r.id); out[r.id] = has() > n; }   /* tackle goes in the tackle box */ return out; });
     expect(Object.values(made).every(Boolean), JSON.stringify(made)).toBe(true);
     for (const s of await run(S => S.HOTBAR)) { await run((S, G, s) => S.selectSlot(s), s); await wait(150); expect(await run((S, G) => G.p.held)).toBe(s); }
     await run(S => S.selectSlot('hands'));

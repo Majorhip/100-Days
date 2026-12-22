@@ -11,15 +11,17 @@ function newGameState() {
     v: SAVE_VERSION, map: MAP_VERSION,
     day: 1, hour: 7.0,
     weather: 'clear', weatherHrs: 9,
-    p: { x: 0, z: 0, y: 0, yaw: 0, pitch: 0, hp: 100, maxHp: 100, food: 80, water: 80, rest: 100, stam: 100, xp: 0, level: 1, held: 'hands', armor: null },
+    p: { x: 0, z: 0, y: 0, yaw: 0, pitch: 0, hp: 100, maxHp: 100, food: 80, water: 80, rest: 100, stam: 100, xp: 0, level: 1, held: 'hands', armor: null, perk: null },
     inv: { rod: 1 },                         // an old rod
-    tackle: { lure: 'bait', line: 'medium' }, // what is tied on: src/data/lures.js
+    tackle: { lure: 'bait', line: 'medium', rig: 'float' }, // what is tied on: src/data/lures.js
     esky: [],                                // the fish you have kept: { id, cm, age in hours }
     stats: { wood: 0, crafted: 0, built: 0, fish: 0, blackouts: 0, dist: 0, cooked: 0 },
     flags: {},
     structures: [], nodeState: {},           // nodeState: index -> day it respawns
     eskySize: 'small', ice: 12,              // hours of ice left in it
-    box: { lures: { bait: 12, plastic: 2 }, lines: { medium: 1 } },   // the tackle you own: how many of each
+    box: { lures: { bait: 12, plastic: 2 }, lines: { medium: 1 }, rigs: { float: 1 }, mine: {} },   // the tackle you own: how many of each; mine: how many of the lures you made yourself
+    skill: { cast: 0, line: 0, lure: 0 },    // how many casts, fish landed and lures made (src/game/camp.js)
+    camp: { wash: {}, berley: null },        // what you picked up along the tide line, and the berley in the water: { x, z, left }
     money: 20, glut: {}, order: null,        // dollars; how many of each fish Jo still has; what somebody wants
     own: {}, ticket: 0,                      // boats: { kayak: 1, tinny: 1, hp, fuel }; the skipper's ticket
     ranger: { last: 0, fines: 0, trust: 0 }, // Ray's checks: the day of the last, how many fines, what he thinks of you

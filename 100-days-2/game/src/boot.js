@@ -51,6 +51,9 @@ import { buildWild, updateWild, showLids } from './world/wild.js';
 import { buildBoat, placeBoat, updateBoat } from './player/boat.js';
 import { waterY } from './player/swim.js';
 import { rangerTick, oldSave, tow } from './player/purse.js';
+import './player/crafts.js';
+import { updateCamp } from './ui/camp.js';
+import { buildWashup, updateWashup } from './world/washup.js';
 import './ui/shop.js';
 import { updateTide } from './ui/tide.js';
 import { updateTackle } from './ui/fishing.js';
@@ -85,7 +88,7 @@ async function initWorld() {
   R.scene = new THREE.Scene();
   R.camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.08, 1300); R.camera.rotation.order = 'YXZ'; R.scene.add(R.camera);
   await loadStep(0.02, 'Shaping the coast'); buildTerrain(R.scene);
-  buildCreek(R.scene); buildWild(R.scene); buildJetty(R.scene); buildBoat(R.scene); buildTown(R.scene); R.start = { x: START.x, z: START.z };
+  buildCreek(R.scene); buildWild(R.scene); buildWashup(); buildJetty(R.scene); buildBoat(R.scene); buildTown(R.scene); R.start = { x: START.x, z: START.z };
   await loadStep(0.08, 'Painting the sky'); buildSky(R.scene); buildPrecip(R.scene); buildFx(R.scene);
   await loadStep(0.11, 'Growing the trees'); placeNodes(R.scene); initCull(R.scene); initPack(); buildMayor(R.scene); buildStory(R.scene);
   await loadStep(0.17, 'Planting grass and flowers'); gfxBakeTerrain(); buildLife(R.scene); ppInit();
@@ -172,7 +175,7 @@ function slowTick() {
   const p = G.p, b = biomeAt(p.x, p.z);
   R.biome = b;
   R.stepKind = p.y < waterY() - 0.2 ? 'water' : groundAt(p.x, p.z) > heightAt(p.x, p.z) + 0.08 ? 'wood' : b === 'beach' ? 'sand' : 'grass';
-  revealFog(); rangerTick();
+  revealFog(); rangerTick(); updateWashup();
   if (G.day === 1 && G.hour > 17.5 && G.hour < 19) tipOnce('dusk', 'The sun is setting. A <b>Campfire</b> gives light and cooks your fish. Build a <b>Lean-to Shelter</b> to sleep in (press <b>B</b>).');
   if (G.p.food < 20) tipOnce('hungry', 'You are getting hungry! Press <b>F</b> to eat. Cooked food is best.');
   if (G.p.water < 20) tipOnce('thirsty', 'You are thirsty! Shake down a coconut, or look at water and press <b>E</b> to drink.');
@@ -208,8 +211,10 @@ function frame(now) {
     }
   } else { updatePlayerCamOnly(); updateBoat(dt); updateTown(dt); updateStory(dt, false); updateMayor(dt); updateScout(dt); }
   updateArms(dt); updateViewModel(dt); drawFishing(dt); updateStructures(dt);
-  R.torchLight.intensity = R.torchLight.userData.on ? (0.5 + nightAmount() * 1.0) * (1 + Math.sin(R.t * 17) * 0.06) : 0;
-  updateHUD(dt); updateTide(); updateTackle(); updateNums(dt); updateTouch(dt);
+  const lamp = R.fitted('light') && nightAmount() > 0.15 && !R.torchLight.userData.on; if (lamp !== R.lampOn) { R.lampOn = lamp; R.torchLight.color.setHex(lamp ? 0xfff2d8 : 0xffa850); R.torchLight.distance = lamp ? 60 : 18; R.torchLight.position.set(0.3, lamp ? 0.9 : 0.1, lamp ? -12 : -0.5); }
+  GU.uLamp.value.set(-Math.sin(G.p.yaw), lamp ? nightAmount() : 0, -Math.cos(G.p.yaw));
+  R.torchLight.intensity = lamp ? 4 : R.torchLight.userData.on ? (0.5 + nightAmount() * 1.0) * (1 + Math.sin(R.t * 17) * 0.06) : 0;
+  updateHUD(dt); updateTide(); updateCamp(dt); updateTackle(); updateNums(dt); updateTouch(dt);
   renderFrame(dt);
 }
 function updatePlayerCamOnly() { const p = G.p; R.camera.position.set(p.x, p.y + (R.eye || 1.62), p.z); R.camera.rotation.set(p.pitch, p.yaw, 0); R.camera.getWorldDirection(_fwd); }

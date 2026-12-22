@@ -2,13 +2,14 @@
 // working a lure in lure.js, and the law in limits.js. Pure rules: plain values in, results out (no three.js, page
 // or R). Anything that needs luck takes `rand`, a function like Math.random. src/player/fishing.js connects them.
 import { FISH, SPOTS } from '../data/fish.js';
-import { LINES } from '../data/lures.js';
+import { LINES, RIGS } from '../data/lures.js';
 
 const CAST_MIN = 4, CAST_MAX = 22, CAST_TIME = 1.3;   // metres; seconds of holding for the longest throw
 /** how full the power bar is after holding for t seconds (0-1): it fills and stays full */
 const castPower = t => Math.max(0, Math.min(1, t / CAST_TIME));
 const lineOf = id => LINES[id] || LINES.medium;
-const castDistance = (power, line) => CAST_MIN + (CAST_MAX * lineOf(line).cast - CAST_MIN) * power;
+/** more: how much further a practised thrower gets, 1 is a beginner (castMore, in camp.js) */
+const castDistance = (power, line, more = 1) => CAST_MIN + (CAST_MAX * lineOf(line).cast * more - CAST_MIN) * power;
 
 /** 'dawn' 5-8, 'day' 8-17, 'dusk' 17-20, 'night' 20-5 */
 const partOfDay = hour => hour >= 5 && hour < 8 ? 'dawn' : hour >= 8 && hour < 17 ? 'day' : hour >= 17 && hour < 20 ? 'dusk' : 'night';
@@ -27,15 +28,15 @@ const onlyLooks = keen => Math.max(0, 0.6 * (1 - keen / 0.7));
 const partOf = s => s.part || (s.tide > 0.05 ? 'up' : s.tide < -0.05 ? 'down' : null);
 
 /** the fish that would bite now: [id, weight].
- *  s: { spot, hour, tide: metres an hour (below zero: going out), part: tidePart() from src/game/tide.js, lure, line, season: from src/game/season.js,
+ *  s: { spot, hour, tide: metres an hour (below zero: going out), part: tidePart() from src/game/tide.js, lure, line, rig: with bait only (RIGS in src/data/lures.js), good: a better lure than most, or berley: 1 is ordinary, season: from src/game/season.js,
  *  hold: how good this very place is, 1 is ordinary (src/world/spots.js) } */
 function biting(s) {
-  const part = partOfDay(s.hour), line = lineOf(s.line), out = [], fresh = SPOTS[s.spot] && SPOTS[s.spot].fresh, tide = partOf(s);
+  const part = partOfDay(s.hour), line = lineOf(s.line), out = [], fresh = SPOTS[s.spot] && SPOTS[s.spot].fresh, tide = partOf(s), rig = (s.lure || 'bait') === 'bait' && RIGS[s.rig] || RIGS.float;
   for (const id in FISH) {
     const f = FISH[id]; let w = (f.spots[s.spot] || 0) * (f.lures[s.lure || 'bait'] || 0) / 2;
     if (f.when) w *= f.when[part];
     if (f.tide && !fresh) w *= tide ? (f.tideIn && f.tideIn[s.spot] || f.tide)[tide] : 0.8;
-    w *= 1 - f.shy * line.thick * 0.85;
+    w *= (1 - f.shy * line.thick * 0.85) * (rig.for[id] || rig.others);
     if (s.season && s.season[id]) w *= s.season[id].bite * keenNow(id, s);
     if (w > 0) out.push([id, w]);
   }
@@ -44,7 +45,7 @@ function biting(s) {
 /** how lively it is altogether, about 0.2 (dead) to 1.8: more fish that like what you offer, and moving water */
 function activity(s) {
   const all = biting(s).reduce((n, p) => n + p[1], 0), moving = SPOTS[s.spot] && SPOTS[s.spot].fresh ? 0.95 : 0.65 + 0.5 * Math.min(1, Math.abs(s.tide || 0) / 0.45);
-  return Math.max(0.2, Math.min(1.6, Math.pow(all / 7, 0.6))) * moving * (s.hold || 1);
+  return Math.max(0.2, Math.min(1.6, Math.pow(all / 7, 0.6))) * moving * (s.hold || 1) * (s.good || 1);
 }
 /** which one takes the hook (null: nothing here wants it) */
 function pickFish(s, rand) {

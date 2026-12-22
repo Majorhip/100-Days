@@ -18,6 +18,9 @@ const GOODS = {
   minnow: { n: 'Minnow', e: '🐟', cost: 16, lure: 'minnow', many: 1, d: 'The one barra dream about.' },
   light: { n: 'Light line', e: '🧵', cost: 12, line: 'light', d: 'A whole spool. Shy fish can\'t see it.' },
   heavy: { n: 'Heavy line', e: '🧵', cost: 25, line: 'heavy', d: 'A whole spool. For things with teeth and bad manners.' },
+  limes: { n: 'Bag of limes', e: '🍋', cost: 3, give: 'lime', many: 3, d: 'Three in a bag. Good on fish. Less good by themselves.' },
+  hooks: { n: 'Packet of hooks', e: '🪝', cost: 5, give: 'hook', many: 5, d: 'Five hooks, for making lures.' },
+  swag: { n: 'Swag', e: '🛌', cost: 35, give: 'swag', one: 1, d: 'A bed that rolls up, with a fly screen. Sleep anywhere.' },
   bigesky: { n: 'Big esky', e: '🧊', cost: 120, esky: 'big', d: 'Holds three times as much.' }
 };
 /* how much an esky holds, in kg */
@@ -27,6 +30,14 @@ const ESKIES = { small: { n: 'Old esky', kg: 12 }, big: { n: 'Big esky', kg: 36 
    ticket: you need the skipper's ticket first */
 const HULLS = { kayak: { cost: 450, d: 'You are the motor. Floats in ankle-deep water, never needs fuel.' }, tinny: { cost: 700, d: 'The hull only: bring a motor. Goes anywhere calm.' } };
 const MOTORS = { 4: { cost: 400, d: 'Sounds like a cross sewing machine.' }, 8: { cost: 800, ticket: 1, d: 'Gets you home before the rain, mostly.' }, 15: { cost: 2400, ticket: 1, d: 'Now you\'re moving.' }, 20: { cost: 3400, ticket: 1, d: 'The biggest a tinny can take. Hold your hat.' } };
+/* bolted on to the tinny */
+const FITTINGS = {
+  shade: { n: 'Shade', e: '⛱️', cost: 60, d: 'The sun can\'t get you out there.' },
+  light: { n: 'Spotlight', e: '🔦', cost: 45, d: 'Comes on by itself in the dark.' },
+  bigtank: { n: 'Big fuel tank', e: '⛽', cost: 90, d: '40 litres, not 25.' },
+  sounder: { n: 'Sounder', e: '📟', cost: 150, d: 'Shows how deep it is, and good places to fish.' }
+};
+const BIG_TANK = 40;      // litres
 const FUEL = 2.5;         // dollars a litre
 const TOW = 40;           // Jo comes and gets you
 const TICKET_DAY = 25;    // the first day Jo has time for the skipper's ticket
@@ -43,11 +54,11 @@ const BUYERS = [
 const BOARD = ['Smiling: not stocked.', 'Free advice: worth it.', 'Yes, it is fresh. No, I am not.', 'Lost: one thong, left. Found: one crab, angry.', 'Whoever is feeding the pelican, stop.', 'Fish stories: 50c. Long ones: $5.', 'Today\'s special is the same as yesterday\'s.', 'If you can read this, wipe your feet.', 'No, the big one did not get away. You let go.', 'Raffle won by nobody. Again.', 'Ask me how I am. Go on. (Don\'t.)', 'Knots untied: $2. Knots you tied: $10.'];
 
 /* who sells what, and how they say hello: one a day */
-const SHELVES = { coop: ['ice', 'pie', 'juice', 'bigesky'], bait: ['bait', 'plastic', 'spinner', 'slug', 'popper', 'minnow', 'light', 'heavy'] };
+const SHELVES = { coop: ['ice', 'pie', 'juice', 'limes', 'swag', 'bigesky'], bait: ['bait', 'hooks', 'plastic', 'spinner', 'slug', 'popper', 'minnow', 'light', 'heavy'] };
 const HELLO = {
   coop: ['You\'re dripping on my floor. Good sign.', 'If it swims and it\'s legal, put it on the scales.', 'I\'m listening. I\'m also counting. Be quick.', 'That is my happy face.', 'Scales don\'t lie. People do. Fish, constantly.'],
   bait: ['Take your time. I have.', 'There\'s a right lure for every fish. And a wrong one. I sell both.', 'Prawns are fresh. Fresher than me, any rate.', 'Fish on the run-out. Or the run-in. One of those.', 'Lost another one? They do that.'],
   shed: ['Mind the wet paint. And the dry paint.', 'She\'s a good boat. Better than you deserve. You\'ll do.', 'Don\'t lean on that. Or that.', 'Boats are simple. Keep the water outside.', 'If it rattles, hit it. If it still rattles, bring it here.']
 };
 
-export { SHELVES, HELLO, WORTH, GOODS, ESKIES, HULLS, MOTORS, FUEL, TOW, TICKET_DAY, BUYERS, BOARD };
+export { SHELVES, HELLO, WORTH, GOODS, ESKIES, HULLS, MOTORS, FITTINGS, BIG_TANK, FUEL, TOW, TICKET_DAY, BUYERS, BOARD };

@@ -2,16 +2,16 @@
 // shed, and the esky page of your pack. What happens when you click is in src/player/purse.js.
 import { G, R } from '../state.js';
 import { sfx } from '../audio/audio.js';
-import { GOODS, SHELVES, HELLO, ESKIES, HULLS, MOTORS, FUEL, TICKET_DAY } from '../data/shop.js';
+import { GOODS, SHELVES, HELLO, ESKIES, HULLS, MOTORS, FITTINGS, FUEL, TICKET_DAY } from '../data/shop.js';
 import { QUIZ, ASK, PASS } from '../data/ticket.js';
 import { FISH } from '../data/fish.js';
 import { LINES, LURES } from '../data/lures.js';
 import { BOATS, MOTOR_SIZES } from '../data/boats.js';
 import { sale, worth, dayName, motorDeal, ticketDue } from '../game/money.js';
-import { eskyKg, freshWord, freshness, pieces } from '../game/esky.js';
+import { eskyKg, freshWord, freshness } from '../game/esky.js';
 import { mayKeep } from '../game/limits.js';
 import { weightOf } from '../game/fishing.js';
-import { has, sell, handOver, buy, broke, freeBait, buyHull, buyMotor, tankRoom, atJetty, buyFuel, clean, throwBack } from '../player/purse.js';
+import { has, sell, handOver, buy, broke, freeBait, buyHull, buyMotor, buyFitting, hasOne, piecesNow, tankRoom, atJetty, buyFuel, clean, throwBack } from '../player/purse.js';
 import { setBoat } from '../player/boat.js';
 import { openPanel, renderPanel, closeBtn, showDialog, showChoice, closePanel } from './panels.js';
 import { toast } from './hud.js';
@@ -20,10 +20,10 @@ const kg = n => (Math.round(n * 10) / 10) + ' kg', off = ok => ok ? '' : ' disab
 const btn = (a, id, words, ok, big) => '<button data-a="' + a + '" data-id="' + id + '"' + (big ? ' class="big"' : '') + off(ok) + '>' + words + '</button>';
 const row = (e, name, small, right, cls = '') => '<div class="rec ' + cls + '"><span class="ric">' + e + '</span><div class="rt"><b>' + name + '</b><div class="rd">' + small + '</div></div>' + right + '</div>';
 const head = (id, who, title) => closeBtn + '<h2>' + title + '</h2><p class="hello"><b>' + who + ':</b> "' + (R.shopSay || HELLO[id][G.day % HELLO[id].length]) + '"</p><p class="purse">You have <b>$' + G.money + '</b></p>';
-const fishRow = (q, i, right) => row(FISH[q.id].e, FISH[q.id].n, q.cm + ' cm · ' + kg(weightOf(q.id, q.cm)) + ' · ' + freshWord(q.age || 0), right);
+const fishRow = (q, i, right) => row(FISH[q.id].e, FISH[q.id].n, q.cm + ' cm · ' + kg(weightOf(q.id, q.cm)) + ' · ' + freshWord(q), right);
 
 function shelf(ids) {
-  return '<div class="recipes">' + ids.map(id => { const g = GOODS[id], got = g.line ? G.box.lines[g.line] : g.esky ? G.eskySize === g.esky : 0, n = g.lure ? G.box.lures[g.lure] || 0 : g.give ? G.inv[g.give] || 0 : 0;
+  return '<div class="recipes">' + ids.map(id => { const g = GOODS[id], got = g.line ? G.box.lines[g.line] : g.esky ? G.eskySize === g.esky : g.one ? hasOne(g) : 0, n = g.lure ? G.box.lures[g.lure] || 0 : g.give ? G.inv[g.give] || 0 : 0;
     return row(g.e, g.n + (g.many > 1 && g.lure !== 'bait' ? ' ×' + g.many : ''), g.d + (g.lure && g.lure !== 'bait' ? ' <i>' + LURES[g.lure].for + '</i>' : '') + (n ? ' <span class="dim">(you have ' + n + ')</span>' : g.ice && G.ice > 0 ? ' <span class="dim">(ice for ' + Math.ceil(G.ice) + ' hours)</span>' : ''), got ? '<span class="dim">Yours</span>' : btn('buy', id, '$' + g.cost, has(g.cost)), got ? 'owned' : has(g.cost) ? 'can' : ''); }).join('') + '</div>';
 }
 function coopHTML() {
@@ -45,14 +45,15 @@ function shedHTML() {
   for (const k in HULLS) { const mine = G.own[k], here = G.boat && G.boat.kind === k, ready = k === 'kayak' || G.own.hp; h += row({ kayak: '🛶', tinny: '🛥️' }[k], BOATS[k].n, mine ? (here ? 'It\'s in the water.' : ready ? 'On the rack, ready to go.' : 'On the rack. It needs a motor.') : HULLS[k].d, mine ? btn('launch', k, here ? 'Bring to the jetty' : 'Put in the water', ready) : btn('hull', k, '$' + HULLS[k].cost, has(HULLS[k].cost)), mine ? 'owned' : has(HULLS[k].cost) ? 'can' : ''); }
   h += '</div></div><div class="col"><h3>Motors for the tinny</h3><div class="recipes">';
   for (const hp of MOTOR_SIZES) { const d = motorDeal(hp, G.own.hp || 0, G.ticket), m = BOATS.tinny.motors[hp]; h += row('⚙️', hp + ' hp', MOTORS[hp].d + ' ' + Math.round(m.v * 3.6) + ' km/h, ' + m.burn + ' litres an hour.' + (d.back && !d.why ? ' <i>$' + d.back + ' off for your old one.</i>' : ''), d.why === 'have' ? '<span class="dim">Yours</span>' : d.why === 'less' ? '<span class="dim">Yours is bigger</span>' : d.why ? '<span class="no">Needs the ticket</span>' : btn('motor', hp, '$' + d.cost, has(d.cost)), d.why === 'have' ? 'owned' : !d.why && has(d.cost) ? 'can' : ''); }
-  return h + '</div></div></div><p class="foot">The skipper\'s ticket is Jo\'s department: ask at the co-op.</p>';
+  h += '</div>'; if (G.own.tinny) h += '<h3>Bolted on</h3><div class="recipes">' + Object.keys(FITTINGS).map(id => { const f = FITTINGS[id], mine = (G.own.fit || {})[id]; return row(f.e, f.n, f.d, mine ? '<span class="dim">Yours</span>' : btn('fitting', id, '$' + f.cost, has(f.cost)), mine ? 'owned' : has(f.cost) ? 'can' : ''); }).join('') + '</div>';
+  return h + '</div></div><p class="foot">The skipper\'s ticket is Jo\'s department: ask at the co-op.</p>';
 }
 function eskyHTML() {
   const n = eskyKg(G.esky), cap = ESKIES[G.eskySize].kg;
   let h = '<div class="firebar cold"><div style="width:' + Math.min(100, n / cap * 100) + '%"></div></div><p class="center">' + ESKIES[G.eskySize].n + ': <b>' + kg(n) + '</b> of ' + cap + ' kg · 🧊 ' + (G.ice > 0 ? 'ice for <b>' + Math.ceil(G.ice) + ' hours</b>' : '<b>no ice</b>: fish go off five times faster') + '</p>';
   if (!G.esky.length) return h + '<p class="dim center">Nothing in it but a smell.</p>';
-  h += '<div class="recipes">' + G.esky.map((q, i) => { const p = pieces(q), bad = mayKeep(q.id, q.cm, []).why, w = worth(q, G.day, G.glut); return fishRow(q, i, (bad ? '<span class="no">Too ' + bad + '</span>' : w ? '<span class="price">$' + w + '</span>' : '') + btn('clean', i, p ? '🔪 Clean <small>(' + p + ' raw fish)</small>' : '🦐 Use as bait', true) + btn('toss', i, '🌊 Throw back', true)); }).join('') + '</div>';
-  return h + '<p class="foot">Prices are what Jo pays today. A cleaned fish can be cooked, but not sold.</p>';
+  h += '<div class="recipes">' + G.esky.map((q, i) => { const p = piecesNow(q), bad = mayKeep(q.id, q.cm, []).why, w = worth(q, G.day, G.glut); return fishRow(q, i, (bad ? '<span class="no">Too ' + bad + '</span>' : w ? '<span class="price">$' + w + '</span>' : '') + btn('clean', i, p ? '🔪 Clean <small>(' + p + (q.smoked ? ' smoked' : ' raw') + ' fish' + (R.byTable() ? ' + frame' : '') + ')</small>' : '🦐 Use as bait', true) + btn('toss', i, '🌊 Throw back', true)); }).join('') + '</div>';
+  return h + '<p class="foot">Prices are what Jo pays today. A cleaned fish can be cooked, but not sold.' + (R.byTable() ? ' <b>At your cleaning table: one more piece, and the frame.</b>' : '') + '</p>';
 }
 
 /* ---------- the skipper's ticket ---------- */
@@ -85,6 +86,7 @@ R.shopClick = (a, id) => {
   else if (a === 'freebait') { freeBait(); R.shopSay = 'Six prawns. Pay me back with a good story.'; }
   else if (a === 'hull') { ok = buyHull(id); if (ok) { R.shopSay = id === 'kayak' ? 'She\'s at the jetty. Sit still and she\'ll love you.' : G.own.hp ? 'She\'s at the jetty. Bring her back the same shape.' : 'She\'s yours. Needs a motor, unless you\'ve got long arms.'; toast('🎉 <b>You own a ' + BOATS[id].n.toLowerCase() + '!</b>', 'ok', 5000); sfx('quest'); } }
   else if (a === 'motor') { ok = buyMotor(+id); if (ok) { R.shopSay = 'There. Oil it. Talk to it.'; toast('⚙️ <b>' + id + ' hp</b> motor. ' + (G.own.tinny ? 'It\'s on the tinny, at the jetty.' : 'Now you need a hull to put it on.'), 'ok', 5000); } }
+  else if (a === 'fitting') { ok = buyFitting(id); if (ok) R.shopSay = 'Four bolts and some swearing. Done.'; }
   else if (a === 'launch') { setBoat(id); R.shopSay = 'At the jetty. Off you go.'; sfx('splash'); }
   else if (a === 'clean') clean(+id); else if (a === 'toss') throwBack(+id);
   else if (a === 'ticket') { closePanel(); quiz(); return true; }

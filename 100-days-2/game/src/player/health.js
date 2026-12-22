@@ -50,13 +50,14 @@ function eat(id) {
   if (f.food) p.food = Math.min(100, p.food + f.food);
   if (f.water) p.water = Math.min(100, p.water + f.water);
   if (f.hp) p.hp = clamp(p.hp + f.hp, 1, p.maxHp);
+  if (f.perk) p.perk = { id: f.perk, left: f.hours };
   sfx('eat');
   if (f.hp < 0) { toast('🤢 Yuck! Raw ' + 'fish' + ' makes you feel sick. Cook it on a fire!', 'warn'); uiDamage(); }
   else toast('😋 Ate ' + d.n, 'ok');
   uiDirty(); return true;
 }
 function quickEat() {
-  const order = ['fish', 'coconut', 'berries'].filter(i => inv(i) > 0);
+  const order = ['fish', 'smokedfish', 'pie', 'coconut', 'berries', 'limefish', 'curry'].filter(i => inv(i) > 0);   // (the meals that help you come last: you choose when)
   if (!order.length) { hint('No food! Cook a fish, shake down a coconut or pick berries.'); sfx('deny'); return; }
   const need = 100 - G.p.food;
   const fit = order.filter(i => ITEMS[i].food.food <= need + 8);

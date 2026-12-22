@@ -4,6 +4,8 @@ import { WORTH, MOTORS, BUYERS, TICKET_DAY } from '../data/shop.js';
 import { mayKeep } from './limits.js';
 import { freshness } from './esky.js';
 
+const SMOKED = 1.25;   // Jo pays a quarter more for a smoked one
+
 /* day 1 is a Friday */
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const dayName = day => WEEK[(day + 4) % 7];
@@ -25,7 +27,7 @@ const newDayGlut = glut => { const out = {}; for (const id in glut) { const n = 
 const boardPrice = (id, day, glut = {}) => WORTH[id] * (0.8 + 0.4 * chance(day, id)) / (1 + GLUT * (glut[id] || 0));
 /** what this one is worth today, in whole dollars. A bigger fish is worth more */
 function worth(q, day, glut) {
-  const k = Math.min(3.5, Math.max(0.4, Math.pow(q.cm / FISH[q.id].cm[1], 1.6))), f = freshness(q.age || 0); return f ? Math.max(1, Math.round(boardPrice(q.id, day, glut) * k * f)) : 0;
+  const k = Math.min(3.5, Math.max(0.4, Math.pow(q.cm / FISH[q.id].cm[1], 1.6))), f = freshness(q.age || 0); return f ? Math.max(1, Math.round(boardPrice(q.id, day, glut) * k * f * (q.smoked ? SMOKED : 1))) : 0;
 }
 /**
  * Jo looks through the esky. Returns { lines: [{ q, pay }], total, bad: wrong-size fish, off: too old, glut: after the sale }.

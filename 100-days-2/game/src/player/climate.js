@@ -10,13 +10,14 @@ import { blackout } from './health.js';
 import { ambientTempRule, survivalStepRule } from '../game/survival.js';
 import { seasonAt, fishSeason } from '../game/season.js';
 import { diffOf } from '../data/difficulty.js';
+import { PERKS } from '../game/camp.js';
 
 /** the conditions where the player stands, as the temperature rule needs them */
 function climateHere() {
   const p = G.p;
-  return { season: R.climate || updateSeason(), night: nightAmount(), hour: G.hour, weather: G.weather, sheltered: !!R.sheltered, fireDist: R.nearFire ? R.nearFireDist : null, onWater: !!R.aboard, inWater: !R.aboard && p.y - seaLevel() < -0.5 };
+  return { season: R.climate || updateSeason(), night: nightAmount(), hour: G.hour, weather: G.weather, sheltered: !!R.sheltered || R.fitted('shade'), fireDist: R.nearFire ? R.nearFireDist : null, onWater: !!R.aboard, inWater: !R.aboard && p.y - seaLevel() < -0.5 };
 }
-function ambientTemp() { const { T, thirst } = ambientTempRule(climateHere()); R.thirst = thirst; R.temp = T; return T; }
+function ambientTemp() { const { T, thirst } = ambientTempRule(climateHere()); R.thirst = thirst * (G.p.perk && PERKS[G.p.perk.id].thirst || 1); R.temp = T; return T; }
 /** hunger and thirst run at the game's difficulty */
 function survivalStep(gh, ctx) {
   const why = survivalStepRule(gh, { ...ctx, thirst: R.thirst, rate: diffOf(G).hunger });

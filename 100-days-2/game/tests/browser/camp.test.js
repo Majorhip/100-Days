@@ -11,10 +11,11 @@ describe('a camp', () => {
   it('build everything, one of each', async () => {
     const built = await run((S, G) => {
       G.p.x = S.START.x - 10; G.p.z = S.START.z + 34; G.p.y = S.heightAt(G.p.x, G.p.z); G.p.yaw = 0.2; G.hour = 10; const bad = [];
-      S.BUILDS.forEach((b, i) => {
+      const all = S.BUILDS.filter(b => b.id !== 'landing');   // (your own jetty needs a river: crafts.test.js)
+      all.forEach((b, i) => {
         const before = G.structures.length, x = G.p.x - 9 + (i % 4) * 6, z = G.p.z - 7 - Math.floor(i / 4) * 6; for (const k in b.cost) G.inv[k] = (G.inv[k] || 0) + b.cost[k];
         S.startBuild(b.id); const y = S.heightAt(x, z); Object.assign(S.R.build, { ok: true, pos: { x, y, z, ry: 0, r: 0 } }); S.placeBuild(); S.cancelBuild(); if (G.structures.length !== before + 1) bad.push(b.id);
-      }); return { bad, n: G.structures.length, all: S.BUILDS.length };
+      }); return { bad, n: G.structures.length, all: all.length };
     });
     expect(built.bad).toEqual([]); expect(built.n).toBe(built.all); await wait(800); await q.shot('camp');
   });

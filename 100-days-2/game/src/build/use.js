@@ -22,9 +22,13 @@ function structPrompt(s) {
   const d = s.d, x = '  <span class="dim">' + key('X') + ' take apart</span>';
   switch (s.k) {
     case 'campfire': return key('E') + (d.lit ? ' Campfire — cook / add fuel (' + d.fuel.toFixed(1) + 'h left)' : ' Campfire — add fuel and light');
+    case 'swag': return key('E') + ' Sleep  <span class="dim">' + key('X') + ' roll it up</span>';
+    case 'table': return key('E') + ' Clean fish' + x;
+    case 'smokehouse': return key('E') + (d.left > 0 ? ' Smokehouse: ready in ' + Math.ceil(d.left) + ' h' : d.fish.length && d.fish.every(q => q.smoked) ? ' Smokehouse: <b>done!</b>' : ' Smokehouse') + x;
+    case 'landing': return key('E') + ' Your jetty' + x;
     case 'shelter': case 'bed': return key('E') + ' Sleep' + x;
     case 'chest': return key('E') + ' Open Chest' + x;
-    case 'collector': return key('E') + ' Drink (' + Math.floor(d.water) + ' drinks stored)' + x;
+    case 'collector': case 'tank': return key('E') + ' Drink (' + Math.floor(d.water) + ' drinks stored)' + x;
     case 'garden': return (d.berries > 0 ? key('E') + ' Pick ' + d.berries + ' berries' : '🌱 Berry Garden — growing...') + x;
     default: return BUILD_BY_ID[s.k].n + x;
   }
@@ -33,8 +37,11 @@ function useStructure(s) {
   switch (s.k) {
     case 'campfire': openPanel('fire', s); break;
     case 'chest': openPanel('chest', s); break;
-    case 'shelter': case 'bed': trySleep(s); break;
-    case 'collector': if (s.d.water >= 1) { s.d.water -= 1; drinkHere(34); } else { hint('The collector is empty. It fills when it rains.'); sfx('deny'); } break;
+    case 'smokehouse': openPanel('smoke', s); break;
+    case 'table': openPanel('esky'); break;
+    case 'landing': R.useLanding(s); break;
+    case 'shelter': case 'bed': case 'swag': trySleep(s); break;
+    case 'collector': case 'tank': if (s.d.water >= 1) { s.d.water -= 1; drinkHere(34); } else { hint('It is empty. It fills when it rains.'); sfx('deny'); } break;
     case 'garden': if (s.d.berries > 0) { give('berries', s.d.berries); s.d.berries = 0; s._g.userData.berries.visible = false; sfx('pickup'); } else hint('The berries are still growing. Check back tomorrow.'); break;
   }
 }

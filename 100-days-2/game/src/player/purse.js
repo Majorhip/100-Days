@@ -3,7 +3,7 @@
 // R.timePassed, R.canCast, R.lostLure, R.stow.
 import { G, R } from '../state.js';
 import { sfx } from '../audio/audio.js';
-import { GOODS, ESKIES, HULLS, MOTORS, FUEL, TOW, WORTH } from '../data/shop.js';
+import { GOODS, ESKIES, HULLS, MOTORS, FITTINGS, BIG_TANK, FUEL, TOW, WORTH } from '../data/shop.js';
 import { LURES, LINES } from '../data/lures.js';
 import { FISH } from '../data/fish.js';
 import { BOATS } from '../data/boats.js';
@@ -38,7 +38,7 @@ function canCast() {
 }
 /** a bait eaten, or a lure gone with the line */
 function lostLure() {
-  const id = G.tackle.lure, n = lureCount(id); if (!n) return; G.box.lures[id] = n - 1;
+  const id = G.tackle.lure, n = lureCount(id); if (!n) return; G.box.lures[id] = n - 1; if (G.box.mine[id]) G.box.mine[id]--;
   if (id === 'bait') { if (n === 4) hint('Three prawns left.', 2.5); } else toast('💸 There goes your ' + LURES[id].e + ' <b>' + LURES[id].n + '</b>. ' + (n - 1 ? n - 1 + ' left.' : 'That was the last one.'), 'warn', 4500);
 }
 
@@ -50,13 +50,15 @@ function stow(id, cm) {
   if (!fits(G.esky, eskyNow(), weightOf(id, cm))) return false; G.esky.push({ id, cm, age: 0 });
   tipOnce('esky', '🧊 It\'s in the <b>esky</b> (press <b>K</b>). Sell it to Jo at the co-op while it\'s fresh, or clean it to eat.'); return true;
 }
+/** at your cleaning table nothing is wasted: one more piece, and the frame */
+const atTable = () => R.byTable(), piecesNow = q => pieces(q) + (pieces(q) && atTable() ? 1 : 0);
 /** clean fish number i: raw fish to cook; one that has gone off makes bait */
 function clean(i) {
-  const q = G.esky[i]; if (!q) return; const n = pieces(q); G.esky.splice(i, 1);
-  if (n) { give('rawfish', n); sfx('pickup'); } else { G.box.lures.bait = lureCount('bait') + 4; toast('🤢 Too far gone to eat, but you get <b>4 baits</b> out of it. Crabs aren\'t fussy.', 'ok', 4000); sfx('pickup'); }
+  const q = G.esky[i]; if (!q) return; const n = piecesNow(q); G.esky.splice(i, 1); if (atTable()) give('frame', 1);
+  if (n) { give(q.smoked ? 'smokedfish' : 'rawfish', n); sfx('pickup'); } else { G.box.lures.bait = lureCount('bait') + 4; toast('🤢 Too far gone to eat, but you get <b>4 baits</b> out of it. Crabs aren\'t fussy.', 'ok', 4000); sfx('pickup'); }
 }
 function throwBack(i) { const q = G.esky[i]; if (!q) return; G.esky.splice(i, 1); sfx('splash'); }
-function timePassed(gh) { const was = G.esky.some(q => !freshness(q.age || 0)); G.ice = ageEsky(G.esky, G.ice, gh); if (!was && G.esky.some(q => !freshness(q.age || 0))) hint('🤢 Something in the esky smells.', 4); }
+function timePassed(gh) { R.campTime(gh); const was = G.esky.some(q => !freshness(q.age || 0)); G.ice = ageEsky(G.esky, G.ice, gh); if (!was && G.esky.some(q => !freshness(q.age || 0))) hint('🤢 Something in the esky smells.', 4); }
 
 /* ---------- a new day ---------- */
 /** the water you can get to, for orders */
@@ -76,9 +78,11 @@ function handOver() {
   if (!G.order) return null; const o = G.order, r = fillOrder(o, G.esky); if (!r.used.length) { sfx('deny'); return null; }
   G.esky = G.esky.filter(q => !r.used.includes(q)); G.order = r.order; if (r.paid) { earn(r.paid); G.stats.orders = (G.stats.orders || 0) + 1; toast('📋 <b>Order done!</b> ' + o.who.charAt(0).toUpperCase() + o.who.slice(1) + ' paid $' + r.paid + '.', 'ok', 5000); } else sfx('pickup'); return r;
 }
+/** you only need one of these, and you have it: in your pack or put up somewhere */
+const hasOne = g => (G.inv[g.give] || 0) > 0 || G.structures.some(s => s.k === g.give);
 function buy(id) {
-  const g = GOODS[id]; if (g.esky && G.eskySize === g.esky || !spend(g.cost)) return false;
-  if (g.give) give(g.give, 1); if (g.lure) G.box.lures[g.lure] = lureCount(g.lure) + g.many; if (g.line) G.box.lines[g.line] = 1; if (g.ice) G.ice = Math.min(72, G.ice + g.ice); if (g.esky) G.eskySize = g.esky; return true;
+  const g = GOODS[id]; if (g.esky && G.eskySize === g.esky || g.one && hasOne(g) || !spend(g.cost)) return false;
+  if (g.give) give(g.give, g.many || 1); if (g.lure) G.box.lures[g.lure] = lureCount(g.lure) + g.many; if (g.line) G.box.lines[g.line] = 1; if (g.ice) G.ice = Math.min(72, G.ice + g.ice); if (g.esky) G.eskySize = g.esky; return true;
 }
 /** no money and nothing to fish with: Mick helps out */
 const broke = () => !spareLure() && G.money < GOODS.bait.cost;
@@ -90,8 +94,11 @@ function buyMotor(hp) {
   const d = motorDeal(hp, G.own.hp || 0, G.ticket); if (d.why || !spend(d.cost)) return false; stowBoat(); G.own.hp = hp; if (G.boat && G.boat.kind === 'tinny') G.boat.hp = hp; if (!d.back) G.own.fuel = BOATS.tinny.tank;   // the first one comes with a full tank
   if (G.own.tinny) setBoat('tinny'); return true;
 }
+/** something for the tinny */
+function buyFitting(id) { const own = G.own.fit || {}; if (!G.own.tinny || own[id] || !spend(FITTINGS[id].cost)) return false; G.own.fit = { ...own, [id]: 1 }; if (R.fitBoat) R.fitBoat(); return true; }
+const tankSize = () => (G.own.fit || {}).bigtank ? BIG_TANK : BOATS.tinny.tank; R.tankSize = tankSize;
 /** litres that fit in the tank now (0: full, or no motor), and is the boat close enough to fill */
-const tankRoom = () => G.own.tinny && G.own.hp ? Math.max(0, Math.ceil(BOATS.tinny.tank - (G.boat && G.boat.kind === 'tinny' ? G.boat.fuel : G.own.fuel || 0))) : 0;
+const tankRoom = () => G.own.tinny && G.own.hp ? Math.max(0, Math.ceil(tankSize() - (G.boat && G.boat.kind === 'tinny' ? G.boat.fuel : G.own.fuel || 0))) : 0;
 const atJetty = () => !G.boat || G.boat.kind !== 'tinny' || Math.hypot(G.boat.x - MOORING.x, G.boat.z - MOORING.z) < 45;
 function buyFuel() {
   const l = Math.min(tankRoom(), Math.floor(G.money / FUEL)); if (!l || !atJetty() || !spend(Math.ceil(l * FUEL))) { sfx('deny'); return 0; }
@@ -121,4 +128,4 @@ function oldSave() { G.esky = G.esky.filter(q => q.raw === undefined); if (G.boa
 
 Object.assign(R, { eskyNow, newDay, timePassed, canCast, lostLure, stow });
 
-export { has, earn, spend, lureCount, spareLure, canCast, lostLure, stow, clean, throwBack, timePassed, reach, newDay, sell, handOver, buy, broke, freeBait, buyHull, buyMotor, tankRoom, atJetty, buyFuel, tow, rangerTick, rangerCheck, oldSave };
+export { has, earn, spend, lureCount, spareLure, canCast, lostLure, stow, clean, throwBack, timePassed, reach, newDay, sell, handOver, buy, broke, freeBait, buyHull, buyMotor, buyFitting, hasOne, piecesNow, tankSize, tankRoom, atJetty, buyFuel, tow, rangerTick, rangerCheck, oldSave };

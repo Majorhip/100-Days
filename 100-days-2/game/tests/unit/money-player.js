@@ -18,8 +18,9 @@ const FIGHT = { whiting: 5, flathead: 8, jungleperch: 6, barra: 23, jack: 9, gt:
 export const REACH = { feet: { spots: ['beach', 'river'], go: 1.5 }, kayak: { spots: ['beach', 'river', 'mangrove', 'creek', 'falls', 'headland'], go: 1.5, far: { mangrove: 3.6, creek: 8.5, falls: 9.5, headland: 8 } }, tinny: { spots: ['river', 'mangrove', 'headland', 'reef', 'deep'], go: 0 } };
 const WANTS = ['kayak', 'tinny', 8, 15, 20];
 
-/** busy: the share of the waking day spent with a line in the water; skill: the share of fish landed; honest: keeps to the sizes */
-export function play({ busy = 0.5, skill = 0.75, seed = 1, days = 100, same = null } = {}) {
+/** smoke: from this day on, the six best fish of the day hang in the smokehouse overnight and are sold the next day;
+    busy: the share of the waking day spent with a line in the water; skill: the share of fish landed; honest: keeps to the sizes */
+export function play({ busy = 0.5, skill = 0.75, seed = 1, days = 100, same = null, smoke = 0 } = {}) {
   const rand = dice(seed * 7919), got = {}, log = [];
   let money = 20, glut = {}, esky = [], ice = 0, size = 'small', boat = 'feet', hp = 0, order = null; const lines = new Set(['medium']), lures = new Set(['bait', 'plastic']);
   for (let day = 1; day <= days; day++) {
@@ -46,7 +47,8 @@ export function play({ busy = 0.5, skill = 0.75, seed = 1, days = 100, same = nu
     }
     if (shopOpen(day, 17.5).open) {
       if (order) { const f = fillOrder(order, esky); esky = esky.filter(q => !f.used.includes(q)); money += f.paid; made += f.paid; order = f.order; }
-      const s = sale(esky, day, glut); money += s.total; made += s.total; glut = s.glut; esky = [];
+      const hung = smoke && day >= smoke ? [...esky].filter(q => !q.smoked).sort((a, b) => worth(b, day, glut) - worth(a, day, glut)).slice(0, 6) : [];
+      const s = sale(esky.filter(q => !hung.includes(q)), day, glut); money += s.total; made += s.total; glut = s.glut; esky = hung.map(q => ({ ...q, smoked: 1 }));
       for (const w of WANTS) {
         if (got[w]) continue; const cost = w === 'kayak' ? HULLS.kayak.cost : w === 'tinny' ? HULLS.tinny.cost + MOTORS[4].cost : motorDeal(w, hp, true).cost;
         if (w > 4 && !ticketDue(day)) break; if (money < cost + 15) break;

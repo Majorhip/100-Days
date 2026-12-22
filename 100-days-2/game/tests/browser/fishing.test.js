@@ -23,9 +23,9 @@ const hook = (id, cm) => run((S, G, a) => { S.startFishing(S.R.camera.position.x
 
 describe('fishing', () => {
   it('Q opens the tackle box: pick a lure and a line, and the rod shows them', async () => {
-    await beach(); await wait(300); expect(await page.$eval('#tackle', e => e.textContent)).toMatch(/Prawn on a hook.*Medium line/); await page.keyboard.press('KeyQ'); await wait(500); expect(await page.$$eval('.lure', e => e.length)).toBe(9); await q.shot('tacklebox');
+    await beach(); await wait(300); expect(await page.$eval('#tackle', e => e.textContent)).toMatch(/Prawn on a hook.*Medium line/); await page.keyboard.press('KeyQ'); await wait(500); expect(await page.$$eval('.lure', e => e.length)).toBe(12); await q.shot('tacklebox');
     await page.click('[data-a="lure"][data-id="popper"]'); await page.click('[data-a="line"][data-id="heavy"]'); await page.keyboard.press('KeyQ'); await wait(400);
-    expect(await run((S, G) => [G.tackle, S.R.panel])).toEqual([{ lure: 'popper', line: 'heavy' }, null]); expect(await page.$eval('#tackle', e => e.textContent)).toMatch(/Popper.*Heavy line/);
+    expect(await run((S, G) => [G.tackle, S.R.panel])).toEqual([{ lure: 'popper', line: 'heavy', rig: 'float' }, null]); expect(await page.$eval('#tackle', e => e.textContent)).toMatch(/Popper.*Heavy line/);
   });
   it('hold to throw, tap in rhythm, and a fish comes for the lure', async () => {
     await beach(); await run((S, G) => { G.tackle = { lure: 'popper', line: 'medium' }; }); await wait(200);

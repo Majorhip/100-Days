@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const ROOT = resolve(import.meta.dirname, '..', '..'), BUILT = join(ROOT, 'dist', 'index.html'), GAME1 = resolve(ROOT, '..', '..');
+export const ROOT = resolve(import.meta.dirname, '..', '..'), BUILT = process.env.BUILT || join(ROOT, 'dist', 'index.html'), GAME1 = resolve(ROOT, '..', '..');
 export const SHOTS = join(ROOT, 'tests', 'shots'); mkdirSync(SHOTS, { recursive: true });
 const CHROME = [process.env.CHROME_PATH, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'].filter(Boolean);
 
