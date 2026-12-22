@@ -317,3 +317,9 @@ body.touch #goal { top:calc(38px + env(safe-area-inset-top)); font-size:15px; pa
 @media (max-height:540px) { #crocwarn div { top:10%; padding:5px 16px; } #crocwarn i { font-size:32px; } #crocwarn b, #crocwarn.w3 b { font-size:26px; } #crocwarn span { font-size:18px; } }
 .crabs { display:grid; gap:8px; margin:6px 0; } .crab { display:flex; align-items:center; gap:14px; padding:6px 14px; border-radius:12px; background:#ffffff14; border:2px solid #ffffff2a; } .crab.ok { border-color:#4cc05a; background:#2f8f3a40; } .crab b { font-size:25px; min-width:84px; } .crab span { font-size:22px; }
 body.flash::after { content:''; position:fixed; inset:0; background:#fff; z-index:80; pointer-events:none; animation:flash .42s ease-out forwards; } @keyframes flash { from { opacity:1; } to { opacity:0; } }
+/* diving: the breath bar and the name of the fish you look at */
+#breath { display:none; position:absolute; left:50%; top:62px; transform:translateX(-50%); width:min(380px,52vw); align-items:center; gap:10px; font-size:30px; }
+#breath.on { display:flex; } #breath div { flex:1; height:22px; border-radius:11px; overflow:hidden; background:#0009; border:2px solid #fff9; }
+#breath i { display:block; height:100%; background:linear-gradient(90deg,#4fc3f0,#bdf0ff); } #breath.low i { background:#ff5a3c; } #breath.low div { border-color:#ff5a3c; }
+#fishname { display:none; position:absolute; left:50%; top:calc(50% + 26px); transform:translateX(-50%); padding:8px 16px; border-radius:12px; background:#0b1a22d9; font-size:20px; line-height:1.35; text-align:center; white-space:nowrap; }
+#fishname.on { display:block; } #fishname.ok { border:2px solid #7fe07a; } #fishname.no { border:2px solid #ffb84d; }

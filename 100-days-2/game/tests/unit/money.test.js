@@ -40,7 +40,7 @@ describe('the co-op', () => {
 });
 describe('the shelves', () => {
   it('everything sold is real, and everything that can run out is sold', () => {
-    for (const id of Object.values(SHELVES).flat()) { const g = GOODS[id]; expect(g, id).toBeTruthy(); if (g.lure) expect(LURES[g.lure]).toBeTruthy(); if (g.line) expect(LINES[g.line]).toBeTruthy(); if (g.give) expect(['pie', 'juice', 'lime', 'hook', 'swag', 'pot', 'castnet']).toContain(g.give); if (g.esky) expect(ESKIES[g.esky]).toBeTruthy(); }
+    for (const id of Object.values(SHELVES).flat()) { const g = GOODS[id]; expect(g, id).toBeTruthy(); if (g.lure) expect(LURES[g.lure]).toBeTruthy(); if (g.line) expect(LINES[g.line]).toBeTruthy(); if (g.give) expect(['pie', 'juice', 'lime', 'hook', 'swag', 'pot', 'castnet', 'vinegar', 'mask', 'speargun', 'suit']).toContain(g.give); if (g.esky) expect(ESKIES[g.esky]).toBeTruthy(); }
     expect(Object.keys(GOODS).sort()).toEqual(Object.values(SHELVES).flat().sort()); for (const l in LURES) if (!LURES[l].live) expect(Object.values(GOODS).some(g => g.lure === l), l).toBe(true);
   });
   it('motors: half back for the old one, and the ticket for 8 hp and up', () => {

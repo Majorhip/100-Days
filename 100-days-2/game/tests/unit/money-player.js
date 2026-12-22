@@ -14,7 +14,7 @@ import { seasonAt } from '../../src/game/season.js';
 import { tideSpeed, tidePart } from '../../src/game/tide.js';
 
 export const dice = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-const FIGHT = { whiting: 5, flathead: 8, jungleperch: 6, barra: 23, jack: 9, gt: 40, queenfish: 18, coraltrout: 11, sooty: 8, eel: 11, tarpon: 12, mackerel: 15, golden: 12, threadfin: 19, grunter: 9, cod: 14, bream: 6, boot: 4 };   // seconds, from fishing.test.js
+const FIGHT = { whiting: 5, flathead: 8, jungleperch: 6, barra: 23, jack: 9, gt: 40, queenfish: 18, coraltrout: 11, sooty: 8, eel: 11, tarpon: 12, mackerel: 15, golden: 12, threadfin: 19, grunter: 9, cod: 14, bream: 6, spangled: 12, redthroat: 7, tuskfish: 14, nannygai: 14, cobia: 21, spanish: 33, boot: 4 };   // seconds, from fishing.test.js
 /* what you can get to: on foot, by kayak, by tinny. go: game hours lost to getting there and back; far: where that is
    longer (measured by tests/browser/twenty.test.js, which paddles there) */
 export const REACH = { feet: { spots: ['beach', 'river'], go: 1.5 }, kayak: { spots: ['beach', 'river', 'mangrove', 'creek', 'falls', 'headland'], go: 1.5, far: { mangrove: 3.6, creek: 8.5, falls: 9.5, headland: 8 } }, tinny: { spots: ['river', 'mangrove', 'headland', 'reef', 'deep'], go: 0 } };

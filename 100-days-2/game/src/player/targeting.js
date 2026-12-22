@@ -35,7 +35,7 @@ function findTarget() {
   nodeNear(cx, cz, 5.5, n => { const def = NT[n.t]; if (def.cls === 'scenery' || def.cls === 'stay' && n.gone) return; const big = def.cls === 'tree' || n.t === 'palm'; consider('node', n, n.x, n.y + (big ? 0.3 : def.aim * n.s), n.z, big ? 4.3 : def.cls === 'pick' ? 3.4 : 4.0, big ? 3 : 0, def.cls === 'pick' ? 0.15 : 0); });
   for (const s of G.structures) { if (Math.abs(s.x - cx) > 6 || Math.abs(s.z - cz) > 6) continue; const b = STRUCT[s.k]; consider('struct', s, s.x, s.y + (b.aim || 0.5), s.z, 4.4, b.tall || 0, b.use ? 0.25 : -0.4); }
   for (const q of POIS) { if (Math.abs(q.x - cx) > 9 || Math.abs(q.z - cz) > 9 || (q.on && !q.on())) continue; consider('poi', q, q.x, q.y, q.z, q.reach || 4, q.tall || 0, 0.3); }
-  if (!best && f.y < -0.25) {   // looking down at open water?
+  if (!best && f.y < -0.25 && !R.dive) {   // looking down at open water?
     for (const d of [1.6, 2.6, 3.6]) { const wx = cx + f.x * d, wz = cz + f.z * d; if (depthAt(wx, wz) > 0.12 && cy + f.y * d < waterLevel(wx, wz) + 0.5) { best = { kind: 'water', ref: null, d }; break; } }
   }
   return best;
@@ -61,6 +61,7 @@ function primaryAction() {
   const t = R.target, cls = heldDef().tool.cls;
   if (R.fish) { fishClick(); return; }
   if (R.net) { R.netClick(); return; }
+  if (R.dive && R.spearClick()) return;
   if (cls === 'rod' && tryCast()) return;
   if (t && t.kind === 'node') {
     const need = nodeNeeds(t.ref);

@@ -498,9 +498,8 @@ Each step ends with something to test and something to play. Caspar plays before
 | 13 | Cyclone, Grand Final, report card, free play | full play-through by script | All of it |
 | 14 | Balance, touch controls, credits, release | a person plays it start to finish | The release |
 
-**Later, not urgent (Simon):** model and animate the arms properly: elbows that bend, fingers that close round the rod, reel, paddle and
-fish, and smooth moves between them. For now they are two still hand models that are swung about (`src/player/arms.js`). It fits best
-before step 10, because diving shows your hands the whole time.
+**The arms are done (22 December 2026):** elbows that bend, fingers that close round the rod, reel, paddle and fish, and smooth moves
+between them. See "The arms" in BUILD-NOTES.md.
 
 **The stopping point to watch is step 2.** If the big map is too slow, the fix is fewer trees in the
 distance or a smaller sea, and it's much better to know that before anything is built on it.

@@ -24,6 +24,7 @@ function groundAt(x, z) {
 const _fwd = new THREE.Vector3();
 function updatePlayer(dt) {
   if (R.aboard) { R.aboard(dt); R.camera.getWorldDirection(_fwd); return; }   // in a boat: src/player/boat.js
+  if (R.dive) { R.diveStep(dt); R.camera.getWorldDirection(_fwd); return; }   // under water: src/player/dive.js
   const p = G.p, k = R.keys, free = !R.panel && !R.cinematic && !R.sleeping;
   if (free) {   // arrow keys also turn the camera (handy on a trackpad)
     if (!(R.fish && R.fish.phase === 'fight')) { if (k.ArrowLeft) p.yaw += dt * 2.2; if (k.ArrowRight) p.yaw -= dt * 2.2; }   // (in a fight they lean the rod)
@@ -46,7 +47,7 @@ function updatePlayer(dt) {
       let nx = clamp(p.x + ax, -HALF + 4, HALF - 4), nz = clamp(p.z + az, -HALF + 4, HALF - 4);
       const c = collide(nx, nz, 0.42); nx = c[0]; nz = c[1];
       const gh = groundAt(nx, nz), run = Math.hypot(nx - p.x, nz - p.z);
-      if (gh < sea - SEA_LIMIT && gh < R.ground) { if (!R.tips.deep) { R.tips.deep = 1; hint('The sea is too rough out here. Swim back to the beach!'); setTimeout(() => R.tips.deep = 0, 6000); } return false; }
+      if (gh < R.ground && gh < sea - SEA_LIMIT && gh < sea - (R.swimDeep ? R.swimDeep(nx, nz) : SEA_LIMIT)) { if (!R.tips.deep) { R.tips.deep = 1; hint('The sea is too rough out here. Swim back to the beach!'); setTimeout(() => R.tips.deep = 0, 6000); } return false; }
       if (run > 0.0001 && (gh - (grounded ? R.ground : p.y)) / run > 1.45) return false;   // too steep (a jump gets you up a ledge)
       G.stats.dist += run; R.stepAcc += run; p.x = nx; p.z = nz; return true;
     };

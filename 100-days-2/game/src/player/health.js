@@ -24,12 +24,12 @@ function hurtPlayer(dmg, src) {
 }
 function blackout(why) {
   if (R.cinematic) return;
-  const p = G.p; R.cinematic = true; sfx('blackout'); G.stats.blackouts++;
+  const p = G.p; R.cinematic = true; if (R.dive) { R.dive = false; if (p.held === 'spear') p.held = 'hands'; } sfx('blackout'); G.stats.blackouts++;
   // drop loose materials as a backpack at this spot (tools and clothes stay with you)
   const items = {}; let any = false;
   for (const id in G.inv) { const d = ITEMS[id]; if (!d.tool && !d.wear && !d.story && id !== 'canteen') { items[id] = G.inv[id]; any = true; } }
   if (any) { for (const id in items) delete G.inv[id]; G.pack = Object.assign(packSpot(p.x, p.z), { items }); }
-  const msg = { drown: 'You got too tired to keep swimming and blacked out.', tired: 'You fell asleep in the water. Somehow you washed up.', thirst: 'You ran out of water and blacked out.', hunger: 'You got too hungry and blacked out.', croc: 'A croc snapped at you, and <b>missed</b>. You ran, and fell over your own feet.' }[why] || 'You were knocked out!';
+  const msg = { drown: 'You got too tired to keep swimming and blacked out.', tired: 'You fell asleep in the water. Somehow you washed up.', thirst: 'You ran out of water and blacked out.', hunger: 'You got too hungry and blacked out.', croc: 'A croc snapped at you, and <b>missed</b>. You ran, and fell over your own feet.', sting: 'The jellyfish sting was too much. Somebody pulled you out, and there was a lot of vinegar.' }[why] || 'You were knocked out!';
   uiFade(true, 900, () => {
     if (R.leaveBoat) R.leaveBoat();
     const s = G.spawn || R.start; p.x = s.x; p.z = s.z; p.y = groundAt(p.x, p.z); p.vy = 0;

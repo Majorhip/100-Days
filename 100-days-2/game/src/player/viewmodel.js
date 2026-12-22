@@ -1,7 +1,6 @@
-// The tool held in view and the swing animation.
+// The tool held in view and how it moves: walking, chopping, casting, a fish pulling. The arms follow (src/player/arms.js).
 
 import './movement.js';   // load order: runs after this
-import * as THREE from 'three';
 import { MAT_VC, MAT_VC_TOOL } from '../gfx/core.js';
 import { G, R } from '../state.js';
 import { toolModel } from '../models/tools.js';
@@ -18,37 +17,38 @@ function refreshViewModel() {
   if (R.torchLight) { R.torchLight.userData.on = R.vm.userData.cls === 'torch'; R.torchLight.color.setHex(0xffa850); }
 }
 function swingNow(dur) { if (R.swing <= 0) { R.swing = R.swingDur = dur; R.swingHit = true; } }
-// the forearm goes from the wrist to your elbow, wherever the tool turns the
-// hand; a wrist only bends so far
-const ELBOW = new THREE.Vector3(0.46, -0.60, -0.02), WRIST_BEND = 0.8, _elbow = new THREE.Vector3(), _back = new THREE.Vector3(0, 0, 1), _arm = new THREE.Vector3(), _hand = new THREE.Vector3(), _qi = new THREE.Quaternion();
-function aimSleeve(vm, lift, push) {   // lift, push: how far a swing raises the elbow and brings it forward
-  const { sleeve, arm } = vm.userData; if (!sleeve) return;
-  _arm.copy(sleeve.position).add(sleeve.parent.position).applyQuaternion(vm.quaternion).add(vm.position).sub(_elbow.set(ELBOW.x, ELBOW.y + lift, ELBOW.z - push)).applyQuaternion(_qi.copy(vm.quaternion).invert()).normalize();
-  const a = _arm.angleTo(arm); _hand.copy(arm); if (a > WRIST_BEND) _arm.lerpVectors(_hand, _arm, WRIST_BEND / a).normalize();
-  sleeve.quaternion.setFromUnitVectors(_back, _arm.negate());
-}
-let reach = 0, out = 0;   // the empty hand: seconds it stays up, and how far up it is (0 to 1)
+/* Where each tool is held, in front of your eyes: [x, y, z, turned about x, y, z]. The arms follow it (src/player/arms.js) */
+const AT = { axe: [0.29, -0.29, -0.54, -0.42, -0.15, 0.10], pick: [0.15, -0.27, -0.55, -0.42, -0.05, -0.24], torch: [0.34, -0.33, -0.60, -0.15, -0.1, 0.10], rod: [0.25, -0.30, -0.48, -0.95, -0.1, 0.08], rodTwo: [0.15, -0.28, -0.47, -0.95, 0, 0.03], spear: [0.17, -0.235, -0.36, 0.03, 0.06, 0.05], hands: [0, 0, 0, 0, 0, 0] };
+const now = [0, 0, 0, 0, 0, 0], goal = [0, 0, 0, 0, 0, 0]; let last = null, draw = 0, reach = 0;
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** a chop, t from 0 to 1: how far the tool is over. Back first (below 0), then down hard, then slowly up again. It hits at 0.45 */
+const chop = t => t < 0.26 ? -0.45 * smooth(0, 0.26, t) : t < 0.47 ? -0.45 + 1.45 * ((t - 0.26) / 0.21) ** 2 : 1 - smooth(0.52, 1, t);
 function updateViewModel(dt) {
   refreshViewModel();
-  const vm = R.vm, cls = vm.userData.cls, sway = Math.sin(R.bob) * 0.012, s2 = Math.cos(R.bob * 0.5) * 0.01;
-  let px = 0.36, py = -0.4, pz = -0.62, rx = -0.5, ry = -0.15, rz = 0.08;
-  if (cls === 'rod') { px = 0.34; py = -0.42; pz = -0.5; rx = -0.95; }
-  if (cls === 'hands') { px = 0.3; py = -0.34; pz = -0.62; rx = -0.35; ry = 0.25; rz = 0.15; }
-  if (cls === 'torch') { px = 0.42; py = -0.55; pz = -0.85; rx = -0.15; ry = -0.1; rz = 0.12; }
-  let lift = 0, push = 0;
-  // an empty hand with nothing to do is out of sight. It comes up when it reaches for something, then drops away
-  if (cls === 'hands') { reach = R.swing > 0 ? 0.45 : Math.max(0, reach - dt); out += ((reach > 0 ? 1 : 0) - out) * Math.min(1, dt * (reach > 0 ? 16 : 7)); vm.visible = out > 0.03 && !R.armsOut; py -= (1 - out) * 0.55; } else { vm.visible = !(R.fish && R.fish.phase === 'show'); reach = out = 0; }   // the rod is put down while you hold up a catch
+  const vm = R.vm, cls = vm.userData.cls, f = R.fish, hands = cls === 'hands', two = cls === 'rod' && f && f.phase !== 'show';
+  if (last !== R.vmId) { last = R.vmId; draw = 1; } draw = Math.max(0, draw - dt / 0.28);   // a tool comes up from below
+  const A = AT[two ? 'rodTwo' : cls] || AT.axe; for (let i = 0; i < 6; i++) goal[i] = A[i];
+  if (two) {   // the rod goes back over your shoulder for the throw, dips as the fish pulls, and leans where you lean it
+    if (f.phase === 'power' || f.phase === 'fly') goal[5] -= 0.20;   // the butt by your left side
+    if (f.phase === 'power') { goal[0] += 0.05; goal[1] += 0.06 + f.power * 0.12; goal[2] += 0.06 * f.power; goal[3] += 0.45 + f.power * 0.85; }
+    else if (f.phase === 'fight') { const k = f.fight.tension, l = f.lean || 0; goal[3] += 0.42 - k * 0.24 + (f.pull ? 0.10 : 0); goal[5] -= l * 0.42; goal[0] += l * 0.07; goal[1] += 0.03; }
+    else if (f.phase === 'land') { goal[3] += 0.75; goal[1] += 0.05; } else goal[3] += 0.22;
+  }
+  if (cls === 'spear' && R.spear === 'loading') { goal[0] = 0.09; goal[1] = -0.27; goal[2] = -0.22; goal[3] = 0.20; goal[4] = 0.10; }   // its end against your chest
+  const quick = draw > 0.9 ? 1 : Math.min(1, dt * (f && f.phase === 'fly' ? 22 : 11)); for (let i = 0; i < 6; i++) now[i] += (goal[i] - now[i]) * quick;
+  let [px, py, pz, rx, ry, rz] = now; const bob = 1 - 0.6 * (two ? 1 : 0); px += Math.sin(R.bob) * 0.010 * bob; py += Math.abs(Math.cos(R.bob * 0.5)) * 0.009 * bob + Math.sin(R.t * 1.5) * 0.0025 - (G.p.vy !== 0 ? 0.02 : 0) - draw * draw * 0.5;
   if (R.swing > 0) {
-    R.swing -= dt; const t = 1 - Math.max(0, R.swing) / R.swingDur, a = Math.sin(t * Math.PI);
-    if (cls === 'hands') { pz -= a * 0.45; py += a * 0.16; rx -= a * 0.4; push = a * 0.3; }
-    else { rx -= a * 1.05; rz -= a * 0.35; px -= a * 0.12; py += a * 0.1; pz -= a * 0.1; lift = a * 0.42; push = a * 0.1; }   // (turned 1.35 and stayed as near, which no wrist can do)
+    R.swing -= dt; const t = 1 - Math.max(0, R.swing) / R.swingDur; R.swingAt = t;
+    if (cls === 'rod') { const a = Math.sin(t * Math.PI); rx -= a * (two ? 0.6 : 0.5); pz -= a * 0.10; py += a * 0.04; }   // the throw
+    else if (cls === 'spear') { const a = Math.exp(-t * 6) * Math.sin(Math.min(1, t * 9) * Math.PI / 2); rx += a * 0.12; pz += a * 0.07; }   // it kicks
+    else if (!hands) { const a = chop(t), h = Math.max(0, a); rx -= a * 0.95; ry += a * 0.10; rz += a * (cls === 'pick' ? 0.05 : 0.22); px -= h * (cls === 'pick' ? 0.05 : 0.12); py += (a < 0 ? -a * 0.22 : a * 0.05); pz -= h * 0.12; }
     if (!R.swingHit && t >= 0.45) { R.swingHit = true; resolveSwing(); }
   }
-  if (R.fish) {   // the rod leans back for the throw, and dips as the fish pulls
-    const f = R.fish; rx += f.phase === 'power' ? 0.25 + f.power * 0.75 : f.phase === 'fight' ? 0.45 - f.fight.tension * 0.3 + (f.pull ? Math.sin(R.t * 16) * 0.012 : 0) : 0.25 + (f.phase === 'bite' ? Math.sin(R.t * 40) * 0.05 : 0);
-  }
-  vm.position.set(px + sway, py + Math.abs(s2) - (G.p.vy !== 0 ? 0.02 : 0), pz); vm.rotation.set(rx, ry, rz); aimSleeve(vm, lift, push);
-  if (vm.userData.flame) { const f = vm.userData.flame; f.scale.set(0.55 + Math.sin(R.t * 23) * 0.05, 0.55 + Math.sin(R.t * 17) * 0.1, 0.55); }
+  if (two) { if (f.phase === 'bite') rx += Math.sin(R.t * 40) * 0.03; if (f.phase === 'fight') { const shake = f.fight.mode === 'shake' ? 0.03 : f.pull ? 0.012 : 0.005; rx += Math.sin(R.t * 16) * shake; rz += Math.sin(R.t * 11) * shake * 0.6; } }
+  // an empty hand with nothing to do is out of sight. It comes up when it reaches for something, then drops away
+  if (hands) { reach = R.swing > 0 ? 0.30 : Math.max(0, reach - dt); vm.visible = reach > 0 && !R.armsOut; } else { reach = 0; vm.visible = !(f && f.phase === 'show'); }   // the rod is put down while you hold up a catch
+  vm.position.set(px, py, pz); vm.rotation.set(rx, ry, rz);
+  if (vm.userData.flame) { const q = vm.userData.flame; q.scale.set(0.55 + Math.sin(R.t * 23) * 0.05, 0.55 + Math.sin(R.t * 17) * 0.1, 0.55); }
 }
 
 export { refreshViewModel, swingNow, updateViewModel };

@@ -270,13 +270,14 @@ R.fishKey = fishKey;
 /** the fish in front of your eyes, side on and turning a little. k: how far it has come from the water */
 const _at = new THREE.Vector3(), _nose = new THREE.Vector3();
 function holdUp(f, dt, k) {
-  const c = R.camera.position, len = hooked.len, near = 0.46 + len * 0.52, pitch = Math.max(-0.4, Math.min(0.6, G.p.pitch)), flat = Math.cos(pitch) * near, e = k * k * (3 - 2 * k), up = f.up;
+  const c = R.camera.position, len = hooked.len, near = 0.50 + len * 0.17, pitch = Math.max(-0.4, Math.min(0.6, G.p.pitch)), flat = Math.cos(pitch) * near, e = k * k * (3 - 2 * k), up = f.up;
+  f.hands = hooked;   // (src/player/arms.js puts a hand under each of hooked.at)
   const right = near * 0.14;   // clear of the card
-  _at.set(c.x - Math.sin(G.p.yaw) * flat + Math.cos(G.p.yaw) * right, c.y + Math.sin(pitch) * near - 0.03 * near, c.z - Math.cos(G.p.yaw) * flat - Math.sin(G.p.yaw) * right);
+  _at.set(c.x - Math.sin(G.p.yaw) * flat + Math.cos(G.p.yaw) * right, c.y + Math.sin(pitch) * near - 0.11 * near, c.z - Math.cos(G.p.yaw) * flat - Math.sin(G.p.yaw) * right);
   _at.y = Math.max(_at.y, groundAt(_at.x, _at.z) + len * 0.2 + 0.08);
   const g = hooked.g, calm = Math.max(0, 1 - up / 3.5), flap = Math.max(0, Math.sin(up * 1.1 - 1.2)) ** 6;   // it flaps at first, then now and then
   g.position.set(lerp(f.from.x, _at.x, e), lerp(f.from.y, _at.y, e) + Math.sin(k * Math.PI) * 0.9, lerp(f.from.z, _at.z, e));
-  g.rotation.set(-0.16 + Math.sin(R.t * 19) * 0.16 * (1 - k * 0.7) * Math.max(calm, flap * 0.6), G.p.yaw + Math.PI / 2 + Math.sin(up * 0.75) * 0.62, 0, 'YXZ');
+  g.rotation.set(-0.16 + Math.sin(R.t * 19) * 0.16 * (1 - k * 0.7) * Math.max(calm, flap * 0.6), G.p.yaw + Math.PI / 2 + Math.sin(up * 0.75) * 0.22, 0, 'YXZ');
   hooked.swim(dt, 0.35 + calm * 1.6 + flap * 1.5);
   if (hooked.mat) hooked.mat.color.setScalar(1.2 + nightAmount() * 6);   // bright enough to see at night
   R.bobber.visible = false; g.updateMatrixWorld(); g.localToWorld(_nose.set(0, 0, len * 0.49)); R.bobber.position.copy(_nose); R.bobber.position.y -= 0.1 * k;   // the line runs to its mouth
@@ -298,6 +299,12 @@ function makeBobber(kind = 'bait') {
 let hooked = null;   // the fish on the line: { id, cm, len, g, mat, yaw, swim() }
 /** metres long in the game: a bit bigger than life, so you can see the small ones */
 const lengthOf = cm => 0.24 + cm * 0.011;
+/** where two hands go under it, one each side of the middle: [towards the head, towards the tail] */
+function under(g, len) {
+  const v = new THREE.Vector3(), d = Math.min(0.24, len * 0.24), low = [0, 0]; g.updateMatrixWorld(true); const back = g.matrixWorld.clone().invert();
+  g.traverse(o => { const p = o.geometry && o.geometry.attributes.position; if (p) for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).applyMatrix4(back); [d, -d].forEach((z, j) => { if (Math.abs(v.z - z) < len * 0.05 && Math.abs(v.x) < len * 0.03) low[j] = Math.min(low[j], v.y); }); } });
+  return [new THREE.Vector3(0, low[0], d), new THREE.Vector3(0, low[1], -d)];
+}
 /** this kind of fish (src/models/fish.js) as long as the one you hooked, or a boot */
 function showFish(f) {
   const d = FISH[f.id]; if (hooked && (hooked.id !== f.id || hooked.cm !== f.cm)) { R.scene.remove(hooked.g); hooked = null; }
@@ -305,7 +312,7 @@ function showFish(f) {
     const g = new THREE.Group(), m = d.cm && caughtFish(f.id), len = d.cm ? lengthOf(f.cm) : 0.42; let swim = () => { };
     if (m) { m.g.scale.setScalar(len); g.add(m.g); swim = m.swim; }
     else g.add(oldBoot());
-    R.scene.add(g); hooked = { id: f.id, cm: f.cm, len, g, mat: m && m.mat, yaw: f.ang || 0, swim };
+    R.scene.add(g); hooked = { id: f.id, cm: f.cm, len, g, mat: m && m.mat, yaw: f.ang || 0, swim, at: under(g, len) };
   }
   if (hooked.mat) hooked.mat.color.setScalar(1);
   hooked.g.visible = true; moveFish(f, 0);

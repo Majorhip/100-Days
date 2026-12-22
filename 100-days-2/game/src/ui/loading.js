@@ -15,6 +15,7 @@ import { loadNature, applyNature } from '../gfx/nature.js';
 import { loadPeople } from '../models/people.js';
 import { peopleArrive } from '../world/town.js';
 import { loadAnimals } from '../models/animals.js';
+import { loadLimbs } from '../models/arm.js';
 import { scoutArrives } from '../world/scout.js';
 import { storyArrives } from '../world/story.js';
 
@@ -69,7 +70,7 @@ async function warmUp(firstFrame) {
     Math.random = side || main;
     try {
       // the natural trees, ground and tools
-      await Promise.race([Promise.all([loadNature(), loadPeople().then(peopleArrive), loadAnimals()]), new Promise(res => setTimeout(res, 20000))]);
+      await Promise.race([Promise.all([loadNature(), loadPeople().then(peopleArrive), loadAnimals(), loadLimbs()]), new Promise(res => setTimeout(res, 20000))]);
       scoutArrives(); storyArrives();
       for (const o of applyNature()) { o.position.set(0, -400, 0); R.scene.add(o); extra.push(o); }
     } finally { Math.random = main; }

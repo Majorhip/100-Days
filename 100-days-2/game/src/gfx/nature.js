@@ -1,8 +1,8 @@
 // The natural look (game 1's REALISM-PLAN.md, steps 2 to 6): real tree shapes,
-// leaves, bark, rocks and ground textures, the tools and the hand, the buildings and the landmarks.
+// leaves, bark, rocks and ground textures, the tools, the buildings and the landmarks.
 //
 // The tropical trees and plants are this game's own (tools/nature/trees.py and textures.mjs, here). The rest comes from game 1:
-// the models from Blender (its tools/nature/models.py to models5.py, hand.py). The textures come from
+// the models from Blender (its tools/nature/models.py to models5.py). The textures come from
 // ambientCG, CC0 (tools/nature/textures.mjs), or are drawn by a script (textures2.mjs, textures3.mjs). Both are embedded in the game file. They load behind the loading
 // bar; if they can't, the game keeps the simple shapes.
 //
@@ -30,9 +30,6 @@ import bark2Url from '../../assets/nature/game/bark2.webp?url';
 import glb3Url from '../../assets/nature/game/nature3.glb?url';
 import glb4Url from '../../assets/nature/game/nature4.glb?url';
 import buildUrl from '../../assets/nature/game/build.webp?url';
-import handGlbUrl from '../../assets/nature/game/hand.glb?url';
-import handUrl from '../../assets/nature/game/hand.webp?url';
-import handNUrl from '../../assets/nature/game/handN.webp?url';
 import detailUrl from '../../assets/nature/game/detail.webp?url';
 import treesUrl from '../../assets/nature/game/trees.glb?url';
 import leavesUrl from '../../assets/nature/game/leaves.webp?url';
@@ -67,10 +64,10 @@ function fourInOne(img) {
 /** start loading (src/models/gltf-load.js); resolves to whether it worked */
 function loadNature() {
   if (loading) return loading;
-  loading = Promise.all([new GLTFLoader().loadAsync(glbUrl), picture(foliageUrl), picture(barkUrl), picture(grassUrl), picture(floorUrl), picture(woodUrl), new GLTFLoader().loadAsync(glb2Url), picture(foliage2Url), picture(bark2Url), picture(detailUrl), new GLTFLoader().loadAsync(glb3Url), new GLTFLoader().loadAsync(glb4Url), picture(buildUrl), new GLTFLoader().loadAsync(handGlbUrl), picture(handUrl), picture(handNUrl), new GLTFLoader().loadAsync(treesUrl), picture(leavesUrl), picture(bark3Url), picture(farUrl)]).then(([gltf, fo, ba, gr, fl, wo, gltf2, fo2, ba2, de, gltf3, gltf4, bu, gltf5, ha, hn, gltf6, le, ba3, fa]) => {
-    for (const g of [gltf, gltf2, gltf3, gltf4, gltf5, gltf6]) g.scene.traverse(o => { if (o.isMesh) NAT.geo[o.name] = o.geometry; });
+  loading = Promise.all([new GLTFLoader().loadAsync(glbUrl), picture(foliageUrl), picture(barkUrl), picture(grassUrl), picture(floorUrl), picture(woodUrl), new GLTFLoader().loadAsync(glb2Url), picture(foliage2Url), picture(bark2Url), picture(detailUrl), new GLTFLoader().loadAsync(glb3Url), new GLTFLoader().loadAsync(glb4Url), picture(buildUrl), new GLTFLoader().loadAsync(treesUrl), picture(leavesUrl), picture(bark3Url), picture(farUrl)]).then(([gltf, fo, ba, gr, fl, wo, gltf2, fo2, ba2, de, gltf3, gltf4, bu, gltf6, le, ba3, fa]) => {
+    for (const g of [gltf, gltf2, gltf3, gltf4, gltf6]) g.scene.traverse(o => { if (o.isMesh) NAT.geo[o.name] = o.geometry; });
     for (const t of ['bush', 'palm', 'kingpalm', 'pandanus', ...Object.keys(FAR)]) outsideIn(NAT.geo[t]);
-    NAT.tex = { foliage: cutOut(fo), bark: texture(ba, true), grass: texture(gr, true), floor: texture(fl, true), wood: texture(wo, true), foliage2: cutOut(fo2), bark2: texture(ba2, true), detail: fourInOne(de), build: texture(bu, true), hand: texture(ha), handN: texture(hn), leaves: cutOut(le), bark3: texture(ba3, true), far: cutOut(fa) };
+    NAT.tex = { foliage: cutOut(fo), bark: texture(ba, true), grass: texture(gr, true), floor: texture(fl, true), wood: texture(wo, true), foliage2: cutOut(fo2), bark2: texture(ba2, true), detail: fourInOne(de), build: texture(bu, true), leaves: cutOut(le), bark3: texture(ba3, true), far: cutOut(fa) };
     NAT.tex.build.anisotropy = 8; for (const k in NAT.geo) NAT.geo[k].userData.shared = true;   // one copy for every wall there is, so never thrown away (src/build/structures.js)
     return (NAT.ready = true);
   }).catch(e => { console.warn('The natural look did not load; using the simple shapes.', e); return false; });
@@ -203,7 +200,7 @@ function tuft() {
   const g = new THREE.BufferGeometry(); for (const [k, v] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); return g;
 }
 
-/* ---------- the hand and the tools ---------- */
+/* ---------- the tools (the arms that hold them: src/models/arm.js) ---------- */
 // What each tool is made of: the parts in nature.glb and nature3.glb. A part's last letter says which
 // material it gets: W wood, M metal, P plain (its own colours).
 const ROD_PARTS = ['rodCaneW', 'rodGripP', 'rodReelM', 'rodLineP'];
@@ -211,15 +208,10 @@ const TOOL_PARTS = {
   axe: iron => ['axeHandleW', iron ? 'axeIronM' : 'axeStoneP', 'axeBindingP'], pick: iron => ['pickHandleW', iron ? 'pickIronM' : 'pickStoneP', 'pickCordP'],
   sword: () => ['swordBladeM', 'swordGuardM', 'swordGripP'], spear: (iron, tool) => ['spearShaftW', 'spearCordP', tool.glow ? 'spearCrystalP' : iron ? 'spearIronM' : 'spearStoneP'],
   torch: (iron, tool) => tool.crystal ? ['lanternGripW', 'lanternFrameM', 'lanternCrystalP'] : ['torchStickW', 'torchHeadP'],
-  rod: () => ROD_PARTS, grip: () => [], bow: () => ['bowLimbsW', 'bowGripP', 'bowStringP'], hands: () => []
+  rod: () => ROD_PARTS, bow: () => ['bowLimbsW', 'bowGripP', 'bowStringP'], hands: () => []
 };
 // the axe and the pickaxe are turned in the hand, so you see the side of the head and not just its end
 const TOOL_TURN = { axe: 0.85, pick: 0.7, sword: 0.6 };
-// where the wrist is, and which way the forearm points in each hand model (tools/nature/hand.py prints these).
-// src/player/viewmodel.js turns the sleeve about the wrist, towards the elbow
-const WRIST = new THREE.Vector3(0.040, -0.048, 0.066), ARM = { grip: new THREE.Vector3(-0.06, 0.621, -0.781), open: new THREE.Vector3(0.06, 0.691, -0.721) };
-// long tools lie across the palm, so the arm is more in line with them
-const HAND_TILT = { spear: 0.3, rod: 0.22 };
 /** the rod bends: how far its tip is pulled sideways, forwards and down (src/player/fishing.js) */
 const ROD_BEND = { value: new THREE.Vector3() }, ROD_LEN = 1.7;
 function bending(m, name) {
@@ -237,28 +229,36 @@ function toolMats() {
     W.map = NAT.tex.wood; W.customProgramCacheKey = () => 'lit|wood';
     return bend ? { P: bending(P, 'P'), W: bending(W, 'W'), M: bending(M, 'M') } : { P, W, M };
   };
-  // skin and cloth: their fine shape comes from a picture of which way each bit faces
-  const H = litMat({ spec: 0x1d1714, shininess: 16 }); H.map = NAT.tex.hand; H.normalMap = NAT.tex.handN; H.normalMapType = THREE.ObjectSpaceNormalMap; H.customProgramCacheKey = () => 'lit|hand';
-  NAT.tex.hand.anisotropy = NAT.tex.handN.anisotropy = 4;
-  return { still: make(false), rod: make(true), glow: {}, hand: H };
+  return { still: make(false), rod: make(true), glow: {} };
 }
 /** crystal that shines by itself: spear tips and the lantern */
 function glowMat(hex, k) { const T = NAT.toolMats; return T.glow[hex] || (T.glow[hex] = new THREE.MeshLambertMaterial({ vertexColors: true, color: hex, emissive: hex, emissiveIntensity: k })); }
+/** the reel's handle turns, on the left where the other hand can reach it: cut it off the reel (tools/nature/models3.py) and turn
+ *  it over. userData.crank: { g: turn it about x, knob: where the hand holds it } */
+const REEL = new THREE.Vector3(0, 0.155, 0.052);
+function crank(rod, T) {
+  if (!NAT.geo.crank) {
+    const src = NAT.geo.rodReelM, at = src.attributes.position, ix = src.index, on = [], off = []; for (let i = 0; i < ix.count; i += 3) { const t = [ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)]; t.every(j => at.getX(j) > 0.0255 && at.getY(j) < 0.21) ? on.push(t[0], t[2], t[1]) : off.push(...t); }
+    const c = src.clone(); c.setIndex(on); c.scale(-1, 1, 1); { const n = c.attributes.normal; for (let i = 0; i < n.count; i++) n.setX(i, -src.attributes.normal.getX(i)); } c.translate(-REEL.x, -REEL.y, -REEL.z); c.userData.shared = true; NAT.geo.crank = c;
+    const reel = src.clone(); reel.setIndex(off); reel.userData.shared = true; NAT.geo.reelM = reel;
+  }
+  const g = new THREE.Group(), m = new THREE.Mesh(NAT.geo.crank, T.still.M); m.castShadow = m.receiveShadow = false; m.frustumCulled = false; g.position.copy(REEL); g.add(m); rod.add(g);
+  for (const o of rod.children) if (o.geometry === NAT.geo.rodReelM) o.geometry = NAT.geo.reelM;
+  rod.userData.crank = { g, knob: new THREE.Vector3(-0.050, 0.032, 0) };
+}
 /** the parts for a tool held in the hand, or null for a kind there is no model of.
  *  kind: its class ('hands', 'axe'...); iron: an iron head, not stone; tool: its entry in ITEMS */
 function handModel(kind, iron, tool = {}) {
   const list = TOOL_PARTS[kind]; if (!list) return null;
   const g = new THREE.Group(), T = NAT.toolMats || (NAT.toolMats = toolMats()), mats = kind === 'rod' ? T.rod : T.still;
   const add = (name, mat, to = g) => { const m = new THREE.Mesh(NAT.geo[name], mat); m.castShadow = m.receiveShadow = false; if (kind === 'rod') m.frustumCulled = false; to.add(m); return m; };
-  const tilt = HAND_TILT[kind] || 0, hand = add(kind === 'hands' ? 'handOpen' : 'handGrip', T.hand); hand.rotation.x = tilt;
-  const sleeve = add('handSleeve', T.hand); sleeve.position.copy(WRIST).applyEuler(hand.rotation); sleeve.frustumCulled = false; g.userData.sleeve = sleeve; g.userData.arm = ARM[kind === 'hands' ? 'open' : 'grip'].clone().applyEuler(hand.rotation);
   for (const name of list(iron, tool)) {
     const glows = name === 'spearCrystalP' ? tool.glow : name === 'lanternCrystalP' ? 0x8fefff : 0;
     const m = add(NAT.geo[name] ? name : name.slice(0, -1), glows ? glowMat(glows, name === 'lanternCrystalP' ? 0.75 : 0.4) : mats[name.slice(-1)]);   // (the axe's parts have no letter in nature.glb)
     if (TOOL_TURN[kind]) m.rotation.y = TOOL_TURN[kind];
   }
   if (kind === 'bow') { const a = new THREE.Group(); add('arrowP', T.still.P, a); add('arrowTipP', T.still.P, a); g.add(a); g.userData.arrow = a; }
-  if (kind === 'rod') { g.userData.tip = new THREE.Vector3(0, ROD_LEN, -0.03); g.userData.bend = ROD_BEND.value; }
+  if (kind === 'rod') { g.userData.tip = new THREE.Vector3(0, ROD_LEN, -0.03); g.userData.bend = ROD_BEND.value; crank(g, T); }
   return g;
 }
 

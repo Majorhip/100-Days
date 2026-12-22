@@ -39,8 +39,10 @@ const showing = [], waiting = [];
 const handsFull = () => !!(R.lesson || R.sleeping || R.cinematic || R.fish && ['bite', 'fight', 'land', 'show'].includes(R.fish.phase));
 function toast(msg, kind, ms) {
   const m = { msg, kind: kind || '', t: readSecs(msg, (ms || 0) / 1000), quick: !kind || kind === 'ok' };
-  if (![...showing, ...waiting].some(o => o.msg === msg && !o.quick)) waiting.push(m);
+  if (![...showing, ...waiting].some(o => o.msg === msg && !o.quick)) waiting[kind === 'warn' ? 'unshift' : 'push'](m);   // (a warning goes to the front)
 }
+/** is something still waiting to be read? Things that can wait ask first */
+R.toastBusy = () => waiting.length > 0 || showing.some(o => !o.quick);
 function updateToasts(dt) {
   const box = $('toasts'), busy = handsFull(); box.classList.toggle('quiet', busy); $('banner').classList.toggle('quiet', busy || !!R.panel); if (busy) return;
   for (const m of [...showing]) {

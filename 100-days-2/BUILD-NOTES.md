@@ -152,8 +152,8 @@ jumps is common advice, but I found no source to point to.
 | Raw fish from a catch | fixed for each kind | 1 to 6, by weight | a 10 kg fish should feed you longer |
 | Start | no rod | rod and all tackle, bait never runs out | only while the game is being made |
 
-The empty hand looked like a claw. It's now out of sight until it reaches for something. A proper hand model is still
-to do if Simon wants one.
+The empty hand looked like a claw, so it stays out of sight until it reaches for something. It has since been modelled again:
+see "The arms".
 
 ## Step 4: the clock
 
@@ -372,6 +372,20 @@ Every oak, and the oak-shaped mangroves and rainforest trees, are gone. In their
 - **The fish book** has wider cards and bigger text (15 to 17 px), one fact to a line. The big DAY banner hides behind open panels.
 - The tests turn lessons off (`R.noLessons`), except the test about them.
 
+### The arms
+
+The old hands were solid blocks with stiff fingers on straight sleeves. Both arms are now one new model with bones: upper arm,
+elbow, forearm that twists, wrist, and three joints in every finger. The left arm is the right one in a mirror.
+
+- **The model** is made by `sh tools/arms/make.sh` (Blender) into `assets/arms/`. `node tools/arms/look.mjs <folder>` photographs it by itself.
+- **`src/models/limb.js` bends it.** Say where the hand is and which way it is turned; the elbow, twist and shoulder follow. `closeRound`
+  closes the fingers round a handle of any thickness until they touch it.
+- **`src/player/arms.js` gives each arm a job** every frame (`poseArms`): hold a tool, turn the reel, hold up a fish, paddle, swim,
+  push the boat, reach. Between jobs the hands travel, they never jump. **A new movement is one more job there.**
+- **`src/player/viewmodel.js` moves the tool** and the hands follow it. A chop goes back first, then down hard; it still hits at 0.45 of the swing.
+- **The reel turns.** Its handle is cut off the rod model and put on the left side, where the left hand holds it (`crank()` in `nature.js`).
+- **A fish you hold up is nearer** and turns less from side to side, so that both hands stay under it (`holdUp()` in `src/player/fishing.js`).
+
 ### Paddling and swimming take both hands
 
 - The kayak paddled backwards: the blade in the water went from back to front. Now it goes in at the front and comes back past
@@ -443,6 +457,12 @@ Every fish liked the tide either "in" or "out", worth 30%, even in the creek abo
 | Estuary cod | new | snags, rising and high tide; cooler months | [Fishing Port Douglas](https://fishingportdouglas.com.au/information/target-species/river-estuary-coastal-fishing). The tide is a guess |
 | Yellowfin bream | new | small baits, rising tide, dawn and dusk; cooler months | [Fishing Monthly](https://issuu.com/fishingmonthly/docs/fmmmarch23_issuu/s/20016100). How shy it is, is a guess |
 | Mud crab | new, in a pot | more at night and in warm water; one tide is long enough | [study](https://link.springer.com/article/10.1007/BF00394628) |
+| Spangled emperor | new in step 10 | reefs; dusk and night best; rising tide | [Fishes of Australia](https://fishesofaustralia.net.au/home/species/2754), [JCU](https://researchonline.jcu.edu.au/87910/) (shellfish and crabs, alone or in small groups). The hours and the tide are guesses from general angling advice |
+| Redthroat emperor | new in step 10 | reefs, all day, in a gang | [Queensland monitoring](https://www.daf.qld.gov.au/business-priorities/fisheries/monitoring-research/monitoring-reporting/commercial-fisheries/species-specific/coral-reef-fish-monitoring). The hours and the tide are guesses |
+| Tuskfish | new in step 10 | reefs, by day, coming in with the tide; asleep at night | wrasses sleep at night; the tide is a guess |
+| Nannygai (saddletail) | new in step 10 | deep water, mostly at night | [Fishes of Australia](https://fishesofaustralia.net.au/home/species/561) (12 to 140 m; the young live shallower) |
+| Cobia | new in step 10 | deep water, by day; likes a big live bait | [Cairns guide](https://giftcards.tackleworld.com.au/wp-content/uploads/2018/10/tw_cairns_local-fishing_guide.pdf) |
+| Spanish mackerel | new in step 10 | cooler months, dawn, rising tide, near bait and reef edges | [Fishing the north](https://www.tropicalnorthqueensland.org.au/wp-content/uploads/TTNQ-Fishing-Regional_12-pages.pdf), [Cairns Post](https://www.pressreader.com/australia/the-cairns-post/20170224/282020442065559) (about May to November) |
 
 The exact numbers are mine: the sources say "more" and "less", not how much. Sea temperatures: Cairns averages
 [23.4° in July](https://seatemperature.info/july/cairns-water-temperature.html) and about 29° in summer. I found none for the river.
@@ -703,3 +723,77 @@ Pots earn well, as they do in life. They don't let anybody skip a boat.
 - How quickly a croc takes an interest is invented. **A real one gives no warnings.** The lesson card says to stay 5 big steps back.
 - When a croc gets you, you see a dark screen and one line. Nothing else.
 - Freshwater crocs, undersized crabs that nip, and a net that catches things it shouldn't are left out.
+
+## Step 10: the reef, diving and the stingers
+
+**What you can play:** coral reefs round the islands, a mask to dive with, a speargun, six new fish, nine kinds of sea life to meet, and
+jellyfish from day 60.
+
+### Where things are
+
+| What | Rules | Numbers | In the running game |
+|---|---|---|---|
+| The reef: coral, fish, visitors, the light under water | | `src/data/reef.js` | `src/world/reef.js` |
+| Diving, breath, the speargun | `src/game/dive.js` | `src/data/reef.js` | `src/player/dive.js` |
+| Stingers and the signs | `src/game/dive.js` | `src/data/reef.js` | `src/world/stingers.js` |
+
+Only the coral within sight is drawn, and it is worked out from where you are, so nothing about it is saved.
+
+### Numbers
+
+| What | Number | Why |
+|---|---|---|
+| Breath | 22 seconds, and 3 more for each step of the skill (37 at most) | long enough to look round, short enough to matter |
+| Out of breath | you float up by yourself; it never hurts | a bar to watch, not a trap |
+| Tired while swimming, a second | was 2.5 moving and 1.0 still; with a mask 0.9 moving, and floating still gives 3 back | you can lie face down and breathe through a snorkel |
+| How deep the bottom may be where you swim | was 4.5 m; with a mask 10 m near a reef or your boat | the reef edge is deeper than that |
+| Speargun | reaches 5.5 m, 1.3 s to load | one fish at a time, and you have to get close |
+| Mask $40, speargun $160, stinger suit $75, vinegar $4 | | the mask is for everybody; the speargun is a choice |
+| Spangled emperor $58, redthroat $42, tuskfish $48, nannygai $62, cobia $80, Spanish mackerel $85 | | beside coral trout at $85 |
+
+**The name of a fish shows when you aim at it,** with a green tick if you may take it and the spear would hit. Protected fish can't be shot at
+all. The wrong size is blocked on Easy, and is your own choice after a warning on Normal and Hard.
+
+### Stingers
+
+- From day 60, in the sea and at the river mouth. Ray says so on the radio two days before. Five beaches have a yellow sign.
+- One drifts in slowly. You are told when it is 5 metres away, and you can out-swim it.
+- **A suit stops them.** Without one, it stings, everything waits, and you choose what to put on it. Vinegar works. Water and rubbing make it worse.
+- With no vinegar it hurts for 15 seconds, 3 health each. The red box under every sign has a bottle in it.
+
+### Speed (a 1600 × 900 window; the marks are 17 ms on Low and 33 on High)
+
+| | Low | High |
+|---|---|---|
+| Swimming over the reef | 17.6 ms | 30.5 ms |
+| Diving | 16.3 ms | 28.7 ms |
+| The jetty, to compare | 15.4 ms | 32.3 ms |
+
+### A fault found on the way
+
+- **The Thursday barge could trap a boat** that was beside the jetty as it docked. Now it isn't solid until you have moved away.
+
+### Boats, with the new fish (the middle one of 15 made-up players)
+
+| | Kayak | Tinny | 8 hp | 15 hp | 20 hp |
+|---|---|---|---|---|---|
+| Usual player | day 8 | 25 | 30 | 43 | 56 |
+| Usual player, with pots | 8 | 19 | 25 | 32 | 39 |
+
+These hardly moved. Spearing isn't in the sum.
+
+### What is real
+
+- **Spearing:** a snorkel only (no tanks), never in fresh water, and no barra from six at night to six in the morning
+  ([Queensland Government](https://www.qld.gov.au/recreation/activities/boating-fishing/rec-fishing/rules/equipment)). Maori wrasse and barramundi cod are protected.
+- **Stingers are worst from November to May,** and a suit is the best protection
+  ([Queensland Government](https://www.qld.gov.au/emergency/safety/recreation/dangerous-marine), [Tropical North Queensland](https://tropicalnorthqueensland.org.au/plan-your-trip/wildlife-safety/jellyfish-safe/)).
+- **Vinegar for a box jellyfish sting, and never rub it**
+  ([Healthdirect](https://www.healthdirect.gov.au/jellyfish-stings), [Queensland Ambulance](https://ambulance.qld.gov.au/__data/assets/pdf_file/0016/219121/CPG_Envenomation_Marine.pdf)).
+  Some researchers [doubt how much it helps](https://www.mja.com.au/journal/2017/206/6/are-we-using-correct-first-aid-jellyfish), but it is still the official advice.
+
+### Made simpler than it is
+
+- **A real box jellyfish sting is an emergency:** call 000. In the game it is a scare and a lesson. Real ones are nearly invisible; this one can be seen.
+- Real reefs have far more fish. This many keeps the picture smooth.
+- The sea is always clear at the reef, even in the wet.

@@ -34,7 +34,18 @@ const LOOK = {
   grunter: { shape: DEEP, mark: 'patch', c: [0x77806f, 0xc4c8bb, 0xf4f2e8, 0xb6a55c], scale: 46, spiny: 1, fork: .4 },
   cod: { shape: BARRA, mark: 'mottle', c: [0x5a4832, 0x8d7552, 0xdccbaa, 0x6c583e], spiny: 1, fork: 0 },
   bream: { shape: DEEP, mark: 'plain', c: [0x69705c, 0xc3c6b4, 0xf8f6ec, 0xe2b93a], scale: 38, spiny: 1, fork: .7 },
-  coraltrout: { shape: SLIM, mark: 'blue', c: [0xb8341e, 0xd8502e, 0xf09a78, 0xb03a22], spiny: 1, fork: .15 }
+  coraltrout: { shape: SLIM, mark: 'blue', c: [0xb8341e, 0xd8502e, 0xf09a78, 0xb03a22], spiny: 1, fork: .15 },
+  spangled: { shape: DEEP, mark: 'blue', c: [0x8f7f42, 0xc8b56a, 0xf2ead0, 0xc9a850], scale: 40, spiny: 1, fork: .7 },
+  redthroat: { shape: DEEP, mark: 'patch', c: [0x5f6a5c, 0xb5bba8, 0xf0ece0, 0xc8452e], scale: 40, spiny: 1, fork: .6 },
+  tuskfish: { shape: DEEP, mark: 'patch', c: [0x3f7f74, 0x8fc0a6, 0xe6efdc, 0x3a78b8], scale: 24, spiny: 1, fork: 0 },
+  nannygai: { shape: DEEP, mark: 'plain', c: [0xb02a22, 0xdc4c3a, 0xf4b8a4, 0xc03428], scale: 42, spiny: 1, fork: .3 },
+  cobia: { shape: DART, mark: 'stripe', c: [0x33291f, 0x6d5a45, 0xefe8d8, 0x2c241c], fork: .8 },
+  spanish: { shape: DART, mark: 'bars', c: [0x2f5a72, 0xb4c6ce, 0xf4f7f6, 0x35505e], finlets: 1, fork: 1 },
+  // only to look at, on the reef
+  parrot: { shape: BARRA, mark: 'scales', c: [0x1f8f8a, 0x35b8a4, 0xe88fae, 0x3f6fd0], scale: 20, fork: .1 },
+  surgeon: { shape: DEEP, mark: 'none', c: [0x1a2f8a, 0x2f5fd0, 0x2a4fb8, 0xf0c22c], fork: .4 },
+  wrasse: { shape: DEEP, mark: 'waves', c: [0x2f6f60, 0x4f9f80, 0x9fd0a8, 0x3f7f8f], scale: 22, fork: 0 },
+  barracod: { shape: BARRA, mark: 'spots', c: [0xd8d6cc, 0xf0eee6, 0xfaf8f2, 0xe6e2d6], spiny: 1, fork: 0 }
 };
 
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, sstep = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };

@@ -11,6 +11,7 @@ import { seaLevel } from '../world/sea.js';
 import { hint } from '../ui/hud.js';
 import { hurtPlayer } from './health.js';
 import { lesson } from '../ui/tips.js';
+import { SNORKEL } from '../data/reef.js';
 
 const FLOAT = 1.2;           // the body floats this far below the surface; the eyes (1.62 m up) sit ~0.4 m above it
 const SEA_LIMIT = 4.5;       // open sea deeper than this is too rough to swim in
@@ -24,9 +25,10 @@ function swimLevel() { return waterY() - FLOAT; }
 
 /** stamina while afloat: swimming tires you, and running out hurts until you reach the shore */
 function swimTire(p, dt, moving) {
-  p.stam = Math.max(0, p.stam - (moving ? TIRE_MOVE : TIRE_IDLE) * dt);
+  const easy = R.masked && R.masked();   // face down with a snorkel you can lie still and rest (src/data/reef.js)
+  p.stam = Math.max(0, Math.min(100, p.stam - (easy ? moving ? SNORKEL.move : SNORKEL.still : moving ? TIRE_MOVE : TIRE_IDLE) * dt));
   lesson('swim', '🏊', 'You are swimming', 'It takes <b>both hands</b>. You can\'t hold a rod.', 'It uses up your ⚡. Get to the shore before it runs out.');
-  if (p.stam < 25 && p.stam > 0 && !R.tips.swimTired) { R.tips.swimTired = 1; hint('You are getting tired. Swim to the shore!', 4); setTimeout(() => R.tips.swimTired = 0, 15000); }
+  if (p.stam < 25 && p.stam > 0 && !R.tips.swimTired) { R.tips.swimTired = 1; hint(easy ? 'You are getting tired. Stop, float and breathe.' : 'You are getting tired. Swim to the shore!', 4); setTimeout(() => R.tips.swimTired = 0, 15000); }
   if (p.stam > 0) { R.drownAcc = 0; return; }
   if (R.cinematic || R.sleeping) return;
   R.drownAcc = (R.drownAcc || 0) + dt;

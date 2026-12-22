@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { box, cone, part } from '../core/geometry.js';
 import { vcMesh } from '../gfx/core.js';
 import { flameGroup } from '../gfx/fx.js';
+import { speargun } from './reef.js';
 import { ITEMS, HANDS } from '../data/items.js';
 import { R } from '../state.js';
 
@@ -14,11 +15,11 @@ function toolModel(id) {
   const def = id === 'hands' ? HANDS : ITEMS[id], cls = def.tool.cls, t = def.tool.tier, g = new THREE.Group();
   const WOOD = 0x7a5632, STONE = 0x8d8d89, IRON = 0xcfd6dd, SKIN = 0xe2b48c, head = t >= 2 ? IRON : STONE;
   const hand = part(box(0.1, 0.12, 0.13), SKIN, [0, -0.05, 0.01]), arm = part(box(0.1, 0.5, 0.11), 0xd9482b, [0.02, -0.36, 0.08], [0.25, 0, 0]);
-  // the natural hand and tools: src/gfx/nature.js
+  // the natural tools: src/gfx/nature.js. The arms are their own (src/models/arm.js)
   const natural = R.handModel, held = [hand, arm];
+  if (cls === 'spear') { const s = speargun(); Object.assign(g.userData, s.userData, { cls }); s.traverse(o => { o.castShadow = false; }); g.add(s); return g; }
   let m;
   if (natural && (m = natural(cls, t >= 2, def.tool))) {
-    if (cls === 'hands') m.position.y = 0.12;
     if (cls === 'torch') { const f = flameGroup(0.55); f.position.y = 0.56; m.add(f); g.userData.flame = f; }
     Object.assign(g.userData, m.userData); g.add(m); g.userData.cls = cls; return g;
   }

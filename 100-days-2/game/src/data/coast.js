@@ -29,7 +29,8 @@ const HEAD = { z: 900, x: -112, r: 62, h: 17, shelf: [838, 968, -46, 7], pools: 
 const TINS = [
   { id: 'falls', x: -765, z: -634, box: { spinner: 2 }, say: 'Two spinners, still shiny, and a note: “If you got up here, you earned it.”' },
   { id: 'river', x: -1046, z: 50, box: { diver: 1 }, say: 'A lure that dives deep. There are tooth marks in it. Something in this hole has a big mouth.' },
-  { id: 'head', x: -120, z: 903, box: { popper: 1, slug: 1 }, say: 'A popper, a slug, and half a biscuit. You leave the biscuit.' }
+  { id: 'head', x: -120, z: 903, box: { popper: 1, slug: 1 }, say: 'A popper, a slug, and half a biscuit. You leave the biscuit.' },
+  { id: 'isle', x: 250, z: 620, box: { plastic: 5, slug: 2 }, say: 'Five soft plastics, two slugs, and a drawing of a very large fish. It is not a good drawing.' }
 ];
 /* the outer reef: a broken line down the east side */
 const OUTER = { x: 930, wide: 58, z0: -1000, z1: 1000 };

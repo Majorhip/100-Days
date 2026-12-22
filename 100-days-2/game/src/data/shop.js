@@ -3,7 +3,7 @@
 // Standing rule: no three.js, no page.
 
 /* what Jo pays for one fish of the usual size (`cm[1]` in src/data/fish.js), fresh, on an ordinary day */
-const WORTH = { whiting: 12, flathead: 28, jungleperch: 20, sooty: 22, eel: 26, tarpon: 9, mackerel: 40, barra: 55, jack: 46, gt: 48, queenfish: 42, coraltrout: 85, golden: 46, threadfin: 48, grunter: 34, cod: 36, bream: 14, mudcrab: 32 };
+const WORTH = { whiting: 12, flathead: 28, jungleperch: 20, sooty: 22, eel: 26, tarpon: 9, mackerel: 40, barra: 55, jack: 46, gt: 48, queenfish: 42, coraltrout: 85, golden: 46, threadfin: 48, grunter: 34, cod: 36, bream: 14, mudcrab: 32, spangled: 58, redthroat: 42, tuskfish: 48, nannygai: 62, cobia: 80, spanish: 85 };
 
 /* things on the shelf. give: what goes in your pack (src/data/items.js); lure, line: into the tackle box; ice: hours */
 const GOODS = {
@@ -19,6 +19,10 @@ const GOODS = {
   diver: { n: 'Deep diver', e: '🐠', cost: 20, lure: 'diver', many: 1, d: 'A big lip makes it swim down. Good for deep holes.' },
   pot: { n: 'Crab pot', e: '🧺', cost: 45, give: 'pot', many: 1, d: 'Put a fish frame in it and leave it for a tide. Four at most.' },
   castnet: { n: 'Cast net', e: '🥅', cost: 60, give: 'castnet', one: 1, d: 'Prawns and live bait, for ever.' },
+  mask: { n: 'Mask and snorkel', e: '🤿', cost: 40, give: 'mask', one: 1, d: 'See under the water. Press C to dive.' },
+  speargun: { n: 'Speargun', e: '🔱', cost: 160, give: 'speargun', one: 1, d: 'For dinner, one at a time. You need a mask to use it.' },
+  suit: { n: 'Stinger suit', e: '🩱', cost: 75, give: 'suit', one: 1, d: 'Jellyfish cannot sting through it. Bright blue. Nobody looks good in it.' },
+  vinegar: { n: 'Bottle of vinegar', e: '🍶', cost: 4, give: 'vinegar', many: 1, d: 'For stings. And for chips.' },
   light: { n: 'Light line', e: '🧵', cost: 12, line: 'light', d: 'A whole spool. Shy fish can\'t see it.' },
   heavy: { n: 'Heavy line', e: '🧵', cost: 25, line: 'heavy', d: 'A whole spool. For things with teeth and bad manners.' },
   limes: { n: 'Bag of limes', e: '🍋', cost: 3, give: 'lime', many: 3, d: 'Three in a bag. Good on fish. Less good by themselves.' },
@@ -57,7 +61,7 @@ const BUYERS = [
 const BOARD = ['Smiling: not stocked.', 'Free advice: worth it.', 'Yes, it is fresh. No, I am not.', 'Lost: one thong, left. Found: one crab, angry.', 'Whoever is feeding the pelican, stop.', 'Fish stories: 50c. Long ones: $5.', 'Today\'s special is the same as yesterday\'s.', 'If you can read this, wipe your feet.', 'No, the big one did not get away. You let go.', 'Raffle won by nobody. Again.', 'Ask me how I am. Go on. (Don\'t.)', 'Knots untied: $2. Knots you tied: $10.'];
 
 /* who sells what, and how they say hello: one a day */
-const SHELVES = { coop: ['ice', 'pie', 'juice', 'limes', 'swag', 'bigesky'], bait: ['bait', 'hooks', 'plastic', 'spinner', 'slug', 'popper', 'minnow', 'diver', 'light', 'heavy', 'pot', 'castnet'] };
+const SHELVES = { coop: ['ice', 'pie', 'juice', 'limes', 'vinegar', 'swag', 'bigesky'], bait: ['bait', 'hooks', 'plastic', 'spinner', 'slug', 'popper', 'minnow', 'diver', 'light', 'heavy', 'pot', 'castnet', 'mask', 'speargun', 'suit'] };
 const HELLO = {
   coop: ['You\'re dripping on my floor. Good sign.', 'If it swims and it\'s legal, put it on the scales.', 'I\'m listening. I\'m also counting. Be quick.', 'That is my happy face.', 'Scales don\'t lie. People do. Fish, constantly.'],
   bait: ['Take your time. I have.', 'There\'s a right lure for every fish. And a wrong one. I sell both.', 'Prawns are fresh. Fresher than me, any rate.', 'Fish on the run-out. Or the run-in. One of those.', 'Lost another one? They do that.'],

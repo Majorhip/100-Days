@@ -1,0 +1,82 @@
+// The wreck of the Wren: a small pearling lugger of the 1920s, 14 m, broken in two and lying on her side on the sand.
+// Made from numbers. y = 0 is the sand, her bow points along -z, and the break is near the middle.
+//
+// userData: bell and stove (groups of their own), galley, wheelhouse and break (places, as Vector3s in the wreck's own space),
+// and push(p, r): moves a swimmer at p (in the wreck's own space, r wide) out of her planks, deck and walls. It gives true if they touched.
+import * as THREE from 'three';
+import { box, cyl, sph, ico, part } from '../core/geometry.js';
+import { MAT_VC_DS } from '../gfx/core.js';
+import { V, sin, cos, TAU, dice, mix, skin, facing, up, fuse, bar, tube, branch, hullOf } from './shapes.js';
+
+const mesh = parts => { const m = new THREE.Mesh(fuse(parts), MAT_VC_DS); m.castShadow = m.receiveShadow = true; return m; }, X90 = [Math.PI / 2, 0, 0], CLEAR = 0.52;
+const WREN = hullOf(14, [[0, 1.25, 0.85, 1.35, 0.25, -0.85], [0.15, 1.75, 1.35, 1.12, -0.10, -1.30], [0.40, 2.05, 1.72, 1.00, -0.28, -1.45], [0.65, 1.90, 1.45, 1.08, -0.22, -1.42], [0.85, 1.15, 0.70, 1.35, 0.08, -1.20], [0.95, 0.50, 0.24, 1.55, 0.45, -0.75], [1, 0.05, 0.04, 1.68, 0.90, -0.10]], 1.5);
+const DECK = t => WREN.cut(t)[3] - 0.22, SOLE = -0.62, WALL = 0.215;   // the deck, the galley's floor, and the wall between the galley and the stern
+const HASH = (a, b, c) => { const s = sin(a * 12.99 + b * 78.23 + c * 37.72) * 43758.5; return s - Math.floor(s); }, soft = (x, y, z) => 0.5 + 0.25 * (sin(x * 2.1 + 1.3 * sin(z * 1.7)) + sin(y * 2.9 + z * 1.1 + 2));
+/** old timber under water: brown, green on top, with patches of pink crust */
+const old = (x, y, z, n, crust = true) => { const g = soft(x, y, z), k = HASH(n, 3, 1), c = mix(mixHex(0x4a3a2a, 0x6d5a42, k), 0x5f7350, (g - 0.45) * 1.3); return crust && HASH(Math.round(x * 3), Math.round(y * 3), Math.round(z * 3)) > 0.93 ? mix(hexOf(c), 0xb0707c, 0.6) : c; };
+const hexOf = c => new THREE.Color(...c).getHex(), mixHex = (a, b, k) => hexOf(mix(a, b, k));
+const RUST = 0x7c4a2e, IRON = 0x4e4038;
+
+/** her planks from t0 to t1, each ending where it broke, with some gone. gaps: how many (0 to 1) */
+function planks(t0, t1, breaks, gaps, seed) {
+  const r = dice(seed), H = WREN, p = [], N = 17; for (const s of [-1, 1]) for (let i = 0; i < N; i++) {
+    const u0 = i / N + 0.001 + r() * 0.002, u1 = (i + 1) / N - 0.001 - r() * 0.003, a = t0 + (breaks < 0 ? r() * 0.055 : 0), b = t1 - (breaks > 0 ? r() * 0.055 : 0), n = i * 7 + s; let runs = [[a, b]]; if (i > 2 && r() < gaps) { const m = a + (b - a) * (0.15 + r() * 0.6), w = 0.03 + r() * 0.07; runs = [[a, m], [Math.min(b, m + w), b]]; }
+    for (const [q0, q1] of runs) if (q1 - q0 > 0.02) p.push(facing(skin(Math.max(2, Math.round((q1 - q0) * 30)), 1, (x, y) => H.at(q0 + (q1 - q0) * x, u0 + (u1 - u0) * y, s), (x, y) => { const q = H.at(q0 + (q1 - q0) * x, u0, s); return old(q[0], q[1], q[2], n); }, true), (x, y) => [s, y < 0 ? -0.6 : -0.1, 0]));
+  } return p;
+}
+/** the deck, board by board along her length, some gone */
+function boards(t0, t1, keep, seed) {
+  const r = dice(seed), H = WREN, p = []; for (let i = -9; i <= 9; i++) { const x = i * 0.2; let a = t0 + r() * 0.012, b = t1 - r() * 0.05; if (!keep(i, r())) { if (r() < 0.5) continue; b = a + (b - a) * (0.25 + r() * 0.5); } const nt = 10, w = t => Math.max(0, H.wide(t, DECK(t), 0.05)); p.push(facing(skin(1, nt, (q, v) => { const t = a + (b - a) * v, lim = w(t), X = Math.max(-lim, Math.min(lim, x + (q - 0.5) * 0.185)); return [X, DECK(t) + 0.02 * sin(i * 3 + t * 30), H.z(t)]; }, (q, v) => old(x, 1, H.z(a + (b - a) * v), i + 40)), up)); } return p;
+}
+const ribs = (t0, t1, n, top, seed) => { const r = dice(seed), p = []; for (let i = 0; i < n; i++) { const t = t0 + (t1 - t0) * i / (n - 1); p.push(...WREN.rib(t, 0.055, i % 3 ? 0x54432f : 0x5c6348, r() < 0.75 ? top : top * (0.6 + r() * 0.3), 0.06, 4)); } return p; };
+const keel = (t0, t1) => { const pts = []; for (let i = 0; i <= 8; i++) { const t = t0 + (t1 - t0) * i / 8, q = WREN.at(t, 0, 1); pts.push([0, q[1] - 0.08, q[2]]); } return tube(pts, 0.11, 0x4a3c2c, 6); };
+/** a wall across her at t, from the floor to the deck */
+const wall = (t, y0) => facing(skin(8, 5, (a, b) => { const y = y0 + (DECK(t) - y0) * b; return [(a * 2 - 1) * WREN.wide(t, y, 0.06), y, WREN.z(t)]; }, (a, b) => old(a * 3, b * 2, 0, Math.floor(a * 7.99))), () => [0, 0, -1]);
+/** sponges, soft lumps and little corals growing on her: places and which way they stand */
+function growth(places, seed) { const r = dice(seed), p = [], C = [0xe07a3a, 0xc9556c, 0xd9b24a, 0x8a6fc0, 0x5f9a70, 0xe6d9bd]; for (const [x, y, z, s = 1] of places) { const c = C[Math.floor(r() * 6)], k = r(); if (k < 0.45) for (let i = 0; i < 3; i++) { const a = r() * 6.3, h = (0.12 + r() * 0.16) * s; p.push(branch([[x + cos(a) * 0.05 * s, y - 0.03, z + sin(a) * 0.05 * s, 0.026 * s], [x + cos(a) * 0.09 * s, y + h, z + sin(a) * 0.09 * s, 0.036 * s]], 6, c, hexOf(mix(c, 0xffffff, 0.35)), 0)); } else p.push(part(ico((0.07 + r() * 0.08) * s, 1), c, [x, y, z], [r() * 3, r() * 3, 0], [1.2, 0.6, 1.1], 0.14)); } return p; }
+
+/** the ship's bell, 28 cm, hanging from y = 0 */
+function bell() {
+  const g = new THREE.Group(), prof = [[0.030, -0.02], [0.062, -0.035], [0.078, -0.07], [0.086, -0.14], [0.104, -0.21], [0.136, -0.262], [0.142, -0.28], [0.130, -0.282], [0.095, -0.21], [0.070, -0.08]], c = v => mix(0x8a6a34, v > 0.45 && v < 0.6 ? 0xd9b45a : 0x5f8f7c, v > 0.45 && v < 0.6 ? 0.8 : 0.35 + 0.3 * sin(v * 40));
+  g.add(mesh([facing(skin(22, prof.length - 1, (u, v) => { const [r, y] = prof[Math.round(v * (prof.length - 1))], a = u * TAU; return [cos(a) * r, y, sin(a) * r]; }, (u, v) => c(v + 0.03 * sin(u * 25)), true), (x, y, z) => [x, 0.02, z]), part(new THREE.TorusGeometry(0.030, 0.010, 7, 14), 0x8a6a34, [0, 0.005, 0]), bar([0, -0.06, 0], [0.02, -0.27, 0], 0.008, IRON), part(sph(0.026, 9, 7), IRON, [0.021, -0.275, 0])])); return g;
+}
+/** the galley stove: iron, four short legs, two rings on top, its door half open */
+function stove() {
+  const g = new THREE.Group(), p = [part(box(0.72, 0.46, 0.50), IRON, [0, 0.39, 0], null, null, 0.08), part(box(0.80, 0.045, 0.58), 0x5a4a40, [0, 0.64, 0], null, null, 0.08), part(box(0.30, 0.26, 0.02), RUST, [0.10, 0.38, 0.33], [0, -0.7, 0], null, 0.1), part(box(0.28, 0.24, 0.02), 0x0e0b0a, [-0.05, 0.38, 0.252], null, null, 0), part(box(0.20, 0.10, 0.02), RUST, [0.24, 0.52, 0.256])];
+  for (const s of [-1, 1]) for (const z of [-0.2, 0.2]) p.push(part(cyl(0.03, 0.045, 0.17, 6), IRON, [s * 0.30, 0.085, z])); for (const x of [-0.19, 0.17]) p.push(part(new THREE.TorusGeometry(0.115, 0.016, 5, 18), RUST, [x, 0.665, 0], X90), part(cyl(0.10, 0.10, 0.012, 16), 0x2a2320, [x, 0.665, 0])); p.push(part(cyl(0.065, 0.065, 0.62, 9), RUST, [-0.28, 0.95, -0.18], [0, 0, 0.12]), bar([-0.38, 0.72, 0.31], [0.38, 0.72, 0.31], 0.011, 0x8a6a34), part(cyl(0.11, 0.09, 0.13, 12), 0x5f7466, [0.17, 0.74, 0]), bar([0.27, 0.77, 0.02], [0.44, 0.80, 0.05], 0.012, 0x5f7466)); g.add(mesh(p)); return g;
+}
+
+function wreckModel() {
+  const g = new THREE.Group(), H = WREN, stern = new THREE.Group(), bow = new THREE.Group(), r = dice(41), z = H.z;
+  /* the stern half: the wheelhouse on deck, and under it the galley, open to the sea where she broke */
+  const p = [...planks(0, 0.50, 1, 0.22, 11), ...ribs(0.03, 0.47, 14, 0.98, 5), keel(0, 0.50), H.back(b => old(0, b * 2, 3, Math.floor(b * 9))), ...boards(0.012, 0.47, (i, k) => k < 0.80 || Math.abs(i) > 7, 21), wall(WALL, -0.9), H.deck(WALL, 0.45, SOLE, 6, (a, t) => old(a * 3, 0, t * 14, Math.floor(a * 8.99) + 60), 0.06), ...H.rim(0, 0.46, 14, 0.16, 0.05, 0x5b4a34)];
+  for (const t of [0.24, 0.29, 0.34, 0.39, 0.44]) { const w = H.wide(t, DECK(t) - 0.08); p.push(part(box(w * 2, 0.11, 0.11), 0x4f3f2c, [0, DECK(t) - 0.08, z(t)], null, null, 0.1)); }
+  const wx = 0.85, w0 = z(0.075), w1 = z(0.205), wy = DECK(0.14), stick = (w, h, d, x, y, q) => p.push(part(box(w, h, d), hexOf(old(x, y, q, Math.round(x * 9 + q * 5), false)), [x, y, q], null, null, 0.12)); const zz = (w0 + w1) / 2, len = w0 - w1;   // the wheelhouse: no glass left, no door
+  for (const s of [-1, 1]) { stick(0.06, 0.85, len, s * wx, wy + 0.42, zz); for (const q of [w0 - 0.04, zz, w1 + 0.04]) stick(0.08, 1.0, 0.08, s * wx, wy + 1.30, q); stick(0.08, 0.10, len, s * wx, wy + 1.80, zz); } stick(1.7, 0.85, 0.06, 0, wy + 0.42, w1); for (const x of [-0.3, 0.3]) stick(0.07, 1.0, 0.07, x, wy + 1.30, w1); stick(1.76, 0.10, 0.08, 0, wy + 1.80, w1); stick(1.76, 0.10, 0.08, 0, wy + 1.80, w0); for (let i = 0; i < 7; i++) if (i !== 4) stick(0.25, 0.04, len + 0.35, -0.84 + i * 0.28, wy + 1.88 + 0.01 * (i % 2), zz + (r() - 0.5) * 0.12);
+  const spokes = [part(new THREE.TorusGeometry(0.36, 0.028, 6, 22), 0x5a4630, [0, wy + 1.02, w1 + 0.32], [0.1, 0, 0])]; for (let i = 0; i < 8; i++) { if (i === 2 || i === 5) continue; const a = i / 8 * TAU; spokes.push(bar([0, wy + 1.02, w1 + 0.32], [cos(a) * 0.48, wy + 1.02 + sin(a) * 0.48, w1 + 0.32], 0.019, 0x5a4630, 5)); } p.push(...spokes, bar([0, wy, w1 + 0.24], [0, wy + 1.02, w1 + 0.30], 0.05, 0x5a4630));
+  // in the galley: a shelf with tins, a table, a lamp
+  p.push(part(box(1.7, 0.05, 0.24), 0x5a4630, [-0.55, 0.42, z(WALL) - 0.17], null, null, 0.1), part(box(0.9, 0.06, 0.62), 0x5f4a34, [-0.95, SOLE + 0.70, z(0.36)], [0.05, 0.1, 0.04], null, 0.1), part(box(0.08, 0.7, 0.08), 0x4f3f2c, [-0.75, SOLE + 0.35, z(0.36)]), bar([0.1, DECK(0.33) - 0.12, z(0.33)], [0.1, 0.36, z(0.33)], 0.007, IRON), part(cyl(0.05, 0.08, 0.14, 8), 0x7f8a5a, [0.1, 0.30, z(0.33)])); for (let i = 0; i < 6; i++) p.push(part(cyl(0.05, 0.05, 0.10 + (i % 3) * 0.03, 10), [0x7c5a3c, 0x6a7f74, 0x8a7a5c][i % 3], [-1.25 + i * 0.26, 0.50, z(WALL) - 0.17 + 0.03 * (i % 2)], [0, 0, i === 4 ? 1.5 : 0], null, 0.1));
+  const spots = []; for (let i = 0; i < 34; i++) { const t = 0.03 + r() * 0.40, w = H.wide(t, DECK(t)); spots.push(i % 3 ? [(r() * 2 - 1) * w, DECK(t) + 0.03, z(t), 1] : [H.at(t, 1, i % 2 ? 1 : -1)[0], H.at(t, 1, 1)[1] + 0.07, z(t), 1.2]); } p.push(...growth(spots, 8)); stern.add(mesh(p));
+  const st = stove(); st.position.set(0.72, SOLE + 0.01, z(WALL) - 0.38); st.rotation.y = Math.PI; stern.add(st);
+  /* the bow half: bare ribs near the break, the stump of a mast, and the bell in its frame */
+  const q = [...planks(0.60, 1, -1, 0.35, 23), ...ribs(0.58, 0.96, 12, 1, 9), keel(0.58, 1), ...boards(0.66, 0.965, (i, k) => k < 0.72, 33), ...H.rim(0.64, 1, 12, 0.16, 0.05, 0x5b4a34)], mt = 0.73, by = DECK(0.83);
+  q.push(bar([0, -1.2, z(mt)], [0.05, DECK(mt) + 1.15, z(mt) - 0.05], 0.13, 0x5f4c34, 9, 0.12), ...[0, 1, 2, 3].map(i => branch([[0.05 + cos(i * 1.7) * 0.07, DECK(mt) + 1.10, z(mt) - 0.05 + sin(i * 1.7) * 0.07, 0.045], [0.07 + cos(i * 1.7) * 0.10, DECK(mt) + 1.32 + 0.1 * (i % 2), z(mt) - 0.05 + sin(i * 1.7) * 0.10, 0.006]], 4, 0x6d583c, 0x8a7452))); q.push(branch([[0, H.at(0.97, 1, 1)[1] + 0.05, z(0.93), 0.10], [0, 1.95, z(1) - 0.9, 0.085], [0.05, 2.12, z(1) - 1.75, 0.07]], 8, 0x5b4a34, 0x5f7350)); for (const s of [-1, 1]) q.push(bar([s * 0.24, by, z(0.83)], [s * 0.22, by + 0.62, z(0.83)], 0.035, 0x5a4630, 6)); q.push(bar([-0.30, by + 0.62, z(0.83)], [0.30, by + 0.62, z(0.83)], 0.035, 0x5a4630, 6), part(cyl(0.17, 0.19, 0.5, 12), RUST, [0, DECK(0.90) + 0.2, z(0.90)], [0, 0, Math.PI / 2], null, 0.1), part(cyl(0.24, 0.24, 0.06, 12), RUST, [0.27, DECK(0.90) + 0.2, z(0.90)], [0, 0, Math.PI / 2], null, 0.1));
+  const spots2 = []; for (let i = 0; i < 26; i++) { const t = 0.64 + r() * 0.31, w = H.wide(t, DECK(t)); spots2.push(i % 3 ? [(r() * 2 - 1) * w, DECK(t) + 0.03, z(t), 1] : [H.at(t, 1, i % 2 ? 1 : -1)[0], H.at(t, 1, 1)[1] + 0.07, z(t), 1.2]); } q.push(...growth(spots2, 19)); bow.add(mesh(q)); const bl = bell(); bl.position.set(0, by + 0.585, z(0.83)); bow.add(bl);
+  /* how she lies: the stern leans one way, the bow has fallen further over and away */
+  stern.rotation.set(0.05, 0.06, -CLEAR); bow.rotation.set(-0.07, -0.30, -0.86, 'YXZ'); stern.updateMatrix(); bow.updateMatrix(); const low = (o, t0, t1) => { let y = 1e9; const v = V(); for (let i = 0; i <= 12; i++) for (let k = 0; k <= 8; k++) for (const s of [-1, 1]) { v.set(...H.at(t0 + (t1 - t0) * i / 12, k / 8, s)).applyMatrix4(o.matrix); y = Math.min(y, v.y); } return y; };
+  stern.position.set(0, -0.55 - low(stern, 0, 0.5), 0.5); bow.position.set(1.0, -0.65 - low(bow, 0.6, 1), -1.6); g.add(stern, bow); g.updateMatrixWorld(true);
+  /* on the sand round her: the long straight mast you see first, planks, an anchor, shell, a diver's copper helmet */
+  const f = [branch([[3.4, 0.16, 5.6, 0.15], [4.3, 0.17, 0.5, 0.14], [5.3, 0.15, -5.6, 0.09]], 9, 0x5f4c34, 0x5f7350), bar([4.0, 0.36, 2.6], [5.4, 0.06, 2.2], 0.05, 0x5b4a34), bar([2.9, 0.12, -7.6], [3.3, 0.55, -9.0], 0.05, RUST, 8), ...[-1, 1].map(s => branch([[2.9, 0.12, -7.6, 0.055], [2.9 + s * 0.42, 0.13, -7.62, 0.05], [2.9 + s * 0.66, 0.30, -7.95, 0.02]], 6, RUST, IRON)), bar([2.85, 0.50, -8.95], [3.75, 0.60, -8.75], 0.04, 0x5b4a34, 7), part(new THREE.TorusGeometry(0.09, 0.02, 6, 14), RUST, [3.33, 0.62, -9.08], [0.4, 0, 0])];
+  for (let i = 0; i < 18; i++) f.push(part(new THREE.TorusGeometry(0.055, 0.015, 5, 9), RUST, [3.3 - i * 0.10, 0.05 + 0.5 * Math.max(0, 1 - i / 4), -9.1 + 0.18 * sin(i * 0.7)], [i % 2 ? 1.57 : 0.2, 0.3, 0], [1.4, 1, 1])); for (let i = 0; i < 16; i++) { const a = r() * TAU, d = 1.2 + r() * 3.6; f.push(part(box(0.18, 0.045, 0.7 + r() * 1.5), hexOf(old(i, 0, d, i, false)), [0.6 + cos(a) * d, 0.03, -1.0 + sin(a) * d * 0.8], [(r() - 0.5) * 0.25, r() * 3, (r() - 0.5) * 0.3], null, 0.12)); }
+  for (let i = 0; i < 26; i++) { const a = r() * TAU, d = r() * 1.3; f.push(part(cyl(0.09 + r() * 0.03, 0.07, 0.022, 9), i % 3 ? 0x8f8a74 : 0xe9e6da, [-1.6 + cos(a) * d, 0.025, -2.0 + sin(a) * d], [(r() - 0.5) * 0.9, r() * 3, (r() - 0.5) * 0.9], null, 0.12)); }
+  const hx = -2.6, hz = -3.3, CU = 0x9a6a3e, GR = 0x5f9080; f.push(part(sph(0.17, 16, 12), CU, [hx, 0.17, hz], null, [1, 1.05, 1], 0.12), part(cyl(0.17, 0.25, 0.14, 16), GR, [hx, 0.03, hz], [0.1, 0, 0.12], null, 0.1), ...[[0, 1], [1, 0.1], [-1, 0.1]].map(([x, zf]) => part(new THREE.TorusGeometry(0.065, 0.016, 6, 14), 0xc9a050, [hx + x * 0.155, 0.19, hz + zf * 0.16], [0, x * 1.45, 0])), ...[[0, 1], [1, 0.1], [-1, 0.1]].map(([x, zf]) => part(cyl(0.06, 0.06, 0.01, 12), 0x16242a, [hx + x * 0.152, 0.19, hz + zf * 0.157], [Math.PI / 2, 0, x * -1.45], null, 0))); f.push(...growth(Array.from({ length: 16 }, (_, i) => { const k = i / 16; return [3.4 + k * 1.9, 0.28, 5.6 - k * 11, 1.1]; }), 3)); g.add(mesh(f));
+  const place = (o, x, y, zq) => V(x, y, zq).applyMatrix4(o.matrixWorld); const v = V(), back = [stern, bow].map(o => o.matrixWorld.clone()), into = back.map(m => m.clone().invert());
+  /** keeps a swimmer out of the timber. The galley is open at the break, and the wheelhouse at its back */
+  const push = (P, rad) => { let hit = false; for (const [k, t0, t1] of [[0, 0, 0.47], [1, 0.62, 0.99]]) {
+    v.copy(P).applyMatrix4(into[k]); const t = 0.5 - v.z / 14; if (t < t0 || t > t1) continue; const deck = DECK(t), topY = H.cut(t)[3]; if (v.y < H.cut(t)[5] - rad || v.y > topY + rad) { /* the wheelhouse */ if (!k && t > 0.075 && t < 0.205 + rad / 14 && v.y < deck + 1.95 && v.y > topY) { for (const s of [-1, 1]) { const d = v.x - s * wx; if (Math.abs(d) < rad && v.y < deck + 0.85 + rad) { v.x = s * wx + Math.sign(d || 1) * rad; hit = true; } } const d = v.z - w1; if (Math.abs(d) < rad && Math.abs(v.x) < wx && v.y < deck + 0.85 + rad) { v.z = w1 + Math.sign(d || 1) * rad; hit = true; } P.copy(v).applyMatrix4(back[k]); } continue; }
+    const w = H.wide(t, Math.max(v.y, H.cut(t)[5] + 0.02), 0), d = Math.abs(v.x) - w; if (Math.abs(d) < rad) { v.x = Math.sign(v.x || 1) * (w + (d < 0 ? -rad : rad)); if (w < rad && d < 0) v.x = Math.sign(v.x || 1) * (w + rad); hit = true; } if (Math.abs(v.x) < w) { const e = v.y - deck; if (Math.abs(e) < rad) { v.y = deck + (e < 0 ? -rad : rad); hit = true; } if (!k && t > WALL && v.y < deck && v.y < SOLE + rad) { v.y = SOLE + rad; hit = true; } if (!k && v.y < deck) { const b = v.z - z(WALL); if (Math.abs(b) < rad) { v.z = z(WALL) + (b < 0 ? -rad : rad); hit = true; } } }
+    P.copy(v).applyMatrix4(back[k]); } return hit; };
+  g.userData = { bell: bl, stove: st, galley: place(stern, 0, 0.1, z(0.34)), wheelhouse: place(stern, 0, wy + 0.8, zz), break: place(stern, 0.2, 0.1, z(0.53)), push }; return g;
+}
+
+export { wreckModel, bell, stove };

@@ -37,7 +37,7 @@ function setupInput(canvas) {
     switch (e.code) {
       case 'KeyE': interact(); break;
       case 'Tab': case 'KeyI': openPanel('inv'); break;
-      case 'KeyC': if (R.build) cancelBuild(); openPanel('craft'); break;
+      case 'KeyC': if (R.diveKey && R.diveKey()) break; if (R.build) cancelBuild(); openPanel('craft'); break;
       case 'KeyB': if (R.build) cancelBuild(); else openPanel('build'); break;
       case 'KeyJ': openPanel('journal'); break;
       case 'KeyM': openPanel('map'); break;

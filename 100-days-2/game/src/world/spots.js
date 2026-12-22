@@ -49,4 +49,4 @@ function holdAt(x, z) {
   if (s === 'headland' && rockAt(x + 5, z) + rockAt(x - 7, z) > 0.5) return [1.25, 'the flat rocks drop off into deep water'];
   return [1, ''];
 }
-export { spotAt, coverAt, holdAt };
+export { spotAt, coverAt, holdAt, reefAt };
