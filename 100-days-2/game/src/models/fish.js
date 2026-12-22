@@ -6,6 +6,7 @@
 // belly to back, the same on both sides), the fins above it, and the eye in the top right corner.
 import * as THREE from 'three';
 import { litMat, MAT_VC_TOOL } from '../gfx/core.js';
+import { wildlife } from './wildlife.js';
 
 /* shape: [along the body, half height above, half height below, half width], nose to tail
    fins: what it has; mark: how it is painted; c: back, side, belly, fins */
@@ -16,6 +17,8 @@ const DART = [[0, .005, .005, .005], [.03, .02, .02, .018], [.1, .048, .048, .03
 const FLAT = [[0, .012, .012, .02], [.03, .022, .02, .055], [.1, .04, .034, .095], [.22, .056, .048, .108], [.38, .058, .052, .084], [.55, .048, .044, .056], [.72, .036, .034, .034], [.85, .027, .027, .019], [.93, .028, .028, .012]];
 const BARRA = [[0, .012, .014, .012], [.03, .026, .034, .028], [.1, .05, .062, .05], [.22, .108, .1, .074], [.38, .142, .118, .08], [.55, .12, .108, .066], [.72, .078, .07, .042], [.85, .05, .048, .024], [.93, .05, .05, .014]];
 const JACKFISH = [[0, .016, .014, .012], [.03, .06, .04, .03], [.1, .122, .08, .052], [.22, .16, .13, .064], [.38, .158, .15, .064], [.55, .112, .108, .048], [.72, .052, .05, .026], [.85, .02, .02, .014], [.93, .018, .018, .01]];
+const MAHI = [[0, .03, .02, .014], [.03, .085, .04, .03], [.1, .118, .062, .044], [.22, .118, .08, .05], [.38, .098, .08, .048], [.55, .074, .064, .038], [.72, .048, .044, .026], [.85, .026, .026, .014], [.93, .022, .022, .01]];
+const TUNA = [[0, .008, .008, .008], [.03, .036, .036, .032], [.1, .082, .08, .066], [.22, .122, .122, .092], [.38, .138, .138, .1], [.55, .11, .112, .08], [.72, .056, .058, .042], [.85, .018, .018, .018], [.93, .014, .014, .012]];
 const EEL = [[0, .006, .006, .008], [.03, .016, .015, .016], [.1, .024, .024, .022], [.22, .029, .03, .026], [.38, .029, .031, .026], [.55, .026, .028, .022], [.72, .02, .022, .016], [.85, .013, .014, .01], [.93, .006, .006, .005]];
 const LOOK = {
   sooty: { shape: DEEP, mark: 'plain', c: [0x2f302c, 0x5a5a4e, 0x8d8a78, 0x26261f], scale: 44, spiny: 1, fork: .15 },
@@ -41,6 +44,12 @@ const LOOK = {
   nannygai: { shape: DEEP, mark: 'plain', c: [0xb02a22, 0xdc4c3a, 0xf4b8a4, 0xc03428], scale: 42, spiny: 1, fork: .3 },
   cobia: { shape: DART, mark: 'stripe', c: [0x33291f, 0x6d5a45, 0xefe8d8, 0x2c241c], fork: .8 },
   spanish: { shape: DART, mark: 'bars', c: [0x2f5a72, 0xb4c6ce, 0xf4f7f6, 0x35505e], finlets: 1, fork: 1 },
+  redemperor: { shape: DEEP, mark: 'plain', c: [0x9c2f24, 0xc8503e, 0xf0b8a4, 0xa8362c], scale: 40, spiny: 1, fork: .25 },
+  mahi: { shape: MAHI, mark: 'dots', c: [0x1f9a84, 0xc9c83c, 0xf6e88a, 0x2a74c0], sail: 2.2, fork: 1 },
+  wahoo: { shape: DART, mark: 'bars', c: [0x24506e, 0xa8c0cc, 0xf0f4f4, 0x2c4456], finlets: 1, fork: 1 },
+  yellowfin: { shape: TUNA, mark: 'plain', c: [0x1c2f52, 0xb8c4cc, 0xf4f4ee, 0xf2cc2c], finlets: 1, fork: 1 },
+  sailfish: { shape: DART, mark: 'dots', c: [0x1c2c58, 0x9fb0c8, 0xf0f2f2, 0x24387c], sail: 3, bill: .2, fork: 1 },
+  marlin: { shape: DART, mark: 'plain', c: [0x1a2844, 0x9caab8, 0xf0f2f2, 0x1c2840], sail: 1, bill: .2, fork: 1 },   // (until the big one has loaded: below)
   // only to look at, on the reef
   parrot: { shape: BARRA, mark: 'scales', c: [0x1f8f8a, 0x35b8a4, 0xe88fae, 0x3f6fd0], scale: 20, fork: .1 },
   surgeon: { shape: DEEP, mark: 'none', c: [0x1a2f8a, 0x2f5fd0, 0x2a4fb8, 0xf0c22c], fork: .4 },
@@ -159,7 +168,7 @@ function buildFish(L) {
   // back
   if (L.eel) { along(.3, .92, t => .022 * sstep(0, .12, t), .01, 1, 26); along(.45, .92, t => .02 * sstep(0, .12, t), .01, -1, 22); }
   else if (L.spiny) { along(.27, .5, t => (.1 + (Math.round(t * 14) & 1 ? -.02 : 0)) * Math.sin(Math.PI * Math.pow(t * .92 + .06, .6)) + .006, .05, 1, 15); along(.53, .72, t => .075 * Math.sin(Math.PI * (t * .8 + .16)), .05, 1); }
-  else if (L.sail) along(.3, .72, t => .1 * (1 - t * .62) * sstep(-.1, .12, t), .05, 1, 16);
+  else if (L.sail) along(L.sail > 2 && L.sail < 3 ? .1 : L.sail > 2.5 ? .2 : .3, L.sail > 1 ? .8 : .72, t => (L.sail > 2.5 ? .24 * (1 - t * .35) * Math.sin(Math.PI * (.18 + t * .74)) + .01 : L.sail > 1 ? .075 * (1 - t * .5) : .1 * (1 - t * .62)) * sstep(-.1, .12, t), .05, 1, 16);
   else if (L.finlets) { along(.3, .42, t => .07 * (1 - t), .05, 1); along(.55, .64, t => .045 * (1 - t), .04, 1); for (let i = 0; i < 5; i++) for (const q of [1, -1]) along(.68 + i * .042, .7 + i * .042, t => .022 * (1 - t), .022, q, 3); }
   else if (L.barbels >= 1) along(.27, .35, t => .115 * (1 - t * .7), .05, 1);
   else along(.4, .55, t => .095 * (1 - t * .6) * sstep(-.1, .15, t), .05, 1);
@@ -172,6 +181,8 @@ function buildFish(L) {
     const w2 = at(.46, 2), d2 = at(.46, 1);
     if (!L.eel) fin(range(0, 1, 6, t => [q * w2 * .4, -d2 * .88, FRONT - .45 - t * .03]), range(0, 1, 6, t => [q * (w2 * .4 + .03), -d2 * .88 - .055 + .015 * t, FRONT - .45 - .09 + t * .02]), [q * .9, .4, 0]);
   }
+  // a bill
+  if (L.bill) { const o = P.length / 3, n = 6, m = 7, w = at(.03, 2), u = at(.03, 0) * .5; for (let i = 0; i <= n; i++) { const t = i / n, r = 1 - t * .9; for (let j = 0; j <= m; j++) { const a = j / m * Math.PI * 2; v3(Math.cos(a) * w * r * .7, u * (1 - t) + Math.sin(a) * u * r * .8, FRONT - .035 + L.bill * t, Math.cos(a), Math.sin(a), .1, .3, .66); } } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = o + i * (m + 1) + j, b = a + m + 1; I.push(a, a + 1, b, a + 1, b + 1, b); } }
   // tail
   const hh = at(.93, 0), T = L.eel ? .018 : L.barbels >= 1 ? .085 : .125;
   fin(range(-1, 1, 17, t => [0, hh * t * .95, FRONT - .922]), range(-1, 1, 17, t => [0, T * Math.sign(t) * Math.pow(Math.abs(t), .8), FRONT - 1.0 - .035 * (1 - L.fork * .4) + L.fork * .075 * (1 - Math.abs(t)) - .02 * (1 - L.fork) * Math.cos(t * 1.5) - L.fork * .03 * Math.abs(t)]));
@@ -195,6 +206,7 @@ function buildFish(L) {
 const made = {};   // kind -> { geo, mat }
 /** a fish of this kind, 1 long: { g, mat, swim(dt, fast) }, or null if there is no such look */
 function caughtFish(kind) {
+  if (kind === 'marlin') { const w = wildlife('Marlin'); if (w) { w.g.children[0].scale.multiplyScalar(1 / 3.2); return { g: w.g, mat: null, swim: (dt, fast) => w.step(dt, 1 + fast * 2.6) }; } }   // the real one (../WILDLIFE.md)
   const L = LOOK[kind]; if (!L) return null;
   if (!made[kind]) {
     const mat = litMat({ vc: true, spec: L.scale ? 0x8a9296 : 0x5a5e58, shininess: L.scale ? 46 : 60 }); mat.map = pictureOf(kind);

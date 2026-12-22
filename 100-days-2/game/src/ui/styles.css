@@ -323,3 +323,7 @@ body.flash::after { content:''; position:fixed; inset:0; background:#fff; z-inde
 #breath i { display:block; height:100%; background:linear-gradient(90deg,#4fc3f0,#bdf0ff); } #breath.low i { background:#ff5a3c; } #breath.low div { border-color:#ff5a3c; }
 #fishname { display:none; position:absolute; left:50%; top:calc(50% + 26px); transform:translateX(-50%); padding:8px 16px; border-radius:12px; background:#0b1a22d9; font-size:20px; line-height:1.35; text-align:center; white-space:nowrap; }
 #fishname.on { display:block; } #fishname.ok { border:2px solid #7fe07a; } #fishname.no { border:2px solid #ffb84d; }
+/* towing lures: the speed bar */
+#troll { display:none; position:absolute; left:50%; bottom:205px; transform:translateX(-50%); width:min(420px,56vw); text-align:center; font-weight:900; font-size:27px; text-shadow:0 0 5px #000, 0 2px 3px #000; }
+#troll.on { display:block; } #troll .tt { margin-bottom:6px; color:#ffe066; } #troll.good .tt { color:#a4f58c; } #troll .tb { position:relative; height:20px; border-radius:10px; overflow:hidden; background:#0009; border:2px solid #fff9; }
+#troll i { position:absolute; top:0; bottom:0; display:block; } #troll .tg { background:#4fb34a; } #troll .tm { width:8px; margin-left:-4px; background:#fff; box-shadow:0 0 4px #000; } body.touch #troll { bottom:118px; font-size:19px; width:min(340px,42vw); }

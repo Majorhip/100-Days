@@ -94,7 +94,7 @@ describe('survivalStep: health', () => {
   });
   it('asleep: +4/h in a shelter, +7/h in a bed, +2/h on the ground', () => {
     let p = fresh({ hp: 50 }); survivalStep(1, { sleeping: 10, heal: 4 }); close(p.hp, 54);
-    p = fresh({ hp: 50 }); survivalStep(1, { sleeping: 12.5, heal: 7 }); close(p.hp, 57); expect(Object.values(BEDS).map(b => b.heal)).toEqual([7, 4, 4, 2]);
+    p = fresh({ hp: 50 }); survivalStep(1, { sleeping: 12.5, heal: 7 }); close(p.hp, 57); expect(Object.values(BEDS).map(b => b.heal)).toEqual([7, 4, 4, 5, 2]);
   });
   it('starving -5/h, dehydrated -7/h, and they add up', () => {
     let p = fresh({ food: 0, hp: 50 }); survivalStep(1, {}); close(p.hp, 45);

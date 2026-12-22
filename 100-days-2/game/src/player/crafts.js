@@ -27,7 +27,8 @@ R.practise = id => { const up = practise(G.skill, id); if (up) { toast('⭐ <b>'
 const mine = id => (G.box.mine && G.box.mine[id]) || 0;
 const berleyAt = f => { const b = G.camp.berley; return !!b && Math.hypot(f.x - b.x, f.z - b.z) < BERLEY.near; };
 /** how much livelier it is than usual: a lure you made, and berley in the water */
-R.goodness = f => (mine(G.tackle.lure) ? handmade(G.skill) : 1) * (berleyAt(f) ? BERLEY.more : 1);
+const QUIET = 1.2;   // a quiet boat: more bites from it (the electric motor, src/data/shop.js)
+R.goodness = f => (mine(G.tackle.lure) ? handmade(G.skill) : 1) * (berleyAt(f) ? BERLEY.more : 1) * (R.fitted('electric') ? QUIET : 1);
 R.useBerley = () => {
   if (!R.aboard) { hint('Not from the shore! Crocs can smell it too. Use it in your <b>boat</b>, out at sea.', 5); sfx('deny'); return; }
   const b = G.boat; if (!BERLEY.spots.includes(spotAt(b.x, b.z))) { hint('Not in here! Crocs can smell it too. Go <b>out to sea</b> first.', 5); sfx('deny'); return; }

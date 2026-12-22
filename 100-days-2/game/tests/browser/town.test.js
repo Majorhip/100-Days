@@ -41,7 +41,7 @@ describe('bait and boats', () => {
   it('Mick sells lures and line, and helps out if you have nothing', async () => {
     await stand('bait'); await run((S, G) => { G.money = 50; }); await press('KeyE'); await click('buy', 'slug'); await click('buy', 'light'); await click('buy', 'bait'); expect(await run((S, G) => [G.money, G.box.lures.slug, G.box.lines.light, G.box.lures.bait])).toEqual([24, 1, 1, 17]); await q.shot('bait');
     expect(await page.$('[data-a="freebait"]')).toBe(null); await run((S, G) => { G.money = 1; G.box.lures = {}; S.renderPanel(); }); await click('freebait'); expect(await run((S, G) => [G.money, G.box.lures.bait])).toEqual([1, 6]);
-    await press('Escape'); await press('KeyQ'); expect(await page.$$eval('.lure.none', e => e.length)).toBe(10); await page.click('[data-a="lure"][data-id="popper"]'); await wait(100); expect(await run((S, G) => G.tackle.lure)).not.toBe('popper'); await press('KeyQ');
+    await press('Escape'); await press('KeyQ'); expect(await page.$$eval('.lure.none', e => e.length)).toBe(12); await page.click('[data-a="lure"][data-id="popper"]'); await wait(100); expect(await run((S, G) => G.tackle.lure)).not.toBe('popper'); await press('KeyQ');
   });
   it('$450 buys the kayak: it is at the jetty, and you can paddle it', async () => {
     await stand('shed'); expect(await text('#prompt')).toMatch(/Talk to Nev/); await run((S, G) => { G.money = 449; }); await press('KeyE'); await expect(click('hull', 'kayak')).rejects.toThrow(/off/); await q.shot('shed'); await run((S, G) => { G.money = 460; S.renderPanel(); }); await click('hull', 'kayak'); expect(await run((S, G) => [G.money, G.own.kayak, G.boat.kind])).toEqual([10, 1, 'kayak']); await press('Escape');

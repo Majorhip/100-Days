@@ -1,6 +1,6 @@
-// What kind of fishing water this is: 'creek', 'falls', 'river', 'mangrove', 'beach', 'headland', 'reef' or 'deep' (SPOTS in
+// What kind of fishing water this is: 'creek', 'falls', 'river', 'mangrove', 'beach', 'headland', 'reef', 'deep' or 'outer' (SPOTS in
 // src/data/fish.js), and how close the nearest snag is.
-import { RIVERS, ESTUARY } from '../data/coast.js';
+import { RIVERS, ESTUARY, OUTER } from '../data/coast.js';
 import { DECKS } from '../player/movement.js';
 import { SPOTS } from '../data/fish.js';
 import { REEF, inland, rockAt, pondAt, gutterAt, heightAt } from './terrain.js';
@@ -12,6 +12,7 @@ import { nodeNear } from './gathering.js';
 /** beside the big fallen tree, or Nev's old boat */
 const byLog = (x, z) => Math.abs(x - AT.log.x) < 6 && Math.abs(z - AT.log.z) < 13, byHull = (x, z) => Math.hypot(x - AT.hull.x, z - AT.hull.z) < 9;
 const reefAt = (x, z) => { const i = Math.round((x + HALF) / CELL), j = Math.round((z + HALF) / CELL); return i < 0 || j < 0 || i > GRID || j > GRID ? 0 : REEF[j * (GRID + 1) + i]; };
+const OUTER_X = OUTER.x - 150;   // the outer reef and everything past it
 const KIND = ['river', 'creek', 'mangrove', 'mangrove'];   // of each river in RIVERS
 /** which river this is in: its kind, or null */
 function riverAt(x, z) {
@@ -24,6 +25,7 @@ function riverAt(x, z) {
 }
 function spotAt(x, z) {
   if (pondAt(x, z) > FALLS.foot + 1) return 'falls';
+  if (x > OUTER_X) return 'outer';
   if (reefAt(x, z) > 0.3) return 'reef';
   const e = inland(x, z), river = e > -30 || x < -60 ? riverAt(x, z) : null; if (river === 'river' && x < 60 || river && river !== 'river') return river;
   const [ex, ez, ew, eh] = ESTUARY; if (((x - ex) / ew) ** 2 + ((z - ez) / eh) ** 2 < 1.05) return 'mangrove';
@@ -47,6 +49,7 @@ function holdAt(x, z) {
   if (s === 'river' && rockAt(x, z) > 0.3) return [1.3, 'the river squeezes over a bar of rock'];
   if (s === 'beach' && gutterAt(x, z) > 0.4) return [1.35, 'this is a gutter, a deeper channel along the beach'];
   if (s === 'headland' && rockAt(x + 5, z) + rockAt(x - 7, z) > 0.5) return [1.25, 'the flat rocks drop off into deep water'];
+  if (s === 'outer' && reefAt(x, z) < 0.3 && [[25, 0], [-25, 0], [0, 25], [0, -25]].some(([a, b]) => reefAt(x + a, z + b) > 0.5)) return [1.4, 'the reef drops away into the deep here'];
   return [1, ''];
 }
 export { spotAt, coverAt, holdAt, reefAt };

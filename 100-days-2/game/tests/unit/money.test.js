@@ -18,7 +18,7 @@ describe('the co-op', () => {
     expect(shopOpen(1, 7).open).toBe(true); expect(shopOpen(1, 5.9)).toMatchObject({ open: false, next: 1 }); expect(shopOpen(1, 18)).toMatchObject({ open: false, next: 2 }); expect(shopOpen(3, 10)).toMatchObject({ open: false, next: 4 }); expect(shopOpen(2, 20).next).toBe(4);
   });
   it('every fish has a price, a price moves by a fifth at most, and it is the same all day', () => {
-    expect(Object.keys(WORTH).sort()).toEqual(Object.keys(FISH).filter(k => FISH[k].cm).sort());
+    expect(Object.keys(WORTH).sort()).toEqual(Object.keys(FISH).filter(k => FISH[k].cm && !(FISH[k].legal || {}).free).sort());
     for (const id in WORTH) for (let d = 1; d <= 100; d++) { const p = boardPrice(id, d); expect(p).toBe(boardPrice(id, d)); expect(p / WORTH[id]).toBeGreaterThan(0.79); expect(p / WORTH[id]).toBeLessThan(1.21); }
     const all = Array.from({ length: 100 }, (_, d) => boardPrice('barra', d + 1)); expect(Math.max(...all) / Math.min(...all)).toBeGreaterThan(1.3);
   });

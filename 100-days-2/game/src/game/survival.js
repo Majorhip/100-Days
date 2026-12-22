@@ -46,7 +46,7 @@ function survivalStepRule(gh, ctx) {
 }
 
 /* how well you sleep: rest and health an hour */
-const BEDS = { bed: { fill: 12.5, heal: 7 }, shelter: { fill: 10, heal: 4 }, swag: { fill: 10.5, heal: 4 }, ground: { fill: 8, heal: 2 } };
+const BEDS = { bed: { fill: 12.5, heal: 7 }, shelter: { fill: 10, heal: 4 }, swag: { fill: 10.5, heal: 4 }, bunk: { fill: 11, heal: 5 }, ground: { fill: 8, heal: 2 } };
 const SLEEPY = 70, WAKE = 6;
 /** rate: a hut makes it better, mosquitoes worse (nightRate, in camp.js). May you sleep now, and for how long? { ok, wait: hours until you are sleepy enough, full: hours until you are rested,
  *  morning: hours until 6 am, if it is evening or night (else null) } */

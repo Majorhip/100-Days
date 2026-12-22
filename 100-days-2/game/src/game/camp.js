@@ -66,6 +66,6 @@ const washedUp = (day, i, taken) => washTurn(day, i) !== taken && chance(washTur
 function washLoot(kind, day, i) { const w = WASH[kind], out = { ...w.gives }; if (w.or) { const id = w.or[Math.floor(chance(day, 'find' + i) * w.or.length)]; if (id) out[id] = 1; } return out; }
 
 /* berley: chopped-up fish in the water. Only from a boat, well away from the river: crocodiles smell it too */
-const BERLEY = { near: 30, hours: 3, more: 1.35, spots: ['reef', 'deep', 'headland'] };
+const BERLEY = { near: 30, hours: 3, more: 1.35, spots: ['reef', 'deep', 'outer', 'headland'] };
 
 export { ROOM, hutAt, mozzies, HUT, nightRate, SMOKE, canSmoke, smokeStep, PERKS, perkStep, SKILLS, skillLevel, practise, castMore, greener, handmade, WASH_DAYS, washTurn, washedUp, washLoot, BERLEY };

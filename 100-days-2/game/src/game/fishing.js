@@ -29,12 +29,14 @@ const partOf = s => s.part || (s.tide > 0.05 ? 'up' : s.tide < -0.05 ? 'down' : 
 
 /** the fish that would bite now: [id, weight].
  *  s: { spot, hour, tide: metres an hour (below zero: going out), part: tidePart() from src/game/tide.js, lure, line, rig: with bait only (RIGS in src/data/lures.js), good: a better lure than most, or berley: 1 is ordinary, season: from src/game/season.js,
+ *  pace: a towed lure's speed, metres a second,
  *  hold: how good this very place is, 1 is ordinary (src/world/spots.js) } */
 function biting(s) {
   const part = partOfDay(s.hour), line = lineOf(s.line), out = [], fresh = SPOTS[s.spot] && SPOTS[s.spot].fresh, tide = partOf(s), rig = isBait(s.lure) && RIGS[s.rig] || RIGS.float;
   for (const id in FISH) {
     const f = FISH[id]; let w = (f.spots[s.spot] || 0) * (f.lures[s.lure || 'bait'] || 0) / 2;
     if (f.when) w *= f.when[part];
+    if (s.pace && f.troll) w *= s.pace >= f.troll[0] && s.pace <= f.troll[1] ? 1.3 : 0.4;   // (towed: each likes its own speed)
     if (f.tide && !fresh) w *= tide ? (f.tideIn && f.tideIn[s.spot] || f.tide)[tide] : 0.8;
     w *= (1 - f.shy * line.thick * 0.85) * (rig.for[id] || rig.others);
     if (s.season && s.season[id]) w *= s.season[id].bite * keenNow(id, s);

@@ -38,7 +38,7 @@ function next(f, d, k, rand) {
 }
 function begin(f, d, m, rand) {
   f.mode = m; f.rise = m === 'leap' ? RISE : 0; f.air = 0; if (m === 'run' || m === 'dive') f.dir = rand() < 0.5 ? -1 : 1;
-  f.hook = 0.85 + rand() * 0.6;   // how well the hook sits this jump: some shake out sooner than others
+  f.hook = 0.85 + rand() * 0.6;   // how well the hook sits this jump: some shake out sooner than others (d.hold: billfish lures have a circle hook, which sits in the corner of the jaw)
   const r = 0.75 + rand() * 0.5;
   f.modeT = m === 'run' ? (d.run || 0.6) * r : m === 'dive' ? (d.dive || 1.2) * r : m === 'leap' ? RISE + 1 : m === 'shake' ? 1.6 * r : m === 'still' ? 2 * r : m === 'rest' ? 0.9 + rand() * 0.8 : 0.7 + rand() * 0.9;
 }
@@ -75,7 +75,7 @@ function stepFight(f, reeling, lean, level, dt, rand) {
   if (m === 'leap') { if (f.rise <= 0 && (reeling || f.tension > k.hi)) f.air += dt; f.slack = Math.max(0, f.slack - dt); }   // (slack is just what you want while it is in the air)
   else f.slack = f.tension < k.lo ? f.slack + dt * (m === 'shake' ? 1.5 : 1) : Math.max(0, f.slack - dt * 1.5);
   f.snag = m === 'dive' ? f.snag + dt * (reeling && f.tension > 0.42 ? 0.22 : 1) * (0.6 + 0.4 * f.cover) * (1 - 0.35 * help) / (k.snag * (f.grip || 1)) : Math.max(0, f.snag - dt * 0.7);
-  if (f.left <= 0) f.end = 'land'; else if (f.over >= k.snap) f.end = 'snap'; else if (f.slack >= k.spit) f.end = 'spit'; else if (f.air >= k.air * f.hook) f.end = 'threw'; else if (f.snag >= 1) f.end = 'cover'; else if (f.left > 1.6) f.end = 'spool';
+  if (f.left <= 0) f.end = 'land'; else if (f.over >= k.snap) f.end = 'snap'; else if (f.slack >= k.spit) f.end = 'spit'; else if (f.air >= k.air * f.hook * (d.hold || 1)) f.end = 'threw'; else if (f.snag >= 1) f.end = 'cover'; else if (f.left > 1.6) f.end = 'spool';
   return f;
 }
 

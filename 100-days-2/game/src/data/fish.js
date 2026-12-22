@@ -1,6 +1,6 @@
 // The fish: where each one lives, what it likes, how big it grows, the law, and how it fights.
 // The rules that use it are in src/game/fishing.js, fight.js, lure.js and limits.js. Twelve kinds from
-// steps 3 and 6 of PLAN.md, six from step 9, six from step 10; the rest come with the places they live. Standing rule: no three.js, no page.
+// steps 3 and 6 of PLAN.md, six from step 9, six from step 10, six from step 11. Standing rule: no three.js, no page.
 //
 //   spots   where, and how often against the others there (SPOTS below)
 //   when    how keen it is at dawn, by day, at dusk and at night (1 is normal)
@@ -63,6 +63,18 @@ const FISH = {
     vig: 1.7, work: 12, moves: { still: 4, run: 3, dive: 1 }, run: 2, dive: 1.2, last: 'run', d: 'It swims up like a friendly shark. Then it sees the boat, and stops being friendly.', tip: 'A live mullet, near rocks or a big ray. It saves its best run for last.' },
   spanish: { n: 'Spanish Mackerel', e: '🐟', spots: { deep: 2.6, reef: 1.4, headland: 0.6 }, when: { dawn: 1.8, day: 0.9, dusk: 1.4, night: 0.2 }, tide: { up: 1.4, high: 1.2, down: 0.9, low: 0.6 }, cool: 1, lures: { slug: 2.4, mullet: 2.8, minnow: 1.4, diver: 1.4, popper: 0.6 }, shy: 0.3, cm: [55, 92, 170], a: 0.68, legal: { min: 75, take: 1 }, xp: 24,
     vig: 2.3, work: 11, first: ['run', 'run'], moves: { run: 9, shake: 0.6 }, run: 2.6, teeth: 1, last: 'run', d: 'A silver torpedo with stripes. The reel screams, and so do you.', tip: 'Heavy line. At sunrise in the cool months, where the reef drops off.' },
+  redemperor: { n: 'Red Emperor', e: '🐠', spots: { outer: 4, deep: 0.25 }, when: { dawn: 1.3, day: 0.7, dusk: 1.4, night: 1.7 }, tide: { up: 0.9, high: 1.4, down: 0.9, low: 1.4 }, lures: { mullet: 2.8, bait: 1.7, plastic: 1.5, diver: 0.4 }, shy: 0.2, cm: [32, 62, 105], a: 2, legal: { min: 55, take: 5, group: 'reef' }, xp: 30,
+    vig: 1.7, work: 13, first: ['dive', 'shake'], moves: { shake: 7, dive: 2, run: 1 }, run: 0.9, dive: 1.5, last: 'shake', d: 'Red with a white hat when it is small, red all over when it is big. It says no all the way up.', tip: 'Bait on the bottom of the outer reef, when the tide stops. Night is best. Heavy line.' },
+  mahi: { n: 'Mahi Mahi', e: '🐠', spots: { outer: 2, deep: 0.9 }, when: { dawn: 1.2, day: 1.2, dusk: 1, night: 0.2 }, tide: { up: 1.1, high: 1, down: 1, low: 0.9 }, warm: [22, 27], troll: [2.4, 4.4], lures: { skirt: 2.4, mullet: 2.4, minnow: 1.4, popper: 1.6, slug: 1.2, diver: 0.8 }, shy: 0.2, cm: [45, 82, 140], a: 0.85, legal: { min: 50, take: 5 }, xp: 26,
+    vig: 1.8, work: 10, first: ['run', 'leap'], moves: { run: 5, leap: 2 }, run: 0.9, chain: 0.1, hold: 1.1, flip: 1, d: 'Gold, green and blue, and it changes its mind about which. It runs in circles.', tip: 'In the warm months, near anything that floats. Let go when it jumps.' },
+  wahoo: { n: 'Wahoo', e: '🐟', spots: { outer: 1.6, deep: 0.2 }, when: { dawn: 1.6, day: 1, dusk: 1.2, night: 0.1 }, tide: { up: 1.3, high: 1.1, down: 1, low: 0.8 }, troll: [3.4, 5.4], lures: { skirt: 2.4, diver: 2.6, minnow: 1.6, slug: 1.2, mullet: 0.8 }, shy: 0.2, cm: [70, 112, 185], a: 0.68, legal: { min: 75, take: 2 }, xp: 32,
+    vig: 2.2, work: 10, first: ['run', 'run'], moves: { run: 7, shake: 3 }, run: 1.9, teeth: 1, last: 'run', d: 'The fastest fish you will ever hook. By the time you say its name, it is over there.', tip: 'Tow a lure along the outer reef, nice and quick. Then let go and watch the reel.' },
+  yellowfin: { n: 'Yellowfin Tuna', e: '🐟', spots: { outer: 1.8, deep: 0.5 }, when: { dawn: 1.6, day: 1, dusk: 1.4, night: 0.4 }, tide: { up: 1.2, high: 1, down: 1.1, low: 0.9 }, troll: [2.8, 5], lures: { skirt: 2.4, slug: 2, popper: 1.6, mullet: 2, minnow: 1.2, diver: 1.2 }, shy: 0.4, cm: [45, 78, 150], a: 1.85, legal: { take: 20 }, xp: 32,
+    vig: 1.75, work: 17, first: ['run'], moves: { run: 4, still: 4 }, run: 1.6, d: 'A football with a motor in it. It goes straight down and stays there, thinking.', tip: 'Off the outer reef, best at sunrise. It is a tug of war, so take your time.' },
+  sailfish: { n: 'Sailfish', e: '🐟', spots: { outer: 0.9, deep: 0.35 }, when: { dawn: 1.1, day: 1.2, dusk: 0.9, night: 0.05 }, tide: { up: 1.2, high: 1.1, down: 1, low: 0.8 }, warm: [22, 26], troll: [2.6, 4.6], lures: { skirt: 2.4, mullet: 2.6 }, shy: 0.2, cm: [150, 205, 270], a: 0.32, legal: { free: 1, take: 0 }, xp: 45,
+    vig: 1.35, work: 11, first: ['run', 'leap', 'leap'], moves: { leap: 5, run: 4 }, run: 1.3, chain: 0.4, hold: 1.35, last: 'leap', d: 'It puts up its sail and dances on its tail. Then it goes home. So do you.', tip: 'Tow a skirted lure. It hits it with its nose first. Always let go when it jumps.' },
+  marlin: { n: 'Black Marlin', e: '🗡️', spots: { outer: 0.6 }, when: { dawn: 0.7, day: 1.3, dusk: 1.1, night: 0.05 }, tide: { up: 1.2, high: 1.1, down: 1, low: 0.8 }, warm: [25, 28], troll: [3.2, 5.2], lures: { skirt: 2.4, mullet: 1.6 }, shy: 0, cm: [180, 270, 430], a: 0.9, legal: { free: 1, take: 0 }, xp: 120,
+    vig: 1.1, work: 20, first: ['run', 'leap', 'run'], moves: { run: 7, leap: 1.6, still: 2, shake: 1 }, run: 2.6, chain: 0.3, hold: 1.35, last: 'leap', d: 'As heavy as a horse, as fast as a car. People come from the other side of the world to lose one here.', tip: 'Game line, a skirted lure, and the edge of the outer reef in the warm months. It takes everything you know.' },
   mudcrab: { n: 'Mud Crab', e: '🦀', pot: 1, spots: {}, when: { dawn: 1, day: 0.7, dusk: 1.3, night: 1.4 }, tide: { up: 1.3, high: 1.1, down: 0.9, low: 0.8 }, lures: {}, shy: 0, cm: [11, 16, 20], a: 24, legal: { min: 15, take: 7 }, xp: 12,
     vig: 0, work: 1, moves: { still: 1 }, d: 'Two big claws and no sense of humour. Boys only: the girls go back to have more crabs.', tip: 'A crab pot in the mangroves, with a fish frame in it. Leave it for a tide.' },
   boot: { n: 'Old Boot', e: '🥾', spots: { river: 0.35, mangrove: 0.5, beach: 0.3, creek: 0.3 }, lures: { bait: 1 }, shy: 0, cm: null, xp: 2, junk: { rope: 1 }, vig: 0, work: 2.6, moves: { still: 1 }, d: 'Somebody is walking around with one wet foot. The lace makes good rope.' }
@@ -71,7 +83,7 @@ const FISH = {
    water: how much warmer or colder than the river, and how much the sun warms it by the middle of the afternoon */
 const SPOTS = {
   creek: { n: 'The clear creek', cover: 0.7, fresh: 1, water: [-1.5, 0.7] }, falls: { n: 'Above the waterfall', cover: 0.7, fresh: 1, water: [-1.5, 0.7] }, river: { n: 'The river', cover: 0.55, water: [0, 1.3] }, mangrove: { n: 'The mangroves', cover: 1, water: [0, 1.8] }, beach: { n: 'The beach', cover: 0, water: [0.5, 1] },
-  headland: { n: 'The headland', cover: 0.7, water: [0.5, 0.5] }, reef: { n: 'The reef', cover: 1, water: [0.7, 0.3] }, deep: { n: 'Open water', cover: 0, water: [0.7, 0.2] }
+  headland: { n: 'The headland', cover: 0.7, water: [0.5, 0.5] }, reef: { n: 'The reef', cover: 1, water: [0.7, 0.3] }, deep: { n: 'Open water', cover: 0, water: [0.7, 0.2] }, outer: { n: 'The outer reef', cover: 0.7, water: [0.7, 0.2] }
 };
 /* all the reef fish you have, of any kind, share one more limit */
 const GROUPS = { reef: { n: 'reef fish', take: 20 } };

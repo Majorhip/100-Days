@@ -10,7 +10,7 @@ import { launch, openPage, BUILT, SETTINGS } from '../tests/browser/browser.js';
 
 const argv = process.argv.slice(2), opt = (k, d) => { const a = argv.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : d; };
 const target = argv.find(a => !a.startsWith('--')) || BUILT, parts = argv.includes('--parts');
-const VIEWS = { warmup: [-222, 240, 0, -0.05, 0], start: [-222, 240, 0, -0.05, 0], town: [-222, 264, 0.1, -0.02, 0], forest: [-560, -330, 0.8, 0.02, 0], creek: [-758, -228, -0.5, -0.12, 0], mangroves: [-300, -60, 0.4, -0.05, 0], boat: [-60, 60, 1.2, -0.03, 1.2], reef: [171, -178, 0.4, -0.15, 0.6], under: [171, -178, 0.4, -0.05, -0.9], sea: [560, 0, 1.4, -0.03, 1.2], hill: [-520, -420, -1.2, -0.15, 14] };
+const VIEWS = { warmup: [-222, 240, 0, -0.05, 0], start: [-222, 240, 0, -0.05, 0], town: [-222, 264, 0.1, -0.02, 0], forest: [-560, -330, 0.8, 0.02, 0], creek: [-758, -228, -0.5, -0.12, 0], mangroves: [-300, -60, 0.4, -0.05, 0], boat: [-60, 60, 1.2, -0.03, 1.2], reef: [171, -178, 0.4, -0.15, 0.6], under: [171, -178, 0.4, -0.05, -0.9], sea: [560, 0, 1.4, -0.03, 1.2], outer: [870, 0, -1.2, -0.15, 1.2], hill: [-520, -420, -1.2, -0.15, 14] };
 const OLD = { warmup: [30, 0, -0.3, -0.05, 0], start: [30, 0, -0.3, -0.05, 0], forest: [-120, 0, 0.8, 0.02, 0], sea: [60, 0, 1.4, -0.03, 1.2] };   // step 1's empty beach
 const levels = opt('levels', '1,2,3').split(',').map(Number);
 

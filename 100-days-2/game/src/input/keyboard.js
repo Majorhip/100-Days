@@ -42,6 +42,7 @@ function setupInput(canvas) {
       case 'KeyJ': openPanel('journal'); break;
       case 'KeyM': openPanel('map'); break;
       case 'KeyQ': openPanel('tackle'); break;
+      case 'KeyZ': if (R.trollKey) R.trollKey(); break;
       case 'KeyF': quickEat(); break;
       case 'KeyG': drinkCanteen(); break;
       case 'KeyK': openPanel('esky'); break;

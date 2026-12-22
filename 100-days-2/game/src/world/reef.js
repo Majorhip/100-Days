@@ -64,7 +64,7 @@ function roofMat() {
       }` });
   m.onBeforeCompile = sh => gfxInject(sh); return m;
 }
-const SEE = { reef: [34, 0x2a93a6], deep: [30, 0x185f78], beach: [15, 0x3b8a8c], headland: [20, 0x2a7478], river: [3.6, 0x4a4a2c], mangrove: [3, 0x4a4628], creek: [12, 0x2c5648], falls: [12, 0x2c5648] };
+const SEE = { reef: [34, 0x2a93a6], deep: [30, 0x185f78], outer: [36, 0x175a7c], beach: [15, 0x3b8a8c], headland: [20, 0x2a7478], river: [3.6, 0x4a4a2c], mangrove: [3, 0x4a4628], creek: [12, 0x2c5648], falls: [12, 0x2c5648] };
 const _c = new THREE.Color(), _murk = new THREE.Color(0x1f7f92); let clear = 24;
 /** the last thing before each picture (src/boot.js): is the camera under the water? */
 function updateUnder(dt) {

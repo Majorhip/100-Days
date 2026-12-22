@@ -23,7 +23,7 @@ function trySleep(s) {
 }
 /** too tired to stand: you lie down right here (src/player/climate.js) */
 function fallAsleep() { if (R.sleeping || R.cinematic) return; if (R.panel) return; hint('😴 You can\'t keep your eyes open...', 3); sleepFor(7, 'ground', R.nightAt({ x: G.p.x, z: G.p.z, k: 'ground' }, G.hour)); }
-R.fallAsleep = fallAsleep;
+R.fallAsleep = fallAsleep; R.trySleep = trySleep;
 /** n: the hut and the mosquitoes, from R.nightAt (src/player/crafts.js) */
 function sleepFor(hours, kind, n = {}) {
   R.sleeping = true; R.report = { kind, day: G.day, hut: n.hut, bites: n.bites, gap: n.gap }; const rate = nightRate(n.hut, n.bites || 0); if (R.fish) stopFishing(); if (R.build) R.build = null;

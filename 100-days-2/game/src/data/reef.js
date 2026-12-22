@@ -41,7 +41,7 @@ const CORALS = { brain: [3, 0.7, 1.9], staghorn: [5, 0.8, 1.7], plate: [3, 0.9, 
    every: seconds in the water between one and the next, at least and at most; drift: metres a second; touch: how close
    hurts; pain: health lost each second, for secs; vinegar: what it costs you if you have vinegar on you */
 const STING = { day: 60, warn: 58, every: [35, 80], drift: 0.45, touch: 1.05, see: 5, pain: 3, secs: 15, vinegar: 6,
-  where: { beach: 1, headland: 0.7, river: 0.5, mangrove: 0.4, reef: 0.3, deep: 0.2, creek: 0, falls: 0 }, calm: { easy: 1.8, normal: 1, hard: 0.75 } };
+  where: { beach: 1, headland: 0.7, river: 0.5, mangrove: 0.4, reef: 0.3, deep: 0.2, outer: 0.1, creek: 0, falls: 0 }, calm: { easy: 1.8, normal: 1, hard: 0.75 } };
 /* the red boxes with a sign and a bottle of vinegar. Each is put where the sand meets the grass: from x, z towards the sea */
 const SIGNS = [{ id: 'town', x: -205, z: 330, to: 0 }, { id: 'long', x: -205, z: 560, to: 0 }, { id: 'north', x: 170, z: -330, to: 2.4 }, { id: 'small', x: 370, z: 120, to: 3.1 }, { id: 'big', x: 250, z: 620, to: 3.4 }];
 

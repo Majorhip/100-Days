@@ -29,7 +29,7 @@ let el = null, was = '', t = 0;
 function updateCamp(dt) {
   t -= dt; if (t > 0) return; t = 0.25; if (!el) { el = document.createElement('div'); el.id = 'helping'; document.getElementById('clockbox').insertBefore(el, document.getElementById('minimap')); }
   const k = G.p.perk, out = []; if (k) out.push(PERKS[k.id].e + ' ' + PERKS[k.id].n + ': ' + Math.ceil(k.left) + ' h');
-  if (R.aboard && G.boat.kind === 'tinny' && (G.own.fit || {}).sounder) { const b = R.boat.b, d = seaDepth(b.x, b.z); out.push('📟 ' + Math.max(0, d).toFixed(1) + ' m' + (holdAt(b.x, b.z)[0] > 1 ? ' · 🐟 good water' : '')); }
+  if (R.fitted('sounder')) { const b = R.boat.b, d = seaDepth(b.x, b.z); out.push('📟 ' + Math.max(0, d).toFixed(1) + ' m' + (holdAt(b.x, b.z)[0] > 1 ? ' · 🐟 good water' : '')); }
   const s = out.join('<br>'); if (s !== was) { el.innerHTML = s; was = s; }
 }
 

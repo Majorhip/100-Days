@@ -52,20 +52,20 @@ function fishUI(f) {
 const fishPrompt = f => f.phase === 'bite' ? '<b class="now">🐟 CLICK NOW!</b>' : f.phase === 'wait' || f.phase === 'nibble' ? '🎣 Waiting for a bite...' : '';
 
 /* ---------- the measuring card ---------- */
-const lawText = L => !L ? '' : (L.min && L.max ? L.min + ' to ' + L.max + ' cm' : L.min ? L.min + ' cm or more' : L.max ? 'up to ' + L.max + ' cm' : 'any size') + ' · ' + (L.take === 1 ? 'only 1' : 'up to ' + L.take);
+const lawText = L => !L ? '' : L.free ? 'always let it go' : (L.min && L.max ? L.min + ' to ' + L.max + ' cm' : L.min ? L.min + ' cm or more' : L.max ? 'up to ' + L.max + ' cm' : 'any size') + ' · ' + (L.take === 1 ? 'only 1' : 'up to ' + L.take);
 /** a fish on the mat, until hideCatch(). r: from recordCatch(); may: from mayKeep() */
 function showCatch(id, cm, kg, r, may, level) {
   const d = FISH[id], L = d.legal; if (!card) { card = make('fishcard', ''); card.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { e.stopPropagation(); R.fishKey(b.dataset.k); } }); }
   let mat = '';
   if (cm) {
-    const full = Math.max(cm, L.min || 0, L.max || 0) * 1.12, at = v => pct(v / full), marks = []; for (let q = 10; q < full; q += 10) marks.push('<i style="left:' + at(q) + '">' + (full < 75 || q % 20 === 0 ? q : '') + '</i>');
+    const full = Math.max(cm, L.min || 0, L.max || 0) * 1.12, at = v => pct(v / full), marks = [], step = full > 160 ? 50 : 10; for (let q = step; q < full; q += step) marks.push('<i style="left:' + at(q) + '">' + (full < 75 || step > 10 || q % 20 === 0 ? q : '') + '</i>');
     mat = '<div class="mat"><div class="ok" style="left:' + at(L.min || 0) + ';right:' + (L.max ? pct(1 - L.max / full) : 0) + '"></div><div class="len' + (may.why === 'small' || may.why === 'big' ? ' bad' : '') + '" style="width:' + at(cm) + '"></div>' + marks.join('') + '</div><div class="law">The rule: ' + lawText(L) + '</div>';
   }
-  const say = !cm ? '' : may.why === 'small' ? '❌ Too small. It has to be ' + L.min + ' cm.' : may.why === 'big' ? '❌ Too big. Over ' + L.max + ' cm goes back.' : may.why === 'limit' ? '❌ You have ' + may.n + ' already. That\'s the limit.' : '✅ You can keep it' + (may.take < 100 ? ' (' + may.n + ' of ' + may.take + ' so far)' : '') + '<br>💰 about $' + worth({ id, cm, age: 0 }, G.day, G.glut);
+  const say = !cm ? '' : may.why === 'small' ? '❌ Too small. It has to be ' + L.min + ' cm.' : may.why === 'big' ? '❌ Too big. Over ' + L.max + ' cm goes back.' : may.why === 'limit' ? '❌ You have ' + may.n + ' already. That\'s the limit.' : may.why === 'free' ? '🏷️ A little tag, and off it goes. This kind always goes home.' : '✅ You can keep it' + (may.take < 100 ? ' (' + may.n + ' of ' + may.take + ' so far)' : '') + '<br>💰 about $' + worth({ id, cm, age: 0 }, G.day, G.glut);
   const no = may.why && ifWrong(may.why, level) === 'no', key = k => R.touch ? '' : ' <kbd>' + k + '</kbd>';
-  card.innerHTML = '<div class="fn">' + d.e + ' ' + d.n + '</div>' + (cm ? '<div class="fc">' + cm + ' cm · ' + kgText(kg) + '</div>' : '') + mat + (say ? '<div class="fv' + (may.why ? ' bad' : '') + '">' + say + '</div>' : '') +
+  card.innerHTML = '<div class="fn">' + d.e + ' ' + d.n + '</div>' + (cm ? '<div class="fc">' + cm + ' cm · ' + kgText(kg) + '</div>' : '') + mat + (say ? '<div class="fv' + (may.why && may.why !== 'free' ? ' bad' : '') + '">' + say + '</div>' : '') +
     (r.first ? '<div class="fr">New in your fish book!</div>' : r.record ? '<div class="fr">Your biggest yet!</div>' : '') + '<div class="fd">' + d.d + '</div>' +
-    '<div class="fk"><button data-k="KeyE"' + (no ? ' class="off"' : '') + '>' + (cm ? '🧊 Keep' : '🥾 Take the lace') + key('E') + '</button><button data-k="KeyR">' + (cm ? '🌊 Let it go' : '🌊 Throw it back') + key('R') + '</button></div>';
+    '<div class="fk">' + (may && may.why === 'free' ? '' : '<button data-k="KeyE"' + (no ? ' class="off"' : '') + '>' + (cm ? '🧊 Keep' : '🥾 Take the lace') + key('E') + '</button>') + '<button data-k="KeyR">' + (cm ? '🌊 Let it go' : '🌊 Throw it back') + key('R') + '</button></div>';
   card.className = 'on' + (R.touch || R.dragLook ? ' tap' : '');
 }
 function hideCatch() { if (card) card.className = ''; }

@@ -49,6 +49,7 @@ import { buildTown, updateTown } from './world/town.js';
 import { buildCreek } from './gfx/creek.js';
 import { buildWild, updateWild, showLids } from './world/wild.js';
 import { buildBoat, placeBoat, updateBoat } from './player/boat.js';
+import { updateTroll } from './player/troll.js';
 import { waterY } from './player/swim.js';
 import { rangerTick, oldSave, tow } from './player/purse.js';
 import './player/crafts.js';
@@ -207,7 +208,7 @@ function frame(now) {
     }
   } else R.acc = 0;
   if (live) {
-    updatePlayer(dt); updateBoat(dt); updateFishing(dt); updateBuildGhost(); updateTown(dt); updateWild(dt); updateStory(dt, true); updateMayor(dt); updateScout(dt); updateCrocs(dt, true); updatePots(dt); updateReef(dt); updateStingers(dt); updateDive(dt);
+    updatePlayer(dt); updateBoat(dt); updateTroll(dt); updateFishing(dt); updateBuildGhost(); updateTown(dt); updateWild(dt); updateStory(dt, true); updateMayor(dt); updateScout(dt); updateCrocs(dt, true); updatePots(dt); updateReef(dt); updateStingers(dt); updateDive(dt);
     _secT -= dt; if (_secT <= 0) { _secT = 1; slowTick(); }
     R.target = R.build ? null : findTarget();
     // falling trees and pop-in effects

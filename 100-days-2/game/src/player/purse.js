@@ -3,11 +3,12 @@
 // R.timePassed, R.canCast, R.lostLure, R.stow.
 import { G, R } from '../state.js';
 import { sfx } from '../audio/audio.js';
-import { GOODS, ESKIES, HULLS, MOTORS, FITTINGS, BIG_TANK, FUEL, TOW, WORTH } from '../data/shop.js';
+import { GOODS, ESKIES, HULLS, FITTINGS, FUEL, TOW, WORTH } from '../data/shop.js';
 import { LURES, LINES } from '../data/lures.js';
 import { FISH } from '../data/fish.js';
 import { BOATS } from '../data/boats.js';
 import { TOWN } from '../data/town.js';
+import { MOTORED, bargeDay, fuelIn, motorOn, moveMotor, onBarge, putFuel, putMotor, tankOf } from '../game/fleet.js';
 import { newDayGlut, orderOn, sale, fillOrder, motorDeal, dayName } from '../game/money.js';
 import { fits, ageEsky, eskyKg, pieces, freshness } from '../game/esky.js';
 import { checkDue, look, trustAfter } from '../game/ranger.js';
@@ -44,7 +45,8 @@ function lostLure() {
 
 /* ---------- the esky ---------- */
 /** a kayak only has room for the small esky; the big one waits on the jetty */
-const eskyNow = () => R.aboard && G.boat.kind === 'kayak' ? 'small' : G.eskySize;
+/** what the fish go in: the bigger boats have their own ice boxes, and you can use them while the boat is near */
+const eskyNow = () => { const b = G.boat; return R.aboard && b.kind === 'kayak' ? 'small' : b && ESKIES[b.kind] && (R.aboard || Math.hypot(b.x - G.p.x, b.z - G.p.z) < 60) ? b.kind : G.eskySize; };
 /** put a fish in. False: no room */
 function stow(id, cm) {
   if (!fits(G.esky, eskyNow(), weightOf(id, cm))) return false; G.esky.push({ id, cm, age: 0 });
@@ -62,9 +64,9 @@ function timePassed(gh) { R.campTime(gh); const was = G.esky.some(q => !freshnes
 
 /* ---------- a new day ---------- */
 /** the water you can get to, for orders */
-const reach = () => ['beach', 'river', ...(G.own.kayak || G.own.tinny ? ['mangrove', 'headland'] : []), ...(G.own.tinny ? ['reef', 'deep'] : [])];
+const reach = () => ['beach', 'river', ...(Object.keys(BOATS).some(k => G.own[k]) ? ['mangrove', 'headland'] : []), ...(MOTORED.some(k => G.own[k]) ? ['reef', 'deep'] : []), ...(G.own.console || G.own.reefer ? ['outer'] : [])];
 function newDay(quiet) {
-  G.glut = newDayGlut(G.glut); if (G.order && G.day > G.order.by) { if (!quiet) toast('📋 Too late for the ' + FISH[G.order.id].n + ' order. ' + G.order.who.charAt(0).toUpperCase() + G.order.who.slice(1) + ' had sausages.', 'warn', 6000); G.order = null; }
+  bargeIn(quiet); G.glut = newDayGlut(G.glut); if (G.order && G.day > G.order.by) { if (!quiet) toast('📋 Too late for the ' + FISH[G.order.id].n + ' order. ' + G.order.who.charAt(0).toUpperCase() + G.order.who.slice(1) + ' had sausages.', 'warn', 6000); G.order = null; }
   if (!G.order) { G.order = orderOn(G.day, reach()); if (G.order && !quiet) toast('📋 New on Jo\'s board: <b>' + G.order.n + ' × ' + FISH[G.order.id].n + '</b> for ' + G.order.who + ', $' + G.order.pay + '. By ' + dayName(G.order.by) + '.', 'tip', 8000); }
 }
 
@@ -89,20 +91,36 @@ const broke = () => !spareLure() && G.money < GOODS.bait.cost;
 function freeBait() { if (!broke()) return; G.box.lures.bait = 6; sfx('pickup'); }
 
 /* ---------- boats ---------- */
-function buyHull(kind) { if (G.own[kind] || !spend(HULLS[kind].cost)) return false; G.own[kind] = 1; if (kind === 'kayak') setBoat('kayak'); else if (G.own.hp) setBoat('tinny'); return true; }
-function buyMotor(hp) {
-  const d = motorDeal(hp, G.own.hp || 0, G.ticket); if (d.why || !spend(d.cost)) return false; stowBoat(); G.own.hp = hp; if (G.boat && G.boat.kind === 'tinny') G.boat.hp = hp; if (!d.back) G.own.fuel = BOATS.tinny.tank;   // the first one comes with a full tank
-  if (G.own.tinny) setBoat('tinny'); return true;
+const inWater = kind => !!G.boat && G.boat.kind === kind, needsTicket = kind => !!HULLS[kind].ticket && !G.ticket;
+function buyHull(kind) { if (G.own[kind] || needsTicket(kind) || !spend(HULLS[kind].cost)) return false; G.own[kind] = 1; if (BOATS[kind].paddle || motorOn(G.own, kind)) setBoat(kind); return true; }
+/** the motor goes on, and the boat goes in the water. The first one comes with a full tank */
+function fitMotor(kind, hp) { stowBoat(); const first = !motorOn(G.own, kind); putMotor(G.own, kind, hp); if (first) putFuel(G.own, kind, Math.max(fuelIn(G.own, kind), tankOf(G.own, kind))); if (inWater(kind)) { G.boat.hp = hp; G.boat.fuel = fuelIn(G.own, kind); } }
+const coming = kind => (G.own.barge || []).find(q => q.kind === kind);
+/** a motor for one of your boats. From 40 hp up it comes on the next barge */
+function buyMotor(hp, kind = 'tinny') {
+  if (kind !== 'tinny' && !G.own[kind] || !BOATS[kind].motors[hp] || coming(kind)) return false; stowBoat(); const d = motorDeal(hp, motorOn(G.own, kind), G.ticket); if (d.why || !spend(d.cost)) return false;
+  if (onBarge(hp)) { G.own.barge = [...(G.own.barge || []), { kind, hp, day: bargeDay(G.day) }]; return true; }
+  fitMotor(kind, hp); if (G.own[kind] && !R.aboard) setBoat(kind); return true;
 }
-/** something for the tinny */
-function buyFitting(id) { const own = G.own.fit || {}; if (!G.own.tinny || own[id] || !spend(FITTINGS[id].cost)) return false; G.own.fit = { ...own, [id]: 1 }; if (R.fitBoat) R.fitBoat(); return true; }
-const tankSize = () => (G.own.fit || {}).bigtank ? BIG_TANK : BOATS.tinny.tank; R.tankSize = tankSize;
+/** Thursday: what you ordered is here, and Nev has bolted it on */
+function bargeIn(quiet) {
+  const here = (G.own.barge || []).filter(q => G.day >= q.day); if (!here.length) return; G.own.barge = G.own.barge.filter(q => G.day < q.day); if (!G.own.barge.length) delete G.own.barge;
+  for (const q of here) { fitMotor(q.kind, q.hp); if (!R.aboard && !inWater(q.kind)) setBoat(q.kind); else if (inWater(q.kind)) R.boatModel.userData.power(q.hp); if (!quiet) toast('🚢 <b>The barge brought your ' + q.hp + ' hp motor!</b> Nev has put it on the ' + BOATS[q.kind].n.toLowerCase() + '.', 'ok', 8000); }
+}
+/** unbolt a motor from one of your boats and put it on another */
+function shiftMotor(from, to) { stowBoat(); if (coming(from) || coming(to) || !moveMotor(G.own, from, to)) return false; if (!fuelIn(G.own, to)) { const l = Math.min(fuelIn(G.own, from), tankOf(G.own, to)); putFuel(G.own, to, l); putFuel(G.own, from, fuelIn(G.own, from) - l); }
+  if (G.boat && !BOATS[G.boat.kind].paddle) { G.boat.hp = motorOn(G.own, G.boat.kind); G.boat.fuel = fuelIn(G.own, G.boat.kind); } setBoat(to); return true; }
+/** something bolted on. Which boats it goes on: src/game/fleet.js */
+function buyFitting(id) { const own = G.own.fit || {}; if (!(id === 'electric' ? MOTORED.some(k => G.own[k]) : G.own.tinny) || own[id] || !spend(FITTINGS[id].cost)) return false; G.own.fit = { ...own, [id]: 1 }; if (R.fitBoat) R.fitBoat(); return true; }
+/** the boat that gets the fuel: the one in the water, or the first of yours with a motor */
+const thirsty = () => G.boat && !BOATS[G.boat.kind].paddle ? G.boat.kind : [...MOTORED].reverse().find(k => G.own[k] && motorOn(G.own, k)) || null;
+const tankSize = () => { const k = thirsty(); return k ? tankOf(G.own, k) : BOATS.tinny.tank; }; R.tankSize = tankSize;
 /** litres that fit in the tank now (0: full, or no motor), and is the boat close enough to fill */
-const tankRoom = () => G.own.tinny && G.own.hp ? Math.max(0, Math.ceil(tankSize() - (G.boat && G.boat.kind === 'tinny' ? G.boat.fuel : G.own.fuel || 0))) : 0;
-const atJetty = () => !G.boat || G.boat.kind !== 'tinny' || Math.hypot(G.boat.x - MOORING.x, G.boat.z - MOORING.z) < 45;
-function buyFuel() {
-  const l = Math.min(tankRoom(), Math.floor(G.money / FUEL)); if (!l || !atJetty() || !spend(Math.ceil(l * FUEL))) { sfx('deny'); return 0; }
-  if (G.boat && G.boat.kind === 'tinny') G.boat.fuel += l; else G.own.fuel = (G.own.fuel || 0) + l; return l;
+const tankRoom = () => { const k = thirsty(); return k && (inWater(k) ? G.boat.hp : motorOn(G.own, k)) ? Math.max(0, Math.ceil(tankSize() - (inWater(k) ? G.boat.fuel : fuelIn(G.own, k)))) : 0; };
+const atJetty = () => { const k = thirsty(); return !k || !inWater(k) || Math.hypot(G.boat.x - MOORING.x, G.boat.z - MOORING.z) < 45; };
+function buyFuel(most = Infinity) {
+  const k = thirsty(), l = Math.min(most, tankRoom(), Math.floor(G.money / FUEL)); if (!l || !atJetty() || !spend(Math.ceil(l * FUEL))) { sfx('deny'); return 0; }
+  if (inWater(k)) G.boat.fuel += l; else putFuel(G.own, k, fuelIn(G.own, k) + l); return l;
 }
 /** Jo comes and gets you: two hours, and $40 if you have it */
 function tow() {
@@ -128,4 +146,4 @@ function oldSave() { G.esky = G.esky.filter(q => q.raw === undefined); if (G.boa
 
 Object.assign(R, { eskyNow, newDay, timePassed, canCast, lostLure, stow });
 
-export { has, earn, spend, lureCount, spareLure, canCast, lostLure, stow, clean, throwBack, timePassed, reach, newDay, sell, handOver, buy, broke, freeBait, buyHull, buyMotor, buyFitting, hasOne, piecesNow, tankSize, tankRoom, atJetty, buyFuel, tow, rangerTick, rangerCheck, oldSave };
+export { has, earn, spend, lureCount, spareLure, canCast, lostLure, stow, clean, throwBack, timePassed, reach, newDay, sell, handOver, buy, broke, freeBait, buyHull, buyMotor, buyFitting, needsTicket, coming, fitMotor, bargeIn, shiftMotor, thirsty, hasOne, piecesNow, tankSize, tankRoom, atJetty, buyFuel, tow, rangerTick, rangerCheck, oldSave };

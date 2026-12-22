@@ -58,13 +58,15 @@ function paintSigns() {
 /** a sign w wide in the middle of the front, at height y */
 function sign(i, w, m) { const n = Object.keys(PLACES).length + 1, g = new THREE.PlaneGeometry(w, w * SIGN.h / SIGN.w), uv = g.attributes.uv; for (let k = 0; k < 4; k++) uv.setY(k, 1 - (i + 1 - uv.getY(k)) / n); g.applyMatrix4(m); return g; }
 const plain = s => s.replace(/<[^>]+>/g, '');
+/** there is room for eleven: the kinds you have caught, best price first, and then the ones close by */
+function onBoard() { const mine = Object.keys(WORTH).filter(id => (G.fish || {})[id]).sort((a, b) => WORTH[b] - WORTH[a]); return [...mine, ...Object.keys(WORTH).filter(id => !mine.includes(id))].slice(0, 11); }
 /** chalk on Jo's board: today's prices, what somebody wants, and a joke */
 function paintBoard() {
   const c = T.cv.getContext('2d'), W = 512, H = 640; c.fillStyle = '#22302c'; c.fillRect(0, 0, W, H); c.strokeStyle = '#a07c50'; c.lineWidth = 22; c.strokeRect(0, 0, W, H);
   const say = (s, x, y, font, al = 'left', col = '#f2efe2') => { c.font = font; c.textAlign = al; c.fillStyle = col; c.fillText(s, x, y); }; c.textBaseline = 'middle';
-  say(dayName(G.day).toUpperCase() + '\'S PRICES', W / 2, 54, 'bold 34px "Comic Sans MS", "Segoe Print", cursive', 'center', '#ffe28a'); let y = 98;
-  for (const id in WORTH) { say(FISH[id].n, 40, y, '25px "Comic Sans MS", "Segoe Print", cursive'); say('$' + Math.round(boardPrice(id, G.day, G.glut)), W - 40, y, 'bold 26px "Comic Sans MS", "Segoe Print", cursive', 'right'); y += 31; }
-  say('Complaints', 40, y, '25px "Comic Sans MS", "Segoe Print", cursive'); say('$20', W - 40, y, 'bold 28px "Comic Sans MS", "Segoe Print", cursive', 'right'); y += 35;
+  say(dayName(G.day).toUpperCase() + '\'S PRICES', W / 2, 54, 'bold 34px "Comic Sans MS", "Segoe Print", cursive', 'center', '#ffe28a'); let y = 102;
+  for (const id of onBoard()) { say(FISH[id].n, 40, y, '29px "Comic Sans MS", "Segoe Print", cursive'); say('$' + Math.round(boardPrice(id, G.day, G.glut)), W - 40, y, 'bold 31px "Comic Sans MS", "Segoe Print", cursive', 'right'); y += 36; }
+  say('Complaints', 40, y, '29px "Comic Sans MS", "Segoe Print", cursive'); say('$20', W - 40, y, 'bold 31px "Comic Sans MS", "Segoe Print", cursive', 'right'); y += 35;
   if (G.order) { say('WANTED: ' + (G.order.n - G.order.got) + ' × ' + FISH[G.order.id].n, W / 2, y, 'bold 26px "Comic Sans MS", "Segoe Print", cursive', 'center', '#9fe0a8'); }
   const words = BOARD[G.day % BOARD.length].split(' '), rows = ['']; for (const w of words) { if ((rows[rows.length - 1] + w).length > 34) rows.push(''); rows[rows.length - 1] += w + ' '; }
   rows.forEach((r, i) => say(plain(r.trim()), W / 2, H - 30 - (rows.length - i) * 27, 'italic 23px "Comic Sans MS", "Segoe Print", cursive', 'center', '#cfe3ef')); T.board.needsUpdate = true;
@@ -129,7 +131,7 @@ function placeFolk(id, at) {
 function updateTown(dt) {
   if (!T.lamps) return; const p = G.p, dx = Math.max(TOWN.x0 - p.x, p.x - TOWN.x1, 0), dz = Math.max(TOWN.z0 - p.z, p.z - TOWN.z1, 0), far = Math.hypot(dx, dz);
   T.lamps.emissiveIntensity = nightAmount() * 0.95; if (far > 260) { for (const id in PLACES) if (T.folk[id]) T.folk[id].g.visible = false; return; }
-  const key = G.day + '|' + JSON.stringify(G.glut || {}) + '|' + (G.order ? G.order.id + G.order.got : ''); if (key !== T.boardKey) { T.boardKey = key; paintBoard(); }
+  const key = G.day + '|' + Object.keys(G.fish || {}).length + '|' + JSON.stringify(G.glut || {}) + '|' + (G.order ? G.order.id + G.order.got : ''); if (key !== T.boardKey) { T.boardKey = key; paintBoard(); }
   for (const id in PLACES) {
     const open = placeOpen(id), q = T.folk[id]; if (T.doors[id]) T.doors[id].visible = !open; if (T.folk[id + '_c']) T.folk[id + '_c'].off = !open || !!(q && q.away); if (!q || !q.g) continue;
     const d = Math.hypot(q.g.position.x - p.x, q.g.position.z - p.z); q.g.visible = (open || q.away) && !q.hide && d < 70; if (!q.g.visible) continue; q.body.castShadow = d < 16; if (d > 45) continue;   // (a far one's shadow costs time and can't be seen)

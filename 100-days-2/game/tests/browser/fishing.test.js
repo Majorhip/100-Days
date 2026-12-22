@@ -23,7 +23,7 @@ const hook = (id, cm) => run((S, G, a) => { S.startFishing(S.R.camera.position.x
 
 describe('fishing', () => {
   it('Q opens the tackle box: pick a lure and a line, and the rod shows them', async () => {
-    await beach(); await wait(300); expect(await page.$eval('#tackle', e => e.textContent)).toMatch(/Prawn on a hook.*Medium line/); await page.keyboard.press('KeyQ'); await wait(500); expect(await page.$$eval('.lure', e => e.length)).toBe(14); await q.shot('tacklebox');
+    await beach(); await wait(300); expect(await page.$eval('#tackle', e => e.textContent)).toMatch(/Prawn on a hook.*Medium line/); await page.keyboard.press('KeyQ'); await wait(500); expect(await page.$$eval('.lure', e => e.length)).toBe(16); await q.shot('tacklebox');
     await page.click('[data-a="lure"][data-id="popper"]'); await page.click('[data-a="line"][data-id="heavy"]'); await page.keyboard.press('KeyQ'); await wait(400);
     expect(await run((S, G) => [G.tackle, S.R.panel])).toEqual([{ lure: 'popper', line: 'heavy', rig: 'float' }, null]); expect(await page.$eval('#tackle', e => e.textContent)).toMatch(/Popper.*Heavy line/);
   });
@@ -98,7 +98,7 @@ describe('fishing', () => {
     expect(await run((S, G) => Object.keys(G.fish).length)).toBe(12); await page.keyboard.press('KeyJ'); await wait(500); await q.shot('fishbook'); await page.keyboard.press('KeyJ');
   });
   it('every place on the map is the water it looks like', async () => {
-    expect(await run(S => [[-700, 40], [-790, -120], [-365, -60], [-330, -200], [S.shoreX(500) + 20, 500], [S.shoreX(-800) + 20, -800], [370, 215], [930, 200], [620, -700], [S.MOORING.x, S.MOORING.z]].map(p => S.spotAt(...p)))).toEqual(['river', 'creek', 'mangrove', 'mangrove', 'beach', 'headland', 'reef', 'reef', 'deep', 'river']);
+    expect(await run(S => [[-700, 40], [-790, -120], [-365, -60], [-330, -200], [S.shoreX(500) + 20, 500], [S.shoreX(-800) + 20, -800], [370, 215], [930, 200], [620, -700], [S.MOORING.x, S.MOORING.z]].map(p => S.spotAt(...p)))).toEqual(['river', 'creek', 'mangrove', 'mangrove', 'beach', 'headland', 'reef', 'outer', 'deep', 'river']);
 const cover = await run(S => [S.coverAt(S.MOORING.x, S.MOORING.z), S.coverAt(S.shoreX(500) + 20, 500)]); expect(cover[0]).toBeGreaterThanOrEqual(0.8); expect(cover[1]).toBe(0);
   });
   it('the empty hand is out of sight until it reaches for something', async () => {

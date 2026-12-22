@@ -13,9 +13,9 @@ const hump = (u, len) => { const h = humpSpeed(len), k = (u - h) / (h * 0.32); r
  *  cuts through its bow wave instead of climbing it */
 function drag(u, len, slim) { return 0.12 * u + 0.006 * u * u + (slim ? 0 : 0.6 * hump(u, len)); }
 /** the motor's push. It is set so that flat out settles at exactly the motor's speed; a big motor's push
- *  is capped, or the boat would jump out from under you */
+ *  is capped, or the boat would jump out from under you (a really big one still has to beat the drag at its own top speed) */
 const PUSH_MAX = 3, FADE = 0.45;
-function push(u, len, top, slim) { return Math.min(PUSH_MAX, drag(top, len, slim) / (1 - FADE) * (1 - FADE * clamp(u / top, 0, 1.6))); }
+function push(u, len, top, slim) { return Math.min(Math.max(PUSH_MAX, drag(top, len, slim) * 1.02), drag(top, len, slim) / (1 - FADE) * (1 - FADE * clamp(u / top, 0, 1.6))); }
 /** 0 sitting in the water, 1 skimming over it */
 const planing = (u, len) => clamp((u - humpSpeed(len) * 1.15) / (humpSpeed(len) * 0.6), 0, 1);
 

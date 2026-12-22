@@ -797,3 +797,98 @@ These hardly moved. Spearing isn't in the sum.
 - **A real box jellyfish sting is an emergency:** call 000. In the game it is a scare and a lesson. Real ones are nearly invisible; this one can be seen.
 - Real reefs have far more fish. This many keeps the picture smooth.
 - The sea is always clear at the reef, even in the wet.
+
+## Step 11: the big boats and the outer reef
+
+**What you can play:** a centre console and a reef boat, five bigger motors that come on Thursday's barge, a swell that turns small boats back, the outer
+reef with six new fish, and towing lures behind the boat.
+
+### Where things are
+
+| What | Rules | Numbers | In the running game |
+|---|---|---|---|
+| Which motor is on which boat, the barge, the swell | `src/game/fleet.js` | `src/data/boats.js`, `src/data/shop.js` | `src/player/boat.js`, `src/player/purse.js` |
+| Towing lures | `src/game/troll.js` | `src/data/troll.js` | `src/player/troll.js`, `src/ui/troll.js` |
+| Fish that always go home | `src/game/limits.js` (`free`) | `src/data/fish.js` (`legal`) | `src/player/fishing.js` (`beside`) |
+
+Each boat keeps its own motor and its own fuel (`G.own.m`, `G.own.f`; the tinny still uses `hp` and `fuel`, so older saves work). Motors on order are in `G.own.barge`.
+
+### How it works
+
+- **You need the boat ticket for both big boats.** Nev moves a smaller motor onto a bigger boat for free: it goes, slowly.
+- **A motor of 40 hp or more comes on the next Thursday barge.** You pay when you order, and get half the price of the old one back.
+- **The swell.** A sign warns you, the boat slows, then the waves carry it gently home. Nothing is lost. A kayak stops at 520 m, a tinny at 640 m (200 m in a storm),
+  a centre console only turns back in a storm, and the reef boat goes anywhere.
+- **Towing: press Z in deep water.** Two rods, a bar that says too slow, good or too fast, and a strike about every half minute in good water. Click, and it is an ordinary fight.
+- **Sailfish and marlin get a tag and swim away.** They stay in the water beside the boat. There is no Keep button, at any level.
+- **The reef boat has a bunk,** so you can sleep out there. You heal 5 an hour in it (a bed 7, a swag 4).
+- **An electric motor ($350)** gets you home with no fuel, slowly. It is quiet: 1.2 times the bites.
+
+### Prices, was and now
+
+The plan guessed players would earn about twice what they really do, so the big boats came too late to enjoy.
+
+| | Plan | Now |
+|---|---|---|
+| Centre console | $5000 | **$2800** |
+| Reef boat | $8000 | **$5000** |
+| 40, 60 and 90 hp | $4000, $6000, $9000 | **$3800, $5000, $6500** |
+| 115 and 150 hp | $12,000, $16,000 | **$8000, $10,500** |
+| Fuel an hour, 40 to 150 hp | 15, 22, 32, 40, 50 L | **12, 17, 24, 30, 38 L** |
+
+| New | Price |
+|---|---|
+| Red emperor, wahoo, yellowfin tuna, mahi mahi (the usual size) | $165, $165, $200, $105 |
+| Skirted lure, 60 kg line, rod holders for a tinny | $18, $60, $80 |
+
+The day the middle one of 15 made-up players gets each thing:
+
+| | Tinny | 20 hp | Centre console | 60 hp | 90 hp | Reef boat |
+|---|---|---|---|---|---|---|
+| Usual player | day 25 | 55 | 82 | | | |
+| Usual player, with pots | 19 | 40 | 60 | 72 | 86 | |
+| Keen player | 14 | 32 | 48 | 58 | 67 | 88 |
+
+The boat you restore in the story (step 12) is another way to the outer reef, from about day 70, for anyone who is behind this.
+
+### Fights
+
+| | Seconds, on the right line | What it does |
+|---|---|---|
+| Red emperor | 17 | dives for the reef |
+| Mahi mahi | about 23 | runs in circles and jumps |
+| Wahoo | 25 | one long fast run |
+| Yellowfin tuna | 30 | straight down |
+| Sailfish | about 38 | jumps, and jumps again |
+| Black marlin | about 90 | all of it. It needs the 60 kg line |
+
+Slow clickers lost four sailfish in five, because it jumps so much. It still jumps, but billfish now have **a circle hook**, which holds about a third longer.
+
+### How the new fish behave
+
+| Fish | Where | When | From |
+|---|---|---|---|
+| Black marlin | outer edge only | warm water, mostly from the middle of the game | [Marlin magazine](https://www.marlinmag.com/story/travel/cairns-australia-giant-black-marlin/), [Fishing Cairns](https://www.fishingcairns.com.au/heavy-tackle-extended-charters/) |
+| Sailfish, mahi mahi | outside the reef | the warm months | [Fishing Cairns](https://www.fishingcairns.com.au/?p=144) |
+| Wahoo | outer edges | all year | [Fishing Cairns](https://www.fishingcairns.com.au/?p=176) |
+| Yellowfin tuna | along the drop-off | all year | [Fishing Cairns](https://www.fishingcairns.com.au/?p=176) |
+| Red emperor | rubble and reef, deep | night, and when the tide turns; 55 cm or more | [NT Government](https://nt.gov.au/marine/recreational-fishing/fish-species/red-emperor), [Ryan Moody](https://www.ryanmoodyfishing.com/chasing-huge-red-emperor-fishing-central-queensland) |
+
+- **Towing speeds:** 5 to 10 knots. Mahi mahi like the slow end and wahoo the fast end ([Salt Water Sportsman](https://www.saltwatersportsman.com/howto/tips-for-successful-trolling-catch-more-fish/),
+  [FishingBooker](https://fishingbooker.com/blog/trolling-fishing-technique/)).
+- **Guesses:** the time of day and the tide for wahoo, yellowfin and mahi mahi. I found nothing firm. The circle hook's "a third longer" is a guess too.
+
+### Made simpler than it is
+
+- Real marlin are fought for an hour or more, from a chair, with a crew. This one takes a minute and a half.
+- The outer reef is 900 metres out. The real one is about 50 km.
+- The big reef boat floats at the town jetty at any tide.
+
+### Speed
+
+The outer reef takes 15.6 ms on Low and 23.1 ms on High, less than the jetty (16.3 and 30.1). Start-up is 14.1 seconds.
+
+### Also changed
+
+- **Jo's price board ran off the bottom.** It had more kinds than lines. It now shows eleven in bigger writing: the ones you have caught first, best price at the top.
+- **The biggest boats could not reach their top speed,** because the push was capped at what a tinny needs. Fixed.
