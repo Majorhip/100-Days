@@ -14,11 +14,13 @@ pictures. The game was not run, so anything that needs a run is in section 14.
 - **The Mayor sits on a post** until a story moves him.
 - **Six animals were made and hardly used.** The goanna, cassowary, sea eagle, whale and good pelican are never in the
   game. The wallaby and hen are in one story scene.
+- **They move roughly.** Feet slide, nothing starts, stops or leans, and idles repeat like clockwork (section 9).
 - **Visitors pop in and out.** The turtle, ray and dolphin do one thing, then disappear.
 
 **What will change**
 - Every animal and person gets a life of its own: where it goes, what it does, what it notices, how it reacts.
 - **Not one day on repeat.** What it is busy with changes every few days to a week or more, and with the weather and the season (section 6).
+- **Every movement is made again or proved good,** from how the real animal moves, and Simon sees old and new side by side (section 9).
 - Nothing ever gets stuck: every action leads to another one.
 - Everything near you is solid, and gives way or makes you give way.
 - Everything has at least one safe thing you can do with it.
@@ -34,11 +36,11 @@ pictures. The game was not run, so anything that needs a run is in section 14.
 | 4 | Scout | Always with you |
 | 5 | A camera and a wildlife book | One safe thing to do with every animal |
 | 6 | Bush: wallaby, goanna, cassowary, hens | Models are ready, land is empty |
-| 7 | Shore and sky: mud crab, stingray, sea eagle, other birds | |
+| 7 | Shore and sky: mud crab, stingray, sea eagle, and three new small ones: gull, hermit crab, goby | |
 | 8 | Sea: turtle, dolphins, whale, sharks, box jellyfish, reef fish | |
 | 9 | A whole 100 days with everything on; speed; touch | Final proof |
 
-Each step can be played by itself. Most of the building is done on a cloud machine, to keep this PC free (section 13). Simon's
+Each animal's movements are reworked in the same step as its behaviour. Each step can be played by itself. Most of the building is done on a cloud machine, to keep this PC free (section 13). Simon's
 answers are in section 15.
 
 ## 2. The croc: what goes wrong
@@ -140,7 +142,9 @@ CC0). It has the same skeleton and also holds **Walk, Run, Sitting, Standing and
 | **Box jellyfish** | Swims away from dark objects [29], hunts by day and rests on the bottom at night [30]. **So it should not chase you** | – |
 | **Whitetip reef shark** | Rests in caves and on the bottom by day, often in groups; hunts at night [31] | Blacktips patrol the shallows and shy away from people: **no source found** |
 | **Reef fish** | Parrotfish sleep in a slime cocoon, and visit cleaner fish by day [32]. In Vanuatu, parrotfish let people about 1.4 m closer where nobody fishes [33] | Trout wait under ledges; surgeonfish graze in gangs |
-| **Gulls** | Scavenge, bother people for scraps, rob terns, feed at low tide [34] | They stand facing the wind |
+| **Gulls** | Scavenge, bother people for scraps, rob terns, feed at low tide [34]. Shake or shuffle a foot in wet sand to stir up food. Breed about August to November or December, often two broods [76] | They stand facing the wind |
+| **Hermit crab** | Pulls into its shell when frightened. How long it stays in differs from crab to crab, and each one is steady: some are bold, some shy [77] | Walks in short bursts with the shell bumping behind; tries on shells |
+| **Rockpool goby** | Belly fins make a sucker for holding on to rock. In New South Wales, fish in high pools were more than twice as likely to be found again in the same pool as those in low ones [78] | Sits still, darts, sits. Jumps between pools, as the game already says |
 | **Hens** | About 61% of active time spent scratching and pecking; dust baths; roost at dusk [35] | – |
 | **Dogs** | Play bow before play; loose body when happy; may circle before lying down [36] | Most of the day resting |
 | **All wildlife** | Feeding crocs and other dangerous animals is illegal. Bread and mince are bad for birds [37] | – |
@@ -205,7 +209,30 @@ CC0). It has the same skeleton and also holds **Walk, Run, Sitting, Standing and
 55. [Coral trout, heat and home range](https://researchonline.jcu.edu.au/59811/), [coral trout gatherings](https://link.springer.com/doi/10.1007/s003380050069)
 56. [Austin and Ramp 2019: kangaroos and harmless people](https://opus.lib.uts.edu.au/handle/10453/137175)
 
-Most were read as search summaries. Numbers 1, 2, 4, 8, 9, 15, 16, 27, 37 and 39 were read as pages, and 40 and 56 as abstracts. Several of the
+57. [Hutchinson 2019: how crocodiles walk, trot and gallop](https://pmc.ncbi.nlm.nih.gov/articles/PMC6917812)
+58. [Seebacher 2003: how *Crocodylus porosus* swims](https://publish.csiro.au/zo/ZO02036)
+59. [Cieri 2020: body bending in savannah monitors](https://pmc.ncbi.nlm.nih.gov/articles/PMC7217971/)
+60. [O'Connor 2014: the kangaroo's tail is a leg](https://pmc.ncbi.nlm.nih.gov/articles/PMC4126630)
+61. [Dawson 2015: tail use in 16 kinds of kangaroo and wallaby](https://bioone.org/journals/Australian-Journal-of-Zoology/volume-63/issue-3/ZO15007/Walking-on-five-legs--investigating-tail-use-during-slow/10.1071/ZO15007.full)
+62. [Nyakatura 2014: head-bobbing in quail](https://pmc.ncbi.nlm.nih.gov/articles/PMC3987125)
+63. [Emu walking forces](https://pmc.ncbi.nlm.nih.gov/articles/PMC2291359), [Bijlert 2024: why emus run as they do](https://repository.naturalis.nl/pub/800794/Bijlert-2024-Muscle-controlled-physics-simulations-A.pdf)
+64. [Brown pelicans flapping and gliding](https://cob.silverchair.com/jeb/article/135/1/431/5448/Induced-Drag-Savings-From-Ground-Effect-and) (another kind of pelican)
+65. [Museums Victoria: sea eagle](https://collections.museumsvictoria.com.au/species/8147), [Wikipedia: white-bellied sea eagle](https://en.wikipedia.org/wiki/White-bellied_sea_eagle)
+66. [Van der Geest 2022: wild green turtles swimming on the Barrier Reef](https://pmc.ncbi.nlm.nih.gov/articles/PMC9622894)
+67. [Fish 1993: bottlenose dolphins swimming](https://cob.silverchair.com/jeb/article-split/185/1/179/6738/POWER-OUTPUT-AND-PROPULSIVE-EFFICIENCY-OF-SWIMMING)
+68. A 2023 study of dolphins beating and gliding, seen in search results; the exact paper has to be pinned down before step 8
+69. [How whales breach, eLife](https://elifesciences.org/articles/51760)
+70. [Rosenberger and Westneat 1999: how blue-spotted rays swim](https://cob.silverchair.com/jeb/article/202/24/3523/8283/Functional-morphology-of-undulatory-pectoral-fin), [Blevins and Lauder 2012](https://sites.harvard.edu/glauder/files/2022/03/Blevins.Lauder.2012.pdf)
+71. [Porter 2020: wild blacktip sharks from a drone](https://par.nsf.gov/biblio/10216518) (*Carcharhinus limbatus*, not the reef kind)
+72. [Shorten 2005: how *Chironex* swims](https://researchonline.jcu.edu.au/6755/)
+73. [Fiddler crabs walking, 1975](https://link.springer.com/article/10.1007/BF00612697)
+74. [Six dogs walking, trotting and galloping](https://pmc.ncbi.nlm.nih.gov/articles/PMC4517757), [Wikipedia: canine gait](https://en.wikipedia.org/wiki/Canine_gait)
+75. [Wikipedia: the walking cycle](https://en.wikipedia.org/wiki/Bipedal_gait_cycle), [Cal State: introduction to human gait](https://pressbooks.calstate.edu/humanneuromechanics/?p=48)
+76. [Wikipedia: silver gull](https://en.wikipedia.org/wiki/Silver_gull), [Australian Museum: silver gull](https://australianmuseum.net.au/Silver-Gull)
+77. [Hermit crabs, fright and coming out again](https://pmc.ncbi.nlm.nih.gov/articles/PMC3971704), [the same, PMC3097842](https://pmc.ncbi.nlm.nih.gov/articles/PMC3097842)
+78. [PeerJ 2016: rockpool gobies that stay in their pool](https://peerj.com/articles/2263), [Wikipedia: gobies](https://en.wikipedia.org/wiki/Goby)
+
+Most were read as search summaries. Numbers 57, 59, 60, 62 and 66 were read as pages, and 71 and 72 as abstracts. So were numbers 1, 2, 4, 8, 9, 15, 16, 27, 37 and 39 (pages), and 40 and 56 (abstracts). Several of the
 others refuse automatic reading, so check them by hand before building on a number.
 
 ## 5. The shared system
@@ -219,6 +246,7 @@ others refuse automatic reading, so check them by hand before building on a numb
 | `src/game/alive.js` | The rules: what it does now, why it changes, where it may go. No three.js, page or `R` |
 | `src/world/alive.js` | The bridge: what each one can see, moving it, playing its movement |
 | `src/world/bodies.js` | Solid bodies for things that move |
+| `src/models/motion.js` | How a body carries out a movement: steps by distance, feet, turning, looking, breathing (section 9) |
 
 **How one thinks**
 - It always has one **activity** (rest, feed, walk, look, warn, flee, go home).
@@ -323,7 +351,10 @@ Lengths are in game days. **S** = a source backs the pattern. **G** = my guess, 
 | **Mud crabs** | *Feeding* 3 to 5. *Moulting* 2 to 3: hidden in the burrow, an old shell by the door. *Moving* 1 to 2 | More about in the warm; warmth and moulting explained most of the monthly change in one Queensland catch study (S [47]) | Heavy rain: females head for the sea (S [47]) |
 | **Stingray** | *This flat* 3 to 5: fresh pits in one place. *Next flat* 2 to 4. *Deep* 1 to 2 | Shallows in mild months, deeper when it is very hot or cold (S, on a reef flat [48]) | Flood: gone from the river mouth until the water clears (G) |
 | **Sea eagles** | *Hunting the river* 2 to 4. *Hunting the bay* 2 to 4. *Mending the nest* 2 to 3 | Eggs in the mild months, sitting about 40 days, chick flies at 65 to 85 days (S, from the south [49]). Here: sticks to day 20, feeding trips to day 60, **a brown young one learning to fish from about 61** | Wind: soars. Rain: hunched on the perch. Muddy river: hunts the bay (G) |
-| **Gulls, small birds** | Flock size and beach change every 1 to 4 days | – | Storm coming: inland, sitting tight. After: along the tide line, picking |
+| **Gulls** | *Town* 2 to 4: jetty and fish table. *Beach* 2 to 4: along the tide line. *Sandbar* 1 to 3: with the pelicans | Many leave to nest in the mild and warming months (S [76], months from the south), so **few until about day 45**, then a crowd with brown young ones begging | Storm coming: sit tight behind the dunes. After: along the tide line, picking |
+| **Small birds** | Flock size and place change every 1 to 4 days | – | Storm coming: gone inland |
+| **Hermit crab** | *This shell* 5 to 9, then *shopping* 1 to 2: tries others. The new shell is a different shape, so you can tell | – | Big tides: more of them out. After a storm: fewer |
+| **Goby** | Keeps to the same pool for a week or more, then the next one | Hot midday: under its ledge (G) | After big waves: may be in another pool (G) |
 | **Green turtle** | *This seagrass* 4 to 7. *Next patch* 3 to 5. Same ledge each night | Loyal to one feeding ground for years, shifting a little by season (S [50]). Nests October to April in the far north, most in December and January (S [51]): days 60 to 90 | Storm: goes deep. 🔒 After the flood the grass is muddy, so she moves out (G) |
 | **Dolphins** | *In the bay* 2 to 4. *Along the coast* 2 to 5: not here. *River mouth* 1 to 3 | Local dolphins keep using the same places (S [52]) | Big flood: gone for a week (G) |
 | **Whale** | *Passing* 1 to 2, then none for 2 to 4 days | Days 1 to 30. North first, then south; **mother and calf only in the last ten** (S for the order [53]) | Wind: more breaching (G) |
@@ -350,7 +381,7 @@ No shop hour changes. If somebody is away on a round, E at the counter still wor
 
 ### Getting used to you
 
-- Behave calmly near the **same** wallaby, goanna, turtle or gull on different days and its rings shrink, by a tenth a day, to six tenths at the least.
+- Behave calmly near the **same** wallaby, goanna or turtle on different days and its rings shrink, by a tenth a day, to six tenths at the least.
   Kangaroos got used to harmless people quickly (S [56]). The amounts are play numbers.
 - Chase it and it takes three calm days to forgive you.
 - Stay away for a week and it slowly forgets.
@@ -435,7 +466,7 @@ is big, slow and roams. Princess is the biggest and hardly ever moves. (Style on
 - **A day:** sleeps by the bed; morning stretch; sniffs a round of camp; naps in shade at midday; digs a bit; lies by the
   fire at night, head up at noises.
 - **Near you:** trots over, sits, leans. Walks with you within about 40 m of home, and stops at the edge of what he knows.
-- **Other animals:** play-bows at hens and gulls and never catches one. Barks once at the goanna, then hides behind you.
+- **Other animals:** play-bows at hens and never catches one. Barks once at the goanna, then hides behind you.
   Growls at crocs and won't go within 8 m of croc water. Sits politely for the cassowary, behind you.
 - **What you can do:** pat (as now), throw a stick, say "stay" and "come".
 - **You see and hear:** panting, ear flicks, a tail that wags faster as you come, sniffing, a sigh when he lies down.
@@ -494,10 +525,15 @@ is big, slow and roams. Princess is the biggest and hardly ever moves. (Style on
 - **Sea eagle:** a pair with a high tree on the headland. Perches, circles, glides low, takes a fish from the water, eats it on
   the perch. Calls at dawn. Leaves its perch if you come within 40 m. **You can** watch, and follow it: it hunts where small
   fish are at the top. `PLAN.md` also has it stealing small fish off your line; leave that out for now.
-- **Gulls (new, simple):** stand on the beach and jetty facing the wind, walk aside at 4 m, fly at 2 m, land again. Gather when
-  you clean fish. Scout scatters them.
+- **Gulls (new):** six to ten in one flock. They stand on the beach and jetty facing the wind, some on one leg. They shuffle a foot in
+  wet sand, look, peck.
+  - *Near you:* walk aside at 4 m, fly at 2 m, land again further on. They gather when you clean fish, and shout. Scout scatters them
+    and never catches one.
+  - *What you can do:* photograph one mid-shout. **No feeding**: no chips, no scraps. They never take a fish from you or your esky.
+  - *You see and hear:* squabbles over nothing, a head thrown back to call, one gull with a chip that all the others want.
 - **The 24 sky birds** stay, but settle in trees at dusk instead of vanishing.
-- One new low-detail bird model, made by our own tools, drawn in one go.
+- The gull is a new model, made by our own tools. Within 25 m it has a proper skeleton; further off, one light shape for the whole
+  flock, drawn in one go.
 
 ### Green turtle (step 8)
 - **A day:** grazes early and late, rests under a ledge at midday and at night.
@@ -546,12 +582,19 @@ is big, slow and roams. Princess is the biggest and hardly ever moves. (Style on
 - 🔒 **The Landlady** breathes, watches you with one eye and turns slowly. How you get past her doesn't change.
 - 🔒 **Baby turtles** stay as they are.
 
-### Black marlin (no change)
-Only ever met on a line, and its fight already uses its movements. Left alone.
+### Black marlin (step 8, movements only)
+Only ever met on a line. No new behaviour. Its movements get the same check as everybody's (section 9), without touching the fight.
 
 ### Rockpool animals (step 7, small)
-Words stay. While you look, one or two tiny simple ones move in the pool: a hermit crab, a goby. "Hands behind your back" for the
-octopus and cone shell stays.
+Words, bait and what you find stay exactly as they are. Two new tiny models make the pools move:
+- **Hermit crab:** walks in short bursts, feeling ahead. Your shadow: *pop*, into the shell. It comes out after 4 to 15 seconds, **each one
+  with its own time**, so you learn who is bold. Now and then it swaps shells, very fast, bottom first.
+- **Goby:** sits on the sand like a stone, eyes moving. Darts under a ledge when you lean in, and looks out again. Sometimes it jumps to
+  the next pool, as its words already say.
+- When the pool's words are about one of them, that one is in view, doing it.
+- **What you can do:** keep still and wait. Photograph them. No picking up.
+- Pools show at low tide only, as now. The other six animals stay words and pictures. "Hands behind your back" for the
+  octopus and cone shell stays.
 
 ## 8. The people, one by one
 
@@ -581,39 +624,131 @@ Bo, Pam and Lil come last in step 3, and only if the town stays within its speed
 
 ## 9. How they move
 
-**New movements**
+Simon (23 Dec): how the animals move needs updating too. So **every movement an animal already has is made again or proved good.**
+None is kept just because it exists. Each animal's movements are done in the same step as its behaviour, so it comes back finished.
 
-| Who | From files we have | To make with our own tools |
-|---|---|---|
-| People | Walk, Run, Sitting, Standing | Wave, Talk (two), Work (hammer), Sweep, Carry, Drink, Hold rod and Cast, Turn on the spot |
-| Scout | Sniff (head low), Jump, second Idle | Sit, Lie, Sleep, Scratch, Play bow, Shake |
-| Croc | Walk, Asleep (never used) | Hiss, Turn on land, Haul out |
-| Pelican | all seven | Preen, Sleep, Look with one eye |
-| Wallaby | all four | Thump, Lie, Scratch |
-| Goanna | all five | Climb, Dig |
-| Cassowary | all six | Drink, Stand tall. Chicks: a small copy |
-| Hen | all five | Dust bath, Roost |
-| Sea eagle | all five | Eat |
-| Mud crab | all six | Go into burrow |
-| Stingray | all four | Bury |
-| Turtle | Dive, Rest (never used) | Breathe |
-| Dolphin | Leap (never used) | Breathe |
-| Shark | Idle, Gallop | Rest |
-| Box jellyfish | both | Rest |
+### What is wrong with nearly all of them
 
-- The animals are made by scripts in `tools/wildlife/`, where a movement is a few lines of maths. No outside tools needed.
-- People: `tools/people/people.mjs` starts reading game 1's **raw** Man file as well. Game 1 is read, never changed.
-- `Man_Sitting` is 8.3 seconds long and hasn't been looked at. It has to be seen first.
+Measured from the finished model files with a small script, and read in `tools/wildlife/`. Nobody has watched them for this plan.
 
-**Making it look right**
-- **No sliding feet:** step length is matched to the distance really moved, after bumping into things. `KINDS` already has
-  each animal's walking speed.
-- **No spinning on the spot:** each kind has a tightest turn. Turning while still uses small steps.
-- **Blending:** 0.2 to 0.4 s between movements, as `play()` does now. One-off movements always say what follows.
-- **Looking:** head and neck turn towards what it notices, up to about 60°, eased. The body follows after a moment.
-- **On slopes:** four-legged and long animals tilt with the ground at front and back; people stay upright and their feet find
-  the ground height. Nobody walks on ground steeper than about 25°.
-- **Out of step:** two of a kind never move together. Each starts at a different moment and is a slightly different size.
+1. **Feet slide.** A foot on the ground should stay put. The wallaby's feet cover about 0.3 m while its body covers 0.6 m, because the
+   game is set to move it at 1.7 m/s and the movement was made for far less. The croc's and goanna's legs swing round like oars, so a foot
+   speeds up and slows down while it is "standing".
+2. **One movement stretched over every speed.** Between half and three times normal it is only played slower or faster. Real
+   animals change step length and then change gait.
+3. **Nothing starts, stops or turns.** No push-off, no last step, no lean. A turning animal spins like a toy.
+4. **Clockwork idles.** Each repeats every 4 to 7 seconds, exactly.
+5. **No blinking, and breathing you can hardly see.**
+6. **Two movements mixed badly.** Going from walk to run, the legs may be at opposite points of a step, so they cross or float.
+
+### Each animal
+
+**Src** = a source backs it. **G** = my guess, to check first. Measured numbers are in **bold**.
+
+| Animal | Today | The real one | What we make |
+|---|---|---|---|
+| **Croc** (step 1) | Walk: opposite legs land at the **very same moment (0.98 and 0.98 of a step)**, at 0.42 m/s. One body height. Swim: tail beats well. Lunge: slides out 0.75 m and slides back | Lifts its body for a *high walk*; the low belly walk is mostly for getting up and lying down. Walks at 2 to 4 km/h (0.55 to 1.1 m/s) [6]. Trots, and also steps one foot after another [57]; big ones don't gallop. Swims with the tail, legs folded, faster beats for more speed but the same width [58] | *Belly crawl* (low, wide, chest drags), *high walk* (body up, back foot just before the opposite front one (G), tail tip dragging in an S), *belly slide* (legs trail, front feet push), *turn* in small steps with the tail swinging out, *haul out*, *get up and lie down*. New lunge: coil, burst, snap, fall, roll of water, back in. Check the swimming tail: its joint sweeps **1.8 m, 39% of its length**, which may be too much |
+| **Goanna** (6) | The croc's walk with more bend. The bend peaks a **quarter of a step** away from where it should | Whole body swings side to side. In a close relative the body is bent most *as the front foot lands* on the outside of the bend [59] | Bend moved to the right moment; head stays level and steady while the body snakes (G); tail follows late; *run*, *climb* (one leg at a time, belly to the bark), *dig*, *stand up tall to look* |
+| **Wallaby** (6) | **No slow walk.** It does tiny hops, even to shift one step. Both feet land together, good. Feet slide most of all | Slowly: hands down, then tail down, and both back legs swing through. The tail pushes as hard as the other legs together (red kangaroos, 0.6 to 0.9 m/s) [60]. Some small kinds don't do this [61]: **the agile wallaby has to be checked** | *Five-legged shuffle*, *hop* and *bound* with real flight (up fast, hang, land on the toes, tail swinging down as the legs go back), *first hop* from sitting, *stop* in two shorter hops, *turn* in the air. Sitting up, lying, scratching, chewing |
+| **Cassowary** (6) | Best walker: feet placed by `step()` and `reach()`. Steps of **0.56 m are short** for a 1.7 m bird, 0.8 m/s. Run always has both feet in the air for a moment | Emus walk at 1.1 to 1.3 m/s [63]. Big birds have a middle gait, a run with one foot always down [63] | Longer, slower, heavier steps; toes that spread and curl; *middle run*; body level, neck soaking up the bumps. Kick: weight on one leg first |
+| **Hen** (6) | Head nods smoothly like a pump | The head **holds still** while the body walks on, then shoots forward. The faster it goes, the less it holds; running, it doesn't [62] | Proper hold and thrust; sudden stops with one foot up; scratch, scratch, step back, look (G); run with wings out |
+| **Pelican, the Mayor** (2) | Waddle is fair. One wing beat, up and down the same, **0.95 s**. Wings appear and vanish instead of opening. No take-off. Landing is 0.6 s on repeat | Flaps some, glides some [64]. Beats per second: only an old number for another kind, so unsure | *Take-off* (run, slap, heavy first beats), *flap* with a fast strong downstroke and a folding upstroke, *flap-flap-glide*, *bank*, *land* in one go (feet forward, brake, ski, settle, fold), wings that really open, a rolling waddle, shuffle round on the post |
+| **Sea eagle** (7) | Glides with wings raised about 15°. Beat is a smooth up and down | Wings in a stiff V; strong deep beats, then short glides [65] | Beats in sets of 3 to 5 then glide, uneven; *bank* and *circle*; *snatch* with a real swoop and a heavier climb after; perch, shuffle, eat; ruffle and shake |
+| **Gull** (7, new) | – | Quick small steps; shakes or shuffles a foot in wet sand [76]. No source found for its wing beat | *Walk*, *run*, *stand* (facing the wind, on one leg), *foot shuffle*, *peck*, *shout* (head down, then thrown back), *take-off* in one jump, light quick *flap*, *hang* on the wind, *land*, *preen*. Wings that really open, as the pelican's |
+| **Hermit crab** (7, new) | – | Pulls in fast, comes out slowly [77]. No source found for its walk | *Walk* (front legs pull, shell drags and tips), *feel* with claws and feelers, *pop in*, *peep out* (feelers, eyes, legs), *swap shells* |
+| **Goby** (7, new) | – | Holds on with its sucker [78] | *Sit* (gills, eyes), *dart* (one flick, then glide), *turn on the spot*, *hop to the next pool*. A fish body, so the third style of the reef fish does |
+| **Mud crab** (7) | Legs in two teams, right idea. The **back paddles walk too**, waving in the air | Fiddler crabs step in alternating fours; the leading and trailing sides go in a different order [73]. The mud crab's last pair are swimming paddles | Three pairs walk, paddles tucked or resting; leading legs pull, trailing legs push; stop-start dashes; sinks and digs itself in; paddles scull when it swims (G) |
+| **Stingray** (7) | **Flaps two stiff wings, like a bird.** It has only two joints a side, so it can't do otherwise | A wave runs along the edge from front to back: about 1.4 waves at once in this very kind [70] | **New joints** (about five along each edge) and a travelling wave: small ripples slow, big ones fast; glide and settle; flick sand over itself |
+| **Green turtle** (8) | A beat every **2.0 s**; flippers go up and down, and in and out only **6 cm**. Back flippers wag | On the Barrier Reef a beat takes **4.2 s** in five parts: down 20%, sweep in 19%, recover 19%, up 28%, recover 14%. Tips nearly clap under the belly. Back flippers tucked [66] | That stroke, half as fast; long coasts; bank with one flipper; breathe; crawl with a heave and a rest (nest night) |
+| **Dolphin** (8) | Tail joint sweeps **0.55 m, 21% of its length** | 20% of its length at any speed; faster means quicker beats [67]. Beats a few times, then glides [68] | **Keep the beat.** Add beat-and-glide, roll to look at you, breathe, bow-ride with tiny corrections, a leap with a clean entry |
+| **Whale** (8) | A beat every 4.5 s; breach leaves at about 66° | Breaches leave at 14 to 82° and 1 to 9 m/s [69]. No source found for its normal beat | Slower and heavier: long glides, a rolling back, tail lifted last. Breach: more water, a slower fall. Flippers steer |
+| **Sharks** (8) | Quaternius' file: 20 joints, "Idle" and "Gallop" are two speeds of swimming | Tail beats faster and wider with speed [71]. Whitetip rests, gills working [31] | **Replace both** with our own wave on the same skeleton: head swings a little against the tail, glide, tight turn, rest |
+| **Box jellyfish** (8) | One squeeze each 1.2 s; the whole bell shrinks | Squeezes and coasts; bigger ones squeeze less often [72] | Edge squeezes before the top; quick squeeze, slow open; strings trail behind the turn |
+| **Black marlin** (8) | Never seen for longer than a fight. Same width of wave always | No source looked up yet | Check the strip first. Keep the fight's timing exactly, because the rod game depends on it |
+| **Reef fish** (8) | One wave for every kind | Parrotfish and wrasse row with their side fins; trout and trevally use the tail (G) | Three styles: tail, side fins, whole body. Same shader, still cheap |
+
+**Scout** (step 4). His movements come from Quaternius (CC0), made by hand for a bigger dog.
+- **Measured:** walk is back foot, then front foot on the same side, a real dog's walk [74]. The gallop order is right too. **Keep both,** and
+  fix their speed and weight.
+- **There is no trot,** and a small dog trots most of the time (G). He goes from walk straight to gallop. A trot moves opposite
+  legs together [74], so we make one.
+- Made by us on his skeleton: trot, sit, lie, sleep, scratch, shake, play bow, turn, start and stop. His ears (four joints each) and tail (three)
+  get their own follow-through in code.
+- Sniff and jump come from the raw file. If ours look wrong beside his, we redo his too, so they match.
+
+**People** (step 3). Also Quaternius, made for one adult.
+- Idle and Clap are what we have. Idle repeats every 4 seconds for everybody. The raw file's Walk goes about 1.55 m/s: brisk for
+  a town where nobody hurries.
+- **Measured:** `Man_Sitting` goes down to a hip height of 0.41 m, which is **a chair**, and stays there. `Man_Standing` gets up again. Both are useful.
+- Walk is remade per person, not per file: about 60% of a step on the ground, 40% in the air, hips dipping, arms opposite to legs [75].
+  Jo strides, Mick rolls with a sore back, Mags reads as she goes, Nev is heavy, Kai bounces, Lil skips.
+- The run is only for Kai and Lil.
+
+### New movements
+
+| Who | To make |
+|---|---|
+| People | Wave, Talk (two), Work (hammer), Sweep, Carry, Drink, Hold rod and Cast, Turn, three small idles each shared by all |
+| Scout | As above |
+| Croc | Hiss, plus the above |
+| Pelican | Preen, Sleep, Look with one eye, Shake |
+| Wallaby | Thump, Lie, Scratch, Groom |
+| Goanna | Climb, Dig, Stand tall |
+| Cassowary | Drink, Stand tall, Sit on eggs. Chicks: a small copy with quicker steps |
+| Hen | Dust bath, Roost, Sit broody |
+| Sea eagle | Eat, Feed a chick |
+| Mud crab | Go into burrow |
+| Stingray | Bury |
+| Turtle, dolphins, whale | Breathe |
+| Sharks, box jellyfish | Rest |
+
+### What code does instead of a recording
+
+A recording can't know the slope, the speed or where you are. So the movement file gives the basic step, and **one small new
+layer** (`src/models/motion.js`, used by animals, Scout and people) does the rest, near you only:
+
+- **Speed:** how far through a step an animal is comes from the **distance it has really gone**, not from the clock. Stopped by a
+  wall, its legs stop too.
+- **Changing gait:** walk and run are lined up at the same point of the step before they mix, over 0.2 to 0.4 s.
+- **Feet:** a foot that is down stays where it landed until its next step, at the right height for the ground. Within 12 m only.
+  The leg sums already exist: `reach()` in `kit.mjs`.
+- **Slopes:** four-legged and long animals tilt with the ground; two-legged ones stay upright. Nobody walks on ground steeper than about 25°.
+- **Turning:** each kind has a tightest turn. The head goes first, then chest, hips and tail. Fast ones lean in; standing ones step round.
+- **Starting and stopping:** speed builds and fades over each animal's own time. A crab is instant; a cassowary needs two steps; a
+  whale, many seconds. The body rocks back on starting and forward on stopping.
+- **Looking:** head and neck turn to what it notices, up to about 60°.
+- **Breathing:** its own slow layer on top of everything, faster after a run.
+- **Blinking:** needs eyelids, which no model has. Two tiny lids for the croc, goanna, wallaby and birds. Fish and jellyfish don't
+  need them. For Scout and the people, look at how their eyes are made first.
+- **Uneven idles:** a calm base plus small extras (a scratch, a shift of weight, a look) at irregular moments, never the same twice
+  running. Chosen from the day and hour like everything else, so tests can repeat them.
+- **Loose parts:** tails, ears, the pelican's pouch and jellyfish strings swing a little late.
+- **Out of step:** two of a kind never move together, and each is a slightly different size.
+
+### How they are made
+
+- Same scripts, `tools/wildlife/`: no outside tools and no downloads. The birds already place feet with `step()` and `reach()`. The
+  **croc, goanna, wallaby and crab get the same way of working,** in place of legs swung by angles.
+- Each animal gets a small **gait table**: order of the feet, share of the step on the ground, step length and lift, for each speed. The
+  tests read the same table.
+- Game 1's raw Man and Shiba files are read, never changed.
+- **No new shader.** More joints, lids and the three new small animals use the same material.
+
+### How Simon judges them
+
+Made in the cloud, one page of pictures for each animal:
+1. **A film strip:** eight moments evenly through each movement, from the side and from above, over a ruler on the ground. Today's in
+   the top row, the new one under it. `look.mjs` makes only three moments from one side, so it gets a `--strip`.
+2. **A foot chart:** a bar for each foot, showing when it is on the ground, beside the order the source gives.
+3. **A small page that plays old and new side by side,** at any speed, with a button to go frame by frame. Pictures can't show
+   rhythm. It is one file, opens in any browser and shows one animal, so it is light on this PC.
+4. Two or three lines on what changed and which source it follows.
+
+**Strips of every movement as it is today are made first** (step 0). If a strip shows that one is already good, it stays and we say so.
+
+**A machine checks what it can,** in plain Node with no browser (`tests/motion.test.js`): a standing foot slips less than 3% of the
+animal's length; feet land in the table's order; nothing goes under the ground; every loop joins up; the hen's head holds still; the turtle's beat is
+about 4 seconds. My measuring script is the start of this test (it reads the model files and works out where each foot goes; it is not in Git yet).
 
 ## 10. Saves
 
@@ -638,10 +773,14 @@ is about 14 s.
 | Rule | Why |
 |---|---|
 | Thinking: under 0.3 ms a frame for everything together | It is only sums |
+| **Moving well (section 9): under 0.4 ms more.** Feet placed for at most three bodies at once, within 12 m; looking, breathing and loose tails within 25 m; beyond that the plain recording | New. With thinking that makes 0.7 ms in all. A first guess, to be measured in step 1 |
+| More joints only where the shape needs them (the stingray, eyelids) | Joints cost a little for each animal in view |
 | Spells: worked out once, at midnight, for everybody | Costs nothing while you play |
 | Within 25 m: think 10 times a second. 25 to 60 m: twice. Beyond: not at all, only "where should I be?" when you return | |
 | Bones: every frame near you, every third frame past 25 m, none past 60 m or behind you | |
 | At most two big wild animals drawn at once on land, plus one flock | |
+| Gulls: at most three with skeletons at once; the rest one light shape | Ten birds would cost more than one croc (a guess) |
+| Hermit crab and goby: only within 8 m of a pool that shows | Tiny, and nobody sees them from further off |
 | **Creek, forest, mangroves: no slower than today.** Save there first, then add | They are over already |
 | Town: at most 1.5 ms more on Medium | It is just over now (25.9) |
 | **A lighter body for people past 15 m** (about 6,000 faces, not 29,000) | One person has more faces than the croc |
@@ -649,19 +788,25 @@ is about 14 s.
 | **No new shaders.** Colours stay on the corners, as now | Each costs about 0.15 s at start-up |
 | Models load when you get near their place, as the reef does now | Start-up may grow by 0.5 s at most |
 
-File size isn't a limit; expect well under 1 MB more.
+File size isn't a limit; with the reworked movements, expect about 1 MB more at most (a guess).
 
 ## 12. The steps
 
 Every step ends the same way. **In the cloud:** `npm run check` as we go, `npm test` before the last commit, and notes in
 `BUILD-NOTES.md`. **On this PC:** the speed check on Low, Medium and High, and one play by a person. Section 13 says which is
-which. **None starts until Simon says so.**
+which. **None starts until Simon says so.** Step 0 has a yes (23 Dec).
+
+**Movements, in every step with an animal in it:** check the guesses in section 9 against a source; make the gait table; make the movements;
+send Simon the strips and the side-by-side page; change them if Simon isn't happy; **only then** finish the behaviour on top. A step is done
+only when its movement tests pass and Simon has said yes to how it moves.
 
 ### Step 1: the croc
-- **Build:** the shared rules, spells and weather memory; solid bodies; the croc on top, with its weeks; clear `lurk` in `back()`; strike from the water; after-attack
-  steps; sinking, drifting, patrolling; Hiss, Turn and Haul out.
+- **1a, how it moves:** the shared movement layer (`motion.js`), the new way of placing feet, and all the croc's movements in section 9.
+- **1b, how it behaves.** **Build:** the shared rules, spells and weather memory; solid bodies; the croc on top, with its weeks; clear `lurk` in `back()`; strike from the water; after-attack
+  steps; sinking, drifting, patrolling.
 - **Done when:** after any attack, on Easy or Normal, it is back in the water within 15 seconds and later basks again; and it
   can't be stood on or in.
+- **Movement tests:** those in section 9, plus: the strike takes as long to reach you as today, so the danger is unchanged.
 - **Unit tests:** every activity ends and has a next one; **100 pretend days, 200 times over with different weather,** with
   no time stuck, no spell outside its lengths, each ordinary spell back within about 14 days, and crocs away 20% of days (17 to 23);
   a wet, a dry and a stormy week give different weeks; an old save on day 45 starts mid-week; on land it always heads for water; the three warnings and at least 6 seconds are unchanged; same day and hour give the same place.
@@ -669,12 +814,12 @@ which. **None starts until Simon says so.**
   tide drops under it; walk and jump at it from eight sides; `river.test.js` unchanged and passing.
 
 ### Step 2: the Mayor
-- **Build:** detailed pelican, his day and his weeks, walking, floating, flying between perches, landing; pelicans on the sandbar.
+- **Build:** detailed pelican, his day and his weeks, reworked waddle, wing beat, take-off and landing, wings that open, floating, flying between perches, landing; pelicans on the sandbar.
 - **Tests:** never in two places; every scene he is in still works (sandwich, comps, 🔒 finale and statue); stories overrule him
   at any hour; picture before and after.
 
 ### Step 3: the townspeople
-- **Build in three parts, each playable:** (a) walk, look, doors at night: Jo, Mick, Nev, Ray, Mags; (b) work movements, Kai's
+- **Build in three parts, each playable:** (a) walk, look, doors at night: Jo, Mick, Nev, Ray, Mags, each with their own walk; (b) work movements, Kai's
   rod; (c) light bodies, Bo, Pam, Lil.
 - **Tests:** nobody walks through a wall for three pretend weeks, one dry, one wet, one with a barge, a comp and a Sunday; every shop opens with E at every open hour, wherever its keeper is;
   every story place still wins; someone in a scene never wanders; the vet, Tess and boat passengers right; the star at the top
@@ -682,7 +827,7 @@ which. **None starts until Simon says so.**
   `friends`, `hundred`) pass with routines off **and** on.
 
 ### Step 4: Scout
-- **Build:** sit, lie, sleep, sniff, round of camp, walking with you, stick, stay and come.
+- **Build:** trot, sit, lie, sleep, sniff, starts, stops and turns, ears and tail, round of camp, walking with you, stick, stay and come.
 - **Tests:** never in water, never in croc range, never blocks a door, home by dark; 🔒 digging, the loft and thunder still work.
 
 ### Step 5: the camera and the wildlife book
@@ -693,16 +838,18 @@ which. **None starts until Simon says so.**
 - **Tests:** each animal can be framed; touch works; text fits; the book saves and loads.
 
 ### Step 6: the bush
-- **Build:** wallabies, goanna, cassowary (and chicks in the wet), hens. Speed saving in forest and creek **first**.
+- **Build:** wallabies, goanna, cassowary (and chicks in the wet), hens, **with four reworked sets of movements**. One animal at a time, each on its own branch. Speed saving in forest and creek **first**.
 - **Tests:** each stays on its own ground for 100 pretend days; chicks appear, grow and keep with their dad; the cassowary always warns first, never kills, and always lets
   you go if you back away; wallabies settle again; the forest is no slower than before.
 
 ### Step 7: shore and sky
-- **Build:** mud crab and burrows, stingray, sea eagle, gulls, rockpool movers.
-- **Tests:** crab always reaches its burrow; ray re-buries; the eagle always lands; sting numbers unchanged.
+- **Build:** mud crab and burrows, stingray (with new joints), sea eagle, all reworked. **Three new small models:** gull, hermit crab, goby, each
+  with a picture for Simon before it goes in the game.
+- **Tests:** crab always reaches its burrow; ray re-buries; the eagle always lands; sting numbers unchanged; gulls never take
+  anything and never stand in a doorway; a hermit crab always comes out again; the goby is never on dry rock except in a jump; pool finds and bait unchanged.
 
 ### Step 8: the sea
-- **Build:** turtle, dolphins, whale, box jellyfish, sharks, reef fish, shapes seen from above.
+- **Build in two parts:** (a) turtle, dolphins, whale; (b) sharks, box jellyfish, reef fish, marlin check, shapes seen from above. All reworked.
 - **Tests:** the turtle breathes on time for an hour; nothing swims on land at the lowest tide; whale only in its days, mother and calf last; stings
   per swim before and after; fish flee distances unchanged; `reef`, `wreck` and `outer` tests pass.
 
@@ -717,19 +864,19 @@ because a cloud machine doesn't have its graphics chip, and **a person playing**
 
 ### Who does what
 
-**Every step, in the cloud:** all the code, the model scripts, the unit tests, the build, the browser checks, before-and-after
-pictures, and the notes. **Every step, on this PC:** build the branch once, one speed check against `main`, and one play.
+**Every step, in the cloud:** all the code, the model scripts, the movement strips and side-by-side pages, the unit tests, the build, the browser checks, before-and-after
+pictures, and the notes. **Every step, on this PC:** build the branch once, one speed check against `main`, one look at the movement page, and one play.
 
 | Step | Extra work in the cloud | Extra on this PC |
 |---|---|---|
-| 0. Get the cloud ready | Everything in "First job" below | Nothing |
-| 1. The croc | The new croc movements; make the fault happen first, then prove it gone; the 100-day runs of the weekly rules | Speed in the **mangroves and creek**. Play: does the attack still feel fair? |
+| 0. Get the cloud ready | Everything in "First job" below, and strips of every movement **as it is today** | Look through the strips: which look worst? |
+| 1. The croc | The movement layer and tests; all the croc's movements; make the fault happen first, then prove it gone; the 100-day runs of the weekly rules | Yes or no to how it moves. Speed in the **mangroves and creek**, movement layer on and off. Play: does the attack still feel fair? |
 | 2. The Mayor | Pelican movements; pictures of the old and new Mayor for Simon | Speed at the jetty. Say yes or no to his looks |
 | 3. The townspeople | Walk and sit put into `people.glb`; lighter bodies; a pretend week in town; all story tests twice | Speed in the **town** after each of the three parts. One walk through a town day |
 | 4. Scout | Dog movements | Speed at camp and in town. Play fetch |
 | 5. Camera and book | Book, pages, touch checks | Is the text big enough for Caspar? |
 | 6. The bush | Movements; counting what is drawn, before and after | Speed in the **forest and creek: the one that matters most.** Expect two tries |
-| 7. Shore and sky | Movements, the gull | Speed on the beach and in the mangroves |
+| 7. Shore and sky | Movements, the stingray's new joints, the three new models | Speed on the beach and in the mangroves |
 | 8. The sea | Movements; stings per swim, before and after | Speed on the reef, under water and in a boat |
 | 9. Everything | The 100-day robot, old saves, touch | Full speed check, ten minutes in each place, `npm run ship` |
 
@@ -771,7 +918,9 @@ asked to do anything.
    `browser.js` has these fixed at Medium, so they need a setting.
 3. **Run every test on `main` as it is now** and write down which pass. A test that fails there before we start is not our fault,
    and must not hide a real one.
-4. **If some browser tests can't be trusted there,** list them. They run on this PC, once a step, when nobody is playing.
+4. **Teach `look.mjs` to make film strips** (`--strip`) and the side-by-side page (section 9), then make today's strips for every animal, Scout, the
+   sharks and the people. Making pictures of still moments doesn't depend on speed, so this should work even if item 2 goes badly.
+5. **If some browser tests can't be trusted there,** list them. They run on this PC, once a step, when nobody is playing.
 
 Until 1 and 2 are done, don't count on browser tests in the cloud. Code, unit tests, the build and the models don't depend on them.
 
@@ -799,13 +948,13 @@ Until 1 and 2 are done, don't count on browser tests in the cloud. Code, unit te
 - Never change the keys `stranded100_v3` and `days100two_v1`.
 - Caspar is 11 and reads slowly: short, big, high-contrast words. Nothing to read while in danger.
 - Rules stay pure in `src/game/` and `src/data/`. LF line endings. Explain every changed number.
-- Look up how the real animal behaves, with a source, before building it. Check the guesses in section 4.
+- Look up how the real animal behaves **and moves**, with a source, before building it. Check the guesses in sections 4, 6 and 9.
 - 🔒 No story spoilers in pull request titles or in anything Caspar might see.
 - Ask before adding a package or downloading an asset.
 
 ## 14. Things to check by running the game
 
-**Cloud** can do 1, 2, 4, 5 and 7. **This PC** is needed for 6 and 8. Simon can answer 3.
+**Cloud** can do 1, 2, 4, 5, 7 and 9. **This PC** is needed for 6 and 8. Simon can answer 3.
 
 1. **The kayak stuck between the jetty and the barge on day 7.** `story.js:367` already keeps the barge from being solid while
    you or your boat are close as it docks. But the gap left between its box and the jetty posts is only about 0.6 m, and the
@@ -813,12 +962,14 @@ Until 1 and 2 are done, don't count on browser tests in the cloud. Code, unit te
    day 7 from both ends, and at low and high tide. Likely fix: make the barge's box reach the jetty, so there is no gap.
 2. Make the croc fault happen both ways: beside deep water, and with a save within 25 m.
 3. Which difficulty Caspar plays on. On Easy the croc misses and you wake up next morning, so what you see is different.
-4. What `Man_Sitting` and `Man_Standing` look like on our people.
+4. What `Man_Sitting` and `Man_Standing` look like on our people. Measured: hips go down to 0.41 m, the height of a chair, and
+   stay there. Smaller people need lower seats.
 5. Whether the counters leave room for Jo, Mick and Mags to walk out, or whether they need a side door.
 6. The true speed today in town, creek, forest and mangroves, with other programs closed, before step 1.
 7. Whether an older copy of the game can still open a save made by a newer one.
 8. Whether spells can be *noticed*. Play five days in a row and write down what changed without looking at the code. If the answer is
    "nothing", make the marks and bodies clearer before adding more spells.
+9. The foot measurements in section 9 come from the ankle joints in the files, not from watching. The strips in step 0 must confirm them.
 
 ## 15. What Simon decided (23 Dec 2026)
 
@@ -827,10 +978,15 @@ Simon answered "yes to all the questions". Read as yes to each recommendation:
 1. **A camera and a wildlife book: yes.** `PLAN.md` promised photographing animals, but it was never built.
 2. **Caspar gets the changes after steps 1, 3, 6 and 9,** when Caspar isn't playing. The old file is kept beside it.
 3. **The Mayor's looks may change,** after Simon has seen a before-and-after picture.
-4. **No more kinds of animal for now** (snake, frog, bat, spider, boar). The recommendation was "no for now", so "yes" is read as
+4. **No more kinds of animal for now** (snake, frog, bat, spider, boar; see 8). The recommendation was "no for now", so "yes" is read as
    agreeing with that. Easy to change: they would come after step 9, frogs at night first.
 5. **Patterns run over days to weeks, not one day,** and bend with weather and season. This is section 6.
-6. **The plan may go on GitHub.** Building has not been given a start yet.
+6. **The plan may go on GitHub** (the first version did, 23 Dec).
+7. **How the animals move is updated too** (section 9), in the same step as each animal's behaviour.
+8. **No more animals until these are done, except three.** Simon: "These animals are ok to add as well", about the **gull, hermit crab
+   and goby**. They are in step 7. **Still no other new kinds.** The goanna, cassowary, sea eagle, whale and detailed pelican are already
+   made and go in too. Cassowary chicks, the other two dolphins and the second eagle are copies.
+9. **Step 0 may start** (Simon, 23 Dec: "commit and push the updated plan go with step 0"). Step 1 and later wait for their own yes.
 
 **Settled without asking, unless Simon objects**
 - The croc's danger numbers stay the same in step 1, and spells never change what you catch or how much something hurts.
