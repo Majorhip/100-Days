@@ -2,7 +2,7 @@
 // working a lure in lure.js, and the law in limits.js. Pure rules: plain values in, results out (no three.js, page
 // or R). Anything that needs luck takes `rand`, a function like Math.random. src/player/fishing.js connects them.
 import { FISH, SPOTS } from '../data/fish.js';
-import { LINES, RIGS } from '../data/lures.js';
+import { LINES, RIGS, isBait } from '../data/lures.js';
 
 const CAST_MIN = 4, CAST_MAX = 22, CAST_TIME = 1.3;   // metres; seconds of holding for the longest throw
 /** how full the power bar is after holding for t seconds (0-1): it fills and stays full */
@@ -31,7 +31,7 @@ const partOf = s => s.part || (s.tide > 0.05 ? 'up' : s.tide < -0.05 ? 'down' : 
  *  s: { spot, hour, tide: metres an hour (below zero: going out), part: tidePart() from src/game/tide.js, lure, line, rig: with bait only (RIGS in src/data/lures.js), good: a better lure than most, or berley: 1 is ordinary, season: from src/game/season.js,
  *  hold: how good this very place is, 1 is ordinary (src/world/spots.js) } */
 function biting(s) {
-  const part = partOfDay(s.hour), line = lineOf(s.line), out = [], fresh = SPOTS[s.spot] && SPOTS[s.spot].fresh, tide = partOf(s), rig = (s.lure || 'bait') === 'bait' && RIGS[s.rig] || RIGS.float;
+  const part = partOfDay(s.hour), line = lineOf(s.line), out = [], fresh = SPOTS[s.spot] && SPOTS[s.spot].fresh, tide = partOf(s), rig = isBait(s.lure) && RIGS[s.rig] || RIGS.float;
   for (const id in FISH) {
     const f = FISH[id]; let w = (f.spots[s.spot] || 0) * (f.lures[s.lure || 'bait'] || 0) / 2;
     if (f.when) w *= f.when[part];

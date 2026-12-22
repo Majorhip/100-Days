@@ -60,7 +60,7 @@ describe('the season', () => {
   it('a storm wakes the barra up for two days', () => { expect(fishSeason(20, 1).barra.bite).toBeCloseTo(fishSeason(20).barra.bite * 1.35, 9); expect(fishSeason(20, 2.5).barra.bite).toBe(fishSeason(20).barra.bite); });
   it('flathead, perch, mackerel, queenfish and trevally like it mild; jacks like it hot; nothing ever stops', () => {
     for (const id of ['flathead', 'jungleperch', 'mackerel', 'queenfish', 'gt']) expect(fishSeason(5)[id].bite).toBeGreaterThan(fishSeason(95)[id].bite); expect(now('jack', 'mangrove', 45, 18)).toBeGreaterThan(now('jack', 'mangrove', 5, 18) * 1.15);
-    for (const d of DAYS) for (const id in fishSeason(d)) { expect(fishSeason(d)[id].bite).toBeGreaterThan(0.5); for (let h = 0; h < 24; h++) expect(now(id, Object.keys(FISH[id].spots)[0], d, h), id + d + ' ' + h).toBeGreaterThan(0); }
+    for (const d of DAYS) for (const id in fishSeason(d)) { if (FISH[id].pot) continue; expect(fishSeason(d)[id].bite).toBeGreaterThan(0.5); for (let h = 0; h < 24; h++) expect(now(id, Object.keys(FISH[id].spots)[0], d, h), id + d + ' ' + h).toBeGreaterThan(0); }
     expect(FISH_KINDS).toEqual(expect.arrayContaining(Object.keys(fishSeason(1)))); expect(typeof biting).toBe('function');
   });
 });

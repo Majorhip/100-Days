@@ -34,7 +34,7 @@ const nightRate = (hut, bites) => (hut ? HUT : 1) * (1 - bites);
 /* ---------- the smokehouse ---------- */
 const SMOKE = { room: 6, hours: 6, wood: 2, pays: 1.25 };
 /** fish going in: fresh enough to eat, not smoked before */
-const canSmoke = q => !q.smoked && (q.age || 0) < 30;
+const canSmoke = q => q.id !== 'mudcrab' && !q.smoked && (q.age || 0) < 30;
 /** time passes in the smokehouse d ({ fish, left }). True when a load has just finished */
 function smokeStep(d, gh) {
   if (!(d.left > 0)) return false; d.left = Math.max(0, d.left - gh); if (d.left) return false;

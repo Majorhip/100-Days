@@ -11,6 +11,7 @@ import { R } from '../state.js';
 import { HALF, GRID, CELL } from '../core/constants.js';
 import { DRY, HGT, START, inland, sandAt, mudAt, woodAt, heightAt, slopeAt, dryAt, pondAt, rockAt, lushAt, creekAt, trace } from './terrain.js';
 import { RIVERS, HEAD, TINS } from '../data/coast.js';
+import { CROCS } from '../data/estuary.js';
 import { shCell, addCollider } from './collision.js';
 import { TOWN } from '../data/town.js';
 import { gfxNodeMat } from '../gfx/grass.js';
@@ -144,6 +145,10 @@ function placeNodes(scene) {
   const ring = (t, cx, cz, r0, r1, n) => { for (let i = 0; i < n; i++) { const a = i / n * TAU + wrr(-0.3, 0.3), r = wrr(r0, r1), x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; if (heightAt(x, z) > DRY) add(t, x, z, wrr(0.9, 1.2)); } };
   const sx = START.x + 2, sz = START.z + 24;
   ring('palm', sx, sz + 6, 8, 16, 5); ring('sticks', sx, sz, 5, 16, 6); ring('stones', sx, sz, 5, 16, 5); ring('reed', sx, sz + 6, 7, 16, 6); ring('flintp', sx, sz, 6, 14, 3); ring('bush', sx, sz + 18, 5, 12, 3);
+
+  // a croc keeps its own slide clear, and the way to it can be seen from the side and from the water
+  const slide = n => CROCS.some(c => { const x = n.x - c.x, z = n.z - c.z, u = x * Math.cos(c.to) + z * Math.sin(c.to), v = Math.abs(z * Math.cos(c.to) - x * Math.sin(c.to)); return u > -5 && u < 17 && v < 5.5 || Math.hypot(u + 13, v) < 2.5; });
+  for (let i = NODES.length - 1; i >= 0; i--) if (NODES[i].t !== 'log' && slide(NODES[i])) NODES.splice(i, 1);
 
   // build one InstancedMesh (plus an optional overlay for fruit) per node type
   const geos = nodeGeos(), counts = {};

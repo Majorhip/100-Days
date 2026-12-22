@@ -29,6 +29,11 @@ const LOOK = {
   jack: { shape: DEEP, mark: 'plain', c: [0x6e2f20, 0xa8583c, 0xd89a78, 0x7a3326], scale: 40, spiny: 1, fork: .1 },
   gt: { shape: JACKFISH, mark: 'plain', c: [0x47565c, 0xaab6ba, 0xeef1f0, 0x2f363a], sail: 1, fork: 1 },
   queenfish: { shape: DART, mark: 'dots', c: [0x3f6a66, 0xc4d2d0, 0xf6f8f4, 0x9ca48a], sail: 1, fork: 1 },
+  golden: { shape: DEEP, mark: 'plain', c: [0x9a6e34, 0xd9aa62, 0xf4e6c6, 0xb98544], scale: 42, spiny: 1, fork: .2 },
+  threadfin: { shape: SLIM, mark: 'plain', c: [0x5d6c74, 0xc9cfc6, 0xf6f2e2, 0xd6b646], scale: 50, spiny: 1, fork: 1, barbels: .9 },
+  grunter: { shape: DEEP, mark: 'patch', c: [0x77806f, 0xc4c8bb, 0xf4f2e8, 0xb6a55c], scale: 46, spiny: 1, fork: .4 },
+  cod: { shape: BARRA, mark: 'mottle', c: [0x5a4832, 0x8d7552, 0xdccbaa, 0x6c583e], spiny: 1, fork: 0 },
+  bream: { shape: DEEP, mark: 'plain', c: [0x69705c, 0xc3c6b4, 0xf8f6ec, 0xe2b93a], scale: 38, spiny: 1, fork: .7 },
   coraltrout: { shape: SLIM, mark: 'blue', c: [0xb8341e, 0xd8502e, 0xf09a78, 0xb03a22], spiny: 1, fork: .15 }
 };
 

@@ -39,7 +39,7 @@ function canCast() {
 /** a bait eaten, or a lure gone with the line */
 function lostLure() {
   const id = G.tackle.lure, n = lureCount(id); if (!n) return; G.box.lures[id] = n - 1; if (G.box.mine[id]) G.box.mine[id]--;
-  if (id === 'bait') { if (n === 4) hint('Three prawns left.', 2.5); } else toast('💸 There goes your ' + LURES[id].e + ' <b>' + LURES[id].n + '</b>. ' + (n - 1 ? n - 1 + ' left.' : 'That was the last one.'), 'warn', 4500);
+  if (id === 'bait') { if (n === 4) hint('Three prawns left.', 2.5); } else if (LURES[id].live) { if (n === 1) hint('That was your last mullet.', 2.5); } else toast('💸 There goes your ' + LURES[id].e + ' <b>' + LURES[id].n + '</b>. ' + (n - 1 ? n - 1 + ' left.' : 'That was the last one.'), 'warn', 4500);
 }
 
 /* ---------- the esky ---------- */
@@ -55,7 +55,7 @@ const atTable = () => R.byTable(), piecesNow = q => pieces(q) + (pieces(q) && at
 /** clean fish number i: raw fish to cook; one that has gone off makes bait */
 function clean(i) {
   const q = G.esky[i]; if (!q) return; const n = piecesNow(q); G.esky.splice(i, 1); if (atTable()) give('frame', 1);
-  if (n) { give(q.smoked ? 'smokedfish' : 'rawfish', n); sfx('pickup'); } else { G.box.lures.bait = lureCount('bait') + 4; toast('🤢 Too far gone to eat, but you get <b>4 baits</b> out of it. Crabs aren\'t fussy.', 'ok', 4000); sfx('pickup'); }
+  if (n) { give(FISH[q.id].pot ? 'crab' : q.smoked ? 'smokedfish' : 'rawfish', n); sfx('pickup'); } else { G.box.lures.bait = lureCount('bait') + 4; toast('🤢 Too far gone to eat, but you get <b>4 baits</b> out of it. Crabs aren\'t fussy.', 'ok', 4000); sfx('pickup'); }
 }
 function throwBack(i) { const q = G.esky[i]; if (!q) return; G.esky.splice(i, 1); sfx('splash'); }
 function timePassed(gh) { R.campTime(gh); const was = G.esky.some(q => !freshness(q.age || 0)); G.ice = ageEsky(G.esky, G.ice, gh); if (!was && G.esky.some(q => !freshness(q.age || 0))) hint('🤢 Something in the esky smells.', 4); }

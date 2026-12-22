@@ -85,6 +85,10 @@ const SFX = {
   paddle() { burst('bandpass', 620, 0.34, 0.07); },
   yawn() { tone('sine', 260, 330, 0.35, 0.06); tone('sine', 330, 150, 0.8, 0.06, 0.33); burst('bandpass', 700, 1.0, 0.05, 0.1); },
   blackout() { tone('sine', 300, 60, 1.4, 0.25); },
+  bubbles() { for (let i = 0; i < 5; i++) tone('sine', 180 + rnd(120), 380 + rnd(160), 0.09, 0.12, i * 0.13 + rnd(0.05)); },
+  growl() { tone('sawtooth', 95, 70, 0.7, 0.16, 0, 0.08); burst('lowpass', 300, 0.7, 0.25); },
+  crocgrowl() { tone('sawtooth', 48, 34, 1.3, 0.3, 0, 0.1); tone('square', 62, 40, 1.1, 0.12, 0.1, 0.1); burst('lowpass', 220, 1.2, 0.5); },
+  crocsnap() { burst('highpass', 900, 0.06, 0.8, 0.3); burst('lowpass', 700, 0.12, 0.8, 0.3); tone('sine', 120, 50, 0.2, 0.5, 0.3); },
   // fishing 
   nibble() { tone('sine', 620, 760, 0.06, 0.07); burst('highpass', 2500, 0.06, 0.05); },
   reel(winding) { burst('bandpass', winding ? 2600 : 3400, 0.025, winding ? 0.16 : 0.1, 0, 6); },

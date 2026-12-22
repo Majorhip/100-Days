@@ -26,6 +26,7 @@ function newGameState() {
     own: {}, ticket: 0,                      // boats: { kayak: 1, tinny: 1, hp, fuel }; the skipper's ticket
     ranger: { last: 0, fines: 0, trust: 0 }, // Ray's checks: the day of the last, how many fines, what he thinks of you
     boat: null,                              // the boat in the water: { kind, x, z, yaw, hp, fuel, in }; in: you are aboard
+    pots: [], live: 0, netted: null,         // crab pots in the water: { x, z, day, hour }; hours your live mullet have left; where the net went in last
     wild: { met: {}, pool: {}, tins: {} },   // who you met in the rockpools, when you last looked in each, and the old tins you found (src/world/wild.js)
     story: newStory(),                       // your name, and how far the stories have got (src/game/story.js)
     spawn: null, pack: null,                 // dropped backpack after a blackout

@@ -28,7 +28,7 @@ const HEAD = { z: 900, x: -112, r: 62, h: 17, shelf: [838, 968, -46, 7], pools: 
 /* an old tackle tin is hidden in each kind of country (src/world/wild.js): what's in it, and who left it */
 const TINS = [
   { id: 'falls', x: -765, z: -634, box: { spinner: 2 }, say: 'Two spinners, still shiny, and a note: “If you got up here, you earned it.”' },
-  { id: 'river', x: -1046, z: 50, box: { minnow: 1 }, say: 'A minnow with a chewed tail. Something in this river has a big mouth.' },
+  { id: 'river', x: -1046, z: 50, box: { diver: 1 }, say: 'A lure that dives deep. There are tooth marks in it. Something in this hole has a big mouth.' },
   { id: 'head', x: -120, z: 903, box: { popper: 1, slug: 1 }, say: 'A popper, a slug, and half a biscuit. You leave the biscuit.' }
 ];
 /* the outer reef: a broken line down the east side */

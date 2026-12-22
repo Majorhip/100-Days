@@ -19,12 +19,16 @@ const RECIPES = [
   { id: 'minnow', lure: 1, cost: { wood: 1, shell: 2, hook: 1 }, xp: 8 },
   { id: 'spinner', lure: 1, cost: { shell: 1, feather: 1, hook: 1 }, xp: 6 },
   { id: 'slug', lure: 1, cost: { spoon: 1, hook: 1 }, xp: 6 },
+  { id: 'diver', lure: 1, cost: { wood: 1, spoon: 1, hook: 1 }, xp: 8 },
+  { id: 'pot', cost: { wire: 3, net: 2, rope: 2 }, xp: 10 },
+  { id: 'castnet', cost: { net: 5, rope: 3, stone: 4 }, xp: 14 },
   { id: 'strips', bait: 3, cost: { frame: 1 }, xp: 2 },
   { id: 'bottom', rig: 1, cost: { stone: 1, hook: 1 }, xp: 8 },
   { id: 'snag', rig: 1, cost: { wire: 1, hook: 1 }, xp: 8 },
   { id: 'berley', cost: { frame: 2, shell: 1 }, xp: 3 },
   { id: 'fish', cost: { rawfish: 1 }, station: 'fire', xp: 3 },
   { id: 'limefish', cost: { rawfish: 2, lime: 1 }, station: 'fire', xp: 6 },
+  { id: 'chillicrab', cost: { crab: 1, lime: 1 }, station: 'fire', xp: 10 },
   { id: 'curry', cost: { rawfish: 2, coconut: 1 }, station: 'fire', xp: 6 }
 ];
 

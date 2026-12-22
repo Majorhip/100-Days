@@ -19,14 +19,14 @@ import { sfx } from '../audio/audio.js';
 import { heightAt } from '../world/terrain.js';
 import { depthAt, waterLevel } from '../world/sea.js';
 import { puff, nightAmount } from '../world/sky.js';
-import { give, addXP } from './inventory.js';
+import { give, addXP, heldDef } from './inventory.js';
 import { _fwd, groundAt } from './movement.js';
 import { refreshViewModel } from './viewmodel.js';
 import { tipOnce, lesson } from '../ui/tips.js';
 import { hint } from '../ui/hud.js';
 import { FISH } from '../data/fish.js';
 import { levelOf } from '../data/difficulty.js';
-import { LURES, RIGS } from '../data/lures.js';
+import { LURES, RIGS, isBait } from '../data/lures.js';
 import { keenNow, onlyLooks, castPower, castDistance, CAST_MIN, CAST_MAX, pickFish, fishLength, weightOf, waitTime, activity, nibbles, BITE_TIME, recordCatch } from '../game/fishing.js';
 import { fits } from '../game/esky.js';
 import { newFight, stepFight } from '../game/fight.js';
@@ -67,7 +67,7 @@ function tryCast() {
   return true;
 }
 function throwFloat(f) {
-  const d = castDistance(f.power, G.tackle.line, castMore(G.skill)), a = ahead(d); R.practise('cast');
+  const d = castDistance(f.power, G.tackle.line, castMore(G.skill) * ((heldDef().tool || {}).far || 1)), a = ahead(d); R.practise('cast');
   makeBobber(G.tackle.lure); f.from = rodTip(new THREE.Vector3());
   Object.assign(f, { phase: 'fly', x: a.x, z: a.z, d, go: 0, fly: 0.35 + d * 0.035 });
   R.bobber.visible = true; R.bobber.position.copy(f.from);
@@ -78,7 +78,7 @@ const conditions = f => ({ spot: f.spot, hour: G.hour, tide: tideSpeed(G.day, G.
 const sizeNow = id => R.season && R.season[id] || undefined;
 /** the float or the lure is in the water at x, z */
 function startFishing(x, z) {
-  const lure = G.tackle.lure, bait = lure === 'bait'; makeBobber(lure); hideCatch();
+  const lure = G.tackle.lure, bait = isBait(lure); makeBobber(lure); hideCatch();
   if (G.p.held !== 'rod') { G.p.held = 'rod'; refreshViewModel(); }
   if (!R.fish) R.fish = begin({});
   const f = R.fish; Object.assign(f, { x, z, y0: waterLevel(x, z) + 0.05, click: false, twitch: 0, lure, spot: spotAt(x, z), hold: holdAt(x, z), down: held() });
@@ -124,7 +124,9 @@ function updateFishing(dt) {
       if (depthAt(f.x, f.z) <= WET) { sfx('thunk'); hint(waterAhead() > f.d ? 'It landed on the ground. Hold <b>longer</b> to throw further.' : 'It landed on the ground. Let go <b>sooner</b>.'); stopFishing(); return; }
       startFishing(f.x, f.z);
     }
-  } else if (f.phase === 'wait' || f.phase === 'nibble') {
+  } else if (f.phase === 'held') { b.y = f.y0 - 0.3; f.click = false; return; }   // (she is on; somebody is talking)
+  else if (f.phase === 'wait' || f.phase === 'nibble') {
+    if (meets(f, dt)) return;
     f.twitch = Math.max(0, f.twitch - dt); if (f.id) paintFish(f.id, 3);
     b.y = f.y0 + Math.sin(R.t * 2.5) * 0.03 - (f.twitch > 0 ? Math.sin(f.twitch / 0.28 * Math.PI) * 0.07 : 0);
     if (f.click) { if (f.phase === 'nibble') { hint('Too soon! That was only a <b>nibble</b>. Wait until the float goes right under.', 3.5); sfx('deny'); } else hint('You reeled in.', 1.5); stopFishing(); return; }
@@ -138,7 +140,7 @@ function updateFishing(dt) {
   } else if (f.phase === 'work') { if (!workLure(f, down, dt)) return; }
   else if (f.phase === 'bite') {
     b.y = f.y0 - 0.2 + Math.sin(R.t * 30) * 0.04;
-    if (f.click || f.lure !== 'bait' && down) hook(f); else if (f.t <= 0) { hint('Too slow: the fish got away.'); stopFishing(); return; }
+    if (f.click || !isBait(f.lure) && down) hook(f); else if (f.t <= 0) { hint('Too slow: the fish got away.'); stopFishing(); return; }
   } else if (f.phase === 'fight') fight(f, dt);
   else if (f.phase === 'land') landing(f, dt);
   else if (f.phase === 'show') { f.up += dt; holdUp(f, dt, 1); if (f.up > 0.7 && f.click) hint(R.touch || R.dragLook ? 'Use the buttons on the card.' : 'Press <b>E</b> to keep it, or <b>R</b> to let it go.', 2.5); }
@@ -148,15 +150,17 @@ function updateFishing(dt) {
 
 /* ---------- working a lure ---------- */
 /** one step of the lure on its way back to you. False: that cast is over */
+function meets(f, dt) { const plan = R.bigFish && R.bigFish(f.x, f.z, dt, f); if (plan) bigOne(f, plan); return !!plan; }   // (the river legend: src/world/story.js)
 function workLure(f, down, dt) {
-  if (R.bigFish && R.bigFish(f.x, f.z, dt)) { bigOne(f); return true; }   // (the river legend: src/world/story.js)
+  if (meets(f, dt)) return true;
   const w = stepWork(f.w, down, dt), L = LURES[f.lure], b = R.bobber.position, p = G.p, d = Math.max(0.01, dist2(b.x, b.z, p.x, p.z)); f.id = f.chase ? f.chase.id : f.id; if (f.chase) paintFish(f.chase.id, 3);
   const k = w.move / d; b.x += (p.x - b.x) * k; b.z += (p.z - b.z) * k; f.x = b.x; f.z = b.z;
   if (w.did === 'twitch' || w.did === 'good' || w.did === 'bad') { f.twitch = 0.3; if (L.top) { sfx('splash'); puff(b.x, f.y0 + 0.05, b.z, 0xffffff, 6, { size: 0.12, speed: 1.4, up: 1.8 }); } else sfx('nibble'); }
   f.twitch = Math.max(0, f.twitch - dt); f.tick = (f.tick || 0) - dt * (w.held > 0.24 ? L.wind * 5 : 0); if (f.tick <= 0 && w.held > 0.24) { f.tick = 1; sfx('reel', true); }
   // a floating lure sits on top; a sinking one hops up and falls back again
-  b.y = L.top ? f.y0 + Math.sin(R.t * 2.5) * 0.02 + f.twitch * 0.2 : f.y0 - Math.min(0.75, 0.12 + w.idle * 0.3) + f.twitch * 0.5; R.bobber.rotation.y = Math.atan2(p.x - b.x, p.z - b.z);
-  if (depthAt(b.x, b.z) < 0.12 || d < (R.aboard ? 2.6 : 2.2)) { hint(f.chase ? 'It followed all the way in, then saw you!' : 'Nothing that time. Throw again.', 2); stopFishing(); return false; }
+  b.y = L.top ? f.y0 + Math.sin(R.t * 2.5) * 0.02 + f.twitch * 0.2 : f.y0 - (L.deep ? 0.35 + Math.min(0.6, w.held * 0.5) : Math.min(0.75, 0.12 + w.idle * 0.3)) + f.twitch * 0.5; R.bobber.rotation.y = Math.atan2(p.x - b.x, p.z - b.z);
+  if (depthAt(b.x, b.z) < 0.12 || d < (R.aboard ? 2.6 : 2.2)) { if (f.follow) { R.followed(f); return false; } hint(f.chase ? 'It followed all the way in, then saw you!' : 'Nothing that time. Throw again.', 2); stopFishing(); return false; }
+  if (f.follow) return true;
   if (!f.chase) {
     if (Math.random() < dt * followRate(w.score, f.act)) { const s = conditions({ spot: spotAt(b.x, b.z) }), id = pickFish(s, Math.random); if (id) { f.chase = { id, cm: fishLength(id, Math.random, sizeNow(id)), t: 1 + Math.random() * 1.6 }; hint('👀 <b>Something is following it!</b> Keep the rhythm going.', 2); } }
   } else {
@@ -173,14 +177,23 @@ function workLure(f, down, dt) {
 
 /* ---------- the fight ---------- */
 /** the fish that can't be landed yet: a run, one enormous leap, and the line goes (it is over in four seconds) */
-function bigOne(f) { f.id = 'barra'; f.cm = 134; f.chase = null; hook(f); f.big = 0; f.fight.plan = []; R.shake = 0.35; }
+function bigOne(f, plan) {
+  f.id = 'barra'; f.cm = BIG_CM; f.chase = null; f.plan = plan; const go = o => { if (R.fish && R.fish !== f) return; R.fish = f; f.hp = G.p.hp; if (R.bobber) R.bobber.visible = true;   /* (a panel puts the rod away) */ if (isBait(f.lure) && plan.why !== 'cover') R.lostLure(); hook(f); f.big = 0; if (plan.quick) f.fight.plan = []; if (o && o.mick) f.mickFights = 1; f.fight.p = Math.min(f.fight.p, plan.real ? 1.05 : 1.2); R.shake = 0.35; };
+  if (plan.before) { f.phase = 'held'; plan.before(go); } else go();
+}
+/** the longer meetings: a real fight, but she can't be landed, and your mistakes don't lose her. It ends when its time is up */
+function longStep(f, dt, reeling, lean) {
+  const k = f.fight, P = f.plan, t = f.big += dt; if (P.why === 'cover' && t > P.secs - 2.2 && k.mode !== 'dive') { k.mode = 'dive'; k.modeT = 9; k.dir = 1; } stepFight(k, reeling, lean, levelOf(G), dt, Math.random); k.left = Math.max(k.left, 1 - 0.75 * Math.min(1, t / P.secs));
+  if (P.real) return k; k.left = Math.min(1.2, k.left); k.snag = P.why === 'cover' ? Math.min(0.98, Math.max(k.snag, (t - P.secs + 2.2) / 2.2)) : Math.min(k.snag, 0.7); for (const q of ['over', 'slack', 'air']) k[q] = Math.min(k[q], 0.3); k.end = t > P.secs ? P.why === 'cover' ? 'cover' : 'snap' : null; return k;
+}
+const BIG_CM = 134;
 function bigStep(f, dt) {
   const k = f.fight, t = f.big, now = f.big += dt; k.leap = t < 0.9 && now >= 0.9; k.mode = now < 0.9 || now > 2 ? 'run' : 'leap'; k.dir = 1; k.left = 1; k.tension = Math.min(1, 0.5 + now * 0.12); k.end = now > 4 ? 'snap' : null;
   if (k.leap) R.shake = 0.3; if (t < 1.8 && now >= 1.8) { const b = R.bobber.position; R.shake = 0.6; for (const c of [0xffffff, 0xd8f0fa]) puff(b.x, f.y0 + 0.2, b.z, c, 34, { size: 0.34, speed: 4.4, up: 5 }); }
   return k;
 }
 function hook(f) {
-  const b = R.bobber.position; Object.assign(f, { phase: 'fight', fight: newFight(f.id, f.cm, { line: G.tackle.line, wide: greener(G.skill, G.p.perk), grip: f.lure === 'bait' && (RIGS[G.tackle.rig] || {}).grip || 1, cover: coverAt(b.x, b.z), keen: keenNow(f.id, conditions(f)) }), reach: Math.max(2.4, dist2(b.x, b.z, G.p.x, G.p.z)), ang: Math.atan2(b.x - G.p.x, b.z - G.p.z), side: 0, tick: 0, leap: 0 });
+  const b = R.bobber.position; Object.assign(f, { phase: 'fight', fight: newFight(f.id, f.cm, { line: G.tackle.line, wide: greener(G.skill, G.p.perk), grip: isBait(f.lure) && (RIGS[G.tackle.rig] || {}).grip || 1, cover: coverAt(b.x, b.z), keen: keenNow(f.id, conditions(f)) }), reach: Math.max(2.4, dist2(b.x, b.z, G.p.x, G.p.z)), ang: Math.atan2(b.x - G.p.x, b.z - G.p.z), side: 0, tick: 0, leap: 0 });
   sfx('splash'); puff(f.x, f.y0 + 0.15, f.z, 0xbfe6ff, 10, { size: 0.15, up: 2 }); showFish(f);
   if (f.id !== 'barra') hint('');
   lesson('fishfight', '🐟', 'Fish on!', '<b>Hold</b> the button to reel it in.', 'When it runs, <b>let go</b>.', 'Keep the white mark in the <b>green</b>.');
@@ -194,7 +207,7 @@ const LOST = {
   cover: '🌿 <b>It got into the snags and broke you off.</b> When it dives, hold on tight.', spool: '😮 <b>It took all your line!</b> That fish needs stronger line.'
 };
 function fight(f, dt) {
-  const was = f.fight.mode, reeling = f.pull = held(), lean = f.lean = leaning(); f.fight.slow = G.p.rest < SURV.tired ? 0.8 : 1; const k = f.big !== undefined ? bigStep(f, dt) : stepFight(f.fight, reeling, lean, levelOf(G), dt, Math.random), p = G.p, b = R.bobber.position;
+  const was = f.fight.mode, reeling = f.pull = held(), lean = f.lean = leaning(); f.fight.slow = G.p.rest < SURV.tired ? 0.8 : 1; const k = f.big !== undefined && !f.plan.real ? f.plan.quick ? bigStep(f, dt) : longStep(f, dt, reeling, lean) : stepFight(f.fight, reeling, lean, levelOf(G), dt, Math.random), p = G.p, b = R.bobber.position;
   // the fish swims to the side it is pulling to, wider and faster when it runs
   f.side += ((k.mode === 'run' || k.mode === 'dive' ? k.dir * 0.42 : Math.sin(R.t * 0.9) * 0.15) - f.side) * Math.min(1, dt * 1.6);
   const r = lerp(2.2, f.reach, Math.min(1.5, k.left)), a = f.ang - f.side * Math.min(1, 7 / r), x = p.x + Math.sin(a) * r, z = p.z + Math.cos(a) * r;
@@ -209,11 +222,12 @@ function fight(f, dt) {
   f.tick -= dt * (k.mode === 'run' && !reeling ? 22 : reeling ? 9 : 0);   // the reel clicks: it screams when the fish takes line
   if (f.tick <= 0 && (reeling || k.mode === 'run')) { f.tick = 1; sfx('reel', reeling); }
   if (!k.end) return;
+  if (k.end === 'land' && f.plan) { stopFishing(); tell('bigland', f); return; }
   if (k.end === 'land') {
     f.phase = 'land'; f.go = 0; f.leap = 0; f.from = b.clone(); showFish(f); sfx('splash'); puff(b.x, f.y0 + 0.2, b.z, 0xbfe6ff, 14, { size: 0.18, speed: 2, up: 3 }); return;
   }
   sfx(k.end === 'spit' || k.end === 'threw' ? 'deny' : 'snap'); if (f.big === undefined) hint(LOST[k.end], 4.5);
-  if (k.end !== 'spit' && k.end !== 'threw') { G.stats.linesLost = (G.stats.linesLost || 0) + 1; if (f.lure !== 'bait') R.lostLure(); }   // line left in the water: a story remembers it later
+  if (k.end !== 'spit' && k.end !== 'threw') { G.stats.linesLost = (G.stats.linesLost || 0) + 1; if (!isBait(f.lure)) R.lostLure(); }   // line left in the water: a story remembers it later
   stopFishing(); tell(f.big === undefined ? 'lost' : 'big', f);
 }
 /** up out of the water, and onto the measuring mat */
@@ -275,7 +289,7 @@ function makeBobber(kind = 'bait') {
   if (R.bobber && R.bobber.userData.kind === kind) return;
   if (R.bobber) { R.scene.remove(R.bobber); R.bobber.geometry.dispose(); }
   const [a, b] = LURES[kind].c, long = (w, h, l) => [part(sph(0.5, 8, 6), a, [0, h * 0.16, 0], null, [w, h * 0.8, l]), part(sph(0.5, 8, 6), b, [0, -h * 0.14, 0], null, [w * 0.92, h * 0.75, l * 0.96])], hookAt = z => part(cyl(0.008, 0.008, 0.07, 4), 0x555b60, [0, -0.06, z]);
-  R.bobber = vcMesh(kind === 'bait' ? [part(sph(0.12, 10, 8), a, [0, 0.05, 0]), part(sph(0.1, 10, 8), b, [0, -0.03, 0]), part(cyl(0.012, 0.012, 0.16, 5), 0x222222, [0, 0.2, 0])]
+  R.bobber = vcMesh(isBait(kind) ? [part(sph(0.12, 10, 8), a, [0, 0.05, 0]), part(sph(0.1, 10, 8), b, [0, -0.03, 0]), part(cyl(0.012, 0.012, 0.16, 5), 0x222222, [0, 0.2, 0])]
     : kind === 'popper' ? [...long(0.11, 0.12, 0.3), part(cyl(0.065, 0.045, 0.05, 8), b, [0, 0, 0.15], [1.57, 0, 0]), hookAt(0.04), hookAt(-0.12)]
     : kind === 'spinner' ? [part(sph(0.05, 8, 6), a, [0, 0, 0], null, [1, 1, 1.6]), part(sph(0.09, 8, 6), b, [0, 0.03, 0.09], null, [0.7, 0.15, 1.2]), hookAt(-0.07)]
     : [...long(kind === 'slug' ? 0.05 : 0.07, kind === 'slug' ? 0.06 : 0.1, 0.27), hookAt(0.02), hookAt(-0.11)]);
@@ -311,6 +325,7 @@ const bend = () => R.vm && R.vm.userData.bend;
 const DEFAULT_TIP = new THREE.Vector3(0, 1.7, 0), LINE_N = 14, _tip = new THREE.Vector3(), _v = new THREE.Vector3();
 /** where the line leaves the rod, in the world */
 function rodTip(out) {
+  if (R.mickTip) return out.copy(R.mickTip);   // (somebody else has the rod)
   const vm = R.vm; if (!vm || vm.userData.cls !== 'rod') return out.copy(R.camera.position);
   out.copy(vm.userData.tip || DEFAULT_TIP); if (bend()) out.add(bend());
   R.camera.updateMatrixWorld(); return vm.localToWorld(out);

@@ -24,6 +24,8 @@ const ITEMS = {
   drum: { n: 'Old Drum', e: ['🛢️'], d: 'Washed up empty. It will hold a lot of rain.' },
   frame: { n: 'Fish Frame', e: ['🦴'], d: 'Head and bones. Good bait. Never leave it by the water: crocs can smell it.' },
   berley: { n: 'Berley', e: ['🪣'], d: 'Chopped-up fish. Click it in your boat, out at sea, and the fish come to you.' },
+  pot: { n: 'Crab Pot', e: ['🧺'], d: 'Click it in your boat, or at the edge of deep water in the mangroves. Needs a fish frame for bait.' },
+  castnet: { n: 'Cast Net', e: ['🥅'], d: 'Click it beside the water. Catches prawns, and mullet for live bait.' },
   swag: { n: 'Swag', e: ['🛌'], d: 'A bed you can roll up. Press B to put it down.' },
   lime: { n: 'Lime', e: ['🍋'], d: 'From the co-op. Very sour. Good on fish.', food: { food: 2, water: 4 } },
   // food
@@ -32,6 +34,8 @@ const ITEMS = {
   fish: { n: 'Cooked Fish', e: ['🍤'], d: 'Flaky and tasty.', food: { food: 32, water: 4 } },
   limefish: { n: 'Lime Fish', e: ['🍽️'], d: 'Hot, sour and salty. Steady hands for 4 hours.', food: { food: 60, water: 6, perk: 'steady', hours: 4 } },
   curry: { n: 'Coconut Curry', e: ['🍛'], d: 'Rich and creamy. You get thirsty more slowly for 6 hours.', food: { food: 60, water: 20, perk: 'cool', hours: 6 } },
+  crab: { n: 'Mud Crab Meat', e: ['🦀'], d: 'Sweet and white. Cook it on a fire.', food: { food: 6, hp: -5 }, cook: 'chillicrab' },
+  chillicrab: { n: 'Chilli Mud Crab', e: ['🦞'], d: 'The best thing you have ever eaten. Messy. Steady hands for 6 hours.', food: { food: 80, water: 6, perk: 'steady', hours: 6 } },
   smokedfish: { n: 'Smoked Fish', e: ['🥘'], d: 'Ready to eat, no fire needed.', food: { food: 32 } },
   coconut: { n: 'Coconut', e: ['🥥'], d: 'Full of coconut water.', food: { food: 10, water: 26 } },
   pie: { n: 'Hot Pie', e: ['🥧'], d: 'From the co-op. Fills you up. Mind the middle.', food: { food: 42 } },
@@ -42,6 +46,8 @@ const ITEMS = {
   axe: { n: 'Stone Axe', e: ['🪓', '🔨'], d: 'Chops trees.', tool: { slot: 'axe', cls: 'axe', dmg: 12, reach: 2.9, power: 1, tier: 1 } },
   pick: { n: 'Stone Pickaxe', e: ['⛏️'], d: 'Breaks boulders.', tool: { slot: 'pick', cls: 'pick', dmg: 10, reach: 2.9, power: 1, tier: 1 } },
   torch: { n: 'Torch', e: ['🔥'], d: 'Lights the dark while you hold it.', tool: { slot: 'torch', cls: 'torch', dmg: 6, reach: 2.6, tier: 1 } },
+  tlure: { n: 'Googly-eyed Lure', e: ['🪝'], d: 'An old wooden lure, painted by hand. There is a T on it. Somebody will want this.' },
+  mickrod: { n: 'Mick\'s Rod', e: ['🎣'], d: 'Old Mick\'s own rod. It throws 15% further, and it knows a lot about one fish.', tool: { slot: 'rod', cls: 'rod', dmg: 3, reach: 2.6, tier: 2, far: 1.15 } },
   rod: { n: 'Fishing Rod', e: ['🎣'], d: 'Face the water. Hold the left mouse button, then let go to throw. Press Q to change the lure or the line.', tool: { slot: 'rod', cls: 'rod', dmg: 3, reach: 2.6, tier: 1 } },
   canteen: { n: 'Coconut Canteen', e: ['🧴', '🍶'], d: 'Carries 5 drinks. Fill it at any water. Press G to drink.' }
 };

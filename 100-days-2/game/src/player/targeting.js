@@ -60,6 +60,7 @@ function primaryAction() {
   if (R.build) { placeBuild(); return; }
   const t = R.target, cls = heldDef().tool.cls;
   if (R.fish) { fishClick(); return; }
+  if (R.net) { R.netClick(); return; }
   if (cls === 'rod' && tryCast()) return;
   if (t && t.kind === 'node') {
     const need = nodeNeeds(t.ref);

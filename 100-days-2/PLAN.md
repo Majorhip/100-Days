@@ -446,7 +446,7 @@ You can walk away from it on day 1.
 | Hunger and thirst | 0.8 | 1 | 1.2 |
 | Wrong-size fish | can't be kept | warning, then your call | warning, then your call |
 | Fines | half | $50, then $100 | double |
-| Croc warnings | four | three | two |
+| Croc warnings | three; then it misses | three; then your last save | three, but it notices you sooner |
 
 - Mouse and keyboard first, and the touch controls are kept.
 - **Player text** uses the chosen name and never "he" or "she" for the player. The default name is Sam.

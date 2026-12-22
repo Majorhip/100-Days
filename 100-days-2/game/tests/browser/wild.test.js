@@ -67,7 +67,7 @@ describe('the headland and the beach', () => {
     const n = await run((S, G) => { for (let d = 2; d < 60; d++) { G.day = d; for (let i = 0; i < 8; i++) S.lookIn(i); } const m = Object.keys(G.wild.met).length; G.day = 1; G.hour = 10; return m; }); expect(n).toBe(8);
   });
   it('each old tin has something in it, once, and stays open after loading', async () => {
-    const r = await run((S, G) => { const was = { ...G.box.lures }; for (const t of S.TINS) { S.openTin(t); S.openTin(t); } const got = {}; for (const k in G.box.lures) if (G.box.lures[k] !== (was[k] || 0)) got[k] = G.box.lures[k] - (was[k] || 0); return got; }); expect(r).toEqual({ spinner: 2, minnow: 1, popper: 1, slug: 1 });
+    const r = await run((S, G) => { const was = { ...G.box.lures }; for (const t of S.TINS) { S.openTin(t); S.openTin(t); } const got = {}; for (const k in G.box.lures) if (G.box.lures[k] !== (was[k] || 0)) got[k] = G.box.lures[k] - (was[k] || 0); return got; }); expect(r).toEqual({ spinner: 2, diver: 1, popper: 1, slug: 1 });
     expect(await run((S, G) => { S.saveGame(); return Object.keys(S.mergeSave(S.readSave()).wild.tins); })).toEqual(['falls', 'river', 'head']);
   });
   it('gutters along the beach are deeper, and fish better', async () => {
@@ -91,7 +91,7 @@ describe('the boats', () => {
     expect(await run((S, G) => { G.eskySize = 'big'; G.esky = [{ id: 'barra', cm: 95, age: 0 }]; S.R.aboard = () => {}; const a = [S.R.eskyNow(), S.R.stow('barra', 70)]; S.R.aboard = null; a.push(S.R.eskyNow(), S.R.stow('barra', 70)); G.esky = []; return a; })).toEqual(['small', false, 'big', true]);
   });
   it('an old save from before the creek still loads', async () => {
-    expect(await run((S, G) => { const s = JSON.parse(JSON.stringify(G)); delete s.map; delete s.wild; s.nodeState = { 5: 9 }; const m = S.mergeSave(s); return [m.map, m.nodeState, m.wild]; })).toEqual([3, {}, { met: {}, pool: {}, tins: {} }]);
+    expect(await run((S, G) => { const s = JSON.parse(JSON.stringify(G)); delete s.map; delete s.wild; s.nodeState = { 5: 9 }; const m = S.mergeSave(s); return [m.map, m.nodeState, m.wild]; })).toEqual([4, {}, { met: {}, pool: {}, tins: {} }]);
   });
 });
 describe('game 1', () => { it('its saves are untouched, and there were no errors', async () => { expect(await q.clean()).toEqual(CLEAN); }); });

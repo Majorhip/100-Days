@@ -25,6 +25,7 @@ function structPrompt(s) {
     case 'swag': return key('E') + ' Sleep  <span class="dim">' + key('X') + ' roll it up</span>';
     case 'table': return key('E') + ' Clean fish' + x;
     case 'smokehouse': return key('E') + (d.left > 0 ? ' Smokehouse: ready in ' + Math.ceil(d.left) + ' h' : d.fish.length && d.fish.every(q => q.smoked) ? ' Smokehouse: <b>done!</b>' : ' Smokehouse') + x;
+    case 'baittank': return key('E') + ' Bait tank (' + (d.n || 0) + ' mullet)' + x;
     case 'landing': return key('E') + ' Your jetty' + x;
     case 'shelter': case 'bed': return key('E') + ' Sleep' + x;
     case 'chest': return key('E') + ' Open Chest' + x;
@@ -40,6 +41,7 @@ function useStructure(s) {
     case 'smokehouse': openPanel('smoke', s); break;
     case 'table': openPanel('esky'); break;
     case 'landing': R.useLanding(s); break;
+    case 'baittank': R.useBaitTank(s); break;
     case 'shelter': case 'bed': case 'swag': trySleep(s); break;
     case 'collector': case 'tank': if (s.d.water >= 1) { s.d.water -= 1; drinkHere(34); } else { hint('It is empty. It fills when it rains.'); sfx('deny'); } break;
     case 'garden': if (s.d.berries > 0) { give('berries', s.d.berries); s.d.berries = 0; s._g.userData.berries.visible = false; sfx('pickup'); } else hint('The berries are still growing. Check back tomorrow.'); break;

@@ -60,11 +60,11 @@ const ITEM_ORDER = Object.keys(ITEMS);
 const PACK_GROUPS = [['tools', '🪓 Tools', 'click to hold'], ['food', '🍗 Food and medicine', 'click to eat'], ['mat', '🪵 Materials', 'for crafting and building']];
 function packGroup(id) { const d = ITEMS[id]; return d.tool || id === 'canteen' ? 'tools' : d.food ? 'food' : 'mat'; }
 const CRAFT_GROUPS = [['tackle', '🎣 Tackle'], ['tools', '🪓 Tools'], ['supp', '🎒 Supplies']];
-function craftGroup(id) { const d = ITEMS[id]; return !d || id === 'hook' || id === 'berley' ? 'tackle' : d.tool ? 'tools' : 'supp'; }
+function craftGroup(id) { const d = ITEMS[id]; return !d || id === 'hook' || id === 'berley' || id === 'pot' || id === 'castnet' ? 'tackle' : d.tool ? 'tools' : 'supp'; }
 /** what a recipe makes: its name, picture and a line about it. Tackle goes in the box, not the pack (src/data/recipes.js) */
 const STRIPS = { n: 'Bait strips', e: ['🥓'], d: 'Cut from a frame. Fish take them like prawns.' };
 const makes = r => r.lure ? { n: LURES[r.id].n, e: [LURES[r.id].e], d: LURES[r.id].for } : r.rig ? { n: RIGS[r.id].n, e: [RIGS[r.id].e], d: RIGS[r.id].d } : r.bait ? STRIPS : ITEMS[r.id];
-const BUILD_GROUPS = [['🔥 Survival', ['campfire', 'shelter', 'swag', 'bed', 'collector', 'tank', 'garden', 'torchpost']], ['🎣 Fishing camp', ['table', 'smokehouse', 'landing', 'chest', 'flag']], ['🏠 Cabin pieces', ['floor', 'wall', 'door', 'screen', 'sdoor', 'roof']]];
+const BUILD_GROUPS = [['🔥 Survival', ['campfire', 'shelter', 'swag', 'bed', 'collector', 'tank', 'garden', 'torchpost']], ['🎣 Fishing camp', ['table', 'smokehouse', 'baittank', 'landing', 'chest', 'flag']], ['🏠 Cabin pieces', ['floor', 'wall', 'door', 'screen', 'sdoor', 'roof']]];
 const INV_TABS = [['inv', '🎒 Pack', 'TAB', 'What you are carrying'], ['craft', '🛠️ Craft', 'C', 'Make tools and gear to carry'], ['build', '🏠 Build', 'B', 'Place things in the world — fires, shelters, walls'], ['esky', '🧊 Esky', 'K', 'Your catch: sell it to Jo, or clean it to cook']];
 function invTabs(P) {
   const cur = INV_TABS.find(t => t[0] === P);
@@ -169,6 +169,8 @@ function panelAction(a, id, el) {
       else if (d.tool) { G.p.held = pickTool(id); refreshViewModel(); closePanel(); }   // (pickTool:) this tool, not just the best of its kind
       else if (id === 'canteen') { drinkCanteen(); renderPanel(); }
       else if (id === 'berley') { closePanel(); R.useBerley(); }
+      else if (id === 'pot') { closePanel(); R.usePot(); }
+      else if (id === 'castnet') { closePanel(); R.useNet(); }
       else { if (R.touch) renderPanel(); else hint(d.d); }
       break;
     }

@@ -1,0 +1,67 @@
+// The new animals: the croc, mud crab, goanna, wallaby, cassowary, pelican, sea eagle, hen, turtle, dolphin, stingray,
+// whale, box jellyfish and black marlin. tools/wildlife/make.mjs makes them (assets/wildlife/); ../WILDLIFE.md says what each can do.
+// Nothing loads until loadWildlife() is told which ones, so call it behind the loading bar with the ones that are used.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { SkeletonUtils } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { litMat } from '../gfx/core.js';
+import { unquantize } from './people.js';
+import croc from '../../assets/wildlife/Croc.glb?url';
+import mudCrab from '../../assets/wildlife/MudCrab.glb?url';
+import goanna from '../../assets/wildlife/Goanna.glb?url';
+import wallaby from '../../assets/wildlife/Wallaby.glb?url';
+import cassowary from '../../assets/wildlife/Cassowary.glb?url';
+import pelican from '../../assets/wildlife/Pelican.glb?url';
+import seaEagle from '../../assets/wildlife/SeaEagle.glb?url';
+import hen from '../../assets/wildlife/Hen.glb?url';
+import turtle from '../../assets/wildlife/Turtle.glb?url';
+import dolphin from '../../assets/wildlife/Dolphin.glb?url';
+import stingray from '../../assets/wildlife/Stingray.glb?url';
+import whale from '../../assets/wildlife/Whale.glb?url';
+import boxJelly from '../../assets/wildlife/BoxJelly.glb?url';
+import marlin from '../../assets/wildlife/Marlin.glb?url';
+
+/* still, go, fast: the movements for standing, moving, and moving at speed; walk, run: metres a second at which those look right */
+const KINDS = {
+  Croc: { url: croc, go: 'Walk', walk: 0.42, shine: 1 }, MudCrab: { url: mudCrab, go: 'Walk', fast: 'Gallop', walk: 0.08, run: 0.2, shine: 1 }, Goanna: { url: goanna, go: 'Walk', fast: 'Gallop', walk: 0.15, run: 0.52, shine: 1 },
+  Wallaby: { url: wallaby, go: 'Walk', fast: 'Gallop', walk: 1.7, run: 5 }, Cassowary: { url: cassowary, go: 'Walk', fast: 'Gallop', walk: 0.78, run: 3.6 }, Pelican: { url: pelican, go: 'Walk', walk: 0.42 }, SeaEagle: { url: seaEagle, go: 'Fly', walk: 9 }, Hen: { url: hen, go: 'Walk', fast: 'Gallop', walk: 0.39, run: 1.2 },
+  Turtle: { url: turtle, go: 'Swim', walk: 0.8, shine: 1 }, Dolphin: { url: dolphin, go: 'Swim', walk: 3, shine: 2 }, Stingray: { url: stingray, go: 'Swim', fast: 'Flee', walk: 0.9, run: 3, shine: 1 }, Whale: { url: whale, go: 'Swim', walk: 1.8, shine: 2 }, BoxJelly: { url: boxJelly, go: 'Swim', walk: 0.25, shine: 2 },
+  Marlin: { url: marlin, go: 'Swim', fast: 'Run', walk: 2.4, run: 9, shine: 2 }
+};
+const FILES = {}, WAIT = {}, MATS = {};
+/** read these kinds: loadWildlife(['Croc', 'MudCrab']) */
+function loadWildlife(names) {
+  return Promise.all(names.map(name => WAIT[name] = WAIT[name] || new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(KINDS[name].url).then(f => {
+    const clips = {}; f.scene.traverse(o => { if (o.isMesh) unquantize(o.geometry); }); for (const a of f.animations) clips[a.name] = a; FILES[name] = { scene: f.scene, clips };
+  }).catch(e => console.warn('An animal did not load: ' + name, e))));
+}
+/** one material for each sort of skin, shared by all the animals */
+function skinMat(shine, clear) {
+  const key = shine + (clear ? 'c' : ''); if (MATS[key]) return MATS[key];
+  const m = MATS[key] = litMat({ vc: true, spec: [0x0c0a08, 0x1c1b18, 0x2c3032][shine], shininess: [10, 26, 40][shine] }); m.skinning = true; if (clear) { m.transparent = true; m.opacity = 0.42; m.depthWrite = false; } return m;
+}
+/** a new one, at g.position (its feet; the middle of the body for what swims) and looking along +z. null if it did not load.
+ *  { g, bone(name), step(dt, speed), play(name, { once, fade, then }), still(name) } */
+function wildlife(name) {
+  const file = FILES[name], k = KINDS[name]; if (!file) return null;
+  const inner = SkeletonUtils.clone(file.scene), g = new THREE.Group(), bones = {}; g.add(inner);
+  inner.traverse(o => { if (o.isBone) bones[o.name] = o; if (!o.isMesh) return; const clear = o.material.name === 'Clear'; o.material = skinMat(k.shine || 0, clear); o.castShadow = !clear; o.receiveShadow = !clear; o.frustumCulled = false; });
+  const mixer = new THREE.AnimationMixer(inner), act = {}; let now = null, held = null, rest = 'Idle'; for (const n in file.clips) act[n] = mixer.clipAction(file.clips[n]);
+  const to = (n, fade) => { const a = act[n]; if (!a || a === now) return a; a.reset().setEffectiveTimeScale(1).setEffectiveWeight(1); a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; a.play(); if (now) now.crossFadeTo(a, fade, false); now = a; return a; };
+  mixer.addEventListener('finished', e => { if (!held || e.action !== act[held.name]) return; const then = held.then; held = null; if (then) then(); });
+  to('Idle', 0); now.time = Math.random() * now.getClip().duration; mixer.update(0);
+  return {
+    g, bone: n => bones[n],
+    /** play a movement until told otherwise, or once: then step() goes back to standing or walking. play(null) lets go of it */
+    play(n, { once = false, fade = 0.25, then = null } = {}) { if (!n) { held = null; return; } if (!act[n]) return; if (once && act[n] === now) now = null; const a = to(n, fade); held = { name: n, then }; if (once) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } },
+    /** what it does when it stands: 'Idle', or for instance 'Gape', 'Asleep', 'Float', 'Glide', 'Eating' */
+    still(n) { if (act[n]) rest = n; },
+    /** every frame. speed: metres a second */
+    step(dt, speed = 0) {
+      if (!held) { if (speed > 0.02) { const fast = k.fast && speed > (k.walk + k.run) / 2; to(fast ? k.fast : k.go, 0.25).setEffectiveTimeScale(Math.min(3, Math.max(0.5, speed / (fast ? k.run : k.walk)))); } else to(rest, 0.35); }
+      mixer.update(dt);
+    }
+  };
+}
+export { KINDS as WILDLIFE, loadWildlife, wildlife };

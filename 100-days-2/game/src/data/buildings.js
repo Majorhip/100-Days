@@ -23,6 +23,7 @@ const BUILDS = [
   { id: 'tank', n: 'Rain Tank', e: ['🛢️'], cost: { drum: 1, wood: 4, rope: 1 }, place: 'free', d: 'Holds 30 drinks. A Rain Collector holds 10.' },
   { id: 'table', n: 'Cleaning Table', e: ['🔪'], cost: { wood: 5, stone: 2 }, place: 'free', d: 'One more piece from every fish, and the frame for bait.' },
   { id: 'smokehouse', n: 'Smokehouse', e: ['💨'], cost: { wood: 8, stone: 6, wire: 2 }, place: 'free', d: 'Smoked fish never goes off, and Jo pays more for it.' },
+  { id: 'baittank', n: 'Bait Tank', e: ['🐟'], cost: { wood: 5, net: 2, rope: 1 }, place: 'free', d: 'Live mullet stay alive in here. Holds 10.' },
   { id: 'landing', n: 'Jetty', e: ['⚓'], cost: { wood: 12, rope: 4 }, place: 'bank', d: 'Your own jetty. Fish from it, and tie up your boat.' },
   { id: 'garden', n: 'Berry Garden', e: ['🌱'], cost: { wood: 3, berries: 6 }, place: 'free', d: 'Grows berries every day.' },
   { id: 'flag', n: 'Camp Flag', e: ['🚩'], cost: { stick: 2, fibre: 2 }, place: 'free', d: 'Marks your camp on the map.' }

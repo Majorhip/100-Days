@@ -29,7 +29,7 @@ function blackout(why) {
   const items = {}; let any = false;
   for (const id in G.inv) { const d = ITEMS[id]; if (!d.tool && !d.wear && !d.story && id !== 'canteen') { items[id] = G.inv[id]; any = true; } }
   if (any) { for (const id in items) delete G.inv[id]; G.pack = Object.assign(packSpot(p.x, p.z), { items }); }
-  const msg = { drown: 'You got too tired to keep swimming and blacked out.', tired: 'You fell asleep in the water. Somehow you washed up.', thirst: 'You ran out of water and blacked out.', hunger: 'You got too hungry and blacked out.' }[why] || 'You were knocked out!';
+  const msg = { drown: 'You got too tired to keep swimming and blacked out.', tired: 'You fell asleep in the water. Somehow you washed up.', thirst: 'You ran out of water and blacked out.', hunger: 'You got too hungry and blacked out.', croc: 'A croc snapped at you, and <b>missed</b>. You ran, and fell over your own feet.' }[why] || 'You were knocked out!';
   uiFade(true, 900, () => {
     if (R.leaveBoat) R.leaveBoat();
     const s = G.spawn || R.start; p.x = s.x; p.z = s.z; p.y = groundAt(p.x, p.z); p.vy = 0;

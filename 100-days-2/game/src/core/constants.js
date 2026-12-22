@@ -12,7 +12,7 @@ const TICK = 1 / 30;                               // fixed simulation tick
 // so neither game can load the other's save file.
 const SAVE_KEY = 'days100two_v1';
 const SAVE_VERSION = 'days2-2';   // 1: the empty beach; 2: the big map
-const MAP_VERSION = 3;   // goes up when the trees and rocks are placed differently: 2: the creek, the headland and the rainforest; 3: the trees of Cairns
+const MAP_VERSION = 4;   // goes up when the trees and rocks are placed differently: 2: the creek, the headland and the rainforest; 3: the trees of Cairns; 4: the crocs' banks
 
 /* ---- world constants ---- */
 const WORLD = 2400, HALF = 1200, GRID = 800, CELL = WORLD / GRID;

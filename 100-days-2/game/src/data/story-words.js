@@ -39,6 +39,45 @@ const SCENES = {
   },
   jimbait: { say: ['MICK: He won\'t eat prawns. Tried it. Eleven years of prawns.', 'MICK: Not that I\'d know. Because we don\'t fish there.'] },
 
+  follow: { say: ['A shadow came all the way in. It was longer than your arm. Longer than you, nearly.', 'It looked at your lure. Then it looked at you.', 'It burped a bubble, and went back down.'] },
+  book: {
+    say: ['MICK: He FOLLOWED it? And BURPED at you?', 'MICK: Then he likes you. He never burps at me.', 'He opens an old notebook. Thirty years of tides, and rude words about a fish.', 'One drawing is much better than the others. A child did it. It is a deep pool, up the river.'],
+    ask: [['Who drew this one?', ['Mick shuts the book.', 'MICK: Closing time. (It is not closing time.)']], ['That\'s really good.', ['MICK: Yes. It is.', 'Mick shuts the book.']]],
+    end: ['MICK: He lives on the bottom. You want a lure that dives. I sell one.']
+  },
+  punt: { say: ['Mick rows. He sits backwards, so you have to tell him where to go.', 'MICK: Left? Your left or my left?', 'CRUNCH.', 'MICK: My left, then.'] },
+  pool: { say: ['The line goes round something down there, and stops.', 'Then it is cut. As clean as scissors.', 'You nearly turned him. Nearly.'] },
+  poolmick: { say: ['MICK: Round the log, was it? He did that to me in 1998. And 1999.', 'MICK: Turn him EARLY. Before he thinks of it.', 'MICK: Go and land something big. Then come and see me.'] },
+  tlure: { say: ['An old wooden lure. It is painted by hand, with googly eyes.', 'There is a letter on the bottom: T.'] },
+  nightask: { say: ['MICK: That was a good fish you landed. I saw. Everybody saw.', 'MICK: Come to the big log tonight. After dark. I\'ll bring a lantern.', 'MICK: And a sandwich. Maybe two sandwiches.'] },
+  lantern: { say: ['MICK: I made seventeen sandwiches. I got nervous.', 'MICK: Egg. Cheese. And that one was a mistake.'], ask: [['I\'ll have cheese.', ['MICK: Good choice. Nobody has ever come back for a second egg.']], ['What\'s the mistake?', ['MICK: Jam and prawn. I was thinking about two things.']]], end: ['MICK: Any lure you like. He\'s here. I can feel it in my knees.'] },
+  grab: { say: ['You were winning. You were really winning.', 'Then Mick\'s hands were on your rod. He pulled.', 'Snap.', 'Mick looks at his hands for a long time.', 'MICK: I should go home.'] },
+  tin: { say: ['The sign says GONE FISHING. Under it, in pencil: not really.', 'There is a tin on the counter. "Take what you need. Pay the tin."'] },
+  jotess: { say: ['JO: That\'s a nice barra. Mick would have liked to see that.', 'JO: He had a girl who fished like you do. Tess. Better than you, actually.', 'JO: Go and see him. Don\'t say I said anything. Say I said everything.'] },
+  shehad: {
+    say: ['MICK: You want to know about the hand in the photo. Or the T.', 'MICK: That\'s Tess. My girl. She was about your age.', 'MICK: She had him. She had him beat. And I took it off her.'],
+    ask: [['Did you say sorry?', ['MICK: I said the line was old.', 'MICK: So, no.']], ['Where is she now?', ['MICK: A long way off. We talk on the phone. We talk about the weather.']]],
+    end: ['MICK: And then I did it to you. Thirty years, and I did it AGAIN.', 'MICK: I\'m sorry. There. Is that how you say it?']
+  },
+  jean: {
+    say: ['RAY: Morning, kiddo! I\'m putting a tag in this big barra. She\'s a beauty.', 'MICK: She? How do you know it\'s a she?', 'RAY: The big ones all are. Barra start out as boys. Then they turn into girls.', 'Mick sits down on a bucket. It has bait in it.', 'MICK: Thirty years I\'ve been calling her JIM.'],
+    ask: [['She\'s Jean, then.', ['MICK: Jean. Big Jean. Oh, that\'s MUCH better.']], ['She probably didn\'t mind.', ['MICK: I\'ve said things about that fish I\'d never say to a lady.', 'RAY: Call her Jean. Start again.']]]
+  },
+  letter: {
+    say: ['MICK: I\'m writing to Tess. This is the first go.', 'It is four pages long. It is all about tides.'],
+    ask: [['Lovely. Where\'s the sorry?', ['MICK: Page five?', 'MICK: There isn\'t a page five.']], ['That\'s a lot of tides.', ['MICK: They were good tides.', 'MICK: All right. All right. I\'ll put the sorry in.']]],
+    end: ['It takes him nine goes. The ninth one is only one line long.', 'MICK: It can go on the Thursday barge.']
+  },
+  lastpage: { say: ['MICK: You have it. The notebook. I know it by heart.', 'You turn to the last page. It is in the good handwriting.', '"Dusk. A big tide, coming up. Where the river meets the sea. T."', 'MICK: She worked it out when she was eleven. I never even looked.'] },
+  mouth: { say: ['MICK: I\'m only here to hold the net.', 'MICK: Throw it in the deep part, out from the bank. Something that dives. Or a live mullet.', 'MICK: I\'ll just stand here. With my hands. Doing nothing.'] },
+  bigstrike: { say: ['The rod goes DOWN.', 'MICK: That\'s her! That\'s HER!', 'His hands go out for the rod. Then he puts them in his pockets.', 'MICK: No. She\'s yours. I\'ll get the net.', 'He falls over the net.'] },
+  jeanoff: { say: ['She\'s off. The water goes flat.', 'MICK: Well! Did you SEE her?', 'MICK: Same time tomorrow? I\'ll bring the net. I\'ll look where I\'m going.'] },
+  jeanyou: { say: ['She is lying in the water, right in front of you. She is as long as a door.', 'MICK: You did it. You did it all by yourself.', 'MICK: Hold still. One photo. She stays in the water.'] },
+  jeanmick: { say: ['She is lying in the water, right in front of you. She is as long as a door.', 'MICK: We did it. You told me when. I LISTENED.', 'MICK: Hold still. One photo. She stays in the water.'] },
+  jeango: { say: ['You both hold her in the water until she kicks.', 'MICK: Go on, old girl. Sorry about the Jim thing.'] },
+  jeanrod: { say: ['MICK: Here. This is my rod. My good one.', 'MICK: It never caught her. But it knows a lot about her.', 'MICK: I\'m going to ring Tess. Not about the weather.'] },
+  jeanafter: { say: ['MICK: I rang her. We talked for two hours.', 'MICK: Then we did the weather. For fun.'] },
+
   /* ---------- Scout, and the bottle ---------- */
   scout: { say: ['Scout walks in, turns round three times, and lies down.', 'He has brought his bowl. He is staying.'] },
   scoutray: { say: ['RAY: Scout moved in with you? He does that.', 'RAY: He moved in with me, once. I had a cat at the time.'] },

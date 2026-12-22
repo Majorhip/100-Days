@@ -18,6 +18,7 @@ const STRUCT = {
   chest: { aim: 0.4, use: true, col: 0.55 }, floor: { aim: 0.1 }, wall: { aim: 0.5, tall: 2.5 }, door: { aim: 0.5, tall: 2.5 }, roof: { aim: 3 },
   bed: { aim: 0.5, use: true, col: 0.8 }, torchpost: { aim: 1, tall: 1, col: 0.15 },
   collector: { aim: 0.8, use: true, col: 0.5 }, tank: { aim: 1, tall: 1, use: true, col: 0.55 }, table: { aim: 0.8, use: true, col: 0.7 }, smokehouse: { aim: 0.6, tall: 1.2, use: true, col: 0.75 }, swag: { aim: 0.25, use: true },
+  baittank: { aim: 0.5, use: true, col: 0.6 },
   screen: { aim: 0.5, tall: 2.5 }, sdoor: { aim: 0.5, tall: 2.5 }, landing: { aim: 0.1, use: true }, garden: { aim: 0.4, use: true, col: 0.9 }, flag: { aim: 1, tall: 2, col: 0.12 }
 };
 const EDGE = new Set(['wall', 'door', 'screen', 'sdoor']);   // what stands on the edge between two squares
@@ -42,7 +43,8 @@ function spawnStructure(s) {
   if (s.k === 'roof') ROOFS.set(cellKey(s.x, s.z), s.y + 3);
   if (EDGE.has(s.k)) WALLS.set(Math.round(s.x * 2) + ',' + Math.round(s.z * 2), s);
   if (!s.d) s.d = {}; if (s.k === 'landing') { const d = deckOf(s); s._deck = d; DECKS.push(d); }
-  if (s.k === 'tank' && s.d.water === undefined) s.d.water = 4; if (s.k === 'smokehouse' && !s.d.fish) { s.d.fish = []; s.d.left = 0; }
+  if (s.k === 'tank' && s.d.water === undefined) s.d.water = 4; if (s.k === 'baittank') { s.d.n = s.d.n || 0; g.userData.swim = g.userData.main.userData.swim; g.userData.swim.forEach((m, i) => { m.visible = i < Math.min(4, Math.ceil(s.d.n / 2.5)); }); }
+  if (s.k === 'smokehouse' && !s.d.fish) { s.d.fish = []; s.d.left = 0; }
   if (s.k === 'campfire') { if (s.d.fuel === undefined) { s.d.fuel = 0; s.d.lit = false; } g.userData.flame.visible = !!s.d.lit; }
   if (s.k === 'chest' && !s.d.items) s.d.items = {};
   if (s.k === 'collector' && s.d.water === undefined) s.d.water = 2;

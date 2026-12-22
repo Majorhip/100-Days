@@ -23,7 +23,7 @@ const hook = (id, cm) => run((S, G, a) => { S.startFishing(S.R.camera.position.x
 
 describe('fishing', () => {
   it('Q opens the tackle box: pick a lure and a line, and the rod shows them', async () => {
-    await beach(); await wait(300); expect(await page.$eval('#tackle', e => e.textContent)).toMatch(/Prawn on a hook.*Medium line/); await page.keyboard.press('KeyQ'); await wait(500); expect(await page.$$eval('.lure', e => e.length)).toBe(12); await q.shot('tacklebox');
+    await beach(); await wait(300); expect(await page.$eval('#tackle', e => e.textContent)).toMatch(/Prawn on a hook.*Medium line/); await page.keyboard.press('KeyQ'); await wait(500); expect(await page.$$eval('.lure', e => e.length)).toBe(14); await q.shot('tacklebox');
     await page.click('[data-a="lure"][data-id="popper"]'); await page.click('[data-a="line"][data-id="heavy"]'); await page.keyboard.press('KeyQ'); await wait(400);
     expect(await run((S, G) => [G.tackle, S.R.panel])).toEqual([{ lure: 'popper', line: 'heavy', rig: 'float' }, null]); expect(await page.$eval('#tackle', e => e.textContent)).toMatch(/Popper.*Heavy line/);
   });
@@ -70,7 +70,7 @@ describe('fishing', () => {
     await beach(); await run((S, G) => { G.tackle = { lure: 'bait', line: 'heavy' }; }); await hook('jack', 40); await page.waitForFunction(() => window.__days2.R.fish && window.__days2.R.fish.phase === 'fight', { polling: 10 });
     const see = async (mode, dir, key) => { if (key) await page.keyboard.down(key); await run((S, G, a) => { Object.assign(S.R.fish.fight, { mode: a.mode, dir: a.dir, modeT: 9, tension: 0.5, left: 0.7, rise: 0, snag: -99, over: -99, slack: -99, air: 0 }); }, { mode, dir }); await wait(150); const r = await page.evaluate(() => [document.getElementById('leanto') ? document.getElementById('leanto').className : '', document.querySelector('#leanto b') ? document.querySelector('#leanto b').textContent : '', document.querySelector('#fishbar .fdo').textContent.replace(/^\S+ /, '')]); if (key) await page.keyboard.up(key); return r; };
     expect(await see('run', -1)).toEqual(['on right', 'D', 'LET GO']); const yaw = await run((S, G) => G.p.yaw); expect(await see('run', -1, 'ArrowRight')).toEqual(['on right good', 'D', 'LET GO']); expect(await run((S, G) => G.p.yaw)).toBe(yaw);
-    expect(await see('dive', 1)).toEqual(['on left', 'A', 'HOLD']); expect(await see('dive', 1, 'KeyD')).toEqual(['on left bad', 'A', 'HOLD']); await q.shot('lean'); expect((await see('swim', 1))[0]).toBe(''); await run(S => S.stopFishing());
+    expect(await see('dive', 1)).toEqual(['on left', 'A', 'HOLD']); expect(await see('dive', 1, 'KeyD')).toEqual(['on left bad', 'A', 'HOLD']); expect((await see('swim', 1))[0]).toBe(''); await see('dive', 1); await q.shot('lean'); await run(S => S.stopFishing());   /* (the picture last: it is slow, and a dive you don't hold ends the fight) */
   });
   it('a lesson stops the game until it is closed, and messages wait until the fish is in', async () => {
     await beach(); await run((S, G) => { S.R.noLessons = false; for (const k of ['walk', 'rod', 'fishing', 'fishleap', 'fishdive', 'fishshake']) G.flags['tip_' + k] = 1; for (const k of ['fishfight', 'fishlean']) delete G.flags['tip_' + k]; G.tackle = { lure: 'bait', line: 'heavy' }; }); await hook('jack', 40); await page.waitForFunction(() => window.__days2.R.lesson && (window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })), true), { polling: 10 });   // (a key in the first moment: too soon to have read it)

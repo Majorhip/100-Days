@@ -437,6 +437,12 @@ Every fish liked the tide either "in" or "out", worth 30%, even in the creek abo
 | Sooty grunter | hot months ×1.3 | by warmth, 10 to 24°, so nearly all year | lives in 12 to 34° ([Fishes of Australia](https://fishesofaustralia.net.au/home/species/691)) |
 | Long-finned eel | hot months ×1.3 | by warmth; still a night fish | [night feeder](https://fishbase.se/summary/7512). The warmth is a guess from other eels |
 | Tarpon | hot months ×1.3 | by warmth, 14 to 25° | a guess: I found nothing about its season, time or tide |
+| Golden snapper | new in step 9 | deep holes, the turn of the tide (high and low), dusk and night; by warmth | [Ryan Moody](https://www.ryanmoodyfishing.com/fishing-for-golden-snapper-or-fingermark-bream/) (summer, change of tide, after dark) |
+| King threadfin | new | live bait on mud banks, falling tide and low; by warmth | [Karumba](https://www.fishingaustralia.com.au/karumba-qld/), [Wikipedia](https://en.wikipedia.org/wiki/King_threadfin) |
+| Barred javelin | new | prawns, rising tide, dusk and night; cooler months | [Fish on Fly](https://fishonfly.com.au/wp/barred-grunter), [Port Douglas](https://fishingportdouglas.com.au/information/target-species/river-estuary-coastal-fishing) |
+| Estuary cod | new | snags, rising and high tide; cooler months | [Fishing Port Douglas](https://fishingportdouglas.com.au/information/target-species/river-estuary-coastal-fishing). The tide is a guess |
+| Yellowfin bream | new | small baits, rising tide, dawn and dusk; cooler months | [Fishing Monthly](https://issuu.com/fishingmonthly/docs/fmmmarch23_issuu/s/20016100). How shy it is, is a guess |
+| Mud crab | new, in a pot | more at night and in warm water; one tide is long enough | [study](https://link.springer.com/article/10.1007/BF00394628) |
 
 The exact numbers are mine: the sources say "more" and "less", not how much. Sea temperatures: Cairns averages
 [23.4° in July](https://seatemperature.info/july/cairns-water-temperature.html) and about 29° in summer. I found none for the river.
@@ -621,6 +627,79 @@ The tinny's spotlight is worked out in the water shader (`uLamp`), because the w
 
 ### Not built yet
 
-- Crab pots, the cast net and a bait tank: step 9. Rod holders and the electric motor: step 11.
+- Rod holders and the electric motor: step 11.
 - The slipway and repairs at home: step 12, with the old boat. A longer breath, the third skill in the plan, comes with diving in step 10.
 - Nobody has played it, and touch is not tested.
+
+## Step 9: the estuary, crocs, and the river's story
+
+**What you can play:** crocs on the banks, crab pots, a cast net, live bait and a tank for it, five new fish, and the river's story to its end.
+
+### Where things are
+
+| What | Rules | Numbers | In the running game |
+|---|---|---|---|
+| Crocs | `src/game/estuary.js` | `src/data/estuary.js` | `src/world/crocs.js` |
+| Pots, net, live mullet | `src/game/estuary.js` | `src/data/estuary.js` | `src/player/pots.js` |
+| The river's story | `src/game/story.js` | `src/data/stories.js` | `src/world/legend.js` |
+| Real animal models | | | `src/models/wildlife.js` ([WILDLIFE.md](WILDLIFE.md)) |
+
+**Later stories each get their own file.** They join through `MORE` in `src/world/story.js`: `talk`, `fish`, `big`, `where`, `build`, `step`, `slow`, `marks`, `day`.
+
+### Crocs
+
+- Six live in the river and the mangroves, each in one place, with a sign. They have names. One model is moved to whichever is nearest.
+- They lie in the sun at low water and slide in when you come near. After dark, their eyes shine red in your light.
+- **Three warnings,** each bigger than the last: Scout growls and the screen says so, bubbles, then red. Step back 5 metres and it is over.
+- After the third there are always 6 seconds more. In a boat you are safe.
+
+| | Easy | Normal | Hard |
+|---|---|---|---|
+| Seconds in the water beside one, never moving, before it strikes | 40 | 24 | 18 |
+| Seconds at the edge beside one | 80 | 48 | 37 |
+| What a strike costs | it misses; you wake up next morning | back to your last save | back to your last save |
+
+**Changed from the plan:** it said four, three and two warnings. Now it is three at every level. A rule about safety should be the same for
+everybody, and easy to remember. The game doesn't save by itself while a croc is close, so you can't be stuck beside one.
+
+### Numbers
+
+| What | Number | Why |
+|---|---|---|
+| Crab pot | $45 or old wire, net and rope; 4 at most; about two thirds full after 6 hours; 3 or 4 crabs in warm water | four pots is the Queensland limit for one person |
+| Mud crabs | $32 each; boys only, 15 cm, 7 at most | the size and limit are real |
+| Cast net | $60 or made; open widest 0.85 s after you throw | a click at the right moment, or it falls shut |
+| Same water netted more than three times in two hours | a quarter as much | so that you move about |
+| Live mullet | 20 at most; 4 hours in a bucket, days in the tank (10) | dead ones turn into bait |
+| Deep diver | $20 | gets down to fish that live deep |
+| New fish | golden snapper $46, king threadfin $48, barred javelin $34, estuary cod $36, bream $14 | |
+| The rod at the end of the river's story | throws 15% further | a small thank-you |
+
+**Boats, with the new fish** (the middle one of 15 to 27 made-up players):
+
+| | Kayak | Tinny | 8 hp | 15 hp | 20 hp |
+|---|---|---|---|---|---|
+| Usual player | day 9 | 25 | 29 | 41 | 55 |
+| Usual player, with pots | 9 | 19 | 25 | 32 | 41 |
+| Slow player | 13 | 37 | 44 | 74 | |
+| Slow player, with pots | 13 | 28 | 32 | | |
+
+Pots earn well, as they do in life. They don't let anybody skip a boat.
+
+### What is real
+
+- **Stay more than 5 metres from the water, never clean fish at the edge, and the same place every day is the worst habit**
+  ([Be crocwise](https://www.qld.gov.au/environment/plants-animals/animals/living-with/crocodiles/becrocwise/be-crocwise-top-tips)).
+  That is why fish frames in your pack make them notice you 1.4 times as fast.
+- **They lie in the sun more in the cool months** ([Queensland Government](https://www.qld.gov.au/environment/plants-animals/animals/living-with/crocodiles/estuarine-crocodile),
+  [ANU](https://biology.anu.edu.au/news-events/news/crocs-life-below-surface-theres-more-meets-eye)), **and leave slide marks on the bank**
+  ([glossary](https://www.qld.gov.au/environment/plants-animals/animals/living-with/crocodiles/crocodile-sightings/report-a-crocodile/glossary)).
+- **Mud crabs move more in warm water** ([study](https://link.springer.com/article/10.1007/BF00394628)). A girl has a wide flap under her, a boy a narrow one.
+- **The biggest barra are all female:** they start life as males.
+- **Sizes and limits:** [Queensland Government](https://www.qld.gov.au/recreation/activities/boating-fishing/rec-fishing/rules/limits-tidal).
+
+### Made simpler than it is
+
+- How quickly a croc takes an interest is invented. **A real one gives no warnings.** The lesson card says to stay 5 big steps back.
+- When a croc gets you, you see a dark screen and one line. Nothing else.
+- Freshwater crocs, undersized crabs that nip, and a net that catches things it shouldn't are left out.

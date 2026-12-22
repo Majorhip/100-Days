@@ -7,11 +7,13 @@ import { newFight, stepFight, pullOn } from '../../src/game/fight.js';
 import { newWork, stepWork, followRate, takesIt } from '../../src/game/lure.js';
 import { mayKeep, ifWrong } from '../../src/game/limits.js';
 
+/** the ones that take a hook; the mud crab is for pots */
+const HOOKED = FISH_KINDS.filter(id => !FISH[id].pot);
 /** the same luck every run */
 const dice = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 /** the line each fish is meant to be caught on */
-const RIGHT = { whiting: 'light', flathead: 'light', jungleperch: 'light', barra: 'medium', jack: 'heavy', gt: 'heavy', queenfish: 'medium', coraltrout: 'heavy', sooty: 'medium', eel: 'medium', tarpon: 'light', mackerel: 'medium' };
-const COVER = { whiting: 0, flathead: 0.5, jungleperch: 0.7, barra: 0.8, jack: 1, gt: 0.7, queenfish: 0, coraltrout: 1, sooty: 0.7, eel: 0.7, tarpon: 0.5, mackerel: 0.7 };
+const RIGHT = { whiting: 'light', flathead: 'light', jungleperch: 'light', barra: 'medium', jack: 'heavy', gt: 'heavy', queenfish: 'medium', coraltrout: 'heavy', sooty: 'medium', eel: 'medium', tarpon: 'light', mackerel: 'medium', golden: 'medium', threadfin: 'medium', grunter: 'medium', cod: 'heavy', bream: 'light' };
+const COVER = { whiting: 0, flathead: 0.5, jungleperch: 0.7, barra: 0.8, jack: 1, gt: 0.7, queenfish: 0, coraltrout: 1, sooty: 0.7, eel: 0.7, tarpon: 0.5, mackerel: 0.7, golden: 0.7, threadfin: 0.5, grunter: 0.5, cod: 0.9, bream: 0.6 };
 
 /** somebody playing, `late` seconds behind. knows: which moves they have learned to answer (they pull on a jumping fish until they learn not to); lean: they use A and D */
 function play(id, { late = 0.45, seed = 1, line = RIGHT[id], cm = FISH[id].cm[1], level = 'normal', knows = ['run', 'leap', 'dive'], lean = false, fps = 30 } = {}) {
@@ -65,23 +67,23 @@ describe('who bites', () => {
   });
   it('lengths: mostly the usual size, never outside the range; weights look right', () => {
     const rand = dice(3);
-    for (const id of FISH_KINDS) { const all = Array.from({ length: 500 }, () => fishLength(id, rand)).sort((a, b) => a - b), [lo, mid, hi] = FISH[id].cm; expect(all[0]).toBeGreaterThanOrEqual(lo); expect(all[499]).toBeLessThanOrEqual(hi); expect(Math.abs(all[250] - mid) / mid, id).toBeLessThan(0.08); }
+    for (const id of HOOKED) { const all = Array.from({ length: 500 }, () => fishLength(id, rand)).sort((a, b) => a - b), [lo, mid, hi] = FISH[id].cm; expect(all[0]).toBeGreaterThanOrEqual(lo); expect(all[499]).toBeLessThanOrEqual(hi); expect(Math.abs(all[250] - mid) / mid, id).toBeLessThan(0.08); }
     expect(fishLength('boot', rand)).toBe(0); expect(weightOf('barra', 100)).toBeCloseTo(11, 0); expect(weightOf('whiting', 30)).toBeLessThan(0.3); expect([rawFrom(0.2), rawFrom(1), rawFrom(8), rawFrom(30)]).toEqual([1, 2, 4, 6]);
   });
-  it('every fish can be too small, too big or just right where the law says so', () => { for (const id of FISH_KINDS) { const { cm, legal } = FISH[id]; if (legal.min) expect(cm[0]).toBeLessThan(legal.min); if (legal.max && id !== 'barra') expect(cm[2]).toBeGreaterThan(legal.max); } });
+  it('every fish can be too small, too big or just right where the law says so', () => { for (const id of HOOKED) { const { cm, legal } = FISH[id]; if (legal.min) expect(cm[0]).toBeLessThan(legal.min); if (legal.max && id !== 'barra') expect(cm[2]).toBeGreaterThan(legal.max); } });
 });
 
 describe('the fight', () => {
   it('holding all the time never lands a fish, and doing nothing loses it', () => {
-    for (const id of FISH_KINDS) for (const reel of [true, false]) { const f = newFight(id, FISH[id].cm[1], { line: RIGHT[id], cover: COVER[id] }), r = dice(5); while (!f.end && f.time < 90) stepFight(f, reel, 0, 'normal', 1 / 30, r); expect(f.end, id + reel).not.toBe('land'); expect(f.end, id + reel).toBeTruthy(); }
+    for (const id of HOOKED) for (const reel of [true, false]) { const f = newFight(id, FISH[id].cm[1], { line: RIGHT[id], cover: COVER[id] }), r = dice(5); while (!f.end && f.time < 90) stepFight(f, reel, 0, 'normal', 1 / 30, r); expect(f.end, id + reel).not.toBe('land'); expect(f.end, id + reel).toBeTruthy(); }
   });
   it('on the right line, someone who takes half a second to react lands nearly all of them', () => {
-    const out = {}; for (const id of FISH_KINDS) { const r = many(id); out[id] = [r.share, +r.time.toFixed(1), r.ends]; }
-    for (const id of FISH_KINDS) { expect(out[id][0], id).toBeGreaterThan(0.85); expect(out[id][1], id).toBeGreaterThan(3); expect(out[id][1], id).toBeLessThan(45); }
+    const out = {}; for (const id of HOOKED) { const r = many(id); out[id] = [r.share, +r.time.toFixed(1), r.ends]; }
+    for (const id of HOOKED) { expect(out[id][0], id).toBeGreaterThan(0.85); expect(out[id][1], id).toBeGreaterThan(3); expect(out[id][1], id).toBeLessThan(45); }
     expect(out.gt[1]).toBeGreaterThan(out.queenfish[1]); expect(out.barra[1]).toBeGreaterThan(out.flathead[1]); expect(out.whiting[1]).toBeLessThan(9);
   });
   it('they feel different: each has a move that is its own', () => {
-    const c = Object.fromEntries(FISH_KINDS.map(id => [id, many(id).count])), top = id => Object.entries(c[id]).filter(q => !['swim', 'rest'].includes(q[0])).sort((a, b) => b[1] - a[1])[0][0];
+    const c = Object.fromEntries(HOOKED.map(id => [id, many(id).count])), top = id => Object.entries(c[id]).filter(q => !['swim', 'rest'].includes(q[0])).sort((a, b) => b[1] - a[1])[0][0];
     expect([top('barra'), top('queenfish'), top('coraltrout'), top('flathead'), top('gt'), top('whiting')]).toEqual(['leap', 'leap', 'dive', 'still', 'run', 'run']);
     for (const id of ['whiting', 'flathead', 'queenfish']) expect(c[id].dive || 0, id).toBe(0); for (const id of ['whiting', 'flathead', 'jack', 'gt', 'coraltrout']) expect(c[id].leap || 0, id).toBe(0);
   });
@@ -95,20 +97,20 @@ describe('the fight', () => {
     expect(many('gt', { line: 'medium' }).share).toBeLessThan(many('gt').share); expect(many('gt', { line: 'medium' }).share).toBeGreaterThan(0.1);
   });
   it('no fight goes on for ever: every fish on every line is over within two minutes and a half', () => {
-    let worst = 0; for (const id of FISH_KINDS) for (const line of ['light', 'medium', 'heavy']) for (const cm of FISH[id].cm.slice(1)) for (let s = 1; s <= 25; s++) { const r = dice(s * 97), f = newFight(id, cm, { line, cover: 0.7 }), q = []; while (!f.end && f.time < 200) { q.push(f.mode); const m = q[Math.max(0, q.length - 15)]; stepFight(f, m === 'leap' ? false : m === 'run' ? f.tension < 0.35 : m === 'dive' ? f.tension < 0.86 : f.tension < 0.58, 0, 'normal', 1 / 30, r); } worst = Math.max(worst, f.time); }
+    let worst = 0; for (const id of HOOKED) for (const line of ['light', 'medium', 'heavy']) for (const cm of FISH[id].cm.slice(1)) for (let s = 1; s <= 25; s++) { const r = dice(s * 97), f = newFight(id, cm, { line, cover: 0.7 }), q = []; while (!f.end && f.time < 200) { q.push(f.mode); const m = q[Math.max(0, q.length - 15)]; stepFight(f, m === 'leap' ? false : m === 'run' ? f.tension < 0.35 : m === 'dive' ? f.tension < 0.86 : f.tension < 0.58, 0, 'normal', 1 / 30, r); } worst = Math.max(worst, f.time); }
     expect(worst).toBeLessThan(150);
   });
   it('a mackerel bites through light line much more often than medium', () => { expect(many('mackerel', { line: 'light', late: 0.6 }).share).toBeLessThan(many('mackerel', { late: 0.6 }).share - 0.25); });
   it('leaning the rod the right way helps and is never needed', () => { let a = 0, b = 0; for (const id of ['gt', 'jack', 'barra', 'coraltrout']) { a += many(id, { lean: true, cm: FISH[id].cm[1] * 1.3 }).share; b += many(id, { cm: FISH[id].cm[1] * 1.3 }).share; } expect(a).toBeGreaterThanOrEqual(b - 0.06); expect(many('gt', { lean: true }).time).toBeLessThan(many('gt').time); });
   it('no fish is a brick wall: each can be won at each level, by someone as quick as that level asks', () => {
-    for (const [level, late, floor] of [['easy', 0.75, 0.8], ['easy', 0.9, 0.6], ['normal', 0.6, 0.75], ['normal', 0.75, 0.35], ['hard', 0.4, 0.8], ['hard', 0.5, 0.5]]) for (const id of FISH_KINDS) expect(many(id, { level, late }, 60).share, `${id}, ${level}, ${late} s behind`).toBeGreaterThan(floor);
+    for (const [level, late, floor] of [['easy', 0.75, 0.8], ['easy', 0.9, 0.6], ['normal', 0.6, 0.75], ['normal', 0.75, 0.35], ['hard', 0.4, 0.8], ['hard', 0.5, 0.5]]) for (const id of HOOKED) expect(many(id, { level, late }, 60).share, `${id}, ${level}, ${late} s behind`).toBeGreaterThan(floor);
   });
   it('when it says HOLD ON, holding on is right: a dive never snaps the right line', () => {
     for (const id of ['jack', 'coraltrout', 'barra']) for (const level of ['easy', 'normal', 'hard']) { const f = newFight(id, FISH[id].cm[1], { line: RIGHT[id], cover: 1 }), r = dice(3); f.plan = ['dive']; f.modeT = 0; do stepFight(f, true, 0, level, 1 / 30, r); while (f.mode === 'dive' && !f.end); expect(f.end, id + level).toBe(null); }
   });
   it('a jump gives a warning first: the line comes up 0.3 s before', () => { const f = newFight('barra', 62, { line: 'medium' }), r = dice(3); f.plan = ['leap']; f.modeT = 0; let t = 0; do { stepFight(f, true, 0, 'normal', 1 / 30, r); t += 1 / 30; if (!f.leap) expect(f.air).toBe(0); } while (!f.leap); expect(t).toBeGreaterThan(0.25); expect(t).toBeLessThan(0.4); });
   it('a slow player does fine on Easy; Hard is harder than Normal', () => {
-    const avg = o => FISH_KINDS.reduce((n, id) => n + many(id, o, 40).share, 0) / FISH_KINDS.length, slow = { late: 0.75 };
+    const avg = o => HOOKED.reduce((n, id) => n + many(id, o, 40).share, 0) / HOOKED.length, slow = { late: 0.75 };
     const e = avg({ ...slow, level: 'easy' }), n = avg({ ...slow }), h = avg({ ...slow, level: 'hard' }); expect(e).toBeGreaterThan(0.75); expect(e).toBeGreaterThan(n); expect(n).toBeGreaterThan(h);
     for (const k of ['snap', 'spit', 'air', 'snag']) expect(FIGHT.easy[k] > FIGHT.normal[k] && FIGHT.normal[k] > FIGHT.hard[k], k).toBe(true);
   });
@@ -129,7 +131,7 @@ describe('working a lure', () => {
 
 describe('the law', () => {
   it('sizes and numbers as Queensland has them', () => {
-    expect(Object.fromEntries(FISH_KINDS.map(id => [id, [FISH[id].legal.min || 0, FISH[id].legal.max || 0, FISH[id].legal.take]]))).toEqual({ whiting: [23, 0, 30], flathead: [40, 75, 5], jungleperch: [0, 35, 1], barra: [58, 120, 5], jack: [35, 0, 5], gt: [0, 0, 20], queenfish: [50, 0, 5], coraltrout: [38, 0, 7], sooty: [28, 0, 10], eel: [30, 0, 10], tarpon: [0, 0, 20], mackerel: [50, 0, 10] });
+    expect(Object.fromEntries(FISH_KINDS.map(id => [id, [FISH[id].legal.min || 0, FISH[id].legal.max || 0, FISH[id].legal.take]]))).toEqual({ whiting: [23, 0, 30], flathead: [40, 75, 5], jungleperch: [0, 35, 1], barra: [58, 120, 5], jack: [35, 0, 5], gt: [0, 0, 20], queenfish: [50, 0, 5], coraltrout: [38, 0, 7], sooty: [28, 0, 10], eel: [30, 0, 10], tarpon: [0, 0, 20], mackerel: [50, 0, 10], golden: [35, 0, 5], threadfin: [65, 0, 5], grunter: [40, 0, 10], cod: [38, 120, 5], bream: [25, 0, 30], mudcrab: [15, 0, 7] });
     expect([mayKeep('barra', 57).why, mayKeep('barra', 58).why, mayKeep('barra', 120).why, mayKeep('barra', 121).why]).toEqual(['small', null, null, 'big']);
     const five = Array(5).fill({ id: 'barra', cm: 60, age: 0 }); expect(mayKeep('barra', 60, five)).toEqual({ ok: false, why: 'limit', n: 5, take: 5 }); expect(mayKeep('jack', 40, five).ok).toBe(true);
   });
@@ -141,6 +143,6 @@ describe('the fish book', () => {
   it('counts catches and keeps the biggest', () => {
     let r = recordCatch(undefined, 'barra', 70); expect([r.first, r.record, r.book]).toEqual([true, false, { barra: { n: 1, best: 70 } }]);
     r = recordCatch(r.book, 'barra', 65); expect([r.record, r.book.barra]).toEqual([false, { n: 2, best: 70 }]); r = recordCatch(r.book, 'barra', 82); expect([r.record, r.book.barra]).toEqual([true, { n: 3, best: 82 }]);
-    expect(FISH_KINDS).toHaveLength(12); expect(Object.keys(LINES)).toEqual(['light', 'medium', 'heavy']);
+    expect(FISH_KINDS).toHaveLength(18); expect(Object.keys(LINES)).toEqual(['light', 'medium', 'heavy']);
   });
 });

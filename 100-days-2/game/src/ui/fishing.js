@@ -3,7 +3,7 @@
 import { G, R } from '../state.js';
 import { $ } from './dom.js';
 import { FISH, SPOTS } from '../data/fish.js';
-import { LURES, LINES, RIGS } from '../data/lures.js';
+import { LURES, LINES, RIGS, isBait } from '../data/lures.js';
 import { band } from '../game/fight.js';
 import { levelOf } from '../data/difficulty.js';
 import { FISH_KINDS, bestTimes } from '../game/fishing.js';
@@ -74,18 +74,18 @@ function hideCatch() { if (card) card.className = ''; }
 /** the little line that says what is tied on, while you hold the rod */
 function updateTackle() {
   if (!chip) { chip = make('tackle', ''); chip.onclick = e => { e.stopPropagation(); if (R.openTackle) R.openTackle(); }; }
-  const on = G.p.held === 'rod' && !(R.fish && R.fish.phase !== 'power') && !R.build, s = on ? ((G.box.mine || {})[G.tackle.lure] ? '✋ ' : '') + LURES[G.tackle.lure].e + ' ' + LURES[G.tackle.lure].n + (G.tackle.lure === 'bait' && RIGS[G.tackle.rig] && G.tackle.rig !== 'float' ? ' (' + RIGS[G.tackle.rig].n.toLowerCase() + ')' : '') + ' ×' + (G.box.lures[G.tackle.lure] || 0) + ' · 🧵 ' + LINES[G.tackle.line].n + (R.touch ? ' ⚙️' : ' <kbd>Q</kbd>') : '';
+  const on = G.p.held === 'rod' && !(R.fish && R.fish.phase !== 'power') && !R.build, s = on ? ((G.box.mine || {})[G.tackle.lure] ? '✋ ' : '') + LURES[G.tackle.lure].e + ' ' + LURES[G.tackle.lure].n + (isBait(G.tackle.lure) && RIGS[G.tackle.rig] && G.tackle.rig !== 'float' ? ' (' + RIGS[G.tackle.rig].n.toLowerCase() + ')' : '') + ' ×' + (G.box.lures[G.tackle.lure] || 0) + ' · 🧵 ' + LINES[G.tackle.line].n + (R.touch ? ' ⚙️' : ' <kbd>Q</kbd>') : '';
   if (s !== chipWas) { chip.innerHTML = s; chip.className = on ? 'on' : ''; chipWas = s; }
 }
 function tackleHTML() {
   const own = G.box.mine || {}, one = (act, id, d, small, now, n, get = 'Old Mick sells these.') => '<div class="lure' + (now ? ' sel' : '') + (n ? '' : ' none') + '" data-a="' + act + '" data-id="' + id + '"><span>' + d.e + '</span><div><b>' + d.n + (n > 1 ? ' ×' + n : '') + '</b><small>' + (n ? small : small + '<br><b>' + get + '</b>') + '</small></div></div>';
-  return '<h2>🧰 Tackle box</h2><h3>What to tie on</h3><div class="lures">' + Object.keys(LURES).map(id => one('lure', id, LURES[id], LURES[id].how + '<br><i>' + LURES[id].for + '</i>' + (own[id] ? '<br><b>✋ ' + own[id] + ' you made. Fish like it more.</b>' : ''), G.tackle.lure === id, G.box.lures[id] || 0)).join('') +
+  return '<h2>🧰 Tackle box</h2><h3>What to tie on</h3><div class="lures">' + Object.keys(LURES).map(id => one('lure', id, LURES[id], LURES[id].how + '<br><i>' + LURES[id].for + '</i>' + (own[id] ? '<br><b>✋ ' + own[id] + ' you made. Fish like it more.</b>' : ''), G.tackle.lure === id, G.box.lures[id] || 0, LURES[id].live ? 'Throw a cast net.' : undefined)).join('') +
     '</div><h3>Which line</h3><div class="lures">' + Object.keys(LINES).map(id => one('line', id, { e: '🧵', n: LINES[id].n + ' (' + LINES[id].kg + ' kg)' }, LINES[id].d, G.tackle.line === id, G.box.lines[id] || 0)).join('') +
-    '</div><h3>How to tie on a prawn</h3><div class="lures">' + Object.keys(RIGS).map(id => one('rig', id, RIGS[id], RIGS[id].d, (G.tackle.rig || 'float') === id, G.box.rigs[id] || 0, 'Make it once (press C).')).join('') + '</div>';
+    '</div><h3>How to tie on bait</h3><div class="lures">' + Object.keys(RIGS).map(id => one('rig', id, RIGS[id], RIGS[id].d, (G.tackle.rig || 'float') === id, G.box.rigs[id] || 0, 'Make it once (press C).')).join('') + '</div>';
 }
 
 /* ---------- the Fish page of the journal: "???" until you catch one ---------- */
-const whereOf = d => Object.keys(d.spots).filter(s => d.spots[s] >= 2).map(s => SPOTS[s].n).join(' · ');
+const whereOf = d => d.pot ? 'Crab pots, in the mangroves' : Object.keys(d.spots).filter(s => d.spots[s] >= 2).map(s => SPOTS[s].n).join(' · ');
 function fishHTML() {
   const book = G.fish || {}, n = FISH_KINDS.filter(k => book[k]).length, esky = G.esky;
   return '<p class="dim">Fish caught: <b>' + n + ' / ' + FISH_KINDS.length + '</b>. Different fish like different places, tides, lures and times of day.</p><div class="badges fishbook">' + FISH_KINDS.map(k => {

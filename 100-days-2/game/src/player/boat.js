@@ -90,7 +90,7 @@ function pushStep(dt) {
   b.x = q[0]; b.z = q[1]; p.x += dx; p.z += dz; b.vx = b.vz = 0; R.pushT = (R.pushT || 0) - dt; if (R.pushT < 0) { R.pushT = 0.7; sfx('step', 'sand'); }
   keep();
 }
-const boatTarget = () => R.fish ? null : { kind: 'poi', ref: OUT, d: 0 };
+const boatTarget = () => R.fish || R.net ? null : { kind: 'poi', ref: R.boatNear && R.boatNear() || OUT, d: 0 };
 const keep = () => { const b = R.boat.b; G.boat.x = b.x; G.boat.z = b.z; G.boat.yaw = b.yaw; };
 
 /* ---------- driving ---------- */
