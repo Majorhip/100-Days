@@ -33,7 +33,7 @@ function branch(points, seg, from, to, cap = 1) {
 /** joins pieces like merge(), but keeps round things round (merge() gives every face its own flat shade) */
 function fuse(parts) {
   let n = 0; for (const p of parts) { if (!p.attributes.normal) p.computeVertexNormals(); n += p.attributes.position.count; }
-  const g = new THREE.BufferGeometry(); for (const name of ['position', 'color', 'normal']) { const a = new Float32Array(n * 3); let o = 0; for (const p of parts) { a.set(p.attributes[name].array, o); o += p.attributes[name].array.length; } g.setAttribute(name, new THREE.BufferAttribute(a, 3)); } for (const p of parts) p.dispose(); return g;
+  const g = new THREE.BufferGeometry(); for (const name of ['position', 'color', 'normal']) { const a = new Float32Array(n * 3); let o = 0; for (const p of parts) { a.set(p.attributes[name].array, o); o += p.attributes[name].array.length; } if (name === 'normal') for (let i = 0; i < a.length; i += 3) if (a[i] * a[i] + a[i + 1] * a[i + 1] + a[i + 2] * a[i + 2] < 0.01) a[i + 1] = 1;   /* (a point with no direction shines like the sun) */ g.setAttribute(name, new THREE.BufferAttribute(a, 3)); } for (const p of parts) p.dispose(); return g;
 }
 /** a round bar from a to b, r thick at a and r2 at b */
 function bar(a, b, r, col, seg = 7, r2 = r) {

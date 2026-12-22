@@ -5,7 +5,10 @@
 // STORIES.md is full of spoilers: nothing from the chapters that aren't made yet belongs in here.
 // Standing rule: no three.js, no page.
 
+import { MID, KAI_MORE, CREW, CARDS, BOATS_CALLED } from './story-words-mid.js';
+
 const SCENES = {
+  ...MID,
   /* ---------- day 1 ---------- */
   boat: { say: ['JO: End of the line. Got your bag? Got your sandwich?'] },
   thief: { say: ['JO: Had your sandwich.', 'JO: That\'s the Mayor.'], ask: [['He\'s the WHAT?', ['JO: The Mayor. Nobody else wanted the job.']], ['Can I vote?', ['JO: You can try. He eats the ballot papers.']]] },
@@ -125,6 +128,7 @@ const RAY_SAYS = ['RAY: Whale season. If one waves at you, wave back. It\'s only
 
 /* the week's one line at the top of the screen, and Finch's recipe */
 const GOALS = {
+  scoutgone: '🐾 Follow the paw prints by Nev\'s shed',
   ray: 'Say hello to Uncle Ray', fish: 'Catch a fish, so nobody has to eat Ray\'s stew', give: 'Take your fish to Ray', couch: 'When it gets dark, sleep on Ray\'s couch',
   catch: 'Market day! Catch a fish to sell', sell: 'Market day! Sell a fish to Jo', net: 'Low tide is at {low}. Find the net upriver', rain: 'A rainy day. There is nothing you have to do',
   mick: 'Say hello to Old Mick at the bait shop', log: 'Throw a LURE by the big log. Mick said not to', camp: 'Build a camp of your own. Press B', barge: 'The barge is in. Go and see what it has brought'
@@ -136,4 +140,4 @@ const TORCH = ['VET: That\'s it. Hold it there.', 'VET: Nearly...'];
 /** put the names in */
 const fill = (text, v) => text.replace(/\{(\w+)\}/g, (_, k) => v[k]);
 
-export { SCENES, MICK_SEES, GONE, KAI_SAYS, RAY_SAYS, GOALS, RECIPE, TURTLES, TORCH, fill };
+export { KAI_MORE, CREW, CARDS, BOATS_CALLED, SCENES, MICK_SEES, GONE, KAI_SAYS, RAY_SAYS, GOALS, RECIPE, TURTLES, TORCH, fill };

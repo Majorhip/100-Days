@@ -11,7 +11,7 @@ import { POIS } from '../player/targeting.js';
 import { dmgNumber, hint } from '../ui/hud.js';
 import { sfx } from '../audio/audio.js';
 
-const D = { m: null, x: 0, z: 0, y: 0, yaw: 0, to: null, wait: 2, dig: false, poi: null, sit: null };
+const D = { m: null, x: 0, z: 0, y: 0, yaw: 0, to: null, wait: 2, dig: false, poi: null, sit: null, loft: null };
 const RAYS = { x: -228.4, z: 247.2 };
 /** your camp: the first bed or lean-to you still have */
 const camp = () => G.structures.find(s => s.k === 'bed') || G.structures.find(s => s.k === 'shelter') || null;
@@ -28,7 +28,8 @@ function pat() {
 }
 const dry = (x, z) => heightAt(x, z) > seaLevel() + 0.12 || groundAt(x, z) > heightAt(x, z) + 0.2;
 function updateScout(dt) {
-  if (!D.m || !R.started) return; const p = G.p, h = home(), g = D.m.g; let d = Math.hypot(p.x - D.x, p.z - D.z); const off = Math.hypot(D.x - h.x, D.z - h.z);
+  if (!D.m || !R.started) return; if (D.loft) { const a = D.loft, g = D.m.g; g.visible = Math.hypot(G.p.x - a.x, G.p.z - a.z) < 50; g.position.set(a.x, a.y, a.z); g.rotation.y = a.yaw; D.poi.y = -50; if (g.visible) D.m.step(dt, 0, false); return; }   // (hiding: src/world/friends.js)
+  const p = G.p, h = home(), g = D.m.g; let d = Math.hypot(p.x - D.x, p.z - D.z); const off = Math.hypot(D.x - h.x, D.z - h.z);
   if (off > 45 || off > 14 && d > 60) { move(h); d = Math.hypot(p.x - D.x, p.z - D.z); }   // (nobody saw)
   g.visible = d < 70; if (!g.visible) return;
   const near = Math.hypot(p.x - h.x, p.z - h.z); let speed = 0;

@@ -29,7 +29,7 @@ const far = (x, z) => Math.hypot(G.p.x - x, G.p.z - z);
 const GAP = 1.9, MOST = 130, ORDER = Object.keys(CORALS), TOTAL = ORDER.reduce((s, k) => s + CORALS[k][0], 0);
 /** what stands in square i, j: { k, x, y, z, s, turn }, or null */
 function coralIn(i, j) {
-  const x = (i + 0.15 + chance(i, j, 1) * 0.7) * GAP, z = (j + 0.15 + chance(i, j, 2) * 0.7) * GAP, live = reefAt(x, z); if (live < 0.35) return null;
+  const x = (i + 0.15 + chance(i, j, 1) * 0.7) * GAP, z = (j + 0.15 + chance(i, j, 2) * 0.7) * GAP, live = reefAt(x, z); if (live < 0.35 || R.paleAt && R.paleAt(x, z)) return null;   // (paleAt: the pale patch, src/world/ranger.js)
   const patch = 0.5 + 0.5 * Math.sin(x * 0.21 + 1.7 * Math.sin(z * 0.13)) * Math.cos(z * 0.19 + 1.3 * Math.sin(x * 0.11)); if (chance(i, j, 3) > 0.16 + patch * 0.6 * live) return null;   // gardens, with sand between them
   const h = heightAt(x, z); if (h > -1.15 || h < -7) return null;
   let r = chance(i, j, 4) * TOTAL, k = ORDER[0]; for (const o of ORDER) { if ((r -= CORALS[o][0]) < 0) { k = o; break; } }

@@ -4,14 +4,14 @@
 //   - Nothing is ever failed: a chapter waits for you. Only a comp has its own day; miss it and the story goes on.
 //   - Nobody nags: a hint is only for somebody who has tried, and is still stuck two days later.
 // The state is G.story (newStory()); the chapters are in src/data/stories.js.
-import { STORIES, CUP, TANGLES, NOTES } from '../data/stories.js';
+import { STORIES, CUP, COMPS, TANGLES, NOTES } from '../data/stories.js';
 import { FISH } from '../data/fish.js';
 import { mayKeep } from './limits.js';
 import { chance } from './money.js';
 
 /** what is saved. at: { story: [chapters done, the day of the last] }; is: things that have happened, and on which day;
  *  notes: what the journal says, and since when; week: 1 while the guided first week is on */
-const newStory = () => ({ name: 'Sam', week: 0, at: {}, is: {}, notes: {}, tried: {}, missed: [], cuts: 0, line: 0, cleared: 0, tangles: {}, cup: null, turtle: '', dry: 0, today: [0, 0], buns: 0 });
+const newStory = () => ({ name: 'Sam', week: 0, at: {}, is: {}, notes: {}, tried: {}, missed: [], cuts: 0, comps: {}, boat: { jobs: {}, stage: 0, days: 0, name: '' }, trip: null, lent: [], photos: {}, line: 0, cleared: 0, tangles: {}, cup: null, turtle: '', dry: 0, today: [0, 0], buns: 0 });
 
 const doneIn = (s, id) => s.at[id] ? s.at[id][0] : 0;
 /** the next chapter of this story, or null: it is finished */
@@ -51,14 +51,18 @@ function mickSees(s, book = {}) {
 
 /* ---------- the Creek Cup ---------- */
 /** does this fish count? free: you let it go (then its size doesn't matter: it is on the mat, and Jo saw the photo) */
-const counts = (id, cm, spot, hour, free) => !!cm && CUP.spots.includes(spot) && hour >= CUP.from && hour < CUP.to && (free || !mayKeep(id, cm, []).why);
+const counts = (id, cm, spot, hour, free, cup = CUP) => !!cm && cup.spots.includes(spot) && (!cup.ids || cup.ids.includes(id)) && hour >= cup.from && hour < cup.to && (free || !mayKeep(id, cm, []).why);
+/** the fish of the day, on the day of a comp. season: from fishSeason() (src/game/season.js) */
+function compBites(season, day) { const c = Object.values(COMPS).find(q => q.day === day && q.bite); if (c) for (const id of c.ids) if (season[id]) season[id] = { ...season[id], bite: season[id].bite * c.bite }; return season; }
 /** fish: [{ id, cm, free }]. Returns { points, used: the ones that counted, kinds } */
-function cupScore(fish) {
-  const pts = q => Math.round(q.cm / CUP.per) + (q.free ? CUP.free : 0), used = [...fish].sort((a, b) => pts(b) - pts(a)).slice(0, CUP.best), kinds = new Set(fish.map(q => q.id)).size;
-  return { points: used.reduce((n, q) => n + pts(q), 0) + kinds * CUP.kind, used, kinds };
+function cupScore(fish, cup = CUP) {
+  const pts = q => Math.round(q.cm / cup.per) + (q.free ? cup.free : 0), used = [...fish].sort((a, b) => pts(b) - pts(a)).slice(0, cup.best), kinds = new Set(fish.map(q => q.id)).size;
+  return { points: used.reduce((n, q) => n + pts(q), 0) + kinds * cup.kind, used, kinds };
 }
 /** 1: you won, 2: Kai won, 3: you caught nothing, and the Mayor was second */
-const cupPlace = (points, level) => !points ? 3 : points >= CUP.kai[level] ? 1 : 2;
+const cupPlace = (points, level, cup = CUP) => !points ? 3 : points >= rivalHas(cup, level) ? 1 : 2;
+/** the other side's points. (short: what the fish that was too short had been worth) */
+const rivalHas = (cup, level) => cup.kai[level] - (cup.short || 0);
 
 /* ---------- old line round the jetty ---------- */
 /** the places where there is some today. Six when you start; after that one or two wash up on most days */
@@ -69,4 +73,4 @@ function tanglesOn(s, day) {
 /** how many of the first six are yours: one for each line you have broken, up to three */
 const yours = lost => Math.min(3, lost || 0);
 
-export { newStory, doneIn, nextIn, open, finish, newDay, tried, hintDue, has, mark, note, mickSees, counts, cupScore, cupPlace, tanglesOn, yours };
+export { newStory, doneIn, nextIn, open, finish, newDay, tried, hintDue, has, mark, note, mickSees, counts, compBites, cupScore, cupPlace, rivalHas, tanglesOn, yours };

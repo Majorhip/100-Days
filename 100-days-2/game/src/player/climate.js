@@ -9,6 +9,7 @@ import { GU } from '../gfx/core.js';
 import { blackout } from './health.js';
 import { ambientTempRule, survivalStepRule } from '../game/survival.js';
 import { seasonAt, fishSeason } from '../game/season.js';
+import { compBites } from '../game/story.js';
 import { diffOf } from '../data/difficulty.js';
 import { PERKS } from '../game/camp.js';
 
@@ -26,7 +27,7 @@ function survivalStep(gh, ctx) {
 }
 /** R.climate: today's season; R.season: what it does to the fish; and how green the grass is */
 function updateSeason() {
-  R.season = fishSeason(G.day, G.storm ? G.day + G.hour / 24 - G.storm : 99); R.climate = seasonAt(G.day); GU.uDry.value = R.climate.dry; return R.climate;
+  R.season = compBites(fishSeason(G.day, G.storm ? G.day + G.hour / 24 - G.storm : 99), G.day); R.climate = seasonAt(G.day); GU.uDry.value = R.climate.dry; return R.climate;
 }
 
 export { climateHere, ambientTemp, survivalStep, updateSeason };

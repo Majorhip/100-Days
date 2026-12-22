@@ -2,7 +2,7 @@
 import { clamp, angDiff } from '../core/math.js';
 import { G, R } from '../state.js';
 import { PELICAN } from '../data/town.js';
-import { AT } from '../data/stories.js';
+import { AT, COMPS } from '../data/stories.js';
 import { pelican } from '../models/story-things.js';
 import { DECKS } from '../player/movement.js';
 import { take, inv } from '../player/inventory.js';
@@ -16,7 +16,7 @@ const M = { g: null, at: null, fly: null, gulp: 0, yaw: 0, poi: null, n: 0, flap
 /** his post */
 const post = () => { const d = DECKS[0]; return { x: d.x1, y: d.y + 0.75, z: d.z0 + 0.3, yaw: 0 }; };
 /** where he should be: the judge's table on the day of the Creek Cup */
-const seat = () => G.day === 16 && G.hour > 5.5 && G.hour < 18 ? { x: AT.cup.x - 0.62, y: R.cupTop || heightAt(AT.cup.x, AT.cup.z) + 0.88, z: AT.cup.z - 0.1, yaw: Math.PI / 2 } : post();
+const seat = () => Object.values(COMPS).some(c => c.day === G.day) && G.hour > 5.5 && G.hour < 18 ? { x: AT.cup.x - 0.62, y: R.cupTop || heightAt(AT.cup.x, AT.cup.z) + 0.88, z: AT.cup.z - 0.1, yaw: Math.PI / 2 } : post();
 function buildMayor(scene) {
   M.g = pelican(); scene.add(M.g); sit(post());
   M.poi = { id: 'pelican', x: 0, y: 0, z: 0, reach: 3, tall: 0.3, on: () => !M.fly, label: 'Greet the Mayor', act: greet }; POIS.push(M.poi);

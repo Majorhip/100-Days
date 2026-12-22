@@ -892,3 +892,75 @@ The outer reef takes 15.6 ms on Low and 23.1 ms on High, less than the jetty (16
 
 - **Jo's price board ran off the bottom.** It had more kinds than lines. It now shows eleven in bigger writing: the ones you have caught first, best price at the top.
 - **The biggest boats could not reach their top speed,** because the push was capped at what a tinny needs. Fixed.
+
+---
+
+## Step 12: the rest of the stories
+
+**What you can play:** every chapter of the five stories up to day 90, the first flood, and Jo's trip. What happens in them is in `STORIES.md` (spoilers). This section only
+has the machinery and the numbers.
+
+### Where things are
+
+| What | Where |
+|---|---|
+| The words | `src/data/story-words-mid.js` |
+| Things all of them share: fading out and in, holding your view still, trips in somebody else's boat | `src/world/tale.js` |
+| The Old Boat, the Wreck, the Ranger, the comps, the flood and Jo | `src/world/oldboat.js`, `wreck.js`, `ranger.js`, `comps.js`, `friends.js` |
+| The things you see | `src/models/story-more.js` |
+| Days, places and comp numbers | `src/data/stories.js` |
+
+### How it works
+
+- **No boat is ever needed.** If something happens out at sea, Ray or Kai can take you. Anything lent for the trip goes back afterwards.
+- **"Go out with Ray?"** is a menu at the ranger station. It only appears when there is somewhere to go.
+- **No croc comes near** while a story has hold of you.
+- **The old boat needs a tide over 0.9 m between 6:30 am and 4 pm.** They come about every two weeks, and she lies there until one suits you. It was 1.0 m at any hour, but
+  that put the best scene of the story in the dark.
+- **A new hollow in the sand** near the cay (`HOLLOW` in `src/data/coast.js`), 6.2 m deep. No tree or rock moved, so older saves still fit.
+
+### Numbers
+
+| The restored boat | Takes |
+|---|---|
+| In the mud, five jobs | 6 wood, 4 sticks, 2 drums, 3 rope, 7 hours |
+| Planks, three goes | 8 wood and 1 rope each, 3 hours |
+| Paint, two goes | $40 each, 2 hours |
+| Roof, two goes | 8 wood and 2 rope each, 3 hours |
+
+A plain second-hand hull costs **$2500**, half the reef boat's $5000. The plan said $8000, but that was before step 11 halved boat prices. The finder's reward in the
+Wreck is **$600**.
+
+| Comp | Rival's points: Easy, Normal, Hard | Prizes |
+|---|---|---|
+| Creek Cup (unchanged) | 26, 58, 78 | $80, $40, $20 |
+| Mangrove Classic | 20, 41, 58 | $120, $60, $30 |
+| Barra Cup | 24, 41, 58 | $200, $100, $50 |
+| Reef Day | 56, 104, 126 | $300, $150, $75 |
+
+They are set as the Creek Cup was: somebody who fishes all day and lets them go wins about half the time on Normal. **On the days of the Mangrove Classic and the Barra Cup the
+fish that count bite three times as often.** Without that, one player in two caught nothing that counted.
+
+### Fights: one change
+
+**A marlin longer than 272 cm no longer pulls harder. It only lasts longer.** Before, a pull that grew with weight meant anything over about 3 m always broke the 60 kg line,
+at every level, whoever was fishing. Now a 392 cm marlin takes about 107 to 119 seconds, and a marlin of the usual size is the same as it was. On a real rod the reel slips
+instead of the line breaking, so this is also closer to the truth.
+
+### What is real
+
+- **Coral lets go of its eggs all together,** on a few nights a year after a full moon. On the outer reef that is
+  usually in November or December ([Reef Authority](https://www.gbrmpa.gov.au/learn/coral-spawning-101)).
+- **Pale coral is alive but hungry.** It has lost the tiny plants it gets its food from, and can recover if the water cools in time.
+- **Green turtles** nest at night on the beach, dig with their back flippers and lay about a hundred eggs. Lights put them off.
+- **Croc traps** like Ray's are used in Queensland: a cage with bait and a door that drops (from general knowledge; not looked up for this step).
+
+### Made simpler than it is
+
+- The coral spawns on the night the story needs, whatever the moon is doing.
+- A lift bag raises the bell in two dives. Real ones need trained divers, and a wreck this old would be protected by law. Mags does ask first.
+
+### For Simon to check
+
+- **The twelve names on the *Wren*** (`CREW` in `story-words-mid.js`) are made up. They come from the places pearling crews really came from: Japan, Malaya, the
+  Philippines, the Pacific islands and Europe. No life stories go with them, and none is meant to be Aboriginal or Torres Strait Islander.

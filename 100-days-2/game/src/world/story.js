@@ -8,9 +8,9 @@
 import * as THREE from 'three';
 import { angDiff, clamp } from '../core/math.js';
 import { G, R } from '../state.js';
-import { STORIES, AT, TANGLES, LINE_PAY, CUP, WEEK_LAST } from '../data/stories.js';
-import { SCENES, MICK_SEES, GONE, KAI_SAYS, GOALS, TURTLES, TORCH, fill } from '../data/story-words.js';
-import { open, finish, newDay, tried, hintDue, has, mark, note, mickSees, counts, cupScore, cupPlace, tanglesOn, yours } from '../game/story.js';
+import { STORIES, AT, TANGLES, LINE_PAY, COMPS, WEEK_LAST } from '../data/stories.js';
+import { SCENES, MICK_SEES, GONE, KAI_SAYS, KAI_MORE, GOALS, TURTLES, TORCH, fill } from '../data/story-words.js';
+import { open, finish, newDay, tried, hintDue, has, mark, note, mickSees, counts, cupScore, cupPlace, rivalHas, tanglesOn, yours } from '../game/story.js';
 import { tideTable } from '../game/tide.js';
 import { shopOpen, dayName } from '../game/money.js';
 import { mayKeep } from '../game/limits.js';
@@ -43,19 +43,20 @@ import { sfx } from '../audio/audio.js';
 import { saveGame } from '../save.js';
 
 /** the later stories, each in its own file: { talk(id, go, shop), fish(what, f), big(x, z, dt, f), where(id), build(scene),
- *  step(dt, live), slow(), marks(), day() }. All are optional */
+ *  step(dt, live), slow(), marks(), day(), arrives(), goal(), hull(), hullLabel(), kai(): these answer 'it was about me';
+ *  join(k, go), joined(k), weigh(k, go), weighed(k, card): the comps }. All are optional */
 const MORE = [];
 const P = { log: null, hull: null, net: null, barge: null, cup: null, bin: null, turtle: null, tangles: [], shark: null, kai: null, vet: null, boat: null, box: null, sand: null };   // what there is to see
 const N = { cine: null, look: null, t: 0, kick: 0, torch: null, sharkGo: null, boatGo: null, bigT: 0, slow: 0 };   // what is going on now (never saved)
 const s = () => G.story, on = (id, ch) => !R.noStory && open(G.story, id, ch, G.day), did = k => has(G.story, k), far = (x, z) => Math.hypot(G.p.x - x, G.p.z - z);
 const busy = () => !!(R.panel || R.cinematic || R.sleeping || R.lesson || R.fish || R.build || R.aboard || N.cine);
 const lowToday = () => { const t = tideTable(G.day).filter(q => !q.high && q.hour > 6 && q.hour < 19.5)[0]; return t ? hourStr(t.hour) : 'night time'; };
-const words = () => ({ name: s().name, turtle: s().turtle || 'the turtle', low: lowToday(), points: s().cup ? s().cup.points : 0, kai: CUP.kai[levelOf(G)] });
+const words = () => ({ name: s().name, turtle: s().turtle || 'the turtle', low: lowToday(), boat: s().boat.name || 'the boat', ...compWords('creekcup'), ...N.words });
 
 /* ---------- talking ---------- */
 /** play a scene from story-words.js, then go on with then() */
 function scene(id, then) {
-  const q = typeof id === 'string' ? SCENES[id] : id, v = words(), put = a => a.map(l => fill(l, v)), last = () => q.end ? showDialog(put(q.end), then) : then && then();
+  const w = typeof id === 'string' ? SCENES[id] : id, q = Array.isArray(w) ? { say: w } : w, v = words(), put = a => a.map(l => fill(l, v)), last = () => q.end ? showDialog(put(q.end), then) : then && then();
   showDialog(put(q.say), () => { if (!q.ask) { last(); return; } showChoice('What do you say?', q.ask.map(([a, reply]) => [fill(a, v), '', () => showDialog(put(reply), last)]), true); });
 }
 /** write it in the journal */
@@ -208,9 +209,7 @@ R.onFish = (what, f) => {
   if (what === 'caught') q.today[1]++;
   for (const m of MORE) if (m.fish && m.fish(what, f)) return;
   if (what === 'big') { N.bigT = 0; finish(q, 'legend', 'log', G.day); mark(q, 'log', G.day); addXP(30); setTimeout(() => scene('strike', () => { jot('log'); saveGame(); }), 900); }
-  if ((what === 'kept' || what === 'free') && G.day === 16 && counts(f.id, f.cm, spotAt(G.p.x + (f.from ? f.from.x - G.p.x : 0), f.from ? f.from.z : G.p.z), G.hour, what === 'free')) {
-    q.cup = q.cup || { fish: [], in: 0, place: 0, points: 0 }; if (q.cup.place) return; q.cup.fish.push({ id: f.id, cm: f.cm, free: what === 'free' ? 1 : 0 }); if (q.cup.in) hint('🏆 Creek Cup: <b>' + cupScore(q.cup.fish).points + ' points</b>', 3.5);
-  }
+  if (what === 'kept' || what === 'free' || what === 'speared') cupCounts(f, what === 'free');
 };
 
 /* ---------- the Wreck: the bottle ---------- */
@@ -225,33 +224,56 @@ R.puffDirt = (x, y, z) => puff(x, y, z, 0x8a6f4a, 3, { size: 0.12, speed: 1.2, u
 
 /* ---------- the Old Boat ---------- */
 function hullAct() {
+  for (const m of MORE) if (m.hull && m.hull()) return;
   const q = s(); if (on('boat', 'hull')) { finish(q, 'boat', 'hull', G.day); mark(q, 'hull', G.day); scene('hull', () => { jot('hull'); addXP(25); saveGame(); }); return; }
   if (did('hull') && mark(q, 'holes', G.day)) { scene('holes', () => jot('holes')); return; }
   hint(did('hull') ? 'The crab is still in charge.' : 'An old boat. It is mostly mud.', 3.5);
 }
 
-/* ---------- the Comps: the Creek Cup, and Kai ---------- */
-const cupDay = () => !R.noStory && G.day === 16, cupOut = () => !R.noStory && G.day >= 14 && G.day <= 16 && G.hour < 19;
+/* ---------- the Comps, and Kai (what is special about each one: src/world/comps.js) ---------- */
+/** the comp that is on today, or in the next two days: its chapter, or null */
+const compSoon = () => R.noStory ? null : Object.keys(COMPS).find(k => G.day >= COMPS[k].day - 2 && G.day <= COMPS[k].day) || null;
+const compDay = () => { const k = compSoon(); return k && COMPS[k].day === G.day ? k : null; }, cupDay = () => !!compDay(), cupOut = () => !!compSoon() && G.hour < 19;
+/** your card for that comp: { fish, in, place, points } */
+const card = k => k === 'creekcup' ? s().cup : s().comps[k], newCard = k => { const c = { fish: [], in: 0, place: 0, points: 0 }; if (k === 'creekcup') s().cup = c; else s().comps[k] = c; return c; };
+/** your points so far: your fish, and on the day in pairs your partner's */
+const cupPoints = k => { const c = card(k), n = c ? cupScore(c.fish, COMPS[k]).points : 0; return n && COMPS[k].mate ? n + COMPS[k].mate : n; };
+const compWords = k => { const c = COMPS[k], n = card(k); return { points: n ? n.points : 0, kai: rivalHas(c, levelOf(G)), rival: c.rival }; };
+function cupCounts(f, free) {
+  const k = compDay(); if (!k) return; const c = COMPS[k], from = f.from || G.p; if (!counts(f.id, f.cm, spotAt(from.x, from.z), G.hour, free, c)) return;
+  const n = card(k) || newCard(k); if (n.place) return; n.fish.push({ id: f.id, cm: f.cm, free: free ? 1 : 0 }); if (n.in) hint('🏆 ' + c.n + ': <b>' + cupPoints(k) + ' points</b>', 3.5);
+}
 function cupAct() {
-  const q = s(); if (!cupDay()) { hint('The Creek Cup, on <b>Day 16</b>. River fish and creek fish. Weigh in at 4 pm.', 6); jot('cupsoon'); return; }
-  if (q.cup && q.cup.place) { hint('It is over. The Mayor has gone to lunch.', 3); return; }
-  if (G.hour >= CUP.till) { hint('They have packed up. Ask Kai what happened.', 4); return; }
-  if (!q.cup || !q.cup.in) { q.cup = q.cup || { fish: [], in: 0, place: 0, points: 0 }; if (G.hour < CUP.to) { q.cup.in = 1; scene('cupin', () => jot('cupsoon')); return; } }
-  if (G.hour < CUP.to) { const n = cupScore(q.cup.fish).points; if (G.hour < 14) { hint('🏆 You have <b>' + n + ' points</b>. The weigh-in is at 4 pm.', 4.5); return; } showChoice('🏆 You have ' + n + ' points', [['Keep fishing', 'The weigh-in is at 4 pm', () => { }], ['Hand it in now', 'And see who won', weighIn]], true); return; }
+  const k = compSoon(), c = COMPS[k], q = s(); if (!cupDay()) { hint('The ' + c.n + ', on <b>Day ' + c.day + '</b>.<br>' + c.sub + '.<br>Weigh in at 4 pm.', 6); jot(k === 'creekcup' ? 'cupsoon' : k); return; }
+  let n = card(k); if (n && n.place) { hint('It is over. The Mayor has gone to lunch.', 3); return; }
+  if (G.hour >= c.till) { hint('They have packed up. Ask Kai what happened.', 4); return; }
+  if (!n || !n.in) { n = n || newCard(k); if (G.hour < c.to) { const go = () => { n.in = 1; scene(k === 'creekcup' ? 'cupin' : k + 'in', () => { jot(k === 'creekcup' ? 'cupsoon' : k); for (const m of MORE) if (m.joined) m.joined(k); }); }; if (!MORE.some(m => m.join && m.join(k, go))) go(); return; } }
+  if (G.hour < c.to) { const p = cupPoints(k); if (G.hour < 14) { hint('🏆 You have <b>' + p + ' points</b>. The weigh-in is at 4 pm.', 4.5); return; } showChoice('🏆 You have ' + p + ' points', [['Keep fishing', 'The weigh-in is at 4 pm', () => { }], ['Hand it in now', 'And see who won', weighIn]], true); return; }
   weighIn();
 }
 function weighIn() {
-  const q = s(), c = q.cup, r = cupScore(c.fish); c.points = r.points; c.place = cupPlace(r.points, levelOf(G)); finish(q, 'comps', 'creekcup', G.day); mark(q, 'cup', G.day); mark(q, 'kai', G.day); G.stats.cups = (G.stats.cups || 0) + (c.place === 1 ? 1 : 0); addXP([80, 50, 25][c.place - 1]);
+  const k = compDay(), q = s(), c = COMPS[k], n = card(k);
   if (P.kai) { const x = AT.cup.x + 1.1, z = AT.cup.z + (G.p.z > AT.cup.z ? -1.8 : 1.8); P.kai.g.position.set(x, heightAt(x, z), z);   // (at the other end of the table from you)
-    P.kai.g.rotation.y = Math.atan2(G.p.x - P.kai.g.position.x, G.p.z - P.kai.g.position.z); }
-  scene(['cupfirst', 'cupsecond', 'cupnone'][c.place - 1], () => { earn(CUP.prize[c.place - 1]); if (c.place === 1) { banner('YOU WON THE CREEK CUP!', ''); sfx('levelup'); } toast('🏆 Prize: <b>$' + CUP.prize[c.place - 1] + '</b>', 'ok', 5000); jot('cup'); saveGame(); });
+    P.kai.g.visible = true; P.kai.g.rotation.y = Math.atan2(G.p.x - P.kai.g.position.x, G.p.z - P.kai.g.position.z); }
+  const result = () => {
+    n.points = cupPoints(k); n.place = cupPlace(n.points, levelOf(G), c); finish(q, 'comps', k, G.day); mark(q, k === 'creekcup' ? 'cup' : 'done_' + k, G.day); mark(q, 'kai', G.day); G.stats.cups = (G.stats.cups || 0) + (n.place === 1 ? 1 : 0); addXP([80, 50, 25][n.place - 1]);
+    N.words = compWords(k); const said = k === 'creekcup' ? ['cupfirst', 'cupsecond', 'cupnone'] : ['won', 'second', 'nothing'];
+    scene(said[n.place - 1], () => { N.words = null; earn(c.prize[n.place - 1]); if (n.place === 1) { banner('YOU WON THE ' + c.n.toUpperCase() + '!', ''); sfx('levelup'); } toast('🏆 Prize: <b>$' + c.prize[n.place - 1] + '</b>', 'ok', 5000); jot(k === 'creekcup' ? 'cup' : 'r_' + k); saveGame(); for (const m of MORE) if (m.weighed) m.weighed(k, n); });
+  };
+  if (!MORE.some(m => m.weigh && m.weigh(k, result))) result();
 }
 const kaiHere = () => !R.noStory && G.day >= 14 && G.hour >= 8 && G.hour < 17.7;
+/** what he says when there is nothing special: more of it as he gets to know you */
+const kaiSays = () => { const q = s(), n = ['c2', 'c3', 'c4'].filter(k => did('done_' + k) || q.missed.includes(k)); return n.length ? KAI_MORE[n[n.length - 1]] : KAI_SAYS; };
 function kaiAct() {
   const q = s(); if (mark(q, 'kai', G.day)) { const k = SCENES.kai; scene(G.day <= 15 ? k : { say: k.say, ask: k.ask }, () => { if (G.day <= 15) jot('cupsoon'); }); return; }
+  for (const m of MORE) if (m.kai && m.kai()) return;
   if (q.missed.includes('creekcup') && mark(q, 'cupmissed', G.day)) { scene('cupmissed', () => jot('cup')); return; }
-  q.kaiN = (q.kaiN === undefined ? G.day : q.kaiN + 1) % KAI_SAYS.length; showDialog([KAI_SAYS[q.kaiN]]);
+  const gone = q.missed.find(k => COMPS[k] && k !== 'creekcup' && !did('told_' + k)); if (gone) { mark(q, 'told_' + gone, G.day); scene('missed'); return; }
+  const says = kaiSays().filter(l => !l.includes('The one you did') || q.is.towby === 1); q.kaiN = (q.kaiN === undefined ? G.day : q.kaiN + 1) % says.length; showDialog([says[q.kaiN % says.length]]);
 }
+/** the sign on the table says which comp it is */
+function cupSign() { const k = compSoon(); if (!k || P.cup.userData.k === k) return; P.cup.userData.k = k; P.cup.userData.say(COMPS[k].n.toUpperCase(), 'Day ' + COMPS[k].day + '. Weigh in at 4 pm'); }
 
 /* ---------- the Thursday barge ---------- */
 const bargeDay = () => dayName(G.day) === 'Thursday';
@@ -267,7 +289,7 @@ function bargeAct() {
 function buildStory(scene) {
   const A = AT, put = (o, x, y, z, yaw = 0) => { o.position.set(x, y, z); o.rotation.y = yaw; scene.add(o); return o; }, poi = o => { POIS.push(o); return o; };
   P.log = put(bigLog(), A.log.x, 0, A.log.z); for (let i = 0; i < 9; i++) addCollider({ x: A.log.x + 0.15 - i * 0.09, z: A.log.z + 8.6 - i * 1.7, r: 0.6 });
-  const yaw = Math.atan2(0.88, 0.47); P.hull = put(oldHull(), A.hull.x, heightAt(A.hull.x, A.hull.z) - 0.3, A.hull.z, yaw); P.hull.rotation.z = 0.17; P.hull.rotation.x = -0.05; for (let i = -2; i <= 2; i++) addCollider({ x: A.hull.x + Math.sin(yaw) * i * 1.45, z: A.hull.z + Math.cos(yaw) * i * 1.45, r: i === 2 ? 0.7 : 1.15 });
+  const yaw = Math.atan2(0.88, 0.47); P.hull = put(oldHull(), A.hull.x, heightAt(A.hull.x, A.hull.z) - 0.3, A.hull.z, yaw); P.hull.rotation.z = 0.17; P.hull.rotation.x = -0.05; P.hullBox = [-2, -1, 0, 1, 2].map(i => addCollider({ x: A.hull.x + Math.sin(yaw) * i * 1.45, z: A.hull.z + Math.cos(yaw) * i * 1.45, r: i === 2 ? 0.7 : 1.15 }));
   P.net = put(lostNet((x, z) => heightAt(A.net.x + x, A.net.z + z) - NETY() + 0.05 + Math.max(0, 0.42 * (1 - (Math.abs(x) * 0.8 + Math.abs(z)) / 1.1)) + 0.03 * Math.sin(x * 9 + z * 7)), A.net.x, NETY(), A.net.z);
   P.barge = barge(kayakModel()); scene.add(P.barge); P.box = addCollider({ x: A.barge.x, z: A.barge.z, hw: 6.5, hd: 2.3 });
   P.cup = put(cupTable(), A.cup.x, Math.max(...[-0.9, 0.9].map(d => heightAt(A.cup.x + 0.45, A.cup.z + d))), A.cup.z, Math.PI / 2); R.cupTop = P.cup.position.y + 0.86; P.cupBox = addCollider({ x: A.cup.x, z: A.cup.z, hw: 0.45, hd: 1.0 });
@@ -275,9 +297,9 @@ function buildStory(scene) {
   for (const m of MORE) if (m.build) m.build(scene);
   P.turtle = put(turtle(), A.turtle.x, 0, A.turtle.z, 1.9);
   poi({ id: 'net', x: A.net.x, y: NETY() + 0.4, z: A.net.z, reach: 4.6, on: () => on('ranger', 'net') && !N.cine, label: () => !netLow() ? 'Look into the water' : !did('netmet') ? 'Look at the net' : kicking() ? '⚠️ She is kicking. WAIT!' : 'Cut the net (' + s().cuts + ' of 5)', act: netAct });
-  poi({ id: 'hull', x: A.hull.x, y: P.hull.position.y + 1.3, z: A.hull.z, reach: 6.5, tall: 1, label: () => did('hull') ? 'Look at the old boat again' : 'Look at the old boat', act: hullAct });
+  poi({ id: 'hull', x: A.hull.x, y: P.hull.position.y + 1.3, z: A.hull.z, reach: 6.5, tall: 1, boat: 8, on: () => !did('heave') || !!R.noStory, label: () => MORE.map(m => m.hullLabel && m.hullLabel()).find(Boolean) || (did('hull') ? 'Look at the old boat again' : 'Look at the old boat'), act: hullAct });
   poi({ id: 'barge', x: A.barge.x + 5, y: 2.0, z: A.barge.z + 1, reach: 5.2, tall: 0.6, on: bargeIn, label: () => 'Look at the price tag', act: bargeAct });
-  poi({ id: 'cup', x: A.cup.x + 0.2, y: P.cup.position.y + 0.8, z: A.cup.z, reach: 3.6, tall: 0.4, on: cupOut, label: () => !cupDay() ? 'Read the sign' : s().cup && s().cup.in && G.hour < CUP.to ? 'Creek Cup: how are you doing?' : G.hour >= CUP.to ? 'The weigh-in' : 'Join the Creek Cup', act: cupAct });
+  poi({ id: 'cup', x: A.cup.x + 0.2, y: P.cup.position.y + 0.8, z: A.cup.z, reach: 3.6, tall: 0.4, on: cupOut, label: () => { const k = compSoon(), c = COMPS[k]; return !k ? '' : !cupDay() ? 'Read the sign' : card(k) && card(k).in && G.hour < c.to ? c.n + ': how are you doing?' : G.hour >= c.to ? 'The weigh-in' : 'Join the ' + c.n; }, act: cupAct });
   poi({ id: 'bin', x: A.bin.x, y: P.bin.position.y + 0.8, z: A.bin.z, reach: 3.2, tall: 0.5, on: () => did('line'), label: () => s().line ? 'Put ' + s().line + ' old line' + (s().line > 1 ? 's' : '') + ' in the bin ($' + s().line * LINE_PAY + ')' : 'The bin for old line', act: binAct });
   poi({ id: 'turtle', x: A.turtle.x, y: 0, z: A.turtle.z, reach: 6.2, tall: 0.2, on: () => on('ranger', 'turtle') && !N.torch, label: () => !did('turtlesick') ? 'Look over the side' : dusk() ? 'Help the vet' : 'Look at the turtle', act: turtleAct });
   poi({ id: 'couch', x: HAT().x + 0.3, y: PLACES.ranger.y + 1, z: HAT().z, reach: 3, tall: 0.8, on: couchOK, label: 'Sleep on Ray\'s couch', act: () => trySleep({ k: 'shelter' }) });
@@ -287,6 +309,7 @@ function buildStory(scene) {
 /** once the people and Scout have loaded (src/ui/loading.js) */
 function storyArrives() {
   P.kai = person('Kai'); P.vet = person('Vet'); for (const q of [P.kai, P.vet]) if (q) { q.g.visible = false; R.scene.add(q.g); }
+  for (const m of MORE) if (m.arrives) m.arrives();
 }
 
 /* ---------- a new day ---------- */
@@ -309,7 +332,7 @@ function putPeople() {
   }
   SCOUT.sit = q.week && !did('rod') && !R.noStory ? { x: -220.4, z: 219.6 } : null;
   if (P.vet) { const v = on('ranger', 'turtle') && did('turtlesick') && dusk(); P.vet.g.visible = v && far(AT.turtle.x, AT.turtle.z) < 70; if (v) { P.vet.g.position.set(DECKS[0].x0 + 0.45, DECKS[0].y, AT.turtle.z - 0.6); P.vet.g.rotation.y = -Math.PI / 2; } }
-  if (P.kai) { const k = P.kai.g, v = kaiHere() && !(q.cup && q.cup.place && G.day === 16), stay = k.visible && q.cup && q.cup.place && G.day === 16 && far(k.position.x, k.position.z) < 12; k.visible = v && far(AT.kai.x, AT.kai.z) < 70 || !!stay; if (v) k.position.set(AT.kai.x, heightAt(AT.kai.x, AT.kai.z), AT.kai.z); }
+  if (P.kai) { const k = P.kai.g, c = compDay(), over = !!(c && card(c) && card(c).place), v = kaiHere() && !over, stay = k.visible && over && far(k.position.x, k.position.z) < 12; if (N.kaiAt) { k.visible = far(N.kaiAt.x, N.kaiAt.z) < 140; k.position.set(N.kaiAt.x, N.kaiAt.y, N.kaiAt.z); return; } k.visible = v && far(AT.kai.x, AT.kai.z) < 70 || !!stay; if (v) k.position.set(AT.kai.x, heightAt(AT.kai.x, AT.kai.z), AT.kai.z); }
 }
 const groundAtDeck = (x, z) => { const d = DECKS[0]; return x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1 ? d.y : -99; };
 /** once a second: things that start by themselves. They wait until your hands are free, and none of them stops you */
@@ -320,8 +343,9 @@ function slow() {
   if (q.week && G.day > WEEK_LAST) { endWeek(); return; }
   if (on('ranger', 'net') && G.hour > 6.4 && G.hour < 18 && mark(q, 'netheard', G.day)) { sfx('radio'); toast('📻 <b>RAY:</b> Kiddo! There\'s an old net in the mangroves, up the river bank. Low tide is at ' + lowToday() + '. Only if you\'re not busy.', 'tip', 12000); jot('netheard'); }
   if (q.week && G.day === 4 && G.hour > 6.2 && G.hour < 12 && mark(q, 'radio4', G.day)) { sfx('radio'); toast('📻 <b>RAY:</b> (weather voice) Good morning, coast! Today: wet. Tonight: also wet.', 'tip', 9000); }
-  if (cupDay() && G.hour > 6 && G.hour < 15 && mark(q, 'cupcall', G.day)) { toast('🏆 The <b>Creek Cup</b> is today. The table is by the co-op.', 'tip', 9000); jot('cupsoon'); }
-  if (cupDay() && q.cup && q.cup.in && !q.cup.place && G.hour >= CUP.to && G.hour < CUP.till && mark(q, 'cupbell', G.day)) { sfx('quest'); toast('🏆 It is four o\'clock. Bring your card to the table by the co-op, before six.', 'tip', 10000); }
+  const cd = compDay(), cc = cd && COMPS[cd], cn = cd && card(cd); cupSign();
+  if (cd && G.hour > 6 && G.hour < 15 && q.is.cupcall !== G.day) { q.is.cupcall = G.day; toast('🏆 The <b>' + cc.n + '</b> is today. The table is by the co-op.', 'tip', 9000); jot(cd === 'creekcup' ? 'cupsoon' : cd); }
+  if (cn && cn.in && !cn.place && G.hour >= cc.to && G.hour < cc.till && q.is.cupbell !== G.day && (q.is.cupbell = G.day)) { sfx('quest'); toast('🏆 It is four o\'clock. Bring your card to the table by the co-op, before six.', 'tip', 10000); }
   const c = G.day >= 6 && !did('scout') && camp(); if (c && SCOUT.m && far(c.x, c.z) < 14 && G.hour > 6 && G.hour < 22) { mark(q, 'scout', G.day); const h = scoutHome(); SCOUT.x = h.x; SCOUT.z = h.z; sfx('bark'); scene('scout', () => { jot('scout'); saveGame(); }); return; }
   SCOUT.dig = digging(); for (const m of MORE) if (m.slow) m.slow();
   if (far(AT.log.x, AT.log.z) < 26 && on('legend', 'log')) tipOnce('biglog', did('mick') ? 'This is the log Mick told you about. It is very quiet here.' : 'That is a very big log. It is very quiet here.');
@@ -333,10 +357,10 @@ function updateStory(dt, live) {
   if (N.look && (!R.panel || N.cine)) { const p = G.p, e = R.camera.position, x = N.look.x - e.x, z = N.look.z - e.z, k = Math.min(1, dt * 4); p.yaw += angDiff(p.yaw, Math.atan2(-x, -z)) * k; p.pitch += (clamp(Math.atan2(N.look.y - e.y, d(x, z)), -0.7, 0.7) - p.pitch) * k; }
   if (P.sand && P.sand.visible) { const e = R.camera; P.sand.position.set(0.15, -0.16, -0.46); e.localToWorld(P.sand.position); P.sand.rotation.set(0.35, G.p.yaw + 0.5, 0.1); }
   if (N.boatGo !== null) { if (live) boatLeaves(dt); } else if (P.boat && P.boat.visible) boatAt(MOORING.x + 0.5, MOORING.z + 0.4);
-  if (live && (N.slow -= dt) <= 0) { N.slow = 1; slow(); const g = R.noStory || R.fish && R.fish.phase === 'fight' ? null : goal(); showGoal(g ? fill(GOALS[g[0]], words()) : ''); R.goalWp = g && g[1] ? { x: g[1].x, z: g[1].z } : null; }
+  if (live && (N.slow -= dt) <= 0) { N.slow = 1; slow(); const g = R.noStory || R.fish && R.fish.phase === 'fight' ? null : goal() || MORE.map(m => m.goal && m.goal()).find(Boolean); showGoal(g ? fill(GOALS[g[0]] || g[0], words()) : ''); R.goalWp = g && g[1] ? { x: g[1].x, z: g[1].z } : null; }
   for (const m of MORE) if (m.step) m.step(dt, live);
   // what can be seen from here
-  P.log.visible = far(AT.log.x, AT.log.z) < 330; P.hull.visible = far(AT.hull.x, AT.hull.z) < 240; netStep(live ? dt : 0);
+  P.log.visible = far(AT.log.x, AT.log.z) < 330; P.hull.visible = far(AT.hull.x, AT.hull.z) < 240 && !did('heave'); for (const c of P.hullBox) c.off = did('heave'); netStep(live ? dt : 0);
   const w = bargeWay(), b = P.barge; b.visible = w !== null; P.box.off = w !== 0 || P.box.off && [G.p, G.boat || G.p].some(q => Math.abs(q.x - AT.barge.x) < 9 && Math.abs(q.z - AT.barge.z) < 5);   /* (it does not squash a boat that is in the way: it is solid once you have gone) */ if (w !== null) { b.position.set(AT.barge.x + Math.max(0, w - 12) * 0.97, seaLevel() + 0.12 + Math.sin(R.t * 0.8) * 0.02, AT.barge.z - Math.min(w, 12) * 0.9 - Math.max(0, w - 12) * 0.06); b.rotation.z = Math.sin(R.t * 0.6) * 0.004; }
   P.cup.visible = cupOut(); P.cupBox.off = !P.cup.visible; P.bin.visible = did('line') && !R.noStory; P.binBox.off = !P.bin.visible;
   const t = P.turtle, sick = on('ranger', 'turtle'); t.visible = sick; if (sick) { t.position.y = seaLevel() + 0.02 + Math.sin(R.t * 1.1) * 0.03; t.rotation.z = 0.34 + Math.sin(R.t * 0.7) * 0.05; t.userData.step(R.t, false); const o = POIS.find(o => o.id === 'turtle'); o.y = t.position.y + 0.1; } if (N.torch && live) torchStep(dt);
@@ -345,4 +369,4 @@ function updateStory(dt, live) {
   const list = R.noStory ? [] : tanglesOn(q, G.day); TANGLES.forEach(([x, z], i) => { const here = list.includes(i) && far(x, z) < 60; if (here && !P.tangles[i]) { P.tangles[i] = tangle(i, i < yours(G.stats.linesLost) && !did('line')); P.tangles[i].position.set(x, heightAt(x, z), z); R.scene.add(P.tangles[i]); } if (P.tangles[i]) P.tangles[i].visible = here; });
 }
 
-export { MORE, jot, on, did, far, busy, words as storyWords, P as STORY_THINGS, N as STORY_NOW, arrive, scene, buildStory, storyArrives, updateStory, slow as storySlow, goal, kicking, netAct, turtleAct, cupAct, weighIn, hullAct, bargeAct, kaiAct, lineAct, binAct, bargeWay, lowToday, busy as storyBusy, putPeople };
+export { COMPS, card as compCard, compDay, compSoon, cupPoints, MORE, jot, on, did, far, busy, words as storyWords, P as STORY_THINGS, N as STORY_NOW, arrive, scene, buildStory, storyArrives, updateStory, slow as storySlow, goal, kicking, netAct, turtleAct, cupAct, weighIn, hullAct, bargeAct, kaiAct, lineAct, binAct, bargeWay, lowToday, busy as storyBusy, putPeople };

@@ -12,7 +12,8 @@ import { lineOf, weightOf } from './fishing.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** how hard this fish pulls on this line, 0.2 (a nibble) to 2.2 (hopeless) */
-const pullOn = (id, cm, line) => FISH[id].vig ? clamp(0.15 + 1.15 * FISH[id].vig * Math.pow(weightOf(id, cm), 0.7) / lineOf(line).kg, 0.2, 2.2) : 0.2;
+/* drag (src/data/fish.js): past this length a fish pulls no harder, it only lasts longer. A real reel slips instead of breaking the line */
+const pullOn = (id, cm, line) => FISH[id].vig ? clamp(0.15 + 1.15 * FISH[id].vig * Math.pow(weightOf(id, Math.min(cm, FISH[id].drag || 999)), 0.7) / lineOf(line).kg, 0.2, 2.2) : 0.2;
 
 /** the green part of the bar: a little wider for a practised hand (f.wide) */
 const band = (f, level) => { const k = FIGHT[level] || FIGHT.normal, w = f && f.wide || 0; return w ? { ...k, lo: Math.max(0.1, k.lo - w), hi: Math.min(0.92, k.hi + w) } : k; };

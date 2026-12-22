@@ -20,7 +20,7 @@ import { POIS } from '../player/targeting.js';
 import { hint } from '../ui/hud.js';
 import { sfx } from '../audio/audio.js';
 
-const T = { doors: {}, folk: {}, poi: {}, lamps: null, board: null, boardKey: '', cv: null, signCv: null, signTex: null };
+const T = { doors: {}, box: {}, folk: {}, poi: {}, lamps: null, board: null, boardKey: '', cv: null, signCv: null, signTex: null };
 const shade = (c, k) => new THREE.Color(c).multiplyScalar(k).getHex();
 
 /** is anybody there? */
@@ -79,7 +79,7 @@ function buildTown(scene) {
   R.lamps = []; const whole = [], signs = [], lamps = [], ids = Object.keys(PLACES); T.signCv = canvas(SIGN.w, SIGN.h * (ids.length + 1), () => paintSigns()); T.signTex = new THREE.CanvasTexture(T.signCv); T.signTex.anisotropy = 4;
   ids.forEach((id, i) => {
     const p = PLACES[id], hw = p.d / 2, hd = p.w / 2; let y = -9; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) y = Math.max(y, heightAt(p.x + a * hw, p.z + b * hd)); p.y = y + 0.12;
-    const M = at(p, p.y), f = p.d / 2, put = g => { g.applyMatrix4(M); return g; }; whole.push(put(merge(house(p)))); addCollider({ x: p.x, z: p.z, hw: hw + 0.05, hd: hd + 0.05 });
+    const M = at(p, p.y), f = p.d / 2, put = g => { g.applyMatrix4(M); return g; }; whole.push(put(merge(house(p)))); T.box[id] = addCollider({ x: p.x, z: p.z, hw: hw + 0.05, hd: hd + 0.05 });
     const sw = Math.min(p.w * 0.72, 4.6); signs.push(sign(i, sw, new THREE.Matrix4().multiplyMatrices(M, new THREE.Matrix4().makeTranslation(0, p.h + (p.open ? 0.10 : 0.14) - (p.open ? 0 : 0.42), f + (p.open ? 0.09 : 1.78)))));
     if (!p.open) for (const s of [-1, 1]) { const q = new THREE.Vector3(s * (p.w / 2 - 0.1), 0, f + 1.5).applyMatrix4(M); addCollider({ x: q.x, z: q.z, r: 0.12 }); }
     { const q = new THREE.Vector3(0, Math.min(p.h - 0.35, 2.55), f + 0.9).applyMatrix4(M); R.lamps.push({ x: q.x, y: q.y, z: q.z }); }   // (it gives light at night: src/build/update.js)
@@ -130,11 +130,11 @@ function placeFolk(id, at) {
 /* ---------- every frame ---------- */
 function updateTown(dt) {
   if (!T.lamps) return; const p = G.p, dx = Math.max(TOWN.x0 - p.x, p.x - TOWN.x1, 0), dz = Math.max(TOWN.z0 - p.z, p.z - TOWN.z1, 0), far = Math.hypot(dx, dz);
-  T.lamps.emissiveIntensity = nightAmount() * 0.95; if (far > 260) { for (const id in PLACES) if (T.folk[id]) T.folk[id].g.visible = false; return; }
-  const key = G.day + '|' + Object.keys(G.fish || {}).length + '|' + JSON.stringify(G.glut || {}) + '|' + (G.order ? G.order.id + G.order.got : ''); if (key !== T.boardKey) { T.boardKey = key; paintBoard(); }
+  T.lamps.emissiveIntensity = nightAmount() * 0.95; const gone = far > 260; if (gone && !Object.keys(PLACES).some(id => T.folk[id] && T.folk[id].away)) { for (const id in PLACES) if (T.folk[id]) T.folk[id].g.visible = false; return; }   // (somebody who is out with you is still there)
+  const key = G.day + '|' + Object.keys(G.fish || {}).length + '|' + JSON.stringify(G.glut || {}) + '|' + (G.order ? G.order.id + G.order.got : ''); if (!gone && key !== T.boardKey) { T.boardKey = key; paintBoard(); }
   for (const id in PLACES) {
     const open = placeOpen(id), q = T.folk[id]; if (T.doors[id]) T.doors[id].visible = !open; if (T.folk[id + '_c']) T.folk[id + '_c'].off = !open || !!(q && q.away); if (!q || !q.g) continue;
-    const d = Math.hypot(q.g.position.x - p.x, q.g.position.z - p.z); q.g.visible = (open || q.away) && !q.hide && d < 70; if (!q.g.visible) continue; q.body.castShadow = d < 16; if (d > 45) continue;   // (a far one's shadow costs time and can't be seen)
+    const d = Math.hypot(q.g.position.x - p.x, q.g.position.z - p.z); q.g.visible = (open && !gone || q.away) && !q.hide && d < 70; if (!q.g.visible) continue; q.body.castShadow = d < 16; if (d > 45) continue;   // (a far one's shadow costs time and can't be seen)
     const rest = q.yaw, to = d < 6 ? rest + clamp(angDiff(rest, Math.atan2(p.x - q.g.position.x, p.z - q.g.position.z)), -0.75, 0.75) : rest; q.g.rotation.y += angDiff(q.g.rotation.y, to) * Math.min(1, dt * 4); q.step(dt);
   }
 }

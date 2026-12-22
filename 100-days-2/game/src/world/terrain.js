@@ -7,7 +7,7 @@ import '../audio/audio.js';   // load order: runs after this
 import { clamp, lerp, sstep } from '../core/math.js';
 import { fbm } from '../core/noise.js';
 import { HALF, GRID, CELL } from '../core/constants.js';
-import { RIVERS, ESTUARY, ISLANDS, HEAD, OUTER } from '../data/coast.js';
+import { RIVERS, ESTUARY, ISLANDS, HEAD, HOLLOW, OUTER } from '../data/coast.js';
 import { TOWN } from '../data/town.js';
 
 const N1 = GRID + 1, NV = N1 * N1, DRY = 1.7;   // DRY: ground above this is never reached by the tide
@@ -102,6 +102,7 @@ function buildCoast() {
         const mid = OUTER.x + Math.sin(z / 260) * 70, gap = sstep(0.36, 0.5, fbm(z * 0.009 + 5, 2.2, 2)), k = sstep(OUTER.wide + 22, OUTER.wide - 10, Math.abs(x - mid) + (fbm(x * 0.025, z * 0.025, 3) - 0.5) * 70) * gap * sstep(OUTER.z0 - 60, OUTER.z0 + 60, z) * sstep(OUTER.z1 + 60, OUTER.z1 - 60, z);
         if (k > 0) { h = lerp(h, Math.max(h, -1.5 - fbm(x * 0.05, z * 0.05 + 40, 2) * 1.6 + 0.8 * fbm(x * 0.16, z * 0.16, 2)), k); reef = Math.max(reef, k * (h < -0.6 ? 1 : 0)); }
       }
+      { const d = Math.hypot(x - HOLLOW.x, z - HOLLOW.z); if (d < HOLLOW.rim + 6) { const k = sstep(HOLLOW.rim + (fbm(x * 0.06, z * 0.06, 2) - 0.5) * 9, HOLLOW.r, d); h = lerp(h, -HOLLOW.deep, k); reef *= 1 - k; } }   // the hollow by the cay
       // rivers cut into whatever is there
       for (const r of rivers) {
         const d = r.d[v], w = r.w[v]; if (d > 1e8) continue;

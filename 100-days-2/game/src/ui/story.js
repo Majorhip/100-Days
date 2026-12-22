@@ -1,6 +1,6 @@
 // The stories on the page: "Things I've seen" in the journal, the one line at the top in the first week, and Finch's recipe.
 import { G } from '../state.js';
-import { NOTES } from '../data/stories.js';
+import { NOTES, COMPS } from '../data/stories.js';
 import { RECIPE } from '../data/story-words.js';
 import { $ } from './dom.js';
 import { esc } from './hud.js';
@@ -10,6 +10,9 @@ const PLACE = ['First', 'Second', 'Third'];
 function noteText(id) {
   const s = G.story; if (id === 'cup') return s.cup && s.cup.place ? PLACE[s.cup.place - 1] + ' in the Creek Cup, with ' + s.cup.points + ' points. ' + (s.cup.place === 1 ? 'Kai had a new hat.' : 'Kai was first. He has mentioned it.') : 'I missed the Creek Cup. Kai told me about it. All of it.';
   if (id === 'turtle') return s.turtle + ' the turtle is with the vet. She is getting better. I held the torch.';
+  if (id === 'named') return s.boat.name + ' is in the water again. Nev carved her name. The crab came too.';
+  if (id === 'nest') return s.turtle + ' came up the beach and laid a hundred eggs. She threw sand at Ray.';
+  if (id.startsWith('r_')) { const c = COMPS[id.slice(2)], q = s.comps[id.slice(2)] || {}; return PLACE[(q.place || 3) - 1] + ' in the ' + c.n + (id === 'r_c4' ? ', with Kai' : '') + ': ' + (q.points || 0) + ' points.'; }
   return NOTES[id][1];
 }
 /** the journal page: the newest first, in big letters */

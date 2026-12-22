@@ -32,9 +32,11 @@ const TINS = [
   { id: 'head', x: -120, z: 903, box: { popper: 1, slug: 1 }, say: 'A popper, a slug, and half a biscuit. You leave the biscuit.' },
   { id: 'isle', x: 250, z: 620, box: { plastic: 5, slug: 2 }, say: 'Five soft plastics, two slugs, and a drawing of a very large fish. It is not a good drawing.' }
 ];
+/* a hollow in the sand near the cay, with something long and straight in it. r: level this far out; rim: where the reef begins again */
+const HOLLOW = { x: 858, z: -166, r: 15, rim: 30, deep: 6.2 };
 /* the outer reef: a broken line down the east side */
 const OUTER = { x: 930, wide: 58, z0: -1000, z1: 1000 };
 /* the jetty at the river mouth, and which way is out over the water */
 const JETTY = { x: -222, w: 1.3, deck: 2.15 };
 
-export { RIVERS, ESTUARY, ISLANDS, HEAD, TINS, OUTER, JETTY };
+export { RIVERS, ESTUARY, ISLANDS, HEAD, TINS, HOLLOW, OUTER, JETTY };

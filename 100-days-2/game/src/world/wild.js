@@ -56,7 +56,7 @@ function buildWild(scene) {
   const out = [];
   HEAD.pools.forEach((p, i) => {
     poolParts(p, i, out);
-    POIS.push({ id: 'pool' + i, x: p[0], y: p[2] + 0.1, z: p[1], reach: 4.2, on: () => poolShows(p), label: () => G.wild.pool[i] === tideNo() ? 'Rockpool: you have looked in this one' : 'Look in the rockpool', act: () => lookIn(i) });
+    POIS.push({ id: 'pool' + i, x: p[0], y: p[2] + 0.1, z: p[1], reach: 4.2, on: () => poolShows(p) && !(i === 0 && R.tinPool && R.tinPool()), label: () => G.wild.pool[i] === tideNo() ? 'Rockpool: you have looked in this one' : 'Look in the rockpool', act: () => lookIn(i) });
   });
   for (const t of TINS) {
     const y = heightAt(t.x, t.z), g = new THREE.Group(); g.position.set(t.x, y - 0.02, t.z); g.rotation.y = t.x * 0.7;
