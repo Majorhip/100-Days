@@ -70,6 +70,7 @@ import './world/comps.js';
 import './world/friends.js';
 import './world/cyclone.js';
 import './world/finale.js';
+import './world/gift.js';
 import { updatePots } from './player/pots.js';
 import { buildReef, updateReef, updateUnder } from './world/reef.js';
 import { buildStingers, updateStingers } from './world/stingers.js';
@@ -132,7 +133,7 @@ function showTitle() {
     '<div class="menu">' + (s ? '<button class="big" id="tContinue">▶ Continue <small>— Day ' + s.day + ', Level ' + s.p.level + (levelOf(s) !== 'normal' ? ' · ' + diffOf(s).n : '') + '</small></button>' : '') +
     (bak ? '<button class="big" id="tBackup">⏪ Load your backup <small>— Day ' + bak.day + ', Level ' + bak.level + '</small></button>' : '') +
     '<button class="' + (s ? '' : 'big') + '" id="tNew">🏖️ New Adventure</button><button id="tHelp">❓ How to play</button><button id="tLoad">📂 Load a save file</button></div>' + diffRow() +
-    '<div id="tExtra"></div><div class="credit">Made for Caspar · Built with three.js · ' + (R.touch ? 'Touch controls on · play with your phone sideways' : 'Best with a mouse and keyboard') + '</div>';
+    '<div id="tExtra"></div><div class="credit">Made for Caspar · Built with three.js · ' + (R.touch ? 'Touch controls on · play with your phone sideways' : 'Best with a mouse and keyboard') + '</div><div class="country">This town and its islands are made up. The real coast that inspired them is the home of many Aboriginal and Torres Strait Islander peoples, who have cared for it for tens of thousands of years.</div>';
   t.style.display = '';
   if (s) $('tContinue').onclick = () => {
     audioInit(); goFullscreen();
@@ -173,7 +174,7 @@ function startGame(isNew, guided, name) {
   if (isNew) {
     setG(newGameState()); G.p.x = R.start.x; G.p.z = R.start.z; G.p.yaw = START.yaw;
     const d = diffPick(); if (d !== 'normal') G.diff = d;   // (Normal games save exactly as before)
-    if (name) G.story.name = name; if (guided) arrive();   // off the boat: src/world/story.js
+    R.newGift(); if (name) G.story.name = name; if (guided) arrive();   // off the boat: src/world/story.js
   }
   G.p.y = 99; G.p.y = groundAt(G.p.x, G.p.z); R.ground = G.p.y; G.p.vy = 0; oldSave(); showLids(); placeBoat(); updateSeason();
   R.started = true; R.paused = false; R.acc = 0;

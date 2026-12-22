@@ -162,7 +162,7 @@ function updateHUD(dt) {
     pr = targetPrompt(R.target);
     const t = R.target; if (t && t.kind === 'node' && NT[t.ref.t].hp && t.ref.hp < NT[t.ref.t].hp) { const k = t.ref.hp / NT[t.ref.t].hp; pr += '<div class="pbar"><div style="width:' + (k * 100) + '%"></div></div>'; }
   }
-  if (pr !== R.lastPr) { $('prompt').innerHTML = pr; R.lastPr = pr; }
+  if (pr !== R.lastPr) { $('prompt').innerHTML = tx(pr); R.lastPr = pr; }
   $('cross').className = R.target && !R.cinematic ? 'on' : '';
   // vignettes: low health, very tired
   const lowHp = p.hp / p.maxHp < 0.3;

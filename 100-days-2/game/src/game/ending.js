@@ -34,7 +34,8 @@ const NAMES = { ranger: 'The Ranger', legend: 'The River Legend', wreck: 'The Wr
 /** everything the card says. g: the saved game. seen: how many kinds of animal are in the journal */
 function seasonCard(g, seen = 0) {
   const s = g.story, book = g.fish || {}, kinds = Object.keys(book).filter(id => FISH[id] && FISH[id].cm), big = kinds.map(id => ({ id, n: FISH[id].n, cm: book[id].best })).sort((a, b) => b.cm - a.cm);
-  const done = Object.keys(STORIES).filter(k => doneIn(s, k) >= STORIES[k].length).map(k => NAMES[k]);
+  const went = has(s, 'cup') || ['c2', 'c3', 'c4', 'c5'].some(k => has(s, 'done_' + k));   // (the comps go by without you: it is only your story if you fished in one)
+  const done = Object.keys(STORIES).filter(k => doneIn(s, k) >= STORIES[k].length && (k !== 'comps' || went)).map(k => NAMES[k]);
   return { days: Math.min(g.day, LAST), kinds: kinds.length, all: Object.keys(FISH).filter(id => FISH[id].cm).length, big, caught: g.stats.fish || 0, freed: g.stats.released || 0, line: (g.stats.line || 0) + (s.cleared || 0), seen, done, buns: s.buns || 0, turtle: s.turtle || '', boat: s.boat.name || '', cups: g.stats.cups || 0, town: s.town || '' };
 }
 

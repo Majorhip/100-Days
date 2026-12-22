@@ -21,7 +21,8 @@ button.mini { font-size:12px; padding:3px 8px; border-radius:7px; margin-left:8p
 .logo .l2 { font:bold clamp(14px,2.4vw,24px) "Trebuchet MS",sans-serif; letter-spacing:6px; margin-top:10px; color:#fff; text-shadow:0 2px 4px #000; }
 .menu { display:flex; flex-direction:column; gap:12px; align-items:center; margin:14px 0; }
 .menu button { min-width:300px; }
-.credit { position:fixed; bottom:12px; font-size:13px; opacity:.75; text-shadow:0 1px 3px #000; }
+.credit { position:fixed; bottom:10px; font-size:13px; opacity:.75; text-shadow:0 1px 3px #000; }
+.country { position:fixed; bottom:34px; left:50%; transform:translateX(-50%); width:min(760px,92vw); text-align:center; font-size:16px; line-height:1.35; text-shadow:0 1px 4px #000,0 0 8px #000; }
 .tbox { background:var(--panel); border:2px solid var(--edge); border-radius:16px; padding:16px 22px; max-width:640px; font-size:14px; margin-top:8px; }
 .intro { max-width:760px; text-align:center; background:var(--panel); border:2px solid var(--edge); border-radius:20px; padding:30px 36px; animation:rise .5s; }
 .intro .art { font-size:84px; letter-spacing:6px; }
@@ -174,8 +175,10 @@ body:not(.playing) #touchLayer, body:not(.playing) #tbtns { display:none; }
 .tb.pill { border-radius:20px; width:auto; height:38px; padding:0 12px; flex-direction:row; gap:6px; font-size:16px; }
 #tTake, #tCancel { left:50%; transform:translateX(-50%); bottom:calc(68px + env(safe-area-inset-bottom)); border-color:#ff8a7a; background:rgba(120,30,20,.55); }
 #tTake.down, #tCancel.down { transform:translateX(-50%) scale(.92); }
-#tmenu { position:fixed; right:calc(10px + env(safe-area-inset-right)); top:calc(6px + env(safe-area-inset-top)); display:flex; flex-direction:row; gap:6px; pointer-events:none; }
-#tmenu .tb { position:static; width:40px; height:40px; font-size:19px; border-radius:11px; border-width:2px; }
+#tmenu { position:fixed; right:calc(10px + env(safe-area-inset-right)); top:calc(6px + env(safe-area-inset-top)); display:flex; flex-direction:row; gap:4px; pointer-events:none; }
+#tDive { right:calc(96px + env(safe-area-inset-right)); bottom:calc(146px + env(safe-area-inset-bottom)); border-color:#7fd0f0; background:rgba(20,90,130,.65); }
+#tTow { left:50%; transform:translateX(-50%); bottom:calc(68px + env(safe-area-inset-bottom)); border-color:#ffe066; } #tTow.down { transform:translateX(-50%) scale(.92); }
+#tmenu .tb { position:static; width:38px; height:38px; font-size:19px; border-radius:11px; border-width:2px; }
 #rotate { display:none; position:fixed; inset:0; z-index:90; background:#0b1420; align-items:center; justify-content:center; text-align:center; font-size:22px; font-weight:bold; padding:30px; }
 #rotate .ph { font-size:70px; animation:turn 2s ease-in-out infinite; }
 @keyframes turn { 40%,60% { transform:rotate(-90deg); } }
@@ -186,7 +189,7 @@ body.touch #compass { width:min(240px,28vw); height:26px; top:calc(4px + env(saf
 body.touch .cm { font-size:11px; top:7px; } body.touch .cm.big { font-size:14px; top:5px; }
 body.touch #clockbox { right:calc(10px + env(safe-area-inset-right)); top:calc(52px + env(safe-area-inset-top)); }
 body.touch #day { font-size:20px; } body.touch #time, body.touch #weather { font-size:12px; } body.touch #temp { font-size:11px; } body.touch #dayline { display:none; }
-body.touch #minimap { width:78px; height:78px; margin-top:2px; }
+body.touch #minimap { position:fixed; left:calc(14px + env(safe-area-inset-left)); top:calc(118px + env(safe-area-inset-top)); width:80px; height:80px; margin:0; }   /* (the right side is full of buttons) */
 body.touch #hotwrap { bottom:calc(6px + env(safe-area-inset-bottom)); }
 body.touch #hotbar { gap:4px; } body.touch .slot { width:42px; height:42px; border-width:2px; border-radius:10px; } body.touch .slot .ic { font-size:21px; } body.touch .slot .k { display:none; } body.touch .slot .c { font-size:10px; }
 @media (max-width:720px) { body.touch #hotwrap { left:41%; } body.touch .slot { width:36px; height:36px; } body.touch .slot .ic { font-size:18px; } body.touch #hotbar { gap:3px; } }
@@ -196,7 +199,7 @@ body.touch #toasts { top:calc(52px + env(safe-area-inset-top)); bottom:auto; rig
 body.touch .toast { font-size:12px; padding:5px 9px; }
 body.touch #loot { left:calc(10px + env(safe-area-inset-left)); top:52%; bottom:auto; } body.touch .lootrow { font-size:12px; }
 body.touch #prompt { font-size:13px; top:calc(50% + 18px); white-space:normal; max-width:60vw; text-align:center; }
-body.touch #hint { bottom:auto; top:calc(50% + 62px); font-size:13px; padding:6px 12px; }
+body.touch #hint { bottom:auto; top:calc(50% + 62px); font-size:13px; padding:6px 12px; max-width:40vw; }
 body.touch #banner { top:16%; } body.touch #banner .bt { font-size:clamp(28px,6vw,46px); } body.touch #banner .bs { font-size:15px; }
 kbd.tk { background:#2e7d3a; color:#fff; box-shadow:0 2px 0 #134a1c; font-size:13px; }
 .invinfo { width:100%; font-size:13px; background:rgba(255,210,74,.12); border:1px solid rgba(255,210,74,.4); border-radius:8px; padding:6px 10px; margin-bottom:4px; }
@@ -221,7 +224,8 @@ body.touch .item:hover { border-color:rgba(255,255,255,.18); background:rgba(255
   #panel.p_dialog #panelBox { margin-bottom:10px; }
   .logo { margin-bottom:10px; } .logo .l1 { font-size:clamp(40px,9vw,80px); } .logo .l2 { font-size:12px; letter-spacing:4px; margin-top:6px; }
   .intro { padding:16px 22px; } .intro .art { font-size:48px; } .intro h2 { font-size:22px; } .intro p { font-size:15px; }
-  .credit { font-size:11px; bottom:6px; }
+  #title { padding:4px 16px 56px; } .logo { margin-bottom:6px; } .diffpick { margin-top:4px; } .diffpick .dnote { margin-top:2px; }
+  .credit { font-size:11px; bottom:4px; } .country { font-size:12px; bottom:20px; line-height:1.25; }
 }
 
 /* pack / craft / build tabs */
@@ -320,7 +324,7 @@ body.flash::after { content:''; position:fixed; inset:0; background:#fff; z-inde
 /* diving: the breath bar and the name of the fish you look at */
 #breath { display:none; position:absolute; left:50%; top:62px; transform:translateX(-50%); width:min(380px,52vw); align-items:center; gap:10px; font-size:30px; }
 #breath.on { display:flex; } #breath div { flex:1; height:22px; border-radius:11px; overflow:hidden; background:#0009; border:2px solid #fff9; }
-#breath i { display:block; height:100%; background:linear-gradient(90deg,#4fc3f0,#bdf0ff); } #breath.low i { background:#ff5a3c; } #breath.low div { border-color:#ff5a3c; }
+body.touch #breath { left:calc(176px + env(safe-area-inset-left)); top:96px; transform:none; width:min(270px,30vw); font-size:22px; } #breath i { display:block; height:100%; background:linear-gradient(90deg,#4fc3f0,#bdf0ff); } #breath.low i { background:#ff5a3c; } #breath.low div { border-color:#ff5a3c; }
 #fishname { display:none; position:absolute; left:50%; top:calc(50% + 26px); transform:translateX(-50%); padding:8px 16px; border-radius:12px; background:#0b1a22d9; font-size:20px; line-height:1.35; text-align:center; white-space:nowrap; }
 #fishname.on { display:block; } #fishname.ok { border:2px solid #7fe07a; } #fishname.no { border:2px solid #ffb84d; }
 /* towing lures: the speed bar */

@@ -272,7 +272,7 @@ function kaiAct() {
   const q = s(); if (mark(q, 'kai', G.day)) { const k = SCENES.kai; scene(G.day <= 15 ? k : { say: k.say, ask: k.ask }, () => { if (G.day <= 15) jot('cupsoon'); }); return; }
   for (const m of MORE) if (m.kai && m.kai()) return;
   if (q.missed.includes('creekcup') && mark(q, 'cupmissed', G.day)) { scene('cupmissed', () => jot('cup')); return; }
-  const gone = q.missed.find(k => COMPS[k] && k !== 'creekcup' && !did('told_' + k)); if (gone) { mark(q, 'told_' + gone, G.day); scene('missed'); return; }
+  const gone = q.missed.find(k => COMPS[k] && k !== 'creekcup' && !did('told_' + k) && !(k === 'c5' && did('c5open'))); if (gone) { mark(q, 'told_' + gone, G.day); scene('missed'); return; }
   const says = kaiSays().filter(l => !l.includes('The one you did') || q.is.towby === 1); q.kaiN = (q.kaiN === undefined ? G.day : q.kaiN + 1) % says.length; showDialog([says[q.kaiN % says.length]]);
 }
 /** the sign on the table says which comp it is */

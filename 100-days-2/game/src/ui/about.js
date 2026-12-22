@@ -1,5 +1,5 @@
 // About: who made the game and the credits, behind an "About" button at the bottom of the settings.
-// Credits go here as models are brought over from game 1 (its bears need one; the animals used so far are CC0).
+// Everything else (the land, trees, fish, boats, buildings, most animals and all the sounds) was made for this game.
 const link = (href, text) => '<a href="' + href + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">' + text + '</a>';
 
 const ABOUT = '<div class="about" style="margin:10px auto 0;max-width:440px;padding:10px 14px;border-radius:10px;background:rgba(0,0,0,.25);font-size:14px;line-height:1.55;text-align:left">' +
@@ -8,7 +8,9 @@ const ABOUT = '<div class="about" style="margin:10px auto 0;max-width:440px;padd
   'Built with ' + link('https://threejs.org', 'three.js') + '.<br>' +
   'Leaves, bark, wood and ground photographed by ' + link('https://ambientcg.com', 'ambientCG') + ' (CC0).<br>' +
   'The people stand and move on the skeleton of "Man" by ' + link('https://quaternius.com', 'Quaternius') + ' (CC0).<br>' +
-  'Scout is "Shiba Inu" and the shark is "Shark", both by Quaternius (CC0), with new coats.' +
+  'Scout is "Shiba Inu" and the shark is "Shark", both by Quaternius (CC0), with new coats.<br>' +
+  'Everything else was made for this game.<br><br>' +
+  'The town, its islands and its people are made up. The fish rules come from the ' + link('https://www.qld.gov.au/recreation/activities/boating-fishing/rec-fishing/rules', 'Queensland Government') + ', and are simpler here. Check the real ones before you go fishing.' +
   '</div>';
 
 document.addEventListener('click', e => {

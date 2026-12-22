@@ -90,6 +90,7 @@ const END = {
 };
 
 const END_NOTES = {
+  gift: ['🎁', 'Ray sent three good lures: a minnow, a popper and a metal slug. "I heard about you and that island."'],
   swirl: ['🌀', 'There is a cyclone out at sea. Ray did not do the voice.'],
   jobs: ['🧰', 'We are getting ready. Sandbags, water, shutters, boats.'],
   town: ['🪧', ''],

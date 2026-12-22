@@ -33,6 +33,14 @@ R.touch = IS_TOUCH;
 
 /* rewrite keyboard instructions into touch instructions */
 const TX_RULES = [
+  // whole sentences first: the thumbs do what the keys and the mouse do
+  [/<b>W A S D<\/b> to walk\./g, '<b>Left thumb</b> to walk.'], [/Move the <b>mouse<\/b> to look\./g, '<b>Right thumb</b> to look.'], [/Look around with the <b>mouse<\/b>\./g, 'Look around with your <b>right thumb</b>.'],
+  [/<b>W<\/b> to paddle\. <b>S<\/b> to go back\./g, '<b>Left thumb</b> up to paddle, down to go back.'], [/<b>W<\/b> to go\. <b>S<\/b> to slow down\./g, '<b>Left thumb</b> up to go, down to slow down.'], [/<b>A<\/b> and <b>D<\/b> to (turn|steer)\./g, 'Push it <b>sideways</b> to $1.'],
+  [/<b>W<\/b> swims where you look\./g, '<b>Left thumb</b> up swims where you look.'], [/<b>Space<\/b> takes you up\./g, '<b>⤴</b> takes you up.'], [/Press the <b>letter<\/b> on the arrow\./g, 'Push your <b>left thumb</b> that way.'],
+  [/Press <b>E<\/b> to keep it, or <b>R<\/b> to let it go\./g, 'Use the buttons on the card.'], [/Catch a fish\. Press <b>E<\/b> to keep it\./g, 'Catch a fish. Tap <b>Keep</b>.'], [/Press <b>E<\/b> again to keep it anyway, or <b>R<\/b> to let it go/g, 'Tap <b>Keep</b> again to keep it anyway, or let it go'],
+  [/CLICK NOW!/g, 'TAP ⚔️ NOW!'], [/ <kbd>[CB]<\/kbd>/g, ''], [/<kbd>E<\/kbd>/g, '<b>✋ USE</b>'], [/<kbd>X<\/kbd>/g, '<b>✕</b>'], [/press <b>C<\/b>/g, 'tap <b>🎒</b>, then <b>Craft</b>'], [/\(J\)/g, '(📓)'],
+  [/[Pp]ress <b>5<\/b>( for your rod)?/g, 'tap your <b>🎣</b>'], [/the left mouse button/g, 'the 🎣 button'], [/Click it /g, 'Hold it and tap ⚔️ '],
+  [/<b>Q<\/b>|\bQ\b(?= to|$|<|\))/g, '<b>🧰</b>'], [/<(b|kbd)>K<\/\1>/g, '<b>🧊</b>'], [/<b>Z<\/b>/g, '<b>🎏 TOW</b>'], [/<b>C<\/b> to dive/g, '<b>🤿 DIVE</b>'], [/Press B$/g, 'Tap 🔨'], [/<b>J<\/b>|\bJ\b(?=\.|$)/g, '<b>📓</b>'],
   [/<b>WASD<\/b> to walk, <b>mouse<\/b> to look/g, '<b>left thumb</b> to walk, <b>right thumb</b> to look'],
   [/Sprint with SHIFT\. Jump with SPACE\./g, 'Push the joystick all the way to sprint. Tap ⤴ to jump.'],
   [/Left click to place · <b>R<\/b> to rotate · <b>X<\/b> or right click to stop/g, 'Tap ✅ to place · ↻ to rotate · ✕ to stop'],
@@ -107,10 +115,15 @@ function initTouch() {
   box.appendChild(tbtn('tTorch', '🔥', 'sm', () => { G.p.held = G.p.held === 'torch' ? 'hands' : (bestTool('torch') ? 'torch' : G.p.held); if (!bestTool('torch')) hint('Craft a Torch first: 2 sticks + 2 fibre.'); refreshViewModel(); }));
   box.appendChild(tbtn('tTake', '✕<small>TAKE APART</small>', 'pill', () => tryDismantle()));
   box.appendChild(tbtn('tCancel', '✕<small>STOP</small>', 'pill', () => cancelBuild()));
+  // only when they are any use: under the water, and in a boat with rod holders
+  box.appendChild(tbtn('tDive', '🤿<small>DIVE</small>', 'mid', () => { if (R.dive) R.keys.ShiftLeft = true; else if (R.diveKey) R.diveKey(); }, () => { R.keys.ShiftLeft = false; }));
+  box.appendChild(tbtn('tTow', '🎏<small>TOW</small>', 'pill', () => { if (R.trollKey) R.trollKey(); }));
   // menu column
   const menu = document.createElement('div'); menu.id = 'tmenu'; box.appendChild(menu);
   menu.appendChild(tbtn('tPack', '🎒', 'menu', () => openPanel('inv')));
   menu.appendChild(tbtn('tBuild', '🔨', 'menu', () => { if (R.build) cancelBuild(); else openPanel('build'); }));
+  menu.appendChild(tbtn('tTackle', '🧰', 'menu', () => openPanel('tackle')));
+  menu.appendChild(tbtn('tEsky', '🧊', 'menu', () => openPanel('esky')));
   menu.appendChild(tbtn('tMap', '🗺️', 'menu', () => openPanel('map')));
   menu.appendChild(tbtn('tJournal', '📓', 'menu', () => openPanel('journal')));
   menu.appendChild(tbtn('tPause', '⏸', 'menu', () => openPanel('pause')));
@@ -152,18 +165,20 @@ function updateTouch(dt) {
   const t = R.target, cls = heldDef().tool.cls;
   const actIcon = R.build ? '✅' : R.fish ? '🎣' : icon(heldId());
   const use = touchUsable(t), take = !R.build && t && t.kind === 'struct';
-  const st = actIcon + '|' + use + '|' + take + '|' + !!R.build + '|' + (G.flags.canteen || 0) + '|' + !!inv('canteen') + '|' + !!bestTool('torch') + '|' + (cls === 'torch') + '|' + !!R.started + '|' + (R.fish && R.fish.phase);
+  const dive = !!R.swim && R.masked && R.masked(), tow = !!R.aboard && !R.fish && G.boat.kind !== 'kayak' && R.fitted('rods');
+  const st = actIcon + '|' + use + '|' + take + '|' + !!R.build + '|' + (G.flags.canteen || 0) + '|' + !!inv('canteen') + '|' + !!bestTool('torch') + '|' + (cls === 'torch') + '|' + !!R.started + '|' + (R.fish && R.fish.phase) + '|' + dive + '|' + !!R.dive + '|' + tow + '|' + !!R.troll;
   if (st === _tState) return; _tState = st;
   TB.tAct.innerHTML = actIcon; TB.tAct.classList.toggle('bite', !!(R.fish && R.fish.phase === 'bite'));
   TB.tUse.innerHTML = R.build ? '↻<small>ROTATE</small>' : '✋<small>USE</small>';
   TB.tUse.classList.toggle('on', use || !!R.build);
   TB.tTake.style.display = take ? '' : 'none'; TB.tCancel.style.display = R.build ? '' : 'none';
+  TB.tDive.style.display = dive || R.dive ? '' : 'none'; TB.tDive.innerHTML = R.dive ? '⬇<small>DOWN</small>' : '🤿<small>DIVE</small>'; TB.tTow.style.display = tow || R.troll ? '' : 'none'; TB.tTow.innerHTML = R.troll ? '🎏<small>WIND IN</small>' : '🎏<small>TOW</small>';
   TB.tDrink.style.display = inv('canteen') ? '' : 'none'; TB.tDrink.querySelector('i').textContent = G.flags.canteen || 0;
-  TB.tTorch.style.display = bestTool('torch') ? '' : 'none'; TB.tTorch.classList.toggle('on', cls === 'torch');
+  TB.tTorch.style.display = bestTool('torch') && !dive && !R.dive ? '' : 'none'; TB.tTorch.classList.toggle('on', cls === 'torch');
   document.body.classList.toggle('playing', !!R.started);
 }
 function touchHelpHTML() {
-  return '<table class="help">' + [['Left thumb', 'Walk — push all the way to sprint'], ['Right thumb', 'Drag to look around'], ['⚔️', 'Chop, mine, fish (hold to keep going)'], ['✋ USE', 'Pick up, talk, open, drink, sleep, cook'], ['⤴', 'Jump'], ['🍗 💧 🔥', 'Quick-eat · drink from canteen · hold torch'], ['Hotbar', 'Tap a tool to hold it'], ['🎒 🔨 🗺️ 📓 ⏸', 'Pack and crafting · build · map · journal · pause'], ['While building', '✅ place · ↻ rotate · ✕ stop']].map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>').join('') + '</table>';
+  return '<table class="help">' + [['Left thumb', 'Walk — push all the way to sprint'], ['Right thumb', 'Drag to look around'], ['⚔️', 'Chop, mine, fish (hold to keep going)'], ['✋ USE', 'Pick up, talk, open, drink, sleep, cook'], ['⤴', 'Jump'], ['🍗 💧 🔥', 'Quick-eat · drink from canteen · hold torch'], ['Hotbar', 'Tap a tool to hold it'], ['🎒 🔨 🧰 🧊', 'Pack and crafting · build · tackle box · esky'], ['🗺️ 📓 ⏸', 'Map · journal · pause'], ['In a boat', 'Left thumb: up to go, down to slow, sideways to steer'], ['A fish on', 'Hold ⚔️ to reel. Left thumb leans the rod'], ['While building', '✅ place · ↻ rotate · ✕ stop']].map(r => '<tr><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td></tr>').join('') + '</table>';
 }
 
 export { IS_TOUCH, TX_RULES, tx, TB, tbtn, audioWake, initTouch, goFullscreen, touchUsable, touchAction, _tState, updateTouch, touchHelpHTML };

@@ -1035,3 +1035,63 @@ people in the hall kept to their everyday lines; grass grew through the hall flo
 
 `tests/unit/ending.test.js`, `tests/browser/cyclone.test.js` and `finale.test.js` (each played by somebody who has done everything and by somebody who has done nothing), and
 `tests/browser/hundred.test.js`: **all hundred days one after the other**, once saying yes to everything and once saying no.
+
+---
+
+## Step 14: touch, credits, the welcome gift and the release
+
+| What | Where |
+|---|---|
+| The parcel for somebody who has played the first game | rules `src/game/gift.js`, `src/world/gift.js` |
+| Touch buttons and wording | `src/input/touch.js` |
+| Credits | `src/ui/about.js` |
+| The words under the title | `showTitle()` in `src/boot.js` |
+| The release | `npm run ship` (`tools/ship.mjs`) makes `100-days-2/release/100-Days-2.html` |
+
+### The welcome gift
+
+If the browser holds a save from the first game when a new adventure starts, Ray sends a parcel on the second morning: a minnow, a popper and a metal slug
+($40 worth in Mick's shop) and a short note. Game 1's save is read once and never written to. With no save there, nothing is said about it.
+The build check allows that one look in that one file, and fails on anything more.
+
+### Touch
+
+- **New buttons:** tackle box, esky, DIVE (it turns into DOWN under water; the jump button takes you up) and TOW, in a boat with rod holders.
+- **The words change too.** On a phone nothing talks about keys or the mouse. A test reads every line in the game to make sure.
+- **Moved on a phone:** the little map is under the health bars and the breath bar is beside it. On the right, the torch and DIVE buttons covered the map.
+- It has only been tried on a pretend phone (844 by 390) in Chrome. **Nobody has held it on a real one.**
+
+### Checked again before release
+
+**Every size and take limit** against the [Queensland Government's page for tidal waters](https://www.qld.gov.au/recreation/activities/boating-fishing/rec-fishing/rules/limits-tidal)
+(updated 11 December 2026) and [for fresh water](https://www.qld.gov.au/recreation/activities/boating-fishing/rec-fishing/rules/limits-fresh) (updated 15 December 2026). All of
+them still match, east coast figures. Tarpon, giant trevally and tuna have no line of their own: the general limit of 20 is used.
+
+**Left out on purpose:** the limits per boat and closed seasons (Simon: no closed seasons).
+
+### Balance
+
+No number was changed in this step. The money player and the comp players in the rules tests cover the season.
+
+### The hundred-day player
+
+`tests/browser/hundred.test.js` goes from day 1 to day 101 twice, side by side: once saying yes to everything, once saying no. It takes about 10 minutes.
+`START=89` begins later and `DAYS=8` stops sooner. It writes every day to `tests/shots/hundred-0.txt` and every word it saw to `hundred-words-0.txt`.
+It does not fish or sail, so it shows that the days, the talk and the ending hold together, not that the game is well balanced.
+
+What it found, now put right:
+
+- Kai said "You missed it!" to somebody who had been at the Grand Final and not weighed a fish in.
+- The season card called the comps a finished story for somebody who had fished in none of them.
+
+### Tests on the release
+
+- Rules: 225 pass. Every browser file passes, the two hundred-day plays among them. Three files ran out of time with three browsers open at once
+  (`chapters`, `legend2`, `touch`). The first two passed run again with less going on; `touch` now waits for the button instead of guessing how long it takes.
+- **Speed is as in step 12:** Low 15 to 23 ms, Medium 19 to 32 ms, High 23 to 45 ms. The creek and the forest are still over the marks (17, 25 and 33 ms), and so are the mangroves.
+
+### For Simon to check
+
+- The words under the title about Aboriginal and Torres Strait Islander peoples. They are the draft from the plan. A local person's advice would be better than mine.
+- The names in `src/data/names.js`, and the twelve on the *Wren*.
+- **A person has to play it from start to finish.** No test can say if it is fun.

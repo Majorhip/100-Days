@@ -4,6 +4,7 @@ import { NOTES, COMPS } from '../data/stories.js';
 import { RECIPE } from '../data/story-words.js';
 import { $ } from './dom.js';
 import { esc } from './hud.js';
+import { tx } from '../input/touch.js';
 
 const PLACE = ['First', 'Second', 'Third'];
 /** what a note says: most are always the same, two depend on how it went */
@@ -30,6 +31,6 @@ let line = null, said = '';
 /** the first week's one line, or '' */
 function showGoal(text) {
   if (!line) { line = document.createElement('div'); line.id = 'goal'; $('hud').appendChild(line); }
-  if (text === said) return; said = text; line.textContent = text; line.className = text ? 'on' : '';
+  if (text === said) return; said = text; line.textContent = tx(text).replace(/<[^>]+>/g, ''); line.className = text ? 'on' : '';
 }
 export { noteText, notesHTML, recipeHTML, showGoal };

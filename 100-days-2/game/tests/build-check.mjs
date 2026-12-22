@@ -34,11 +34,15 @@ const pure = js.filter(f => /^src\/(data|game)\//.test(f)), code = l => !/^\s*(\
 check(`the rules (${pure.length} files) are pure: no three.js, no page, no R`, lines(pure, l => /^import\b.*['"]three['"]/.test(l) || (/^import\s.+\sfrom\s/.test(l) && !/from '(\.\.\/core\/|\.\.\/data\/|\.\.\/game\/|\.\/)/.test(l) && !/^import \{ (G|setG|newGameState)(, (G|setG|newGameState))* \} from '\.\.\/state\.js';$/.test(l)) ||
   (code(l) && (/\bTHREE\./.test(l) || /\b(document|window|localStorage|navigator|sessionStorage)\s*\./.test(l) || /(^|[^.\w$])R\.\w/.test(l)))));
 
+// The welcome gift (src/world/gift.js) may look at game 1's save, and do nothing else with it: these two pieces of code, once each.
+const LOOK = ["const GAME_1 = 'stranded100_v3';", 'localStorage.getItem(GAME_1)'], gift = text.get('src/world/gift.js'), look = f => l => f(LOOK.reduce((t, piece) => t.replace(piece, ''), l));
 const key = /const SAVE_KEY = '([^']+)'/.exec(text.get('src/core/constants.js'))[1];
 check(`the save key "${key}" is this game's own`, [
   ...(/^stranded/i.test(key) ? ['it starts like game 1\'s'] : []),
-  ...lines(js, l => /stranded/i.test(l.replace(/\/\/.*$/, ''))),
-  ...lines(js, l => /(local|session)Storage\.(set|get|remove)Item\((?!key\b|SAVE_KEY\b|'days100two_|BROKEN\b|bk\(|k\b)/.test(l) || /(local|session)Storage\.clear/.test(l))
+  ...(LOOK.every(piece => gift.split(piece).length === 2) && gift.split('GAME_1').length === 3 ? [] : ['src/world/gift.js does more than look at game 1\'s save']),
+  ...lines(js.filter(f => f !== 'src/world/gift.js'), l => /stranded/i.test(l.replace(/\/\/.*$/, ''))), ...lines(['src/world/gift.js'], look(l => /stranded/i.test(l))),
+  ...lines(['src/world/gift.js'], look(l => /Storage/.test(l))),
+  ...lines(js.filter(f => f !== 'src/world/gift.js'), l => /(local|session)Storage\.(set|get|remove)Item\((?!key\b|SAVE_KEY\b|'days100two_|BROKEN\b|bk\(|k\b)/.test(l) || /(local|session)Storage\.clear/.test(l))
 ]);
 // (Uncle Ray is in this game too: he is the ranger)
 check('nothing of game 1\'s story is left', lines(files.concat('index.html'), l => /kestrel|wolf|wolves|tomas|grizzle|frostpeak|dust flats|deepwood|\bidol|petrel|whiskers|ice ghost/i.test(l)));

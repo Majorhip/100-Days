@@ -36,7 +36,7 @@ describe('the season card', () => {
   const g = (o = {}) => ({ day: 100, fish: {}, stats: { fish: 0 }, story: newStory(), ...o });
   it('works for somebody who did nothing at all', () => { const c = E.seasonCard(g()); expect(c).toMatchObject({ kinds: 0, caught: 0, freed: 0, line: 0, done: [], turtle: '', boat: '', days: 100 }); expect(c.all).toBeGreaterThan(25); });
   it('puts your biggest first, leaves out the boot, and names the finished stories', () => {
-    const s = newStory(); for (const k in STORIES) s.at[k] = [STORIES[k].length, 90]; const c = E.seasonCard(g({ day: 140, story: s, fish: { barra: { best: 104, n: 3 }, bream: { best: 30, n: 9 }, boot: { best: 0, n: 1 } } })); expect(c.kinds).toBe(2); expect(c.big.map(q => q.id)).toEqual(['barra', 'bream']); expect(c.done.length).toBe(5); expect(c.days).toBe(100);
+    const s = newStory(); for (const k in STORIES) s.at[k] = [STORIES[k].length, 90]; const c = E.seasonCard(g({ day: 140, story: s, fish: { barra: { best: 104, n: 3 }, bream: { best: 30, n: 9 }, boot: { best: 0, n: 1 } } })); expect(c.kinds).toBe(2); expect(c.big.map(q => q.id)).toEqual(['barra', 'bream']); expect(c.done.length).toBe(4);   /* the comps went by without you: not your story... */ s.is.done_c3 = 58; expect(E.seasonCard(g({ story: s })).done.length).toBe(5);   /* ...until you fish in one */ expect(c.days).toBe(100);
   });
   it('has a line from all eight; every island has a name; Tess comes on a barge day', () => { expect(Object.keys(LAST_WORDS).length).toBe(8); expect(NAMES.towns.length).toBe(3); expect(NAMES.islands.length).toBe(ISLANDS.length); expect(STORM.tess % 7).toBe(0); });
 });
