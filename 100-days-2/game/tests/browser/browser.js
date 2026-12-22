@@ -7,18 +7,36 @@ import { pathToFileURL } from 'node:url';
 
 export const ROOT = resolve(import.meta.dirname, '..', '..'), BUILT = process.env.BUILT || join(ROOT, 'dist', 'index.html'), GAME1 = resolve(ROOT, '..', '..');
 export const SHOTS = join(ROOT, 'tests', 'shots'); mkdirSync(SHOTS, { recursive: true });
-const CHROME = [process.env.CHROME_PATH, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'].filter(Boolean);
+const CHROME = [process.env.CHROME_PATH, 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean);
+/* Windows draws with the graphics chip (d3d11). Anywhere else (a cloud machine) Chrome draws on the processor with SwiftShader, and a container
+ * needs the last two. TEST_GFX is the graphics level, 1 (Low) to 4 (Ultra); TEST_SIZE is the window, such as 800x450. */
+const WINDOWS = process.platform === 'win32', DRAW = WINDOWS ? ['--use-angle=d3d11', '--enable-unsafe-swiftshader'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'];
+const [WIDE, HIGH] = (/^\d+x\d+$/.test(process.env.TEST_SIZE) ? process.env.TEST_SIZE : '1200x675').split('x').map(Number), LEVEL = /^[1-4]$/.test(process.env.TEST_GFX) ? +process.env.TEST_GFX : 2;
+/* Drawing on the processor takes about half a second a picture, and the game's clock moves 0.1 s a picture at most: it would crawl while the tests
+ * wait in real seconds. So there the game runs in full but leaves the drawing out, except for the title, for every photograph, and when a test
+ * draws a picture itself. TEST_DRAW=all draws everything; TEST_DRAW=shots leaves it out. Windows draws everything, as always. */
+const SKIP = (process.env.TEST_DRAW || (WINDOWS ? 'all' : 'shots')) === 'shots';
+function skipDrawing() {   // runs in the page, before the game
+  const D = window.__draw = { skip: false, inFrame: false, drawn: 0 }, raf = window.requestAnimationFrame.bind(window), P = WebGL2RenderingContext.prototype;
+  window.requestAnimationFrame = f => raf(t => { D.inFrame = true; try { f(t); } finally { D.inFrame = false; if (!D.skip) D.drawn++; } });
+  for (const n of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements', 'blitFramebuffer', 'clear']) { const was = P[n]; P[n] = function (...a) { if (!(D.skip && D.inFrame)) return was.apply(this, a); }; }
+}
+/** photographs draw two whole pictures first (the glow and the shadows use the one before) */
+function drawForShots(page) {
+  const was = page.screenshot.bind(page), skip = on => page.evaluate(on => { if (window.__draw) { window.__draw.skip = on; window.__draw.drawn = 0; } }, on);
+  page.screenshot = async (...a) => { await skip(false); await page.waitForFunction(() => !window.__draw || window.__draw.drawn > 1, { timeout: 60000, polling: 30 }); try { return await was(...a); } finally { await skip(true); } };
+}
 
-export async function launch({ width = 1200, height = 675, touch = false } = {}) {
+export async function launch({ width = WIDE, height = HIGH, touch = false } = {}) {
   const executablePath = CHROME.find(p => existsSync(p)); if (!executablePath) throw new Error('No Chrome or Edge found. Set CHROME_PATH.');
   const userDataDir = mkdtempSync(join(tmpdir(), 'days2-test-'));
   const browser = await puppeteer.launch({ executablePath, userDataDir, headless: true, defaultViewport: { width, height, deviceScaleFactor: 1, ...(touch ? { isMobile: true, hasTouch: true, isLandscape: true } : {}) },
-    args: [`--window-size=${width},${height}`, '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files', '--ignore-gpu-blocklist', '--hide-scrollbars', '--mute-audio', '--enable-gpu', '--use-angle=d3d11', '--enable-unsafe-swiftshader'] });
+    args: [`--window-size=${width},${height}`, '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files', '--ignore-gpu-blocklist', '--hide-scrollbars', '--mute-audio', '--enable-gpu', ...DRAW] });
   return { browser, close: async () => { await browser.close(); try { rmSync(userDataDir, { recursive: true, force: true }); } catch { } } };
 }
 /** drag-to-look, so no pointer lock is needed; Medium graphics that don't step down (several browsers share this
  *  PC's small graphics chip); no sound */
-export const SETTINGS = JSON.stringify({ sens: 1, vol: 0, music: false, quality: 2, drag: true, gfxV: 2, gfxManual: true });
+export const SETTINGS = JSON.stringify({ sens: 1, vol: 0, music: false, quality: LEVEL, drag: true, gfxV: 2, gfxManual: true });
 /** wait for the title screen; errors collects everything that goes wrong on the page */
 export async function openPage(browser, file, before, ...args) {
   const page = await browser.newPage(), errors = [];
@@ -32,7 +50,7 @@ export async function openPage(browser, file, before, ...args) {
 export async function title(page) {
   await page.waitForFunction(() => { const l = document.getElementById('loading'), t = document.getElementById('title'); return l && (/went wrong|can't show/.test(l.textContent) || t && t.style.display === '' && l.style.display === 'none'); }, { timeout: 180000, polling: 200 });
   const bad = await page.evaluate(() => { const l = document.getElementById('loading'); return l.style.display === 'none' ? null : l.textContent; }); if (bad) throw new Error('The game did not start: ' + bad);
-  await page.evaluate(() => { if (window.__days2) { window.__days2.R.noLessons = true; window.__days2.R.noStory = true; } });   // the lessons that stop the game and the stories are off, except in the tests about them (fishing.test.js, story.test.js, twenty.test.js)
+  await page.evaluate(() => { if (window.__draw) window.__draw.skip = true; if (window.__days2) { window.__days2.R.noLessons = true; window.__days2.R.noStory = true; } });   // the lessons that stop the game and the stories are off, except in the tests about them (fishing.test.js, story.test.js, twenty.test.js)
 }
 
 /** everything game 1 keeps in the browser */
@@ -43,11 +61,13 @@ export const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /** the game, open at its title, in a browser where game 1 has been played. Every write to storage is noted */
 export async function player(how = {}) {   // how: { touch: true, width: 844, height: 390 } is a phone held sideways
-  const b = await launch(how); b.browser.touchTest = !!how.touch; const { page, errors } = await openPage(b.browser, BUILT, (old, settings) => {
+  const b = await launch(how); b.browser.touchTest = !!how.touch; const { page, errors } = await openPage(b.browser, BUILT, (old, settings, skip) => {
+    if (skip) new Function(skip)();
     window.__writes = [];
     if (!sessionStorage.getItem('test_ready')) { for (const k in old) localStorage.setItem(k, old[k]); localStorage.setItem('days100two_v1_set', settings); sessionStorage.setItem('stranded_new', '1'); sessionStorage.setItem('test_ready', '1'); }
     for (const f of ['setItem', 'removeItem', 'clear']) { const was = Storage.prototype[f]; Storage.prototype[f] = function (...a) { window.__writes.push(f + ' ' + (a[0] === undefined ? '' : a[0])); return was.apply(this, a); }; }
-  }, OLD, SETTINGS);
+  }, OLD, SETTINGS, SKIP ? `(${skipDrawing})()` : '');
+  if (SKIP) drawForShots(page);
   const writes = [], q = {
     ...b, page, errors,
     /** run fn(S, G, arg) in the game */
