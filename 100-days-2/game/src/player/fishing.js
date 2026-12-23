@@ -19,7 +19,7 @@ import { sfx } from '../audio/audio.js';
 import { heightAt } from '../world/terrain.js';
 import { depthAt, waterLevel } from '../world/sea.js';
 import { puff, nightAmount } from '../world/sky.js';
-import { give, addXP, heldDef } from './inventory.js';
+import { give, addXP, heldDef, heldId } from './inventory.js';
 import { _fwd, groundAt } from './movement.js';
 import { refreshViewModel } from './viewmodel.js';
 import { tipOnce, lesson } from '../ui/tips.js';
@@ -30,7 +30,7 @@ import { levelOf } from '../data/difficulty.js';
 import { LURES, RIGS, isBait } from '../data/lures.js';
 import { keenNow, onlyLooks, castPower, castDistance, CAST_MIN, CAST_MAX, pickFish, fishLength, weightOf, waitTime, activity, nibbles, BITE_TIME, recordCatch } from '../game/fishing.js';
 import { fits } from '../game/esky.js';
-import { newFight, stepFight } from '../game/fight.js';
+import { newFight, rodFor, stepFight } from '../game/fight.js';
 import { castMore, greener } from '../game/camp.js';
 import { newWork, stepWork, followRate, takesIt } from '../game/lure.js';
 import { mayKeep, ifWrong } from '../game/limits.js';
@@ -187,7 +187,7 @@ function workLure(f, down, dt) {
 /* ---------- the fight ---------- */
 /** the fish that can't be landed yet: a run, one enormous leap, and the line goes (it is over in four seconds) */
 function bigOne(f, plan) {
-  f.id = 'barra'; f.cm = BIG_CM; f.chase = null; f.plan = plan; const go = o => { if (R.fish && R.fish !== f) return; R.fish = f; f.hp = G.p.hp; if (R.bobber) R.bobber.visible = true;   /* (a panel puts the rod away) */ if (isBait(f.lure) && plan.why !== 'cover') R.lostLure(); hook(f); f.big = 0; if (plan.quick) f.fight.plan = []; if (o && o.mick) f.mickFights = 1; f.fight.p = Math.min(f.fight.p, plan.real ? 1.05 : 1.2); R.shake = 0.35; };
+  f.id = 'barra'; f.cm = BIG_CM; f.chase = null; f.plan = plan; const go = o => { if (R.fish && R.fish !== f) return; R.fish = f; f.hp = G.p.hp; if (R.bobber) R.bobber.visible = true;   /* (a panel puts the rod away) */ if (isBait(f.lure) && plan.why !== 'cover') R.lostLure(); hook(f); f.big = 0; f.fight.load = 0;   /* (no rod breaks in the story) */ if (plan.quick) f.fight.plan = []; if (o && o.mick) f.mickFights = 1; f.fight.p = Math.min(f.fight.p, plan.real ? 1.05 : 1.2); R.shake = 0.35; };
   if (plan.before) { f.phase = 'held'; plan.before(go); } else go();
 }
 /** the longer meetings: a real fight, but she can't be landed, and your mistakes don't lose her. It ends when its time is up */
@@ -202,7 +202,7 @@ function bigStep(f, dt) {
   return k;
 }
 function hook(f) {
-  const b = R.bobber.position; Object.assign(f, { phase: 'fight', fight: newFight(f.id, f.cm, { line: G.tackle.line, wide: greener(G.skill, G.p.perk), grip: isBait(f.lure) && (RIGS[G.tackle.rig] || {}).grip || 1, cover: coverAt(b.x, b.z), keen: keenNow(f.id, conditions(f)) }), reach: Math.max(2.4, dist2(b.x, b.z, G.p.x, G.p.z)), ang: Math.atan2(b.x - G.p.x, b.z - G.p.z), side: 0, tick: 0, leap: 0 });
+  const b = R.bobber.position, rod = rodFor(heldDef().tool || {}, weightOf(f.id, f.cm)); Object.assign(f, { phase: 'fight', fight: newFight(f.id, f.cm, { line: G.tackle.line, wide: greener(G.skill, G.p.perk) + rod.wide, grip: (isBait(f.lure) && (RIGS[G.tackle.rig] || {}).grip || 1) * rod.grip, rod: rod.rod, load: rod.load, small: rod.small, cover: coverAt(b.x, b.z), keen: keenNow(f.id, conditions(f)) }), reach: Math.max(2.4, dist2(b.x, b.z, G.p.x, G.p.z)), ang: Math.atan2(b.x - G.p.x, b.z - G.p.z), side: 0, tick: 0, leap: 0 });
   sfx('splash'); puff(f.x, f.y0 + 0.15, f.z, 0xbfe6ff, 10, { size: 0.15, up: 2 }); showFish(f);
   if (f.id !== 'barra') hint('');
   lesson('fishfight', '🐟', 'Fish on!', '<b>Hold</b> the button to reel it in.', 'When it runs, <b>let go</b>.', 'Keep the white mark in the <b>green</b>.');
@@ -230,12 +230,13 @@ function fight(f, dt) {
   moveFish(f, dt);
   f.tick -= dt * (k.mode === 'run' && !reeling ? 22 : reeling ? 9 : 0);   // the reel clicks: it screams when the fish takes line
   if (f.tick <= 0 && (reeling || k.mode === 'run')) { f.tick = 1; sfx('reel', reeling); }
+  if (k.creak > 0.3 * ((f.creaks || 0) + 1)) { f.creaks = (f.creaks || 0) + 1; sfx('rodcreak'); R.shake = Math.max(R.shake, 0.15); }   // it warns you twice or three times
   if (!k.end) return;
   if (k.end === 'land' && f.plan) { stopFishing(); tell('bigland', f); return; }
   if (k.end === 'land') {
     f.phase = 'land'; f.go = 0; f.leap = 0; f.from = b.clone(); showFish(f); sfx('splash'); puff(b.x, f.y0 + 0.2, b.z, 0xbfe6ff, 14, { size: 0.18, speed: 2, up: 3 }); return;
   }
-  sfx(k.end === 'spit' || k.end === 'threw' ? 'deny' : 'snap'); if (f.big === undefined) hint(LOST[k.end], 4.5);
+  sfx(k.end === 'spit' || k.end === 'threw' ? 'deny' : 'snap'); if (f.big === undefined) k.end === 'rod' ? R.rodSnapped(G.p.held === 'rod' && heldId()) : hint(k.small > 0.3 && k.end !== 'spool' ? 'Too much rod! <b>Small fish need a lighter rod.</b>' : LOST[k.end], 4.5);
   if (k.end !== 'spit' && k.end !== 'threw') { G.stats.linesLost = (G.stats.linesLost || 0) + 1; if (!isBait(f.lure)) R.lostLure(); }   // line left in the water: a story remembers it later
   stopFishing(); tell(f.big === undefined ? 'lost' : 'big', f);
 }

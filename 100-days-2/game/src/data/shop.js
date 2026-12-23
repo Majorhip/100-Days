@@ -5,7 +5,7 @@
 /* what Jo pays for one fish of the usual size (`cm[1]` in src/data/fish.js), fresh, on an ordinary day */
 const WORTH = { whiting: 12, flathead: 28, jungleperch: 20, sooty: 22, eel: 26, tarpon: 9, mackerel: 40, barra: 55, jack: 46, gt: 48, queenfish: 42, coraltrout: 85, golden: 46, threadfin: 48, grunter: 34, cod: 36, bream: 14, mudcrab: 32, spangled: 58, redthroat: 42, tuskfish: 48, nannygai: 62, cobia: 80, spanish: 85, redemperor: 165, mahi: 105, wahoo: 165, yellowfin: 200 };   // (sailfish and marlin always go home)
 
-/* things on the shelf. give: what goes in your pack (src/data/items.js); lure, line: into the tackle box; ice: hours */
+/* things on the shelf. give: what goes in your pack (src/data/items.js); mend: what Mick asks to fix a snapped one; lure, line: into the tackle box; ice: hours */
 const GOODS = {
   bait: { n: 'Bag of prawns', e: '🦐', cost: 4, lure: 'bait', many: 12, d: '12 baits. Jo would like it known they are not for eating.' },
   ice: { n: 'Bag of ice', e: '🧊', cost: 5, ice: 24, d: 'Keeps your catch fresh for a day.' },
@@ -27,6 +27,9 @@ const GOODS = {
   light: { n: 'Light line', e: '🧵', cost: 12, line: 'light', d: 'A whole spool. Shy fish can\'t see it.' },
   heavy: { n: 'Heavy line', e: '🧵', cost: 25, line: 'heavy', d: 'A whole spool. For things with teeth and bad manners.' },
   game: { n: 'Game line', e: '🧵', cost: 60, line: 'game', d: 'Thick as string. For the biggest fish in the sea.' },
+  lightrod: { n: 'Light Rod', e: '🎣', cost: 90, give: 'lightrod', one: 1, mend: 30, d: 'For small fish. Throws 25% further. A big fish will snap it!' },
+  reefrod: { n: 'Reef Rod', e: '🎣', cost: 260, give: 'reefrod', one: 1, mend: 85, d: 'For big fish. A giant will snap it!' },
+  gamerod: { n: 'Game Rod', e: '🎣', cost: 750, give: 'gamerod', one: 1, d: 'For giants. Nothing snaps it. Bad for small fish, and it throws less far.' },
   limes: { n: 'Bag of limes', e: '🍋', cost: 3, give: 'lime', many: 3, d: 'Three in a bag. Good on fish. Less good by themselves.' },
   hooks: { n: 'Packet of hooks', e: '🪝', cost: 5, give: 'hook', many: 5, d: 'Five hooks, for making lures.' },
   swag: { n: 'Swag', e: '🛌', cost: 35, give: 'swag', one: 1, d: 'A bed that rolls up, with a fly screen. Sleep anywhere.' },
@@ -67,7 +70,7 @@ const BUYERS = [
 const BOARD = ['Smiling: not stocked.', 'Free advice: worth it.', 'Yes, it is fresh. No, I am not.', 'Lost: one thong, left. Found: one crab, angry.', 'Whoever is feeding the pelican, stop.', 'Fish stories: 50c. Long ones: $5.', 'Today\'s special is the same as yesterday\'s.', 'If you can read this, wipe your feet.', 'No, the big one did not get away. You let go.', 'Raffle won by nobody. Again.', 'Ask me how I am. Go on. (Don\'t.)', 'Knots untied: $2. Knots you tied: $10.'];
 
 /* who sells what, and how they say hello: one a day */
-const SHELVES = { coop: ['ice', 'pie', 'juice', 'limes', 'vinegar', 'swag', 'bigesky'], bait: ['bait', 'hooks', 'plastic', 'spinner', 'slug', 'popper', 'minnow', 'diver', 'skirt', 'light', 'heavy', 'game', 'pot', 'castnet', 'mask', 'speargun', 'suit'] };
+const SHELVES = { coop: ['ice', 'pie', 'juice', 'limes', 'vinegar', 'swag', 'bigesky'], bait: ['bait', 'hooks', 'plastic', 'spinner', 'slug', 'popper', 'minnow', 'diver', 'skirt', 'light', 'heavy', 'game', 'lightrod', 'reefrod', 'gamerod', 'pot', 'castnet', 'mask', 'speargun', 'suit'] };
 const HELLO = {
   coop: ['You\'re dripping on my floor. Good sign.', 'If it swims and it\'s legal, put it on the scales.', 'I\'m listening. I\'m also counting. Be quick.', 'That is my happy face.', 'Scales don\'t lie. People do. Fish, constantly.'],
   bait: ['Take your time. I have.', 'There\'s a right lure for every fish. And a wrong one. I sell both.', 'Prawns are fresh. Fresher than me, any rate.', 'Fish on the run-out. Or the run-in. One of those.', 'Lost another one? They do that.'],

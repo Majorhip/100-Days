@@ -21,6 +21,6 @@ function loadLimbs() {
     R.limbs = [1, -1].map(side => { const l = makeLimb(f.scene, ARM.D, side, mat); l.g.visible = false; R.camera.add(l.g); return l; });
   }).catch(e => console.warn('The arms did not load.', e));
 }
-/** the fingers closed round a handle this thick (its radius, in metres) */
-const fist = r => fists[r] || (fists[r] = closeRound(ARM.D, r));
+/** the fingers closed round a handle this thick (its radius, in metres), and slanted this much across the palm (limb.js) */
+const fist = (r, slant) => fists[r + '|' + slant] || (fists[r + '|' + slant] = closeRound(ARM.D, r, slant));
 export { ARM, loadLimbs, fist };

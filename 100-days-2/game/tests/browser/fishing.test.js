@@ -101,6 +101,22 @@ describe('fishing', () => {
     expect(await run(S => [[-700, 40], [-790, -120], [-365, -60], [-330, -200], [S.shoreX(500) + 20, 500], [S.shoreX(-800) + 20, -800], [370, 215], [930, 200], [620, -700], [S.MOORING.x, S.MOORING.z]].map(p => S.spotAt(...p)))).toEqual(['river', 'creek', 'mangrove', 'mangrove', 'beach', 'headland', 'reef', 'outer', 'deep', 'river']);
 const cover = await run(S => [S.coverAt(S.MOORING.x, S.MOORING.z), S.coverAt(S.shoreX(500) + 20, 500)]); expect(cover[0]).toBeGreaterThanOrEqual(0.8); expect(cover[1]).toBe(0);
   });
+  const shop = () => run((S, G) => { S.stopFishing(); S.R.shopSay = null; S.openPanel('shop', { id: 'bait' }); }), rod = id => `[data-a="buy"][data-id="${id}"]`;
+  const buyRod = async id => { await wait(200); const words = await page.$eval(rod(id), b => { b.scrollIntoView({ block: 'center' }); return b.textContent; }); await q.shot('rodshop-' + id); await page.$eval(rod(id), b => b.click()); await wait(100); await run(S => S.closePanel()); return words; };
+  it('Old Mick sells three better rods: a new one is the one you use, 5 swaps them, and each fights its own way', async () => {
+    await beach(); await run((S, G) => { G.day = 6; G.money = 1100; G.tackle.lure = 'slug'; G.tackle.line = 'medium'; }); const got = {};
+    const look = async id => { await run(S => { S.stopFishing(); S.selectSlot('hands'); S.selectSlot('rod'); }); await wait(900); expect(await run(S => [S.heldId(), S.R.vmId])).toEqual([id, id]); await q.shot('rod-' + id); await hook('whiting', 25); await page.waitForFunction(() => window.__days2.R.fish && window.__days2.R.fish.phase === 'fight', { timeout: 15000 }); got[id] = await run(S => { const f = S.R.fish.fight; S.stopFishing(); return { wide: f.wide, load: f.load, small: f.small }; }); };
+    await look('rod'); for (const id of ['lightrod', 'reefrod', 'gamerod']) { await shop(); await buyRod(id); await look(id); }
+    expect(await run((S, G) => G.money)).toBe(0); expect(got.lightrod.wide).toBeGreaterThan(got.rod.wide); expect(got.gamerod.wide).toBeLessThan(got.rod.wide - 0.05); expect(got.gamerod.small).toBeGreaterThan(0.9); expect(got.lightrod.load).toBeLessThan(0.1); expect(got.gamerod.load).toBe(0);
+    const seen = await run(S => { const out = []; for (let i = 0; i < 4; i++) { S.selectSlot('rod'); out.push(S.heldId()); } return out; }); expect([...seen].sort()).toEqual(['gamerod', 'lightrod', 'reefrod', 'rod']);
+  });
+  it('a big fish on the light rod: it creaks, then snaps. You still have the others, and Mick mends it for $30', async () => {
+    await beach(); await run((S, G) => { while (S.heldId() !== 'lightrod') S.selectSlot('rod'); G.tackle.line = 'heavy'; G.money = 30; }); await hook('gt', 100); await page.waitForFunction(() => window.__days2.R.fish && window.__days2.R.fish.phase === 'fight', { timeout: 15000 });
+    await playFight(); await wait(300); await q.shot('rod-snapped'); expect(await page.$eval('#hint', e => e.textContent)).toMatch(/SNAP! .*Light Rod.*mend it for \$30/); expect(await run((S, G) => [G.inv.lightrod || 0, G.flags.snapped.lightrod, S.heldId() !== 'lightrod', S.R.fish])).toEqual([0, 1, true, null]);
+    await run(S => S.saveGame()); expect(await run(() => JSON.stringify(localStorage.getItem('days100two_v1')).includes('snapped'))).toBe(true);
+    await shop(); expect(await buyRod('lightrod')).toBe('Mend $30'); expect(await run((S, G) => [G.money, G.inv.lightrod, G.flags.snapped.lightrod || 0, S.heldId()])).toEqual([0, 1, 0, 'lightrod']);
+    await run((S, G) => { for (const id of ['lightrod', 'reefrod', 'gamerod']) delete G.inv[id]; S.unpick('rod'); S.selectSlot('hands'); S.selectSlot('rod'); }); expect(await run(S => S.heldId())).toBe('rod');
+  });
   it('the empty hand is out of sight until it reaches for something', async () => {
     await run(S => { S.stopFishing(); S.selectSlot('hands'); }); await wait(900); expect(await run(S => S.R.vm.visible)).toBe(false); await run(S => S.swingNow(0.22)); await wait(200); expect(await run(S => S.R.vm.visible)).toBe(true); await wait(1500); expect(await run(S => S.R.vm.visible)).toBe(false);
   });

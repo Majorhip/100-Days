@@ -31,8 +31,16 @@ describe('the tinny', () => {
     await wait(300); expect(await page.$eval('#prompt', e => e.textContent)).toMatch(/Out of fuel/); await page.keyboard.press('KeyE'); await wait(400); await q.shot('nofuel'); await page.evaluate(() => [...document.querySelectorAll('#panelBox .choice')].find(b => /Call Jo/.test(b.textContent)).click()); await page.waitForFunction(() => window.__days2.R.panel === 'dialog', { timeout: 8000 });
     expect(await run((S, G) => [G.money, !!S.R.aboard, Math.hypot(G.boat.x - S.MOORING.x, G.boat.z - S.MOORING.z) < 3, S.depthAt(G.p.x, G.p.z) > 0 && !S.R.swim, G.hour > 11])).toEqual([60, false, true, true, true]); for (let i = 0; i < 8 && await run(S => S.R.panel); i++) { await page.keyboard.press('KeyE'); await wait(250); } await run((S, G) => { G.boat.fuel = 25; });
   });
-  it('stops in the shallows without going up the beach', async () => {
-    await put(-60, 520, Math.PI / 2, 9); await run((S) => { S.R.keys.KeyW = true; for (let i = 0; i < 1500; i++) S.R.aboard(1 / 30); S.R.keys.KeyW = false; }); const d = await run((S, G) => S.depthAt(G.boat.x, G.boat.z)); expect(d).toBeGreaterThan(0.3); expect(d).toBeLessThan(1);
+  it('at speed it slides up the sand and stops, bow up; E gets you out, and you can push it back', async () => {
+    await put(-60, 520, Math.PI / 2, 9); const s = await run((S, G) => {
+      const b = S.R.boat.b, x0 = b.x; let back = 0, last = b.x, slid = 0; S.R.keys.KeyW = true; for (let i = 0; i < 900; i++) { S.R.aboard(1 / 30); if (b.sliding) slid++; back = Math.max(back, b.x - last); last = b.x; if (i > 60 && Math.hypot(b.vx, b.vz) < 0.05) break; } S.R.keys.KeyW = false;
+      return { depth: S.seaDepth(b.x, b.z), slid, back, went: x0 - b.x, tilt: S.R.boatModel.rotation.x, off: S.R.boatModel.position.y - S.heightAt(b.x, b.z) }; });
+    expect(s.depth).toBeLessThan(0.1); expect(s.depth).toBeGreaterThan(-1.6); expect(s.slid).toBeGreaterThan(15); expect(s.back).toBeLessThan(0.01); expect(s.tilt).toBeGreaterThan(0.03); expect(s.off).toBeLessThan(0.45);
+    await wait(700); await q.shot('beached'); expect(await page.$eval('#prompt', e => e.textContent)).toMatch(/Get out/); await page.keyboard.press('KeyE'); await wait(900); expect((await at()).aboard).toBe(false); expect(await run(S => S.highAndDry())).toBe(true);
+    await run((S, G) => { const b = G.boat; G.p.yaw = Math.atan2(-(b.x - G.p.x), -(b.z - G.p.z)); G.p.pitch = -0.4; }); await until(S => S.R.target && S.R.target.ref && S.R.target.ref.id === 'boat'); await q.shot('beached-out'); await page.keyboard.press('KeyE'); await page.waitForFunction(() => !window.__days2.R.pushing && !window.__days2.highAndDry(), { timeout: 45000 });
+  });
+  it('a slow nudge just stops it at the edge', async () => {
+    await put(-60, 520, Math.PI / 2, 9); const d = await run(S => { const b = S.R.boat.b; for (let i = 0; i < 6000; i++) { S.R.keys.KeyW = b.u < 1; S.R.aboard(1 / 30); } S.R.keys.KeyW = false; return S.seaDepth(b.x, b.z); }); expect(d).toBeGreaterThan(0.3); expect(d).toBeLessThan(1);
   });
   it('is left dry when the tide goes out; you can push it back to the water', async () => {
     const s = await run((S, G) => { G.day = 1; G.hour = S.nextTurn(1, G.hour).high ? G.hour : G.hour; let hi = 0, lo = 0, a = -9, b = 9; for (let h = 0; h < 24; h += 0.1) { const y = S.tideAt(1, h); if (y > a) { a = y; hi = h; } if (y < b) { b = y; lo = h; } } return { hi, lo, a, b }; });

@@ -54,6 +54,12 @@ const ITEMS = {
   speargun: { n: 'Speargun', e: ['🔱'], d: 'It is in your hand when you dive. Look at a fish and click.', tool: { slot: 'spear', cls: 'spear', dmg: 0, reach: 0, tier: 1 } },
   tlure: { n: 'Googly-eyed Lure', e: ['🪝'], d: 'An old wooden lure, painted by hand. There is a T on it. Somebody will want this.' },
   mickrod: { n: 'Mick\'s Rod', e: ['🎣'], d: 'Old Mick\'s own rod. It throws 15% further, and it knows a lot about one fish.', tool: { slot: 'rod', cls: 'rod', dmg: 3, reach: 2.6, tier: 2, far: 1.15 } },
+  // Old Mick's rods. far: how far it throws, against Ray's old one; pull: how hard a fish can pull on it; grip: how much longer it takes to
+  // reach the snags; max: a fish over this many kg breaks it; min: under this many, it is too stiff, and the green part gets narrow; fine: up
+  // to this many kg the green part is wider; tint: its colour. Ray's rod and Mick's own have no such trouble (src/game/fight.js, rodFor)
+  lightrod: { n: 'Light Rod', e: ['🎣'], d: 'For small fish. Throws 25% further. A big fish will snap it!', tool: { slot: 'rod', cls: 'rod', dmg: 3, reach: 2.6, tier: 1.2, far: 1.25, fine: 2.5, max: 5, tint: 0x3fb8c4 } },
+  reefrod: { n: 'Reef Rod', e: ['🎣'], d: 'For big fish. Tiny ones are harder on it, and a giant will snap it!', tool: { slot: 'rod', cls: 'rod', dmg: 3, reach: 2.6, tier: 1.4, pull: 0.85, grip: 1.25, min: 0.8, max: 35, tint: 0xd8452e } },
+  gamerod: { n: 'Game Rod', e: ['🎣'], d: 'For giants. It never snaps. Small fish are much harder on it, and it throws less far.', tool: { slot: 'rod', cls: 'rod', dmg: 3, reach: 2.6, tier: 1.6, far: 0.8, pull: 0.7, grip: 1.25, min: 5, tint: 0x2c3f7a } },
   rod: { n: 'Fishing Rod', e: ['🎣'], d: 'Face the water. Hold the left mouse button, then let go to throw. Press Q to change the lure or the line.', tool: { slot: 'rod', cls: 'rod', dmg: 3, reach: 2.6, tier: 1 } },
   canteen: { n: 'Coconut Canteen', e: ['🧴', '🍶'], d: 'Carries 5 drinks. Fill it at any water. Press G to drink.' }
 };

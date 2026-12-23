@@ -36,8 +36,11 @@ function fill(i) {
   if (!P.gobies.length) for (let k = 0; k < GOBY.all; k++) P.gobies.push({ i: k, pool: -1, d: 0, body: null, act: 'sit', x: 0, y: 0, z: 0, yaw: 0, wait: 3, t: 0, path: null });
   for (const g of P.gobies) { const d = since('gobies'); if (g.d !== d || g.pool < 0) { g.d = d; g.pool = gobyPool(g.i, d, HEAD.pools.length); } if (g.act !== 'hop') lodge(g); }
 }
-/** its ledge: under one of the rocks at the edge */
-const ledge = g => { const a = chance(g.pool * 4 + g.i, 'ledge') * 6.283; return { ...floor(g.pool, a, 2.30), yaw: a + Math.PI }; };
+/** water over it, two centimetres at least? */
+const wetAt = (i, x, z) => heightAt(x, z) < at(i)[2] - 0.02;
+/** its ledge: under one of the rocks at the edge, where the water still reaches */
+const LEDGES = {};
+const ledge = g => LEDGES[g.pool * 4 + g.i] || (LEDGES[g.pool * 4 + g.i] = (() => { const a = chance(g.pool * 4 + g.i, 'ledge') * 6.283; let d = 2.30, f = floor(g.pool, a, d); while (d > 1.5 && !wetAt(g.pool, f.x, f.z)) f = floor(g.pool, a, d -= 0.05); return { ...f, yaw: a + Math.PI }; })());
 const noon = () => G.hour > 11 && G.hour < 14.5 && G.weather === 'clear';
 function lodge(g) { const l = ledge(g), hot = noon(), s = hot ? l : floor(g.pool, chance(g.pool + G.day, 'gs') * 6.283, 0.9 + chance(G.day, 'gd') * 0.7); Object.assign(g, { x: s.x, z: s.z, yaw: hot ? l.yaw : chance(G.day + g.i, 'gy') * 6.283, act: hot ? 'hid' : 'sit', wait: 3 + 4 * chance(G.day, 'gw'), t: 0, path: null }); g.y = heightAt(g.x, g.z); }
 
@@ -82,7 +85,7 @@ function goby(g, dt) {
   if (g.act === 'hid') { const a = angDiff(g.yaw, l.yaw); g.yaw += clamp(a, -6 * dt, 6 * dt); g.turning = Math.abs(a) > 0.05 ? Math.sign(a) : 0; if ((g.wait -= dt) > 0 || R.noAlive) return; if (d < FAR.goby && P.v > 0.1 || noon() && Math.random() < 0.7) { g.wait = 3; return; } g.act = 'look'; g.wait = 3; return; }
   g.turning = 0; if ((g.wait -= dt) > 0 || R.noAlive) return; if (g.go) { g.go = false; if (leave(g)) return; }
   if (g.act === 'sit' && spellOf('gobies') === 'trip' && Math.random() < 0.35 && leave(g)) return; if (g.act === 'sit' && Math.random() < 0.3) { g.act = 'look'; g.wait = 3; return; }
-  const a = Math.random() * 6.283, r = 0.35 + Math.random() * (GOBY.reach - 0.35), to = { x: g.x + Math.sin(a) * r, z: g.z + Math.cos(a) * r }; if (inPool(g.pool, to.x, to.z, 2.0)) dart(g, to); else { const m = floor(g.pool, Math.random() * 6.283, 0.8), b = Math.atan2(m.x - g.x, m.z - g.z); dart(g, { x: g.x + Math.sin(b) * r, z: g.z + Math.cos(b) * r }); }
+  const a = Math.random() * 6.283, r = 0.35 + Math.random() * (GOBY.reach - 0.35), to = { x: g.x + Math.sin(a) * r, z: g.z + Math.cos(a) * r }; if (inPool(g.pool, to.x, to.z, 2.0) && wetAt(g.pool, to.x, to.z)) dart(g, to); else { const m = floor(g.pool, Math.random() * 6.283, 0.8), b = Math.atan2(m.x - g.x, m.z - g.z); dart(g, { x: g.x + Math.sin(b) * r, z: g.z + Math.cos(b) * r }); }
 }
 /** the words of the pool are about one of them: there it is, doing it (src/world/wild.js) */
 R.poolWords = (i, id) => {

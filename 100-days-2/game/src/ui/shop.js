@@ -12,7 +12,7 @@ import { sale, worth, dayName, motorDeal, ticketDue } from '../game/money.js';
 import { eskyKg, freshWord, freshness } from '../game/esky.js';
 import { mayKeep } from '../game/limits.js';
 import { weightOf } from '../game/fishing.js';
-import { has, sell, handOver, buy, broke, freeBait, buyHull, buyMotor, buyFitting, needsTicket, coming, shiftMotor, thirsty, hasOne, piecesNow, tankRoom, atJetty, buyFuel, clean, throwBack } from '../player/purse.js';
+import { has, sell, handOver, buy, broke, freeBait, buyHull, buyMotor, buyFitting, needsTicket, coming, shiftMotor, thirsty, hasOne, snapped, costOf, piecesNow, tankRoom, atJetty, buyFuel, clean, throwBack } from '../player/purse.js';
 import { setBoat } from '../player/boat.js';
 import { openPanel, renderPanel, closeBtn, showDialog, showChoice, closePanel } from './panels.js';
 import { toast } from './hud.js';
@@ -25,7 +25,7 @@ const fishRow = (q, i, right) => row(FISH[q.id].e, FISH[q.id].n, q.cm + ' cm · 
 
 function shelf(ids) {
   return '<div class="recipes">' + ids.map(id => { const g = GOODS[id], got = g.line ? G.box.lines[g.line] : g.esky ? G.eskySize === g.esky : g.one ? hasOne(g) : 0, n = g.lure ? G.box.lures[g.lure] || 0 : g.give ? G.inv[g.give] || 0 : 0;
-    return row(g.e, g.n + (g.many > 1 && g.lure !== 'bait' ? ' ×' + g.many : ''), g.d + (g.lure && g.lure !== 'bait' ? ' <i>' + LURES[g.lure].for + '</i>' : '') + (n ? ' <span class="dim">(you have ' + n + ')</span>' : g.ice && G.ice > 0 ? ' <span class="dim">(ice for ' + Math.ceil(G.ice) + ' hours)</span>' : ''), got ? '<span class="dim">Yours</span>' : btn('buy', id, '$' + g.cost, has(g.cost)), got ? 'owned' : has(g.cost) ? 'can' : ''); }).join('') + '</div>';
+    return row(g.e, g.n + (g.many > 1 && g.lure !== 'bait' ? ' ×' + g.many : ''), (snapped(id) ? '<b>Snapped!</b> Mick can mend it.' : g.d) + (g.lure && g.lure !== 'bait' ? ' <i>' + LURES[g.lure].for + '</i>' : '') + (n ? ' <span class="dim">(you have ' + n + ')</span>' : g.ice && G.ice > 0 ? ' <span class="dim">(ice for ' + Math.ceil(G.ice) + ' hours)</span>' : ''), got ? '<span class="dim">Yours</span>' : btn('buy', id, (snapped(id) ? 'Mend $' : '$') + costOf(id), has(costOf(id))), got ? 'owned' : has(costOf(id)) ? 'can' : ''); }).join('') + '</div>';
 }
 function coopHTML() {
   const s = sale(G.esky, G.day, G.glut); let h = head('coop', 'Jo', '⚖️ The co-op');

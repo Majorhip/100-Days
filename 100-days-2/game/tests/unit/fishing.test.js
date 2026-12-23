@@ -1,9 +1,11 @@
 // Fishing: who bites where, the eight fights played by simulated players, working a lure, and the law.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { FISH, SPOTS, FIGHT } from '../../src/data/fish.js';
 import { LURES, LINES } from '../../src/data/lures.js';
+vi.mock('../../src/gfx/update.js', () => ({}));   // load-order import: not needed in Node
+const { ITEMS } = await import('../../src/data/items.js');
 import { castPower, castDistance, CAST_TIME, partOfDay, biting, activity, pickFish, fishLength, weightOf, rawFrom, waitTime, nibbles, recordCatch, FISH_KINDS } from '../../src/game/fishing.js';
-import { newFight, stepFight, pullOn } from '../../src/game/fight.js';
+import { newFight, stepFight, pullOn, rodFor, band } from '../../src/game/fight.js';
 import { newWork, stepWork, followRate, takesIt } from '../../src/game/lure.js';
 import { mayKeep, ifWrong } from '../../src/game/limits.js';
 
@@ -16,8 +18,8 @@ const RIGHT = { whiting: 'light', flathead: 'light', jungleperch: 'light', barra
 const COVER = { whiting: 0, flathead: 0.5, jungleperch: 0.7, barra: 0.8, jack: 1, gt: 0.7, queenfish: 0, coraltrout: 1, sooty: 0.7, eel: 0.7, tarpon: 0.5, mackerel: 0.7, golden: 0.7, threadfin: 0.5, grunter: 0.5, cod: 0.9, bream: 0.6, spangled: 0.8, redthroat: 0.6, tuskfish: 1, nannygai: 0.6, cobia: 0.4, spanish: 0.4, redemperor: 0.7, mahi: 0, wahoo: 0.2, yellowfin: 0, sailfish: 0, marlin: 0 };
 
 /** somebody playing, `late` seconds behind. knows: which moves they have learned to answer (they pull on a jumping fish until they learn not to); lean: they use A and D */
-function play(id, { late = 0.45, seed = 1, line = RIGHT[id], cm = FISH[id].cm[1], level = 'normal', knows = ['run', 'leap', 'dive'], lean = false, fps = 30 } = {}) {
-  const rand = dice(seed * 977), f = newFight(id, cm, { line, cover: COVER[id] }), seen = [], count = {}; let was = null;
+function play(id, { late = 0.45, seed = 1, line = RIGHT[id], cm = FISH[id].cm[1], level = 'normal', knows = ['run', 'leap', 'dive'], lean = false, fps = 30, rod = 'rod' } = {}) {
+  const rand = dice(seed * 977), f = newFight(id, cm, { line, cover: COVER[id], ...rodFor(ITEMS[rod].tool, weightOf(id, cm)) }), seen = [], count = {}; let was = null;
   while (!f.end && f.time < 150) {
     seen.push([f.tension, f.mode, f.dir]); const [t, mode, dir] = seen[Math.max(0, seen.length - 1 - Math.round(late * fps))], m = knows.includes(mode) ? mode : 'swim';
     const reel = m === 'run' ? t < 0.35 : f.mode === 'leap' && !knows.includes('leap') ? true : m === 'leap' ? false : m === 'dive' ? true : t < 0.58;
@@ -30,6 +32,26 @@ function many(id, o = {}, n = 80) {
   for (let s = 1; s <= n; s++) { const f = play(id, { ...o, seed: s }); ends[f.end] = (ends[f.end] || 0) + 1; if (f.end === 'land') { land++; time += f.time; } for (const k in f.count) count[k] = (count[k] || 0) + f.count[k] / n; }
   return { share: land / n, time: time / (land || 1), ends, count };
 }
+
+describe('the rods', () => {
+  const t = id => ITEMS[id].tool, go = (id, rod, o = {}) => many(id, { rod, ...o }, 50);
+  it('the right rod catches what it is for, as well as Ray\'s old one or better', () => {
+    for (const [rod, ids] of [['lightrod', ['whiting', 'bream', 'sooty', 'flathead', 'jack']], ['reefrod', ['jack', 'coraltrout', 'barra', 'gt', 'cobia', 'sailfish']], ['gamerod', ['gt', 'sailfish', 'marlin']]]) for (const id of ids) expect(go(id, rod).share, rod + ' ' + id).toBeGreaterThan(0.95);
+    expect(go('barra', 'gamerod', { cm: 120 }).share).toBeGreaterThan(go('barra', 'rod', { cm: 120 }).share + 0.5);   // the giants Ray's rod can't stop
+  });
+  it('a fish much too big snaps the rod, however well you play it; a bit too big and you may get away with it', () => {
+    for (const [rod, id] of [['lightrod', 'sailfish'], ['lightrod', 'marlin'], ['lightrod', 'gt'], ['reefrod', 'marlin']]) { const m = go(id, rod); expect(m.share, rod + ' ' + id).toBeLessThan(0.05); expect(m.ends.rod, rod + ' ' + id).toBeGreaterThan(45); }
+    expect(go('spanish', 'lightrod').share).toBeGreaterThan(0.8); for (const id of ['marlin', 'gt']) for (const rod of ['rod', 'mickrod', 'gamerod']) expect(go(id, rod).ends.rod, rod).toBeUndefined();
+  });
+  it('small fish are harder on a big rod: the green part gets narrow', () => {
+    for (const id of ['whiting', 'bream']) { expect(go(id, 'gamerod').share, id).toBeLessThan(0.8); expect(go(id, 'gamerod').share, id).toBeLessThan(go(id, 'lightrod').share - 0.2); }
+    const wide = (rod, kg) => { const k = band(rodFor(t(rod), kg), 'normal'); return k.hi - k.lo; }; expect(wide('lightrod', 0.3)).toBeGreaterThan(wide('rod', 0.3)); expect(wide('gamerod', 0.3)).toBeLessThan(wide('rod', 0.3) - 0.15); expect(wide('gamerod', 20)).toBe(wide('rod', 20)); for (const l of ['easy', 'normal', 'hard']) { const k = band(rodFor(t('gamerod'), 0), l); expect(k.hi - k.lo).toBeGreaterThan(0.2); }
+  });
+  it('the light one throws furthest, the game one throws short, and Mick\'s own is the only one with no catch', () => {
+    const far = id => castDistance(1, 'medium', t(id).far || 1); expect(far('lightrod')).toBeCloseTo(27.5); expect(far('gamerod')).toBeCloseTo(17.6); expect(t('mickrod').max || t('mickrod').min).toBeUndefined();
+    for (const id of ['lightrod', 'reefrod', 'gamerod']) { expect(t(id).slot).toBe('rod'); expect(t(id).tier).toBeGreaterThan(t('rod').tier); expect(t(id).tier).toBeLessThan(t('mickrod').tier); }
+  });
+});
 
 describe('the cast', () => {
   it('4 m at a tap, 22 m after holding for 1.3 s; light line goes further, heavy line less', () => {

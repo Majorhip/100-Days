@@ -14,7 +14,7 @@ import { newBoat, stepBoat } from '../game/boat.js';
 import { tinnyModel, kayakModel } from '../models/boat.js';
 import { consoleModel, reefBoatModel, trollRod } from '../models/big-boats.js';
 import { fittings } from '../models/camp-things.js';
-import { heightAt } from '../world/terrain.js';
+import { heightAt, mudAt, sandAt } from '../world/terrain.js';
 import { seaDepth, seaLevel } from '../world/sea.js';
 import { collide } from '../world/collision.js';
 import { MOORING } from '../world/jetty.js';
@@ -41,6 +41,7 @@ const rodOut = () => G.p.held === 'rod' && !KIND.bunk && seaDepth(R.boat.b.x, R.
 const tooSoon = () => R.t - swapped < SWAP || R.t - putAway < PUT_AWAY || R.t - (R.keptAt || -9) < AFTER_KEEP;
 const OUT = { id: 'boatout', label: () => R.boat.b.u > 2.5 ? '' : dry() ? 'Out of fuel: what now?' : KIND.bunk ? 'Get out, or sleep' : rodOut() ? 'Put the rod away' : 'Get out of the ' + NAME(), act: () => { if (tooSoon()) return; if (dry()) outOfFuel(); else if (KIND.bunk) bunk(); else if (rodOut()) { putAway = R.t; G.p.held = 'hands'; R.stowed = null; refreshViewModel(); sfx('click'); } else getOut(); } };
 const bunk = () => R.choose('⚓ The anchor is down', [['🛏️ Sleep in the bunk', 'She rocks you to sleep.', () => R.trySleep({ k: 'bunk', x: G.p.x, z: G.p.z })], ['🚶 Get out', '', getOut], ['Stay aboard', '', () => {}]]);
+const soft = (x, z) => sandAt(x, z) > 0.5 || mudAt(x, z) > 0.5;   // ground a boat can slide up
 const highAndDry = () => seaDepth(R.boat.b.x, R.boat.b.z) < KIND.draft + 0.05;
 
 /** once, when the world is built (src/boot.js) */
@@ -121,12 +122,17 @@ function drive(dt) {
     if (!R.fish) stow(); else if (gas && ['wait', 'nibble', 'work'].includes(R.fish.phase) && !R.tips.reel) { R.tips.reel = 1; hint('You are fishing. Reel in first, then paddle.'); setTimeout(() => R.tips.reel = 0, 9000); }
   }
   q.gas = clamp(gas, -1, 1); q.steer = lerp(q.steer || 0, clamp(steer, -1, 1), Math.min(1, dt * 7));
-  const yaw0 = b.yaw, x0 = b.x, z0 = b.z, env = { depth: seaDepth, boat: KIND, top: dry() ? quiet() ? HUM : ROW : KIND.motors[G.boat.hp].v, hold: !!R.fish };
+  const yaw0 = b.yaw, x0 = b.x, z0 = b.z, env = { depth: seaDepth, boat: KIND, top: dry() ? quiet() ? HUM : ROW : KIND.motors[G.boat.hp].v, hold: !!R.fish, soft };
   for (let t = dt; t > 1e-6; t -= 1 / 60) stepBoat(b, { gas: q.gas, steer: q.steer }, env, Math.min(t, 1 / 60));
   swell(b, dt);
   const E = HALF - 40; if (Math.abs(b.x) > E || Math.abs(b.z) > E) { b.x = clamp(b.x, -E, E); b.z = clamp(b.z, -E, E); b.vx *= 0.5; b.vz *= 0.5; if (!R.tips.edge) { R.tips.edge = 1; hint('Only open ocean out here. Turn back!'); setTimeout(() => R.tips.edge = 0, 8000); } }
   const c = collide(b.x, b.z, Math.max(0.85, KIND.beam * 0.55)); if (c[0] !== b.x || c[1] !== b.z) {   // it glances off logs, rocks and posts, and slides along them
     const nx = c[0] - b.x, nz = c[1] - b.z, l = Math.hypot(nx, nz), v = Math.max(0, -(b.vx * nx + b.vz * nz) / l); if (v > 2) { sfx('thunk'); R.shake = Math.max(R.shake, Math.min(0.4, v * 0.04)); } b.x = c[0]; b.z = c[1]; b.vx = (b.vx + nx / l * v * 1.1) * 0.985; b.vz = (b.vz + nz / l * v * 1.1) * 0.985; }
+  if (b.slide > 0.3) {   // running up the sand: a bump as it touches, then it scrapes and throws sand
+    if (!q.slid) { q.slid = b.slide; sfx('thunk'); R.shake = Math.max(R.shake, Math.min(0.35, b.slide * 0.03)); }
+    R.shake = Math.max(R.shake, Math.min(0.12, b.slide * 0.012) * b.load);
+    if (Math.random() < dt * b.slide * 6 * b.load) { const s = Math.random() < 0.5 ? -1 : 1, f = Math.random() * KIND.len * 0.3, x = b.x - Math.sin(b.yaw) * f + Math.cos(b.yaw) * s * KIND.beam * 0.5, z = b.z - Math.cos(b.yaw) * f - Math.sin(b.yaw) * s * KIND.beam * 0.5; puff(x, Math.max(seaLevel(), heightAt(x, z)) + 0.08, z, 0xd9c08c, 1, { size: 0.09, speed: 0.6 + b.slide * 0.12, up: 0.5 + b.slide * 0.08 }); }
+  } else if (q.slid && !b.sliding) { q.slid = 0; if (highAndDry()) hint('Up on the sand! Press <b>E</b> to get out and push.', 4); }
   if (b.hit > 0.8) { sfx('thunk'); R.shake = Math.max(R.shake, Math.min(0.45, b.hit * 0.06)); hint('Too shallow! Go <b>back</b>, or wait for the tide.', 3); }
   if (KIND.paddle) { const on = Math.abs(q.gas) + Math.abs(q.steer) > 0.1 && !R.fish; q.work = lerp(q.work || 0, on ? 1 : 0, Math.min(1, dt * 6)); if (on) { const s = q.stroke || 0; q.stroke = s + dt * 3.4 * (q.gas < 0 ? -1 : 1); const side = Math.floor(q.stroke / Math.PI) % 2 ? 1 : -1; if (Math.floor(s / Math.PI) !== Math.floor(q.stroke / Math.PI) && (q.gas || q.steer * side < 0.3)) { sfx('paddle'); const s = side; puff(b.x - Math.sin(b.yaw) * 0.6 + Math.cos(b.yaw) * s * 0.95, seaLevel() + 0.04, b.z - Math.cos(b.yaw) * 0.6 - Math.sin(b.yaw) * s * 0.95, 0xf4faff, 2, { size: 0.03, speed: 0.5, up: 0.5 }); } } }
   else if (!dry()) { const was = G.boat.fuel; G.boat.fuel = Math.max(0, was - fuelUsed(G.boat.hp, b.thr, dt / HOUR_SECONDS, G.boat.kind)); if (was > 5 && G.boat.fuel <= 5) { toast('⛽ <b>5 litres left.</b> Time to think about home.', 'warn', 6000); sfx('deny'); } if (!G.boat.fuel) { sfx('thunk'); toast('⛽ The motor coughs twice and stops. <b>Out of fuel.</b> Press <b>E</b>.', 'warn', 8000); } }
@@ -154,8 +160,10 @@ function seat() {
 function float(dt) {
   const b = R.boat.b, g = R.boatModel, t = R.t, rough = { rain: 1.5, storm: 2.4 }[G.weather] || 1, afloat = clamp(seaDepth(b.x, b.z) / KIND.draft, 0, 1), calm = 1 - (b.plane || 0) * 0.4, far = clamp((b.x - 450) / 300, 0, 1), w = rough * afloat * (1 + (b.plane || 0) * 0.6) * (1 + far * 0.7) * (KIND.len > 5 ? 0.75 : 1);
   const sea = seaLevel() + (Math.sin(t * 1.1 + b.x * 0.2) * 0.035 + Math.sin(t * 1.9 + b.z * 0.3) * 0.02) * w * calm + (b.plane || 0) * 0.07 + Math.abs(Math.sin(t * 5.2)) * (b.plane || 0) * 0.03 * rough;
-  g.position.set(b.x, Math.max(sea, heightAt(b.x, b.z) + 0.19), b.z);
-  g.rotation.set(b.pitch + Math.sin(t * 1.3 + b.z * 0.2) * 0.014 * w, b.yaw, b.roll + Math.sin(t * 0.9 + b.x * 0.2) * 0.022 * w + (1 - afloat) * 0.09);   // left dry, it leans on its side
+  // on the ground it lies along the slope: from what is under the bow, the middle and the stern
+  const L = KIND.len * 0.42, fx = -Math.sin(b.yaw) * L, fz = -Math.cos(b.yaw) * L, bow = Math.max(sea, heightAt(b.x + fx, b.z + fz) + 0.19), stern = Math.max(sea, heightAt(b.x - fx, b.z - fz) + 0.19);
+  g.position.set(b.x, Math.max(heightAt(b.x, b.z) + 0.19, (bow + stern) / 2), b.z);
+  g.rotation.set(b.pitch + Math.atan2(bow - stern, L * 2) + Math.sin(t * 1.3 + b.z * 0.2) * 0.014 * w, b.yaw, b.roll + Math.sin(t * 0.9 + b.x * 0.2) * 0.022 * w + (1 - afloat) * 0.09);   // left dry, it leans on its side
   const u = g.userData, w2 = R.boat.stroke || 0, holding = R.aboard && G.p.held === 'hands'; if (u.motor) { u.motor.rotation.y = -(R.boat.steer || 0) * 0.55; if (!dry()) u.prop.rotation.z += dt * b.thr * 45; if (u.wheel) u.wheel.rotation.z = -(R.boat.steer || 0) * 1.6; }
   if (u.paddle) {   // in your hands, or lying on the deck. The low blade goes in at the front and comes back past you; to turn, you paddle on the other side
     const k = R.boat.work || 0, turn = R.boat.steer || 0;
@@ -199,7 +207,7 @@ function motorSound() {
   }
   const t = AU.ctx.currentTime, b = R.boat.b, on = R.aboard && !KIND.paddle && !dry() && !R.paused && !R.panel && !R.fish ? 1 : 0, rush = R.aboard && !R.paused && !R.panel && !R.fish ? 1 : 0, th = Math.abs(b.thr), hz = lerp(34, { 4: 96, 8: 88, 15: 80, 20: 76, 40: 72, 60: 68, 90: 64, 115: 60, 150: 56 }[G.boat.hp] || 90, th * 0.75 + (b.plane || 0) * 0.25);
   SOUND.o[0].frequency.setTargetAtTime(hz, t, 0.12); SOUND.o[1].frequency.setTargetAtTime(hz * 0.5 + 1.5, t, 0.12); SOUND.f.frequency.setTargetAtTime(260 + th * 620, t, 0.15); SOUND.g.gain.setTargetAtTime(on * (0.022 + th * 0.05), t, 0.15);
-  SOUND.rush.g.gain.setTargetAtTime(rush * Math.min(0.1, Math.abs(b.u || 0) * 0.008), t, 0.25);
+  SOUND.rush.g.gain.setTargetAtTime(rush * (b.sliding ? Math.min(0.3, 0.08 + b.slide * 0.025) : Math.min(0.1, Math.abs(b.u || 0) * 0.008)), t, b.sliding ? 0.05 : 0.25); SOUND.rush.f.frequency.setTargetAtTime(b.sliding ? 1500 : 700, t, 0.05);   // (sand is a harsher hiss than water)
 }
 
 /** every frame, aboard or not (src/boot.js) */
