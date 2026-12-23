@@ -48,8 +48,18 @@ function planned(kind, id, day) {
   while (p.length <= i) { const d = EARLY + p.length; p.push(moveOn(kind, id, d, [], p.length ? p[p.length - 1] : null)); } return p[i];
 }
 
+/* ---------- in a save ---------- */
+/** one animal's week as a few letters, because a save must stay small: 'home 41 4 12,,30' is its spell, the day it began, how many days, and the last day of
+ *  each other spell, in the order of SPELLS */
+function packWeek(kind, q) { const l = Object.keys(SPELLS[kind]).map(n => (q.l || {})[n] === undefined ? '' : q.l[n]).join(',').replace(/,+$/, ''); return q.s + ' ' + q.d + ' ' + q.n + (l ? ' ' + l : ''); }
+/** and back again; null if it is not one */
+function openWeek(kind, id, text) {
+  if (text && typeof text === 'object') return spellsOf(kind, id)[text.s] && text.d <= 1e6 ? text : null; const [s, d, n, l = ''] = String(text).split(' '), out = { s, d: +d, n: +n, l: {} }; if (!spellsOf(kind, id)[s] || !(out.d <= 1e6) || !(out.n > 0)) return null;
+  const names = Object.keys(SPELLS[kind]); l.split(',').forEach((v, i) => { if (v !== '' && names[i] && Number.isFinite(+v)) out.l[names[i]] = +v; }); return out;
+}
+
 /* ---------- activities ---------- */
 /** what comes next once this has lasted t seconds: the same one, or its `next` when its time is up */
 const nextAct = (kind, act, t) => { const a = ACTS[kind][act]; return !a ? Object.keys(ACTS[kind])[0] : t >= a.most ? a.next : act; };
 
-export { skyWords, noteSky, usualSky, moveOn, planned, spellsOf, nextAct, EARLY };
+export { packWeek, openWeek, skyWords, noteSky, usualSky, moveOn, planned, spellsOf, nextAct, EARLY };
