@@ -13,9 +13,11 @@ import { play } from './money-player.js';
 
 const fish = (id, cm, age = 0) => ({ id, cm, age });
 describe('the co-op', () => {
-  it('day 1 is a Friday, day 7 a Thursday, and it is shut on Sundays and at night', () => {
+  it('day 1 is a Friday, day 7 a Thursday, and the shops are shut on Sundays and at night; the co-op opens on Sunday mornings', () => {
     expect([1, 2, 3, 7, 14].map(dayName)).toEqual(['Friday', 'Saturday', 'Sunday', 'Thursday', 'Thursday']);
     expect(shopOpen(1, 7).open).toBe(true); expect(shopOpen(1, 5.9)).toMatchObject({ open: false, next: 1 }); expect(shopOpen(1, 18)).toMatchObject({ open: false, next: 2 }); expect(shopOpen(3, 10)).toMatchObject({ open: false, next: 4 }); expect(shopOpen(2, 20).next).toBe(4);
+    const sun = PLACES.coop.sunTo; expect(sun).toBe(10); expect(PLACES.bait.sunTo || PLACES.shed.sunTo).toBeFalsy(); expect([5.9, 6, 9.9, 10, 17].map(h => shopOpen(3, h, sun).open)).toEqual([false, true, true, false, false]); expect(shopOpen(1, 17, sun).open).toBe(true);
+    expect(shopOpen(2, 20, sun)).toMatchObject({ open: false, next: 3 }); expect(shopOpen(3, 5, sun)).toMatchObject({ next: 3, why: 'Shut.' }); expect(shopOpen(3, 11, sun)).toMatchObject({ next: 4, why: 'Shut at 10 on Sundays.' });
   });
   it('every fish has a price, a price moves by a fifth at most, and it is the same all day', () => {
     expect(Object.keys(WORTH).sort()).toEqual(Object.keys(FISH).filter(k => FISH[k].cm && !(FISH[k].legal || {}).free).sort());

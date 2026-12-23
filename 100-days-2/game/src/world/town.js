@@ -24,7 +24,7 @@ const T = { doors: {}, box: {}, folk: {}, poi: {}, lamps: null, board: null, boa
 const shade = (c, k) => new THREE.Color(c).multiplyScalar(k).getHex();
 
 /** is anybody there? */
-function placeOpen(id, day = G.day, hour = G.hour) { const p = PLACES[id], [a, b] = p.hours; return p.sun ? hour >= a && hour < b : shopOpen(day, hour).open; }
+function placeOpen(id, day = G.day, hour = G.hour) { const p = PLACES[id], [a, b] = p.hours; return p.sun ? hour >= a && hour < b : shopOpen(day, hour, p.sunTo).open; }
 
 /* ---------- one building, facing +z, its floor at y = 0 ---------- */
 function house(p) {
@@ -113,7 +113,7 @@ function pois(id) {
 }
 function visit(id) {
   const p = PLACES[id]; if (T.folk[id] && T.folk[id].away) { if (!(R.storyTalk && R.storyTalk(id))) R.say([p.who.toUpperCase() + ': ' + (CHAT[p.who] || ['Hm.'])[0]]); return; }
-  if (!placeOpen(id)) { const s = shopOpen(G.day, G.hour); hint(p.sun ? 'Nobody\'s here. Back at ' + p.hours[0] + ' am.' : s.why + ' Open again ' + (s.next === G.day ? 'today' : s.next === G.day + 1 ? 'tomorrow' : 'on ' + dayName(s.next)) + ' at 6 am.', 3.5); sfx('deny'); return; }
+  if (!placeOpen(id)) { const s = shopOpen(G.day, G.hour, p.sunTo); hint(p.sun ? 'Nobody\'s here. Back at ' + p.hours[0] + ' am.' : s.why + ' Open again ' + (s.next === G.day ? 'today' : s.next === G.day + 1 ? 'tomorrow' : 'on ' + dayName(s.next)) + ' at 6 am.', 3.5); sfx('deny'); return; }
   if (T.folk[id]) T.folk[id].turn = 1;
   if (R.storyTalk && R.storyTalk(id)) return;   // (src/world/story.js: something to say first)
   if (id === 'coop' || id === 'bait' || id === 'shed') { R.openShop(id); return; }

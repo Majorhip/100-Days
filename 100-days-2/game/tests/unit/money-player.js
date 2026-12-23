@@ -1,5 +1,6 @@
 // A made-up player who fishes, sells and saves up for boats through the 100 days, on the game's own rules.
 // Used by money.test.js. The guesses: how long each thing takes (seconds of real play, 50 to a game hour).
+import { PLACES } from '../../src/data/town.js';
 import { FISH } from '../../src/data/fish.js';
 import { LURES } from '../../src/data/lures.js';
 import { GOODS, HULLS, MOTORS, FUEL, ESKIES } from '../../src/data/shop.js';
@@ -35,10 +36,11 @@ export function play({ busy = 0.5, skill = 0.75, seed = 1, days = 100, same = nu
   for (let day = 1; day <= days; day++) {
     if (coming && day >= coming.day) { boat = coming.boat; hp = coming.hp; coming = null; } glut = newDayGlut(glut); const box = () => boat === 'kayak' ? 'small' : ESKIES[boat] ? boat : size; let hour = 6.5, made = 0, spent = 0; const pay = n => { money -= n; spent += n; };
     if (order && day > order.by) order = null; order = order || orderOn(day, REACH[boat].spots);
-    if (shopOpen(day, hour).open) {
-      if (money >= 9) { pay(GOODS.bait.cost); pay(GOODS.ice.cost); ice += 24; }
+    const sunday = !shopOpen(day, 12).open;   // Mick and Nev are shut; the co-op sells ice and pies until 10
+    if (shopOpen(day, hour, PLACES.coop.sunTo).open) {
+      if (money >= 9) { if (!sunday) pay(GOODS.bait.cost); pay(GOODS.ice.cost); ice += 24; }
       if (money >= 25 && day % 2) pay(GOODS.pie.cost);
-      for (const id of ['minnow', 'light', 'slug', 'popper', 'heavy', 'spinner', ...(FIRST[boat] ? ['skirt', 'diver'] : [])]) { const have = GOODS[id].lure ? lures : lines; if (!have.has(id) && money > GOODS[id].cost * 2) { pay(GOODS[id].cost); have.add(id); } }
+      if (!sunday) for (const id of ['minnow', 'light', 'slug', 'popper', 'heavy', 'spinner', ...(FIRST[boat] ? ['skirt', 'diver'] : [])]) { const have = GOODS[id].lure ? lures : lines; if (!have.has(id) && money > GOODS[id].cost * 2) { pay(GOODS[id].cost); have.add(id); } }
       if (size === 'small' && money > 250) { pay(GOODS.bigesky.cost); size = 'big'; }
     }
     if (pots && boat !== 'feet' && out < 4 && money > GOODS.pot.cost * 4) { pay(GOODS.pot.cost); out++; }
@@ -56,7 +58,7 @@ export function play({ busy = 0.5, skill = 0.75, seed = 1, days = 100, same = nu
       if (id === 'boot') continue; const cm = fishLength(id, rand, season[id]); if (mayKeep(id, cm, esky).why || !fits(esky, box(), weightOf(id, cm))) continue;
       esky.push({ id, cm, age: 0 });
     }
-    if (shopOpen(day, 17.5).open) {
+    if (shopOpen(day, 17.5, PLACES.coop.sunTo).open) {
       if (order) { const f = fillOrder(order, esky); esky = esky.filter(q => !f.used.includes(q)); money += f.paid; made += f.paid; order = f.order; }
       const hung = smoke && day >= smoke ? [...esky].filter(q => !q.smoked).sort((a, b) => worth(b, day, glut) - worth(a, day, glut)).slice(0, 6) : [];
       const s = sale(esky.filter(q => !hung.includes(q)), day, glut); money += s.total; made += s.total; glut = s.glut; esky = hung.map(q => ({ ...q, smoked: 1 }));

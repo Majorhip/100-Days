@@ -21,6 +21,7 @@ import { MOORING } from '../world/jetty.js';
 import { puff } from '../world/sky.js';
 import { DECKS, groundAt } from './movement.js';
 import { stow } from './inventory.js';
+import { refreshViewModel } from './viewmodel.js';
 import { POIS } from './targeting.js';
 import { hint, toast } from '../ui/hud.js';
 import { lesson } from '../ui/tips.js';
@@ -32,8 +33,13 @@ const PUSH_SPEED = 1.3, ROW = 1.1, HUM = 2.4;   // metres a second: walking a bo
 const MODELS = {}; let FIT = null, KIND = BOATS.tinny, SEAT = SEATS.tinny; const RODS = {};
 const dry = () => !KIND.paddle && !(G.boat.fuel > 0 && G.boat.hp);   // out of fuel
 const quiet = () => hasFit(G.own, G.boat.kind, 'electric');   // the electric one still works
-const POI = { id: 'boat', x: 0, y: 0, z: 0, reach: 4.6, on: () => !!R.boat && !R.aboard, label: () => { const n = NAME(); return highAndDry() ? (R.pushing ? 'Let go of the ' + n : 'Push the ' + n + ' to the water') : 'Get in the ' + n; }, act: () => { if (highAndDry()) push(); else getIn(); } };
-const OUT = { id: 'boatout', label: () => R.boat.b.u > 2.5 ? '' : dry() ? 'Out of fuel: what now?' : KIND.bunk ? 'Get out, or sleep' : 'Get out of the ' + NAME(), act: () => { if (dry()) outOfFuel(); else if (KIND.bunk) bunk(); else getOut(); } };
+const POI = { id: 'boat', byKey: true, x: 0, y: 0, z: 0, reach: 4.6, on: () => !!R.boat && !R.aboard, label: () => { const n = NAME(); return highAndDry() ? (R.pushing ? 'Let go of the ' + n : 'Push the ' + n + ' to the water') : 'Get in the ' + n; }, act: () => { if (highAndDry()) push(); else if (R.t - swapped > SWAP) getIn(); } };
+// E would throw you overboard by mistake: on the second tap after keeping a fish, or with the rod still in your hand.
+// So out on deep water the first E only puts the rod away, and E waits a moment after it has kept a fish, or got you in or out.
+const SWAP = 0.4, AFTER_KEEP = 1.2, PUT_AWAY = 0.6; let swapped = -9, putAway = -9;   // seconds
+const rodOut = () => G.p.held === 'rod' && !KIND.bunk && seaDepth(R.boat.b.x, R.boat.b.z) > 1.6 && !DECKS.some(d => R.boat.b.x > d.x0 - 5.6 && R.boat.b.x < d.x1 + 5.6 && R.boat.b.z > d.z0 - 5.6 && R.boat.b.z < d.z1 + 5.6);
+const tooSoon = () => R.t - swapped < SWAP || R.t - putAway < PUT_AWAY || R.t - (R.keptAt || -9) < AFTER_KEEP;
+const OUT = { id: 'boatout', label: () => R.boat.b.u > 2.5 ? '' : dry() ? 'Out of fuel: what now?' : KIND.bunk ? 'Get out, or sleep' : rodOut() ? 'Put the rod away' : 'Get out of the ' + NAME(), act: () => { if (tooSoon()) return; if (dry()) outOfFuel(); else if (KIND.bunk) bunk(); else if (rodOut()) { putAway = R.t; G.p.held = 'hands'; R.stowed = null; refreshViewModel(); sfx('click'); } else getOut(); } };
 const bunk = () => R.choose('⚓ The anchor is down', [['🛏️ Sleep in the bunk', 'She rocks you to sleep.', () => R.trySleep({ k: 'bunk', x: G.p.x, z: G.p.z })], ['🚶 Get out', '', getOut], ['Stay aboard', '', () => {}]]);
 const highAndDry = () => seaDepth(R.boat.b.x, R.boat.b.z) < KIND.draft + 0.05;
 
@@ -70,7 +76,7 @@ function outOfFuel() {
 /* ---------- in and out ---------- */
 function getIn() {
   if (R.build || R.fish) return; if (!KIND.paddle && !G.boat.hp) { hint('No motor on it. Nev can fix that.'); sfx('deny'); return; }
-  G.boat.in = true; R.aboard = drive; G.p.vy = 0; R.swim = false; R.sprinting = false; G.p.yaw = R.boat.b.yaw; G.p.pitch = -0.06; sfx('thunk');
+  swapped = R.t; G.boat.in = true; R.aboard = drive; G.p.vy = 0; R.swim = false; R.sprinting = false; G.p.yaw = R.boat.b.yaw; G.p.pitch = -0.06; sfx('thunk');
   if (KIND.paddle) { stow(); lesson('kayak', '🛶', 'Your kayak', '<b>W</b> to paddle. <b>S</b> to go back.', '<b>A</b> and <b>D</b> to turn.', 'To fish, stop and press <b>5</b>.'); }
   else lesson('boat', '🚤', 'Your boat', '<b>W</b> to go. <b>S</b> to slow down.', '<b>A</b> and <b>D</b> to steer.', 'It has no brakes!');
 }
@@ -83,7 +89,7 @@ function getOut() {
     const deck = DECKS.find(d => x > d.x0 + 0.3 && x < d.x1 - 0.3 && z > d.z0 + 0.3 && z < d.z1), y = deck ? deck.y : heightAt(x, z), s = (deck ? 50 : 0) + Math.min(0.5, y - c) * 4 - r;
     if (s > score) { score = s; best = { x, z, y: deck ? deck.y : Math.max(y, c - 1.2) }; }
   }
-  leaveBoat(); if (!best) return; const p = G.p; p.x = best.x; p.z = best.z; p.y = best.y + 0.02; p.vy = 0; R.ground = groundAt(p.x, p.z); sfx(best.y < c - 0.3 ? 'splash' : 'step', 'wood');
+  swapped = R.t; leaveBoat(); if (!best) return; const p = G.p; p.x = best.x; p.z = best.z; p.y = best.y + 0.02; p.vy = 0; R.ground = groundAt(p.x, p.z); sfx(best.y < c - 0.3 ? 'splash' : 'step', 'wood');
 }
 /** no longer aboard, wherever you go next (blacking out uses this too) */
 function leaveBoat() { if (!R.aboard) return; R.aboard = null; G.boat.in = false; R.boat.b.thr = 0; R.boat.gas = R.boat.steer = 0; keep(); }
