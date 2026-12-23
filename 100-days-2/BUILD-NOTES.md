@@ -1287,3 +1287,42 @@ Branch `alive/2-mayor`, on top of `alive/1-croc`. Made in the cloud. **Not measu
 
 1. Look at `tools/wildlife/strips/2-mayor/`: `before-and-now.webp` first, then `Pelican.html`. Say yes or no to his looks and how he moves.
 2. Measure speed at the end of the jetty, looking at the sandbar.
+
+## Alive step 3a: the townspeople walk
+
+Branch `alive/3a-town-walks`, on top of `alive/2-mayor`. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+### What was built
+
+| File | What it does |
+|---|---|
+| `tools/people/moves.mjs` | How people move. Each has a walk of their own; and turning, shifting, scratching, waving, nodding |
+| `src/data/routines.js` | The stops, the paths between them, and everybody's day |
+| `src/game/routines.js` | The rules: where somebody should be at this hour, and the shortest way there |
+| `src/world/folk.js` | Moves them: walking, doors, stepping aside, greeting, and going home |
+
+- **Everybody has a day.** They walk between their shop, the street, the jetty and the beach. Rain keeps them at the counter; a storm sends them in.
+- **E at a counter always works** in opening hours. They answer from wherever they are, and walk back.
+- **You can talk to them in the street** too.
+- **Close to you** they stop, turn the head and then the body, and go on after 9 seconds or when you leave. They walk round you and round each other.
+- **Night:** they walk through their own door and shut it. Then the small window lights up. The shutters slide down slowly.
+- **Stories come first.** While a story has put somebody somewhere, `folk.js` leaves them alone. Afterwards they walk back.
+
+### Things to know
+
+- **`R.noAlive`** makes everybody stand at their counter, as in the old days. `TEST_STILL=1` in front of a browser test switches it on.
+- **Paths are by hand** (`PATHS`). `folk.test.js` checks each of them against every wall and post. Move a crate or add a sign, and it tells you.
+- **People roll from heel to toe,** so `motion.js` only puts their height right. It does not pin their feet, as it does for animals.
+- **Their feet do not hang from their legs** in this skeleton. `moves.mjs` makes up an ankle, and lowers the hips when a leg can't reach.
+- Walking speeds, in m/s: Ray 0.87, Jo 1.15, Mick 0.48, Nev 0.80, Mags 0.69, Kai 1.01. These are slower than real people: a day here is 12 minutes.
+
+### Checks
+
+- **Unit:** `routines.test.js`: every stop can be reached, everybody has a place at every hour, the co-op's Sunday.
+- **Browser:** `folk.test.js`: three pretend weeks without a wall or a jump, every shop at every half hour, stories first, doors.
+
+### For Simon
+
+1. Look at `tools/wildlife/strips/3a-town-walks/`. `People.html` plays every walk. Yes or no?
+2. Measure speed in the main street at 8 in the morning and at 6 in the evening.
+3. Stand in the street at 6 pm and watch them go home.
