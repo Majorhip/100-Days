@@ -181,7 +181,7 @@ function farTree(n, w, h) {
 /** berries in threes, where the original's were, so the bush is as easy to spot */
 function berries() {
   const at = [[0.1, 0.95, 0.35], [0.62, 0.7, 0.45], [-0.45, 0.8, 0.3], [0.5, 0.75, -0.35], [-0.2, 1.0, -0.2], [-0.62, 0.55, -0.1], [0.3, 0.5, 0.68], [0.85, 0.5, 0.05]];
-  const s = new THREE.SphereGeometry(0.052, 8, 6), n = s.attributes.position.count, pos = [], nor = [], col = [], idx = []; let b = 0;
+  const s = new THREE.SphereGeometry(0.052, 6, 4), n = s.attributes.position.count, pos = [], nor = [], col = [], idx = []; let b = 0;
   at.forEach((p, i) => { for (let k = 0; k < 4; k++) {
     const a = k * 2.1 + i, l = Math.hypot(p[0], p[2]), ox = p[0] / l * 0.10 + Math.cos(a) * 0.055, oy = Math.sin(a * 1.7) * 0.05 + 0.03, oz = p[2] / l * 0.10 + Math.sin(a) * 0.055, sh = 0.85 + 0.15 * Math.sin(a * 3);
     for (let v = 0; v < n; v++) { pos.push(s.attributes.position.getX(v) + p[0] + ox, s.attributes.position.getY(v) + p[1] + oy, s.attributes.position.getZ(v) + p[2] + oz); nor.push(s.attributes.normal.getX(v), s.attributes.normal.getY(v), s.attributes.normal.getZ(v)); col.push(0.80 * sh, 0.10 * sh, 0.12 * sh); }

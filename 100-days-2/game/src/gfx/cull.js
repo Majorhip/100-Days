@@ -77,11 +77,14 @@ function setLook(t, look) {
 }
 /* how far off each small thing is drawn, as a share of treeFar: nobody can see a stick 400 m away */
 const REACH = { fanpalm: 0.3, fern: 0.15, treefern: 0.28, sapling: 0.18, pandanus: 0.4, log: 0.6, bush: 0.5, boulder: 0.7, reed: 0.35, sticks: 0.25, stones: 0.2, flintp: 0.2, herb: 0.25 };
+/* how far off each small thing still throws a shadow, in metres. Past that nobody can tell: a fern's shadow lies under the fern, in the shade of the
+   trees. On the creek it saves half of all that is drawn for the shadows (ALIVE-PLAN.md, step 6) */
+const SHADE_TO = { fern: 16, sapling: 22, bush: 26, reed: 16, herb: 12, sticks: 12, stones: 10, flintp: 10, fanpalm: 30, treefern: 32, pandanus: 40, log: 34, boulder: 40 };
 /* several kinds of tree grow together, so each gets only part of the number that are detailed at once (trees in quality.js) */
 const SHARE = { ash: 0.7, paperbark: 0.7, casuarina: 0.5, beautyleaf: 0.4, pandanus: 0.4, palm: 0.7, mangrove: 0.7, greymangrove: 0.6, strangler: 0.4, kingpalm: 0.5 };
 /** once, after the trees are placed (src/boot.js) */
 function initCull(scene) {
-  for (const t in NODE_MESH) { const nm = NODE_MESH[t]; for (const m of [nm.m, nm.ov]) if (m) { addSet(m, scene); const s = SETS[SETS.length - 1]; s.reach = REACH[t]; s.share = SHARE[t]; } }
+  for (const t in NODE_MESH) { const nm = NODE_MESH[t]; for (const m of [nm.m, nm.ov]) if (m) { addSet(m, scene); const s = SETS[SETS.length - 1]; s.reach = REACH[t]; s.share = SHARE[t]; s.shadeTo = SHADE_TO[t]; } }
   for (const t of ['palm', 'bush']) { const ov = NODE_MESH[t] && NODE_MESH[t].ov; if (ov) SETS.find(s => s.src === ov).reach = 0.3; }   // fruit
   if (R.grass) addSet(R.grass, scene, () => R.tuftsOn).reach = 0.3;   // the simple grass tufts of the Low level
 }
@@ -107,6 +110,7 @@ function refill(s, ext, shadows, all) {
   const F = s.far ? s.far.instanceMatrix.array : null, FC = F && s.far.instanceColor.array, cx = R.camera.position.x, cz = R.camera.position.z; let reach = (R.Q && R.Q.treeNear) || 45;
   const limit = all ? 1e9 : ((R.Q && R.Q.treeFar) || 430) * (s.reach || 1);   // past the limit nothing is drawn
   if (!s.sq) s.sq = squares(s);
+  const dark = all || !s.shadeTo ? 1e9 : s.shadeTo;
   let v = 0, d = 0, f = 0, e = 0;
   const seq = _seq; seq.length = 0;
   for (const q of s.sq) {
@@ -130,7 +134,7 @@ function refill(s, ext, shadows, all) {
       for (let j = 0; j < 16; j++) to[n * 16 + j] = j < 12 ? M[o + j] * small : M[o + j];
       if (TC) { TC[n * 3] = SC[i * 3]; TC[n * 3 + 1] = SC[i * 3 + 1]; TC[n * 3 + 2] = SC[i * 3 + 2]; }
     }
-    if (D && (all || Math.abs(x * _shR.x + y * _shR.y + z * _shR.z - tr) < ext + r && Math.abs(x * _shU.x + y * _shU.y + z * _shU.z - tu) < ext + r)) {
+    if (D && _key[i] < dark * k && (all || Math.abs(x * _shR.x + y * _shR.y + z * _shR.z - tr) < ext + r && Math.abs(x * _shU.x + y * _shU.y + z * _shU.z - tu) < ext + r)) {
       if (E && away) { for (let j = 0; j < 16; j++) E[e * 16 + j] = M[o + j]; e++; }
       else { for (let j = 0; j < 16; j++) D[d * 16 + j] = M[o + j]; d++; }
     }
