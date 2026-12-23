@@ -52,7 +52,7 @@ describe('stories come first', () => {
 });
 describe('their work', () => {
   it('each brings the right thing in the hand, and puts it away again', async () => {
-    const r = await run((S, G) => { const out = {}, look = (n, id, day, h, secs) => { __at(day, h, -222, 226.5 + (id === 'shed' ? 22 : id === 'museum' ? 18 : 0)); G.p.x = -219; __new(); __folk(secs); const q = S.FOLK_NOW[id].q; out[n] = [q.now().name, Object.keys(q.things).filter(k => q.things[k].visible).join()]; }; look('chalk', 'coop', 5, 6.2, 3); look('tea', 'coop', 5, 12.6, 3); look('sweep', 'museum', 5, 6.8, 3); look('rod', 'kai', 20, 9, 3); look('ball', 'kai', 20, 12.9, 2); look('flag', 'ranger', 5, 6.2, 3); look('job', 'shed', 5, 7.5, 3); return out; });
+    const r = await run((S, G) => { const out = {}, look = (n, id, day, h, secs) => { __at(day, h, -222, 226.5 + (id === 'shed' ? 22 : id === 'museum' ? 18 : 0)); G.p.x = -219; __new(); __folk(0.1); S.FOLK_NOW[id].idle = 99; __folk(secs - 0.1); const q = S.FOLK_NOW[id].q; out[n] = [q.now().name, Object.keys(q.things).filter(k => q.things[k].visible).join()]; }; look('chalk', 'coop', 5, 6.2, 3); look('tea', 'coop', 5, 12.6, 3); look('sweep', 'museum', 5, 6.8, 3); look('rod', 'kai', 20, 9, 3); look('ball', 'kai', 20, 12.9, 2); look('flag', 'ranger', 5, 6.2, 3); look('job', 'shed', 5, 7.5, 3); return out; });
     expect(r.chalk).toEqual(['Chalk', 'chalk']); expect(r.tea).toEqual(['Drink', 'mug']); expect(r.sweep).toEqual(['Sweep', 'broom']); expect(r.rod[1]).toMatch(/rod/); expect(r.ball[1]).toBe(''); expect(r.flag).toEqual(['Rope', '']); expect(['hammer', 'block']).toContain(r.job[1]);
   });
   it('they sit down on the seat, stay, and get up again without a jump', async () => {
