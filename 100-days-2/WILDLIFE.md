@@ -53,6 +53,7 @@ croc.play('Lunge', { once: true, then: () => { } });   // one movement, then bac
 | `node tools/wildlife/make.mjs [names]` | Makes the files in `assets/wildlife/`. About a minute for all; name one to make only that |
 | `node tools/wildlife/look.mjs <folder> [names] [--close=Head]` | Pictures of each from four sides, and three moments of every movement. Prints sizes, whether anything goes into the ground, and the speed the feet move |
 | `node tools/wildlife/ingame.mjs <folder>` | Puts them into the real game and photographs them there |
+| `Scout` (in `assets/animals`) | 62 cm tall | home | Idle, Walk, Trot, Gallop, TurnL, TurnR, Wag, SitDown, SitUp, Sit, Lean, LieDown, LieUp, Lie, Sleep, Sniff, Stretch, Bow, Shake, Scratch, Bark, Growl, Dig, Pick, Tilt |
 
 - `land.mjs`, `birds.mjs` and `sea.mjs` hold the shapes, colours and movements. `kit.mjs` is what they are built with; it uses
   `tools/people/solid.mjs`, the same as the people of the town.

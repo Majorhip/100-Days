@@ -269,4 +269,6 @@ function updateCrocs(dt, live) {
   if (C.wild && C.edge < 9 && !R.noCrocs) lesson('crocs', '🐊', 'Crocs live here', 'Stay <b>5 big steps</b> from the water.', 'Never swim here. Boats are safe.', 'If you see a warning, step back.');
   if (C.show) { const s = C.show; if (s.k !== 'ok' && C.w.said && (C.edge >= CROC.safe || R.aboard)) warn('ok', 2.5); else if ((s.t -= dt) <= 0 && (s.k === 'ok' || !C.w.said || C.w.said < 3 && s.t < -1)) warn(null); }
 }
+/** for Scout, who can't ask this file: how far the crocs' water is from here, and where the croc is that he can see */
+R.crocEdge = edgeAt; R.crocHere = () => R.noCrocs || C.mode === 'away' || C.mode === 'sink' || !C.m || !C.m.g.visible ? null : C;
 export { C as CROC_NOW, buildCrocs, crocsArrive, updateCrocs, edgeAt, crocWater, seen as crocSeen, strike as crocStrike, back as backToSave };

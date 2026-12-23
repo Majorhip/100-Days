@@ -11,6 +11,7 @@ import { GAITS } from '../data/gaits.js';
 const FOUR = ['FrontL', 'FrontR', 'BackL', 'BackR'].map(n => ['Leg', 'Low', 'Foot'].map(p => n.slice(0, -1) + p + n.slice(-1))), TAIL = n => Array.from({ length: n }, (_, i) => 'Tail' + (i + 1));
 const BODY = {
   Croc: { look: ['Neck', 'Head'], most: 0.75, chest: 'Chest', breath: 5, blink: ['LidL', 'LidR'], often: 14, tail: TAIL(6), trail: 0.14, legs: FOUR, foot: 0.3 },
+  Scout: { look: ['Neck1', 'Neck3', 'Head'], most: 1.2, tail: ['Tail1', 'Tail2', 'Tail3'], trail: 0.25, ears: [['Ear1L', 1], ['Ear1R', -1]], legs: [['FrontUpperLegL', 'FrontLowerLegL', 'IKFrontLegL'], ['FrontUpperLegR', 'FrontLowerLegR', 'IKFrontLegR'], ['BackUpperLegL', 'BackLowerLegL', 'IKBackLegL'], ['BackUpperLegR', 'BackLowerLegR', 'IKBackLegR']], roll: true },   // (his paws hang from the ground, as people's feet do)
   Pelican: { look: ['Neck2', 'Head'], most: 1.5, blink: ['LidL', 'LidR'], often: 9 },
   People: { look: ['Neck', 'Head'], most: 1.05, legs: [['UpperLegL', 'LowerLegL', 'FootL'], ['UpperLegR', 'LowerLegR', 'FootR']], roll: true }   // (their feet don't hang from their legs, and roll from heel to toe: only the height is put right)
 };
@@ -19,8 +20,8 @@ const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(),
 let COUNT = 0;
 
 function motion(m, kind) {
-  const k = BODY[kind] || {}, bones = l => (l || []).map(n => m.bone(n)).filter(Boolean), look = bones(k.look), tail = bones(k.tail), lids = bones(k.blink), chest = k.chest && m.bone(k.chest), legs = (k.legs || []).map(l => bones(l)).filter(l => l.length === 3);
-  const kept = [], feet = legs.map(() => ({ down: false, x: 0, z: 0, ox: 0, oz: 0 })), S = { yaw: 0, pitch: 0, trail: 0, air: COUNT++ * 1.7, wink: 2 + COUNT % 5, on: true };
+  const k = BODY[kind] || {}, bones = l => (l || []).map(n => m.bone(n)).filter(Boolean), look = bones(k.look), tail = bones(k.tail), lids = bones(k.blink), chest = k.chest && m.bone(k.chest), earsOf = (k.ears || []).map(([n, s]) => [m.bone(n), s]).filter(e => e[0]), legs = (k.legs || []).map(l => bones(l)).filter(l => l.length === 3);
+  const kept = [], feet = legs.map(() => ({ down: false, x: 0, z: 0, ox: 0, oz: 0 })), S = { ear: 0, high: null, flick: 4, side: 0, yaw: 0, pitch: 0, trail: 0, air: COUNT++ * 1.7, wink: 2 + COUNT % 5, on: true };
   const keep = b => { kept.push([b, b.quaternion.clone(), b.scale.clone(), b.position.clone()]); };
   /** turn a bone by a turn given in the world's directions */
   const apply = (b, q) => { b.parent.getWorldQuaternion(P); b.quaternion.premultiply(I.copy(P).invert().multiply(q).multiply(P)); };
@@ -56,9 +57,13 @@ function motion(m, kind) {
     step(dt, { speed = 0, turn = 0, near = 0, look: at = null, ground = null, puffed = 0, afloat = false } = {}) {
       for (const [b, q, s, p] of kept) { b.quaternion.copy(q); b.scale.copy(s); b.position.copy(p); } kept.length = 0;
       m.step(dt, afloat ? 0 : speed, afloat ? 0 : turn); if (near > FINE || !S.on || !m.g.visible) { this.moved(); return; }
-      m.g.updateMatrixWorld(true); const size = m.g.scale.y; for (const b of [...look, ...tail, ...lids]) keep(b);
+      m.g.updateMatrixWorld(true); const size = m.g.scale.y; for (const b of [...look, ...tail, ...lids, ...earsOf.map(e => e[0])]) keep(b);
       if (look.length) gaze(dt, at);
       if (tail.length) { S.trail += (turn - S.trail) * Math.min(1, dt * 2.6); if (Math.abs(S.trail) > 0.01) { const e = m.g.matrixWorld.elements; C.set(e[4], e[5], e[6]).normalize(); for (const b of tail) spin(b, C, -clamp(S.trail, -1.2, 1.2) * k.trail); } }
+      if (earsOf.length) {   // the ears come after the head, up and down; and now and then one of them flicks
+        const y = B.setFromMatrixPosition(earsOf[0][0].matrixWorld).y, v = S.high === null ? 0 : clamp((y - S.high) / Math.max(dt, 1e-3), -2, 2); S.high = y; S.ear += (clamp(v * 0.55, -0.5, 0.5) - S.ear) * Math.min(1, dt * 14); S.flick -= dt; if (S.flick < -0.22) { S.flick = 2 + Math.random() * 7; S.side = Math.random() < 0.5 ? 0 : 1; }
+        const e = m.g.matrixWorld.elements; D.set(e[0], e[1], e[2]).normalize(); earsOf.forEach(([b], i) => spin(b, D, -S.ear - (S.flick < 0 && i === S.side ? 0.6 * Math.sin(-S.flick / 0.22 * Math.PI) : 0)));
+      }
       if (chest) { S.air += dt * (1 + puffed * 1.6) / k.breath; keep(chest); const s = 1 + (0.016 + 0.014 * puffed) * Math.sin(S.air * Math.PI * 2); chest.scale.set(s, s, 1); }
       if (lids.length) { S.wink -= dt; if (S.wink < -0.28) S.wink = 1.5 + Math.random() * k.often; if (S.wink < 0) { const s = Math.sin(Math.min(1, -S.wink / 0.28) * Math.PI); for (const b of lids) b.scale.setScalar(Math.max(b.scale.x, 0.3 + 0.7 * s)); } }
       if (ground && near < FEET && legs.length) { if (look.length || chest) m.g.updateMatrixWorld(true); plant(dt, ground, size); } else this.moved();

@@ -50,7 +50,11 @@ function wildlife(name) {
   const file = FILES[name], k = KINDS[name]; if (!file) return null;
   const inner = SkeletonUtils.clone(file.scene), g = new THREE.Group(), bones = {}; g.add(inner);
   inner.traverse(o => { if (o.isBone) bones[o.name] = o; if (!o.isMesh) return; const clear = o.material.name === 'Clear'; o.material = skinMat(k.shine || 0, clear); o.castShadow = !clear; o.receiveShadow = !clear; o.frustumCulled = false; });
-  const mixer = new THREE.AnimationMixer(inner), act = {}; const gaits = GAITS[name] || {}; let now = null, held = null, rest = 'Idle', go = null; for (const n in file.clips) act[n] = mixer.clipAction(file.clips[n]);
+  return player({ g, bones, inner, clips: file.clips, k, gaits: GAITS[name] });
+}
+/** what plays an animal's movements (Scout's too: src/models/animals.js). k: { go, fast, walk, run }; gaits: its part of src/data/gaits.js */
+function player({ g, bones, inner, clips, k, gaits = {} }) {
+  const mixer = new THREE.AnimationMixer(inner), act = {}; let now = null, held = null, rest = 'Idle', go = null; for (const n in clips) act[n] = mixer.clipAction(clips[n]);
   const to = (n, fade) => { const a = act[n]; if (!a || a === now) return a; a.reset().setEffectiveTimeScale(1).setEffectiveWeight(1); a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; a.play(); if (now) { const was = now.getClip(), is = a.getClip(); if (gaits[was.name] && gaits[is.name]) a.time = now.time / was.duration * is.duration; now.crossFadeTo(a, fade, false); } now = a; return a; };   // (from one gait to another at the same point of the step, so the legs don't cross)
   mixer.addEventListener('finished', e => { if (!held || e.action !== act[held.name]) return; const then = held.then; held = null; if (then) then(); });
   to('Idle', 0); now.time = Math.random() * now.getClip().duration; mixer.update(0);
@@ -75,4 +79,4 @@ function wildlife(name) {
     }
   };
 }
-export { KINDS as WILDLIFE, loadWildlife, wildlife };
+export { KINDS as WILDLIFE, loadWildlife, wildlife, player };
