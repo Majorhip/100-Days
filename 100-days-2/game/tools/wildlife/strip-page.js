@@ -11,7 +11,8 @@ function shoot(c, x, y, w, h, way, mid, k) {
   R.setSize(w * 1.5, h * 1.5, false); R.render(scene, cam); c.drawImage(R.domElement, x, y, w, h);
 }
 /** one movement, all the panes under each other (before, then after). Returns a picture */
-window.strip = ({ clip, title, words, side = 'z', dark }) => {
+window.strip = ({ clip, title, words, side = 'z', dark, who }) => {
+  if (who) for (const m of M) m.who(who);
   const S = side === 'x', V = S ? ['front', 'over'] : ['side', 'above'], has = M.filter(m => m.clips[clip]), all = new THREE.Box3(), plan = has.map(m => { const loop = /^(Idle|Walk|Gallop|Run|Crawl|Swim|Fly)$/.test(clip) || m.joins(clip); return [...Array(8).keys()].map(i => i / (loop ? 8 : 7)); });
   for (const m of has) for (let i = 0; i <= 12; i++) { m.pose(clip, i / 12); all.union(m.box()); }
   const s = all.getSize(new THREE.Vector3()), mid = all.getCenter(new THREE.Vector3()), long = s[side] * 1.06, high = s.y * 1.05, deep = s[S ? 'z' : 'x'] * 1.05, cols = long / Math.max(high, deep * 0.8) > 1.45 ? 4 : 8, w = Math.floor((WIDE - PAD * 2 - GAP * (cols - 1)) / cols), RULER = 34, most = cols === 4 ? 330 : 350, k = Math.min(w / long, most / high, most / deep);

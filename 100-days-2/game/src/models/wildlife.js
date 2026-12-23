@@ -31,7 +31,7 @@ const KINDS = {
   Turtle: { url: turtle, go: 'Swim', walk: 0.8, shine: 1 }, Dolphin: { url: dolphin, go: 'Swim', walk: 3, shine: 2 }, Stingray: { url: stingray, go: 'Swim', fast: 'Flee', walk: 0.9, run: 3, shine: 1 }, Whale: { url: whale, go: 'Swim', walk: 1.8, shine: 2 }, BoxJelly: { url: boxJelly, go: 'Swim', walk: 0.25, shine: 2 },
   Marlin: { url: marlin, go: 'Swim', fast: 'Run', walk: 2.4, run: 9, shine: 2 }
 };
-for (const n in GAITS) { const k = KINDS[n], g = GAITS[n]; if (g[k.go]) k.walk = gaitSpeed(g[k.go]); if (g[k.fast]) k.run = gaitSpeed(g[k.fast]); }
+for (const n in GAITS) { const k = KINDS[n], g = GAITS[n]; if (!k) continue; if (g[k.go]) k.walk = gaitSpeed(g[k.go]); if (g[k.fast]) k.run = gaitSpeed(g[k.fast]); }
 const FILES = {}, WAIT = {}, MATS = {};
 /** read these kinds: loadWildlife(['Croc', 'MudCrab']) */
 function loadWildlife(names) {

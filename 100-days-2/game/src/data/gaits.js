@@ -18,6 +18,18 @@ const GAITS = {
   Pelican: {
     Walk: { secs: 0.80, down: 0.62, go: 0.20, lift: 0.045, order: [0, 0.5] },
     Turn: { secs: 0.9, down: 0.65, turn: 0.75, lift: 0.04, order: [0, 0.5] }
+  },
+  /* People: a foot is down for about 60% of a step [75], longer when slow or old. Nobody hurries here, so all of them are slower than the 1.55 m/s of
+     the model's own walk (G). Somebody smaller goes slower in the same way (their size: TALL in src/models/people.js). Each has a walk of their own */
+  People: {
+    Walk: { secs: 1.10, down: 0.62, go: 0.66, lift: 0.050, order: [0, 0.5] },
+    JoWalk: { secs: 1.00, down: 0.60, go: 0.72, lift: 0.055, order: [0, 0.5] },      // strides
+    MickWalk: { secs: 1.36, down: 0.67, go: 0.46, lift: 0.032, order: [0, 0.5] },    // rolls, with a sore back
+    NevWalk: { secs: 1.18, down: 0.64, go: 0.62, lift: 0.045, order: [0, 0.5] },     // heavy
+    RayWalk: { secs: 1.20, down: 0.63, go: 0.66, lift: 0.045, order: [0, 0.5] },     // in no hurry
+    MagsWalk: { secs: 1.14, down: 0.64, go: 0.54, lift: 0.040, order: [0, 0.5] },    // reading as she goes
+    KaiWalk: { secs: 0.92, down: 0.58, go: 0.68, lift: 0.075, order: [0, 0.5] },     // bounces
+    Turn: { secs: 1.0, down: 0.62, turn: 0.9, lift: 0.04, order: [0, 0.5] }
   }
 };
 /** metres a second at which a gait's feet stay still on the ground (for a turn on the spot: radians a second) */

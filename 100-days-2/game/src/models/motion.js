@@ -11,7 +11,8 @@ import { GAITS } from '../data/gaits.js';
 const FOUR = ['FrontL', 'FrontR', 'BackL', 'BackR'].map(n => ['Leg', 'Low', 'Foot'].map(p => n.slice(0, -1) + p + n.slice(-1))), TAIL = n => Array.from({ length: n }, (_, i) => 'Tail' + (i + 1));
 const BODY = {
   Croc: { look: ['Neck', 'Head'], most: 0.75, chest: 'Chest', breath: 5, blink: ['LidL', 'LidR'], often: 14, tail: TAIL(6), trail: 0.14, legs: FOUR, foot: 0.3 },
-  Pelican: { look: ['Neck2', 'Head'], most: 1.5, blink: ['LidL', 'LidR'], often: 9 }
+  Pelican: { look: ['Neck2', 'Head'], most: 1.5, blink: ['LidL', 'LidR'], often: 9 },
+  People: { look: ['Neck', 'Head'], most: 1.05, legs: [['UpperLegL', 'LowerLegL', 'FootL'], ['UpperLegR', 'LowerLegR', 'FootR']], roll: true }   // (their feet don't hang from their legs, and roll from heel to toe: only the height is put right)
 };
 const FEET = 12, FINE = 25;   // metres: feet are placed nearer than the first; the rest is done nearer than the second
 const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3(), E = new THREE.Vector3(), T = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), P = new THREE.Quaternion(), W = new THREE.Quaternion(), I = new THREE.Quaternion();
@@ -20,7 +21,7 @@ let COUNT = 0;
 function motion(m, kind) {
   const k = BODY[kind] || {}, bones = l => (l || []).map(n => m.bone(n)).filter(Boolean), look = bones(k.look), tail = bones(k.tail), lids = bones(k.blink), chest = k.chest && m.bone(k.chest), legs = (k.legs || []).map(l => bones(l)).filter(l => l.length === 3);
   const kept = [], feet = legs.map(() => ({ down: false, x: 0, z: 0, ox: 0, oz: 0 })), S = { yaw: 0, pitch: 0, trail: 0, air: COUNT++ * 1.7, wink: 2 + COUNT % 5, on: true };
-  const keep = b => { kept.push([b, b.quaternion.clone(), b.scale.clone()]); };
+  const keep = b => { kept.push([b, b.quaternion.clone(), b.scale.clone(), b.position.clone()]); };
   /** turn a bone by a turn given in the world's directions */
   const apply = (b, q) => { b.parent.getWorldQuaternion(P); b.quaternion.premultiply(I.copy(P).invert().multiply(q).multiply(P)); };
   const spin = (b, axis, a) => { if (Math.abs(a) > 1e-4) apply(b, Q.setFromAxisAngle(axis, a)); };
@@ -36,14 +37,14 @@ function motion(m, kind) {
     A.setFromMatrixPosition(hip.matrixWorld); B.setFromMatrixPosition(low.matrixWorld); C.setFromMatrixPosition(foot.matrixWorld); const l1 = A.distanceTo(B), l2 = B.distanceTo(C); D.subVectors(T, A); const d = clamp(D.length(), Math.abs(l1 - l2) + 1e-3, (l1 + l2) * 0.999); D.normalize();
     foot.getWorldQuaternion(W); const x = (l1 * l1 + d * d - l2 * l2) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), a = B.clone().sub(A), b = C.clone().sub(B); E.copy(a).addScaledVector(D, -a.dot(D)); if (E.lengthSq() < 1e-9) return; E.normalize();
     const to = D.clone().multiplyScalar(x).addScaledVector(E, h), rest = D.clone().multiplyScalar(d).sub(to), q1 = new THREE.Quaternion().setFromUnitVectors(a.normalize(), to.normalize()); b.applyQuaternion(q1).normalize(); const q2 = new THREE.Quaternion().setFromUnitVectors(b, rest.normalize());
-    apply(hip, q1); hip.updateMatrixWorld(true); apply(low, q2); low.updateMatrixWorld(true); low.getWorldQuaternion(P); foot.quaternion.copy(P.invert().multiply(W)); foot.updateMatrixWorld(true);
+    apply(hip, q1); hip.updateMatrixWorld(true); apply(low, q2); low.updateMatrixWorld(true); if (foot.parent !== low) { foot.position.copy(foot.parent.worldToLocal(T)); foot.updateMatrixWorld(true); return; } low.getWorldQuaternion(P); foot.quaternion.copy(P.invert().multiply(W)); foot.updateMatrixWorld(true);
   }
   function plant(dt, ground, size) {
     const now = m.now(), name = now.name.replace(/[LR]$/, ''), g = (GAITS[kind] || {})[name], e = m.g.matrixWorld.elements, nx = e[4], ny = e[5], nz = e[6], still = !g;
     legs.forEach((l, i) => {
-      const f = feet[i]; C.setFromMatrixPosition(l[2].matrixWorld); const p = g ? (now.u - g.order[i] + 2) % 1 : 0, down = still || p < g.down * 0.86;
-      if (down && !f.down) { f.x = C.x + f.ox; f.z = C.z + f.oz; } f.down = down;
-      if (down) { f.ox = f.x - C.x; f.oz = f.z - C.z; const far = Math.hypot(f.ox, f.oz), most = k.foot * size; if (far > most) { if (far > most * 4) f.ox = f.oz = 0; else { f.ox *= most / far; f.oz *= most / far; } f.x = C.x + f.ox; f.z = C.z + f.oz; } } else { const d = Math.exp(-dt * 11); f.ox *= d; f.oz *= d; }
+      const f = feet[i]; C.setFromMatrixPosition(l[2].matrixWorld); const p = g ? (now.u - g.order[i] + 2) % 1 : 0, down = still || p < g.down * 0.86, pin = down && !k.roll;
+      if (pin && !f.down) { f.x = C.x + f.ox; f.z = C.z + f.oz; } f.down = down;
+      if (pin) { f.ox = f.x - C.x; f.oz = f.z - C.z; const far = Math.hypot(f.ox, f.oz), most = k.foot * size; if (far > most) { if (far > most * 4) f.ox = f.oz = 0; else { f.ox *= most / far; f.oz *= most / far; } f.x = C.x + f.ox; f.z = C.z + f.oz; } } else { const d = Math.exp(-dt * 11); f.ox *= d; f.oz *= d; }
       const x = C.x + f.ox, z = C.z + f.oz, plane = e[13] - ((x - e[12]) * nx + (z - e[14]) * nz) / ny, lift = clamp(ground(x, z) - plane, -0.22 * size, 0.22 * size); if (Math.abs(f.ox) + Math.abs(f.oz) + Math.abs(lift) < 0.004) return;
       for (const b of l) keep(b); T.set(x, C.y + lift, z); leg(l);
     });
@@ -53,7 +54,7 @@ function motion(m, kind) {
     /** forget where the feet were: it has been put somewhere else */
     moved() { S.trail = 0; for (const f of feet) { f.down = false; f.ox = f.oz = 0; } },
     step(dt, { speed = 0, turn = 0, near = 0, look: at = null, ground = null, puffed = 0, afloat = false } = {}) {
-      for (const [b, q, s] of kept) { b.quaternion.copy(q); b.scale.copy(s); } kept.length = 0;
+      for (const [b, q, s, p] of kept) { b.quaternion.copy(q); b.scale.copy(s); b.position.copy(p); } kept.length = 0;
       m.step(dt, afloat ? 0 : speed, afloat ? 0 : turn); if (near > FINE || !S.on || !m.g.visible) { this.moved(); return; }
       m.g.updateMatrixWorld(true); const size = m.g.scale.y; for (const b of [...look, ...tail, ...lids]) keep(b);
       if (look.length) gaze(dt, at);

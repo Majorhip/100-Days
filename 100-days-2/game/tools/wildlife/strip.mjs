@@ -34,8 +34,8 @@ export async function strip(argv) {
       infos.push(await measure(name)); panes.push({ label: panes.length ? 'After' : 'As it is today' + (SPLIT[name] ? ', ' + SPLIT[name] : ''), glb: readFileSync(k.file).toString('base64') }); panes.forEach((p, i) => Object.assign(p, { info: slim(infos[i]) }, k.people ? people() : {}));
       const clips = [...new Set(infos.flatMap(i => Object.keys(i.clips)))], who = argv.includes('--no-pictures') ? [] : await page.evaluate(p => window.ready(p), panes);
       if (!argv.includes('--no-pictures')) for (const clip of clips) {
-        const c = infos[infos.length - 1].clips[clip] || infos[0].clips[clip], pic = async (f, a, to) => save(to + '.webp', Buffer.from((await page.evaluate((f, a) => window[f](a), f, a)).split(',')[1], 'base64'));
-        await pic('strip', { clip, title: `${title}: ${clip}` + (who.length ? ` (${who[0]})` : ''), words: words(c), side: k.sideways ? 'x' : 'z', dark: name === 'BoxJelly' }, `${name}-${clip}`); if (who.length) await pic('crowd', { clip, title: `Everybody: ${clip}`, words: `${c.secs.toFixed(2)} seconds long. They all share one recording. From in front, at four moments.` }, `${name}-${clip}-everybody`);
+        const own = who.find(w => clip.startsWith(w)), c = infos[infos.length - 1].clips[clip] || infos[0].clips[clip], pic = async (f, a, to) => save(to + '.webp', Buffer.from((await page.evaluate((f, a) => window[f](a), f, a)).split(',')[1], 'base64'));
+        await pic('strip', { clip, title: `${title}: ${clip}` + (who.length ? ` (${own || who[0]})` : ''), words: words(c), side: k.sideways ? 'x' : 'z', who: own || who[0], dark: name === 'BoxJelly' }, `${name}-${clip}`); if (who.length && !own) await pic('crowd', { clip, title: `Everybody: ${clip}`, words: `${c.secs.toFixed(2)} seconds long. They all share one recording. From in front, at four moments.` }, `${name}-${clip}-everybody`);
       }
       if (!argv.includes('--no-pages')) save(name + '.html', Buffer.from(html({ name: title, sideways: !!k.sideways, panes }, page2)));
       console.log(name.padEnd(10), clips.length + ' movements', ((Date.now() - t0) / 1000).toFixed(1) + ' s');

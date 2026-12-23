@@ -50,7 +50,8 @@ export async function openPage(browser, file, before, ...args) {
 export async function title(page) {
   await page.waitForFunction(() => { const l = document.getElementById('loading'), t = document.getElementById('title'); return l && (/went wrong|can't show/.test(l.textContent) || t && t.style.display === '' && l.style.display === 'none'); }, { timeout: 180000, polling: 200 });
   const bad = await page.evaluate(() => { const l = document.getElementById('loading'); return l.style.display === 'none' ? null : l.textContent; }); if (bad) throw new Error('The game did not start: ' + bad);
-  await page.evaluate(() => { if (window.__draw) window.__draw.skip = true; if (window.__days2) { window.__days2.R.noLessons = true; window.__days2.R.noStory = true; } });   // the lessons that stop the game and the stories are off, except in the tests about them (fishing.test.js, story.test.js, twenty.test.js)
+  await page.evaluate(still => { if (window.__draw) window.__draw.skip = true; if (window.__days2) { window.__days2.R.noLessons = true; window.__days2.R.noStory = true; window.__days2.R.noAlive = still; } }, !!process.env.TEST_STILL);   // the lessons that stop the game and the stories are off, except in the tests about them (fishing.test.js, story.test.js, twenty.test.js)
+  // TEST_STILL=1: the people and animals stay at their old fixed places (R.noAlive). The stories' tests must pass both ways.
 }
 
 /** everything game 1 keeps in the browser */

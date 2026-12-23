@@ -23,7 +23,7 @@ const own = name => { const t = line(two, name), k = num(t, 'height') / num(t, '
 
 const FOUR = f => [[f[0], 'front left'], [f[1], 'front right'], [f[2], 'back left'], [f[3], 'back right']], TWO = [['FootL', 'left'], ['FootR', 'right']], REPTILE = FOUR(['FrontFootL', 'FrontFootR', 'BackFootL', 'BackFootR']);
 const W = (name, more = {}) => ({ file: join(ROOT, 'assets', 'wildlife', name + '.glb'), speed: speeds(name), feet: [], ...more });
-/** feet: [joint, what to call it]; off: movements in water or air, where no foot is on the ground; sweep: [movement, joint, direction] to measure how far something swings */
+/** feet: [joint, what to call it]; off: movements in water or air, where no foot is on the ground; ball: where the ball of the foot is from the joint, in metres, for feet that roll from heel to toe; sweep: [movement, joint, direction] to measure how far something swings */
 const MODELS = {
   Croc: W('Croc', { feet: REPTILE, off: ['Float', 'Swim'], sweep: [['Swim', 'Tail6', 'x'], ['Walk', 'Tail6', 'x'], ['Lunge', 'Body', 'z']] }),
   Goanna: W('Goanna', { feet: REPTILE, sweep: [['Walk', 'Tail6', 'x'], ['Walk', 'Head', 'x']] }),
@@ -41,10 +41,10 @@ const MODELS = {
   BoxJelly: W('BoxJelly', { water: true, sweep: [['Swim', 'TA4', 'y']] }),
   Scout: { file: join(ROOT, 'assets', 'animals', 'Scout.glb'), height: scout.height, speed: { Walk: scout.walk, Gallop: scout.run }, feet: FOUR(['FF.L', 'FF.R', 'FFB.L', 'FFB.R']) },
   Shark: { file: join(ROOT, 'assets', 'animals', 'Shark.glb'), height: shark.height, speed: { Idle: shark.walk }, feet: [], water: true, sweep: [['Idle', 'Tail4', 'x'], ['Gallop', 'Tail4', 'x']] },
-  People: { file: join(ROOT, 'assets', 'people', 'people.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], people: true, sweep: [['Clap', 'Palm.L', 'x']] },
+  People: { file: join(ROOT, 'assets', 'people', 'people.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], ball: [0, -0.012, 0.160], people: true, sweep: [['Clap', 'Palm.L', 'x']] },
   Man: { file: join(GAME1, 'assets', 'animals', 'raw', 'Man.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], only: ['Walk', 'Run', 'Sitting', 'Standing'], sweep: [['Sitting', 'Hips', 'y'], ['Standing', 'Hips', 'y'], ['Walk', 'Hips', 'y']] }
 };
-const GAIT = /^(Walk|Gallop|Run|Crawl|Haul|Hop|Bound|Trot|Shuffle)$/, clipName = n => n.replace(/^.*\|(Man_)?/, '');
+const GAIT = /^(\w*Walk|Gallop|Run|Crawl|Haul|Hop|Bound|Trot|Shuffle)$/, clipName = n => n.replace(/^.*\|(Man_)?/, '');
 
 let io = null;
 async function open(file) { if (!io) { await MeshoptDecoder.ready; io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }); } return (await io.read(file)).getRoot(); }
@@ -84,6 +84,7 @@ async function measure(name, file) {
   const k = MODELS[name], g = rig(await open(file || k.file)), find = n => { const i = g.bone.findIndex(b => b.name === n); if (i < 0) throw new Error(name + ' has no joint ' + n); return i; };
   g.pose(g.clips.Idle || Object.values(g.clips)[0], 0); const B = box(g), scale = k.height ? k.height / (B.max.y - B.min.y) : k.scale || 1, size = B.getSize(new THREE.Vector3()).multiplyScalar(scale), base = k.height ? B.min.y * scale : 0;   // (as src/models/animals.js does: the lowest point is put on the ground)
   const feet = k.feet.map(([joint, what]) => ({ joint, what, i: find(joint), tip: new THREE.Vector3() }));
+  if (k.ball) { g.pose(null, 0); for (const f of feet) { const m = g.bone[f.i].m, p = new THREE.Vector3().setFromMatrixPosition(m).add(new THREE.Vector3(...k.ball).divideScalar(scale)); f.tip.copy(p.applyMatrix4(m.clone().invert())); } }
   if (k.tips) { const best = new Map(); corners(g, (p, b, w) => { const f = feet.find(f => f.i === b); if (!f || w < 0.5) return; const l = p.clone().applyMatrix4(g.bone[b].m.clone().invert()), d = l.length(); if (d > (best.get(f) || 0)) { best.set(f, d); f.tip.copy(l); } }); }
   /* the sole: the corners of the skin that hang on the foot (or, if none do, on the leg it ends). The lowest of them is what touches the ground */
   const soles = feet.map(() => []); corners(g, (p, b, w, hold) => { const q = feet.findIndex(f => f.i === b); if (q >= 0) soles[q].push(hold()); }, 1);
@@ -94,7 +95,7 @@ async function measure(name, file) {
     const secs = g.clips[n].secs, off = (k.off || []).includes(n), gait = feet.length > 0 && GAIT.test(n), c = out.clips[n] = { secs, gait, off: off || !feet.length, game: k.speed[n], feet: [] }; if (c.off) continue;
     feet.forEach((f, q) => {
       const P = path[n][q], U = under[n][q], y = P.map(p => p.y), lo = Math.min(...y), hi = Math.max(...y), high = gait && Math.min(...U) > Math.min(...under[n].flat().filter(isFinite)) + 0.15 * size.y;
-      const down = P.slice(0, N).map((p, i) => gait ? !high && p.y <= lo + (hi - lo) * LOW : U[i] < 0.07 * Math.min(size.y, size.z)); c.feet.push({ joint: f.joint, tip: k.tips && f.tip.toArray(), name: f.what, down, high, share: down.filter(Boolean).length / N, P, sole: under[n][q] });
+      const down = P.slice(0, N).map((p, i) => gait && k.ball ? p.y <= lo + 0.007 : gait ? !high && p.y <= lo + (hi - lo) * LOW : U[i] < 0.07 * Math.min(size.y, size.z)); c.feet.push({ joint: f.joint, tip: (k.tips || k.ball) && f.tip.toArray(), name: f.what, down, high, share: down.filter(Boolean).length / N, P, sole: under[n][q] });
     });
     if (!gait) continue;
     const step = f => f.P.slice(0, N).map((p, i) => f.down[i] && (i + 1 === N ? f.down[0] : f.down[i + 1]) ? [(f.P[i + 1].x - p.x), (f.P[i + 1].z - p.z)] : null), all = c.feet.flatMap(f => step(f).filter(Boolean)), mean = q => all.reduce((s, v) => s + v[q], 0) / (all.length || 1), axis = Math.abs(mean(0)) > Math.abs(mean(1)) ? 0 : 1, dt = secs / N;
