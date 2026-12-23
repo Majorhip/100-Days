@@ -827,6 +827,8 @@ send Simon the strips and the side-by-side page; change them if Simon isn't happ
 only when its movement tests pass and Simon has said yes to how it moves.
 
 ### Step 1: the croc
+**Cloud part made (23 Dec), branch `alive/1-croc`.** Waiting for Simon's yes on the movements, a speed check and a play. See "Alive step 1" in `BUILD-NOTES.md`.
+
 - **1a, how it moves:** the shared movement layer (`motion.js`), the new way of placing feet, and all the croc's movements in section 9.
 - **1b, how it behaves.** **Build:** the shared rules, spells and weather memory; solid bodies; the croc on top, with its weeks; clear `lurk` in `back()`; strike from the water; after-attack
   steps; sinking, drifting, patrolling.

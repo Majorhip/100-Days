@@ -24,7 +24,7 @@ croc.play('Lunge', { once: true, then: () => { } });   // one movement, then bac
 
 | Name | Size | Step | Movements |
 |---|---|---|---|
-| `Croc` | 4.7 m | 9 | Idle (on its belly), Gape (mouth open, in the sun), Walk, Slide (down the bank), Float, Swim, Lunge, Asleep |
+| `Croc` | 4.7 m | 9 | Idle (on its belly), Gape (mouth open, in the sun), Asleep, Hiss, Rise, Walk (body held high), Crawl (on its belly), Haul (out of the water), TurnL, TurnR (on the spot), Slide (down the bank), Float, Swim, Lunge |
 | `MudCrab` | 18 cm across the shell | 9 | Idle, Walk and Gallop (both **sideways**, so turn it), Threat (claws up), Attack, Swim |
 | `Turtle` | shell 1 m | 10, 12 | Idle, Swim, Dive, Crawl (on sand), Rest (on sand) |
 | `Stingray` | 95 cm across | 10 | Idle (on the bottom), Swim, Flee, Threat (tail up: its warning) |

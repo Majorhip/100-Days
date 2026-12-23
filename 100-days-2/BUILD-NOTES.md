@@ -1185,3 +1185,65 @@ for walks. Look at the strip as well.
 
 What the strips showed, and which numbers in the plan were wrong, is in `ALIVE-PLAN.md` section 9. Two are plain faults: the hen's head flips over for an instant every
 4 seconds while she stands (`tools/wildlife/birds.mjs:118`), and the wallaby slides 45 to 70 cm on every hop.
+
+## Alive step 1: the croc
+
+Branch `alive/1-croc`. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+### What was wrong, seen in a run
+
+New tests were run on the old game first. Five of the six failed:
+
+| Fault | How it showed |
+|---|---|
+| **Every croc switched off after an attack.** One came up beside you, and the last save was close by | `lurk` was never cleared, so no croc was ever chosen again. None warned you either |
+| It lay where the attack left it | Nothing told it what to do next |
+| The falling tide left it lying dry, 1.9 m above the water | The same |
+| You could stand inside it | 4 cm from its middle, from all eight sides |
+| It never came out again while you watched | It changed place only when you were more than 75 m off |
+
+### What was built
+
+| File | What it does |
+|---|---|
+| `src/data/gaits.js` | The gait table: when each foot lands, for how long, how far it goes. The models are made from it, the game plays by it and the tests check it |
+| `src/models/motion.js` | Feet that stay put on uneven ground (within 12 m), looking, breathing, blinking, a tail that follows late (within 25 m) |
+| `src/data/alive.js`, `src/game/alive.js` | Spells, what may follow what, and the longest time for everything a croc does |
+| `src/world/alive.js` | Notes the weather, moves everybody on at midnight, keeps it in `G.alive`. An old save gets ten made-up days first |
+| `src/world/bodies.js` | Solid bodies: four circles for the croc. `movement.js` asks it through `R.solid` |
+| `src/world/crocs.js` | What the croc does, on top of those |
+
+- **14 movements** instead of 8. New: Hiss, Rise, Crawl, Haul, two turns. It has eyelids.
+- **After an attack** it holds, sinks or walks back, stays under for 20 to 40 seconds and comes up in its own pool.
+- **By day** it hauls out, turns round and lies down; walks in again when the tide, the hour or the rain says so. **At dusk** it patrols.
+- **From day 31 it has a second place** on the same bank, when it is full. Both have a slide. Doris has a nest from the day she guards it.
+- **Each is a bit different** (`STYLE` in `crocs.js`): pace, gaping, early patrols.
+
+### Numbers
+
+| What | Was | Is | Why |
+|---|---|---|---|
+| Walking speed | 0.42 m/s | 0.66 m/s for a 4.7 m one | Real ones walk at 2 to 4 km/h (0.55 to 1.1 m/s) |
+| Foot slip while down | 4 to 8 cm | 1 to 2 cm | Feet are placed now, not swung |
+| Tail swing when swimming | 1.76 m, 38% of its length | 1.26 m, 27% | It looked too much; bigger ones swing less for their size |
+| Days away | 1 in 5, by chance | Runs of 1 to 3 days, 19% in a clear year, 18.5 to 21.7% in 200 rolled ones | The plan allows 17 to 23 |
+| In the sun | Every day at low water | Not on hungry days after 10 am, nor under cloud in the mild month, nor in rain | You see them on the bank less often |
+| Beryl slides in at | 13 m | 14.5 m | She is shy |
+| The file | 157 KB | 227 KB | More movements |
+
+**The danger is the same:** the three warnings, 6 seconds after the last, how close, how fast it comes, when its jaws shut (half a second) and what happens then.
+`river.test.js` was not changed and passes. One small thing: a croc in the water now drifts up to 8 m round its pool, so the place it guards moves a little with it.
+
+### Checks
+
+- **Unit:** `alive.test.js` (100 days, 200 kinds of weather), `motion.test.js` (feet against the table, nothing under the ground, loops join up, jaws no faster).
+- **Browser:** `croc.test.js`.
+- **`R.noAlive`** holds everyone still, for tests and for comparing speed.
+
+### For Simon
+
+1. Look at `tools/wildlife/strips/1-croc/` (old above new) and open `Croc.html`. Say yes or no to how it moves.
+2. Measure speed in the mangroves on the PC.
+3. Play: annoy a croc on Easy, and stand on a bank at dusk.
+
+**Not done:** Scout and the other animals don't notice crocs yet (steps 4 and 6). In a flood it uses its second pool, but doesn't turn up in new places.
