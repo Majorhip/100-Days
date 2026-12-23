@@ -28,9 +28,10 @@ function foot(o, s, x, z, { up = 0, pitch = 0, yaw = 0 } = {}) {
 }
 /** both feet by feet(o), and the hips as low as they need to be for the legs to reach */
 function reach(o, feet) { for (let i = 0; i < 8; i++) { short = 0; feet(o); if (short < 5e-4) break; add(o, 'Body', [0, 0, 0], [0, -short * 1.1 - 2e-4, 0]); } return o; }
-/** a hand at [x, y, z] (metres, in front of somebody standing at 0). elbow: which way it points; turn: how the palm is turned on the wrist */
-function hand(o, s, to, { elbow, turn = [0, 0, 0], roll } = {}) {
-  const k = s === 'L' ? 1 : -1; M.sk.plant(o, ['UpperArm.' + s, 'LowerArm.' + s, 'Palm.' + s], to, { knee: elbow || [k * 0.6, -0.7, -0.5] }); o['Palm.' + s] = { r: turn }; if (roll) o['LowerArm.' + s].r = twist(o['LowerArm.' + s].r, k * roll); return o;
+/** a hand at [x, y, z] (metres, in front of somebody standing at 0). elbow: which way it points; turn: how the palm is turned on the wrist;
+ *  hold: how the hand is turned in the world, for a thing in it (src/models/props.js hangs it so that it points the same way) */
+function hand(o, s, to, { elbow, turn = [0, 0, 0], roll, hold } = {}) {
+  const k = s === 'L' ? 1 : -1; M.sk.plant(o, ['UpperArm.' + s, 'LowerArm.' + s, 'Palm.' + s], to, { knee: elbow || [k * 0.6, -0.7, -0.5], foot: hold || [0, 0, 0] }); if (hold) return o; o['Palm.' + s] = { r: turn }; if (roll) o['LowerArm.' + s].r = twist(o['LowerArm.' + s].r, k * roll); return o;
 }
 /** turned about its own length as well (an arm: the length hangs down) */
 const twist = (r, a) => { const e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(...r, 'YXZ')).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), a)), 'YXZ'); return [e.x, e.y, e.z]; };
@@ -70,6 +71,9 @@ const round = (g, way) => u => {
   return hang(o);
 };
 
+/** along a line and quickly back to its start, again and again: 0 to 1 */
+const line = u => { const v = u % 1; return v < 0.8 ? v / 0.8 : 1 - ss(0.8, 1, v); };
+
 /* ---------- everybody's movements ---------- */
 const P = GAITS.People, ease = (u, a, b, c, d) => ss(a, b, u) * (1 - ss(c, d, u));   // 0, up between a and b, down between c and d
 const WALKS = {
@@ -80,11 +84,14 @@ const WALKS = {
   NevWalk: walk(P.NevWalk, { drop: 0.012, bob: 0.022, sway: 0.030, list: 0.045, arms: 0.24, bend: 0.36, lean: 0.10, nod: 0.06, wide: 0.100, push: 0.5, out: 0.16 }),   // heavy boots
   RayWalk: walk(P.RayWalk, { sway: 0.026, arms: 0.25, bend: 0.20, lean: 0.02, push: 0.56, out: 0.16 }),                               // no hurry at all
   MagsWalk: walk(P.MagsWalk, { drop: -0.010, bob: 0.012, sway: 0.018, arms: 0, lean: 0.05, nod: 0.66, push: 0.5,                                     // reads as she goes
-    extra: (o, u, c) => { hand(o, 'L', [0.10, 1.12 + 0.006 * c, 0.27], { elbow: [0.7, -0.7, -0.1], roll: 1.3 }); hand(o, 'R', [-0.05, 1.12 + 0.006 * c, 0.29], { elbow: [-0.7, -0.7, -0.1], roll: 1.3 }); grip(o, 'L', 0.5); grip(o, 'R', 0.5); } }),
-  KaiWalk: walk(P.KaiWalk, { drop: 0.008, bob: 0.032, sway: 0.018, arms: 0.36, bend: 0.40, lean: 0.03, push: 0.85, wide: 0.075, turn: 0.13 })   // bounces
+    extra: (o, u, c) => { hand(o, 'L', [0.10, 1.12 + 0.006 * c, 0.27], { elbow: [0.7, -0.7, -0.1], hold: [-0.95, 0, 0] }); hand(o, 'R', [-0.05, 1.12 + 0.006 * c, 0.29], { elbow: [-0.7, -0.7, -0.1], roll: 1.3 }); grip(o, 'L', 0.5); grip(o, 'R', 0.5); } }),
+  KaiWalk: walk(P.KaiWalk, { drop: 0.008, bob: 0.032, sway: 0.018, arms: 0.36, bend: 0.40, lean: 0.03, push: 0.85, wide: 0.075, turn: 0.13 }),   // bounces
+  RodWalk: walk(P.RodWalk, { drop: 0.008, bob: 0.028, sway: 0.018, arms: 0.30, bend: 0.36, lean: 0.03, push: 0.8, wide: 0.075, turn: 0.10,   // and with his rod
+    extra: (o, u, c) => { hand(o, 'R', [-0.21, 0.99 + 0.008 * c, 0.20], { elbow: [-0.7, -0.6, -0.5], hold: [-1.2 + 0.03 * c, -0.15, 0] }); grip(o, 'R', 0.9); } })
 };
 const CLIPS = {
   ...Object.fromEntries(Object.entries(WALKS).map(([n, pose]) => [n, { secs: P[n].secs, pose }])),
+  CarryWalk: { secs: P.CarryWalk.secs, pose: walk(P.CarryWalk, { arms: 0, lean: -0.02, drop: 0.012, extra: o => box(o) }) },
   TurnL: { secs: P.Turn.secs, pose: round(P.Turn, 1) }, TurnR: { secs: P.Turn.secs, pose: round(P.Turn, -1) },
   /* the weight goes from one leg to the other, slowly, and the eyes go round */
   Shift: { secs: 7, fps: 10, pose: u => { const w = ss(0.06, 0.2, u) * (1 - ss(0.42, 0.58, u)) * 0.9 - ss(0.42, 0.58, u) * (1 - ss(0.86, 1, u)) * 0.8, o = stand({}, { weight: w, zl: 0.03 }); const b = breath(o, u, 2); hang(o, b); add(o, 'Head', [0.02, 0.32 * ease(u, 0.12, 0.2, 0.34, 0.42) - 0.36 * ease(u, 0.55, 0.62, 0.78, 0.88), 0.03 * w]); return o; } },
@@ -94,6 +101,43 @@ const CLIPS = {
   Scratch: { secs: 4, fps: 15, pose: u => { const k = ease(u, 0.05, 0.24, 0.78, 0.97), o = stand({}, { weight: -0.4 * k }), b = breath(o, u, 1); hang(o, b); const h = { Body: o.Body, Abdomen: o.Abdomen, Torso: o.Torso }, q = ease(u, 0.26, 0.32, 0.7, 0.76) * sin(u * 4 * TAU * 3.2); hand(h, 'R', [-0.118, 1.665 + 0.014 * q, -0.015 + 0.010 * q], { elbow: [-1, -0.35, 0.35], turn: [0, 0, 0.35] }); lift(o, h, 'R', k); add(o, 'Head', [0.10 * k, 0.12 * k, -0.13 * k]); return o; } },
   /* an arm up, and three waves */
   Wave: { secs: 2.4, pose: u => { const k = ease(u, 0.02, 0.2, 0.8, 0.98), o = stand({}, { weight: 0.3 * k }), b = breath(o, u, 1); hang(o, b); const w = sin((u - 0.2) / 0.6 * 3 * TAU) * ease(u, 0.18, 0.26, 0.74, 0.82), h = { Body: o.Body, Abdomen: o.Abdomen, Torso: o.Torso }; hand(h, 'R', [-0.33 - 0.09 * w, 1.72 - 0.02 * w * w, 0.10], { elbow: [-0.8, -0.8, 0.1], turn: [0, 0, 0.3 * w], roll: 1.2 }); lift(o, h, 'R', k); add(o, 'Head', [-0.03 * k, 0, 0.05 * k]); return o; } },
+  /* talking with one hand, and with two */
+  Talk: { secs: 3.6, fps: 12, pose: u => { const o = stand({}, { weight: 0.25 * sin(u * TAU) }), b = breath(o, u, 1), a = sin(u * TAU * 2), c = sin(u * TAU * 3 + 1); hang(o, b); hand(o, 'R', [-0.20 + 0.03 * a, 1.08 + 0.05 * c, 0.27 + 0.03 * a], { elbow: [-0.7, -0.8, -0.3], roll: 1.6, turn: [0.15 * c, 0, 0.2 * a] }); add(o, 'Head', [0.05 * c, 0.08 * sin(u * TAU), 0.04 * a]); return o; } },
+  Talk2: { secs: 4.4, fps: 12, pose: u => { const o = stand({}, { weight: -0.3 * sin(u * TAU) }), b = breath(o, u, 1), a = sin(u * TAU * 2 + 0.6), e = ease(u, 0.3, 0.42, 0.62, 0.76); hang(o, b); for (const [s, k] of LR) hand(o, s, [k * (0.16 + 0.10 * e + 0.02 * a), 1.10 + 0.07 * e + 0.02 * a, 0.27 + 0.03 * e], { elbow: [k * 0.8, -0.8, -0.3], roll: 1.5 }); add(o, 'Torso', [-0.03 * e, 0, 0]); add(o, 'Head', [0.06 * a - 0.08 * e, 0.10 * sin(u * TAU), 0.06 * e]); return o; } },
+  /* a hammer: up slowly, down fast. The other hand holds the work */
+  Hammer: { secs: 1.1, pose: u => { const up = ss(0.10, 0.62, u) * (1 - ss(0.68, 0.84, u)), hit = Math.exp(-(((u - 0.86) / 0.05) ** 2)), o = {}; add(o, 'Abdomen', [0.16, 0, 0]); add(o, 'Torso', [0.18 - 0.10 * up, 0.10 * up, 0]); add(o, 'Neck', [0.10, 0, 0]); add(o, 'Head', [0.16 + 0.02 * hit, 0, 0]); stand(o, { zl: 0.10, zr: -0.05, low: 0.02 }); hand(o, 'L', [0.10, 0.96, 0.50], { elbow: [0.8, -0.6, -0.3], roll: 0.8 }); hand(o, 'R', [-0.17, 1.02 + 0.44 * up, 0.40 - 0.17 * up], { elbow: [-0.8, -0.6, -0.4], hold: [-0.10 - 1.15 * up, 0, 0] }); grip(o, 'R', 0.9); return grip(o, 'L', 0.4); } },
+  /* sanding: both hands on a block, to and fro, with the whole back */
+  Sand: { secs: 1.5, pose: u => { const a = sin(u * TAU), o = {}; add(o, 'Abdomen', [0.20 + 0.05 * a, 0, 0]); add(o, 'Torso', [0.20 + 0.05 * a, 0, 0]); add(o, 'Head', [0.22 - 0.05 * a, 0, 0]); stand(o, { zl: 0.16, zr: -0.10, low: 0.03 }); hand(o, 'R', [-0.06, 0.95, 0.44 + 0.10 * a], { elbow: [-0.9, -0.3, -0.3], hold: [-1.2, 0, 0] }); hand(o, 'L', [0.07, 0.97, 0.43 + 0.10 * a], { elbow: [0.9, -0.3, -0.3], hold: [-1.2, 0, 0] }); grip(o, 'R', 0.3); return grip(o, 'L', 0.3); } },
+  /* a broom: short strokes to one side, a step's worth of dust at a time */
+  Sweep: { secs: 1.7, pose: u => { const p = ss(0, 0.55, u) * (1 - ss(0.6, 1, u)), a = 2 * p - 1, o = {}; add(o, 'Body', [0, 0.10 * a, 0]); add(o, 'Abdomen', [0.12, 0.06 * a, 0]); add(o, 'Torso', [0.12, 0.12 * a, 0]); add(o, 'Head', [0.26, 0.10 * a, 0]); stand(o, { zl: 0.10, zr: -0.06, low: 0.01, weight: 0.3 * a }); const up = 0.03 * sin(ss(0.6, 1, u) * Math.PI); hand(o, 'R', [-0.05 + 0.17 * a, 0.90 + up, 0.33], { elbow: [-0.9, -0.4, -0.2], hold: [-1.99, 0, 0.30 * a] }); hand(o, 'L', [0.02 + 0.02 * a, 1.20 + up, 0.20], { elbow: [0.9, -0.2, -0.2], roll: 0.7 }); grip(o, 'R', 0.9); return grip(o, 'L', 0.9); } },
+  /* a box in both arms: standing, and walking with it */
+  Carry: { secs: 4, fps: 10, pose: u => { const o = stand({}, { low: -0.01 }), b = breath(o, u, 1); add(o, 'Torso', [-0.10, 0, 0]); add(o, 'Head', [0.08, 0, 0]); return box(o, 0.004 * b); } },
+  /* a mug: a sip, and a look into the distance */
+  Drink: { secs: 7, fps: 12, pose: u => { const k = ease(u, 0.22, 0.34, 0.46, 0.58), o = stand({}, { weight: 0.4 }), b = breath(o, u, 2); hang(o, b); hand(o, 'R', [-0.12 + 0.075 * k, 1.13 + 0.385 * k, 0.24 - 0.055 * k], { elbow: [-0.9, -0.7, -0.1], hold: [-1.35 - 0.55 * ease(u, 0.32, 0.37, 0.42, 0.47), 0, 0.25] }); grip(o, 'R', 0.8); add(o, 'Head', [-0.14 * ease(u, 0.32, 0.38, 0.42, 0.5), 0.22 * ease(u, 0.62, 0.7, 0.84, 0.94), 0]); return o; } },
+  /* a notebook in one hand and a pencil in the other */
+  Write: { secs: 4, fps: 15, pose: u => { const w = ease(u, 0.04, 0.1, 0.6, 0.68), o = stand({}, { weight: -0.3 }), b = breath(o, u, 1); hang(o, b); hand(o, 'L', [0.07, 1.14, 0.27], { elbow: [0.8, -0.7, -0.1], hold: [-1.0, 0, 0] }); hand(o, 'R', [-0.02 + (0.03 * sin(u * TAU * 9) + 0.05 * (line(u * 2) - 0.5)) * w, 1.19 + 0.03 * (1 - w), 0.31], { elbow: [-0.9, -0.6, -0.1], hold: [-1.2, 0.5, 0] }); grip(o, 'R', 0.8); add(o, 'Neck', [0.14 * w, 0, 0]); add(o, 'Head', [0.34 * w, -0.05 + 0.2 * (1 - w), 0]); return o; } },
+  /* a book in both hands; a page turns */
+  Read: { secs: 8, fps: 12, pose: u => { const o = stand({}, { weight: 0.35 * sin(u * TAU) }), b = breath(o, u, 2), t = ease(u, 0.7, 0.75, 0.78, 0.84), l = line(u * 6); hang(o, b); hand(o, 'L', [0.10, 1.13, 0.27], { elbow: [0.7, -0.7, -0.1], hold: [-0.95, 0, 0] }); hand(o, 'R', [-0.10 + 0.16 * t, 1.13 + 0.05 * t, 0.28], { elbow: [-0.7, -0.7, -0.1], roll: 1.3 }); grip(o, 'L', 0.5); grip(o, 'R', 0.5); add(o, 'Neck', [0.14, 0, 0]); add(o, 'Head', [0.36, 0.10 * (0.5 - l), 0]); return o; } },
+  /* a fishing rod: waiting; and a cast */
+  Rod: { secs: 5, fps: 12, pose: u => { const o = stand({}, { weight: 0.3 * sin(u * TAU), zl: 0.08 }), b = breath(o, u, 1); return rod(o, 0.03 * sin(u * TAU * 2) - 0.10 * ease(u, 0.62, 0.66, 0.68, 0.74), 0.006 * b); } },
+  Cast: { secs: 1.9, pose: u => { const back = ease(u, 0.08, 0.36, 0.42, 0.56), on = ease(u, 0.46, 0.58, 0.74, 0.95), o = {}; add(o, 'Body', [0, -0.16 * back + 0.10 * on, 0]); add(o, 'Torso', [-0.12 * back + 0.10 * on, -0.22 * back + 0.14 * on, 0]); add(o, 'Head', [0, 0.30 * back - 0.16 * on, 0]); stand(o, { zl: 0.14, zr: -0.06, weight: -0.5 * back + 0.5 * on }); return rod(o, 0, 0, back, on); } },
+  /* on a seat 0.45 m high: down, a while, up. Hands on the knees */
+  SitDown: { secs: 1.5, pose: u => sit(ss(0.05, 0.92, u), u) }, SitUp: { secs: 1.4, pose: u => sit(1 - ss(0.08, 0.95, u), u) },
+  Sit: { secs: 6, fps: 10, pose: u => { const o = sit(1, 0), b = breath(o, u, 2); add(o, 'Head', [0.02 * b, 0.22 * sin(u * TAU), 0]); return o; } },
+  /* asleep on it: the chin sinks, and jerks up a little */
+  Doze: { secs: 8, fps: 10, pose: u => { const o = sit(1, 0), b = breath(o, u, 2, 1.8), n = ss(0, 0.62, u) * (1 - ss(0.66, 0.70, u)); add(o, 'Abdomen', [0.04, 0, 0]); add(o, 'Torso', [0.05 + 0.03 * n, 0, 0.03]); add(o, 'Neck', [0.16 + 0.10 * n, 0, 0.04]); add(o, 'Head', [0.34 + 0.20 * n + 0.01 * b, 0, 0.10]); return o; } },
+  /* on the edge of the jetty, with the feet over the side, swinging */
+  Edge: { secs: 4, fps: 12, pose: u => { const o = {}, a = sin(u * TAU); add(o, 'Body', [0.02, 0, 0], [0, -0.66, 0]); add(o, 'Torso', [0.10, 0, 0]); add(o, 'Head', [0.12, 0.14 * a, 0]); LR.forEach(([s, k]) => foot(o, s, k * 0.10, 0.36 + 0.05 * k * a, { up: -0.44 + 0.012 * a * k, pitch: 0.25 + 0.2 * k * a, yaw: 0.1 })); for (const [s, k] of LR) { hand(o, s, [k * 0.235, 0.075, -0.02], { elbow: [k, 0, -0.8], turn: [-0.9, 0, 0] }); } return o; } },
+  /* both hands in the small of the back, and a stretch */
+  Rub: { secs: 4.5, fps: 12, pose: u => { const k = ease(u, 0.04, 0.2, 0.8, 0.97), e = ease(u, 0.24, 0.4, 0.56, 0.72), o = {}; add(o, 'Abdomen', [-0.10 * e + 0.05 * k, 0, 0]); add(o, 'Torso', [-0.14 * e + 0.05 * k, 0, 0]); add(o, 'Head', [-0.16 * e, 0, 0]); stand(o, {}); const b = breath(o, u, 1); hang(o, b); const h = { Body: o.Body, Abdomen: o.Abdomen, Torso: o.Torso }; for (const [s, q] of LR) { hand(h, s, [q * 0.155, 1.0 + 0.012 * sin(u * TAU * 6), -0.075], { elbow: [q * 0.9, 0.1, -0.7], turn: [0.2, 0, -q * 0.5] }); part(o, h, s, k); } return o; } },
+  /* chalk on a board; a cloth on a counter; a rope, hand over hand */
+  Chalk: { secs: 3, fps: 15, pose: u => { const o = stand({}, { weight: 0.3, zl: 0.05 }), b = breath(o, u, 1), l = line(u * 2); hang(o, b); hand(o, 'R', [-0.26 + 0.24 * l + 0.012 * sin(u * TAU * 11), 1.475 + 0.025 * cos(u * TAU) + 0.02 * sin(u * TAU * 14), 0.44], { elbow: [-0.8, -0.8, -0.2], hold: [-1.9, 0, 0] }); grip(o, 'R', 0.8); add(o, 'Head', [-0.06, -0.10 + 0.14 * l, 0]); return o; } },
+  Wipe: { secs: 2.2, pose: u => { const a = u * TAU, o = {}; add(o, 'Abdomen', [0.10, 0, 0]); add(o, 'Torso', [0.12, 0.06 * sin(a), 0]); add(o, 'Head', [0.20, 0.08 * sin(a), 0]); stand(o, { weight: 0.3 * sin(a) }); hand(o, 'R', [-0.10 + 0.13 * sin(a), 1.13, 0.37 + 0.06 * cos(a)], { elbow: [-0.9, -0.3, -0.3], hold: [-1.5, 0, 0] }); hand(o, 'L', [0.23, 1.12, 0.27], { elbow: [0.9, -0.2, -0.5], hold: [-1.5, 0, 0] }); return o; } },
+  Rope: { secs: 1.8, pose: u => { const o = stand({}, { zl: 0.12, zr: -0.05 }); add(o, 'Head', [-0.34, 0, 0]); add(o, 'Torso', [-0.05, 0.05 * sin(u * TAU), 0]); LR.forEach(([s, k], i) => { const p = (u + i * 0.5) % 1, y = p < 0.6 ? 1.62 - 0.52 * ss(0, 0.6, p) : 1.10 + 0.52 * ss(0.62, 1, p); hand(o, s, [k * 0.035, y, 0.34 - (p > 0.6 ? 0.07 * sin((p - 0.6) / 0.4 * Math.PI) : 0)], { elbow: [k, -0.7, -0.2], roll: 0.8 }); grip(o, s, p < 0.6 ? 0.9 : 0.3); }); return o; } },
+  /* two fingers to the hat */
+  TipHat: { secs: 1.9, pose: u => { const k = ease(u, 0.04, 0.3, 0.6, 0.94), n = ease(u, 0.3, 0.42, 0.5, 0.62), o = stand(), b = breath(o, u, 1, 0.5); hang(o, b); const h = { Body: o.Body, Abdomen: o.Abdomen, Torso: o.Torso }; hand(h, 'R', [-0.105, 1.70, 0.155], { elbow: [-1, -0.5, 0.1], turn: [0, 0, 0.3], roll: 0.5 }); grip(h, 'R', 0.5); lift(o, h, 'R', k); add(o, 'Head', [0.16 * n, 0, 0]); return o; } },
+  /* a ball */
+  Kick: { secs: 1.0, pose: u => { const back = ease(u, 0.05, 0.3, 0.36, 0.5), on = ease(u, 0.38, 0.52, 0.62, 0.95), o = {}; add(o, 'Body', [-0.04 * on, 0.14 * back - 0.16 * on, 0.04], [0.05, 0, 0]); add(o, 'Torso', [0.10 * back - 0.06 * on, -0.16 * back + 0.2 * on, 0]); reach(o, () => { foot(o, 'L', 0.09, -0.03, { yaw: 0.15 }); foot(o, 'R', -0.09, -0.03 - 0.34 * back + 0.46 * on, { up: 0.16 * back + 0.20 * on, pitch: 0.7 * back - 0.25 * on, yaw: 0.05 }); }); for (const [s, k] of LR) { add(o, 'UpperArm.' + s, [k * 0.5 * (back - on), 0, k * (0.10 + 0.35 * (back + on))]); add(o, 'LowerArm.' + s, [-0.4, 0, 0]); } add(o, 'Head', [0.18, 0, 0]); return o; } },
   /* a nod: g'day */
   Nod: { secs: 1.3, pose: u => { const o = stand(), b = breath(o, u, 1, 0.5); hang(o, b); const k = ease(u, 0.08, 0.3, 0.42, 0.72); add(o, 'Neck', [0.10 * k, 0, 0]); add(o, 'Head', [0.24 * k - 0.05 * ease(u, 0, 0.1, 0.12, 0.25), 0, 0.04 * k]); return o; } }
 };
@@ -102,6 +146,19 @@ function part(o, h, s, k) { for (const b of ['UpperArm.', 'LowerArm.', 'Palm.', 
 
 /** an arm up to a high place, with the elbow bent on the way: past the chest */
 function lift(o, h, s, k) { const m = { Body: o.Body, Abdomen: o.Abdomen, Torso: o.Torso }, q = s === 'L' ? 1 : -1; hand(m, s, [q * 0.23, 1.24, 0.19], { elbow: [q * 0.8, -0.8, -0.3], roll: 0.6 }); part(o, m, s, ss(0, 0.55, k)); return part(o, h, s, ss(0.4, 1, k)); }
+
+/** both arms round a box, held against the chest */
+const box = (o, y = 0) => { for (const [s, k] of LR) { hand(o, s, [k * 0.205, 0.985 + y, 0.33], { elbow: [k * 0.9, -0.7, -0.3], roll: 0.5 }); grip(o, s, 0.4); } return o; };
+/** a rod in the right hand, the left one further up it. bend: the tip up or down; back and on: a cast */
+function rod(o, bend, y = 0, back = 0, on = 0) {
+  const p = -0.62 + bend - 1.35 * back + 0.42 * on, at = [-0.13 - 0.05 * back, 1.02 + y + 0.44 * back + 0.10 * on, 0.23 - 0.10 * back + 0.14 * on]; hand(o, 'R', at, { elbow: [-0.8, -0.7, -0.3], hold: [p, 0.10, 0] });
+  hand(o, 'L', [at[0] + 0.13, at[1] + 0.20 * sin(-p) + 0.02, at[2] + 0.22 * cos(p)], { elbow: [0.8, -0.7, 0], roll: 0.9 }); grip(o, 'R', 0.9); grip(o, 'L', 0.8); return add(o, 'Head', [0.06 - 0.10 * back, 0, 0]);
+}
+/** how far down on a seat: 0 standing, 1 sitting. The back goes forward on the way */
+function sit(k, u) {
+  const lean = sin(k * Math.PI), o = {}; add(o, 'Body', [-0.10 * k + 0.10 * lean, 0, 0], [0, -0.255 * k - 0.0, -0.10 * k]); add(o, 'Abdomen', [0.05 * k + 0.22 * lean, 0, 0]); add(o, 'Torso', [0.10 * k + 0.20 * lean, 0, 0]); add(o, 'Head', [-0.02 * k - 0.22 * lean, 0, 0]);
+  reach(o, () => { foot(o, 'L', 0.115, -0.03 + 0.24 * k, { yaw: 0.18 }); foot(o, 'R', -0.115, -0.03 + 0.24 * k, { yaw: 0.18 }); }); hang(o); const h = { Body: o.Body, Abdomen: o.Abdomen, Torso: o.Torso }; for (const [s, q] of LR) { hand(h, s, [q * 0.135, 0.665, 0.235], { elbow: [q * 0.9, -0.2, -0.6], turn: [-0.5, 0, 0], roll: 0.4 }); part(o, h, s, ss(0.45, 1, k)); } return o;
+}
 
 /* ---------- into the file ---------- */
 function addMoves(doc) {
