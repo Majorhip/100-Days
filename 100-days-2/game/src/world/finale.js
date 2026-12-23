@@ -91,7 +91,7 @@ OUTINGS.push({ ok: () => hatchReady() && G.hour < 21, ask: 'hatchask', label: 'ð
 function sharkStep(dt) {
   const here = !R.noStory && did('net') && G.day > LAST, a = END_AT.hat, d = far(a.x, a.z); if (!here || d > 60) { if (F.shark) F.shark.g.visible = false; return; }
   if (!F.shark) { F.shark = animal('shark'); if (!F.shark) return; const m = new THREE.MeshLambertMaterial({ color: 0x80613a }), h = new THREE.Group(), b = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.05, 18), m), c = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 0.36, 16, 1, true), m); c.position.y = 0.2; h.add(b, c); h.rotation.set(0.9, 0, 0.2); h.position.set(0, 0.32, -0.3); F.hat = new THREE.Group(); F.hat.add(h); F.hat.position.set(a.x, heightAt(a.x, a.z), a.z); R.scene.add(F.shark.g, F.hat); }
-  F.shark.g.visible = true; F.shark.g.position.set(a.x, heightAt(a.x, a.z) + 0.16 + Math.sin(R.t * 0.8) * 0.02, a.z + 0.15); F.shark.g.rotation.y = 0.3 + Math.sin(R.t * 0.5) * 0.1; F.shark.step(dt * 0.4); if (d < 5 && R.dive && mark(s(), 'sharkhat', G.day)) { hint(SCENES.sharkhat[0], 5); jot('sharkhat'); addXP(60); }
+  F.shark.g.visible = true; F.shark.g.position.set(a.x, heightAt(a.x, a.z) + 0.16 + Math.sin(R.t * 0.8) * 0.02, a.z + 0.15); F.shark.g.rotation.y = 0.3 + Math.sin(R.t * 0.5) * 0.1; F.shark.still('Rest'); F.shark.step(dt, 0); if (d < 5 && R.dive && mark(s(), 'sharkhat', G.day)) { hint(SCENES.sharkhat[0], 5); jot('sharkhat'); addXP(60); }
 }
 
 /** the last evening doesn't end until you say so (src/world/cyclone.js sets R.waits) */

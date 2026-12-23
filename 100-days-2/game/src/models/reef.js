@@ -64,15 +64,23 @@ function clownfish(x, y, z, a, k = 1) {
   const fin = (p, q, r) => skin(1, 1, (u, v) => at(...(v ? r : u ? q : p)), (u, v) => mix(O, 0x20140c, v ? 0.75 : 0)); out.push(fin([0, 0.004, -0.052], [0, -0.004, -0.052], [0, 0.028, -0.085]), fin([0, 0.004, -0.052], [0, -0.004, -0.052], [0, -0.028, -0.085]), fin([0, 0.028, 0.025], [0, 0.024, -0.035], [0, 0.050, -0.012]), fin([0, -0.026, 0.0], [0, -0.022, -0.035], [0, -0.046, -0.026]));
   const [ex, ey, ez] = at(0, 0.008, 0.038); for (const s of [-1, 1]) out.push(part(new THREE.OctahedronGeometry(0.007 * k), 0x0c0808, [ex + s * cos(a) * 0.013 * k, ey, ez - s * sin(a) * 0.013 * k], null, null, 0)); return out;
 }
-/** an anemone, its arms swept a little one way, and the two clownfish that live in it */
+/** a cleaner fish: thin, pale blue, with one black stripe that gets wider to the tail */
+function cleanerfish() {
+  const tall = v => Math.sqrt(Math.max(0, sin(Math.PI * v ** 0.8))) * 0.016 + 0.004, out = [facing(skin(6, 8, (u, v) => { const b = -u * TAU, h = v === 0 || v === 1 ? 0.0001 + (v === 1 ? 0.006 : 0) : tall(v); return [cos(b) * h * 0.6, sin(b) * h, 0.055 - v * 0.11]; }, (u, v) => mix(0xbfe4f6, 0x10151c, Math.abs(sin(u * TAU)) < 0.35 + v * 0.45 ? 0.95 : 0)), (px, py) => [px, py, 0])];
+  const fin = (p, q, r) => skin(1, 1, (u, v) => v ? r : u ? q : p, () => mix(0x5fb6e8, 0x10151c, 0.2)); out.push(fin([0, 0.004, -0.052], [0, -0.004, -0.052], [0, 0.015, -0.078]), fin([0, 0.004, -0.052], [0, -0.004, -0.052], [0, -0.015, -0.078])); return merge(out);
+}
+/** an anemone, its arms swept a little one way. The clownfish that live in it swim by themselves (src/world/habits.js) */
 function anemone() {
   const r = dice(9), out = [branch([[0, -0.06, 0, 0.24], [0, 0.06, 0, 0.20], [0, 0.13, 0, 0.25]], 8, 0x7c3f5c, 0xa65a78)]; for (let i = 0; i < 38; i++) { const a = i * 2.39996, d = Math.sqrt((i + 0.5) / 38), l = 0.20 + r() * 0.08, lean = d * 1.05, ox = cos(a) * lean + 0.22, oz = sin(a) * lean, x = cos(a) * d * 0.22, z = sin(a) * d * 0.22; out.push(branch([[x, 0.12, z, 0.026], [x + ox * l * 0.5, 0.12 + l * 0.62, z + oz * l * 0.5, 0.021], [x + ox * l * 1.05, 0.12 + l * (0.98 - d * 0.32), z + oz * l * 1.05, 0.020]], 3, 0xa8925c, i % 7 ? 0xf2e8b0 : 0xe6b0ec)); }
-  out.push(...clownfish(0.06, 0.43, 0.10, 2.2, 1.25), ...clownfish(-0.14, 0.37, -0.12, -0.7, 0.95)); return merge(out);
+  return merge(out);
 }
 /** thin things look nearly black on the side away from the sun. Under water the light comes from above: lean the shading that way by k */
 function lit(g, k) { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) { const x = n.getX(i) * (1 - k), y = n.getY(i) * (1 - k) + k, z = n.getZ(i) * (1 - k), l = Math.hypot(x, y, z) || 1; n.setXYZ(i, x / l, y / l, z / l); } return g; }
 /** every piece, by name. Draw them with MAT_VC_DS (thin shelves and fins are seen from both sides) */
 let geos = null; const reefGeos = () => geos = geos || { brain: lit(brain(), 0.15), staghorn: lit(staghorn(), 0.4), plate: lit(plate(), 0.1), table: lit(table(), 0.62), seaFan: lit(seaFan(), 0.5), soft: lit(soft(), 0.5), clam: lit(clam(), 0.2), anemone: lit(anemone(), 0.6) };
+
+/** the tiny ones: { nemo, cleaner, shape: a fish seen from above, dark and flat, 1 m long } */
+let tiny = null; const tinyGeos = () => tiny = tiny || { nemo: lit(merge(clownfish(0, 0, 0, 0)), 0.5), cleaner: lit(cleanerfish(), 0.5), shape: merge([facing(skin(1, 12, (u, v) => { const w = v > 0.86 ? 0.025 + (v - 0.86) * 0.9 : 0.004 + 0.095 * Math.sqrt(sin(Math.PI * Math.min(1, v * 1.08) ** 0.75)); return [(u * 2 - 1) * w, 0.03 * sin(v * Math.PI), 0.5 - v]; }, () => mix(0x16222a, 0x16222a, 0)), up)]) };
 
 /* ---------- what you dive with ---------- */
 const mesh = (parts, mat = MAT_VC) => { const m = new THREE.Mesh(merge(parts), mat); m.castShadow = true; return m; }, X90 = [Math.PI / 2, 0, 0];
@@ -94,4 +102,4 @@ function mask() {
   out.push(branch([[0.085, 0.030, 0.075, 0.012], [0.118, 0.022, 0.06, 0.012], [0.125, 0.020, 0.0, 0.0115], [0.118, 0.020, -0.17, 0.0115], [0.100, 0.020, -0.25, 0.0115]], 7, 0xe0762a, 0xf0a030)); return mesh(out, MAT_VC_DS);
 }
 
-export { reefGeos, speargun, mask };
+export { reefGeos, tinyGeos, speargun, mask };

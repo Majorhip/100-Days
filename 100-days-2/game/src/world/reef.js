@@ -13,6 +13,9 @@ import { caughtFish, paintFish } from '../models/fish.js';
 import { heightAt } from './terrain.js';
 import { seaLevel, seaDepth, waterLevel } from './sea.js';
 import { spotAt, reefAt } from './spots.js';
+import { STYLE, NIGHT } from '../data/habits.js';
+import { isNight } from '../game/habits.js';
+import { planted, plan, drop, doing, many, likely, buildHabits, updateHabits, noHabits } from './habits.js';
 import { nightAmount } from './sky.js';
 import { addXP } from '../player/inventory.js';
 import { toast } from '../ui/hud.js';
@@ -36,12 +39,12 @@ function coralIn(i, j) {
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 /** put the coral round x, z */
 function plant(x, z) {
-  const reach = R.quality > 2 ? 27 : 19, n = Math.ceil(reach / GAP), ci = Math.round(x / GAP), cj = Math.round(z / GAP), many = {}; S.spots.length = 0; for (const k of ORDER) many[k] = 0;
+  const reach = R.quality > 2 ? 27 : 19, n = Math.ceil(reach / GAP), ci = Math.round(x / GAP), cj = Math.round(z / GAP), many = {}, all = []; S.spots.length = 0; for (const k of ORDER) many[k] = 0;
   for (let i = ci - n; i <= ci + n; i++) for (let j = cj - n; j <= cj + n; j++) {
     const c = coralIn(i, j); if (!c || Math.hypot(c.x - x, c.z - z) > reach || many[c.k] >= MOST) continue;
-    S.kinds[c.k].setMatrixAt(many[c.k]++, _m.compose(_p.set(c.x, c.y, c.z), _q.setFromAxisAngle(UP, c.turn), _s.setScalar(c.s))); if (c.k === 'clam' || c.k === 'anemone') S.spots.push(c);
+    S.kinds[c.k].setMatrixAt(many[c.k]++, _m.compose(_p.set(c.x, c.y, c.z), _q.setFromAxisAngle(UP, c.turn), _s.setScalar(c.s))); all.push(c); if (c.k === 'clam' || c.k === 'anemone') S.spots.push(c);
   }
-  for (const k of ORDER) { const m = S.kinds[k]; m.count = many[k]; m.visible = many[k] > 0; m.instanceMatrix.needsUpdate = true; } S.at = { x, z };
+  for (const k of ORDER) { const m = S.kinds[k]; m.count = many[k]; m.visible = many[k] > 0; m.instanceMatrix.needsUpdate = true; } S.at = { x, z }; planted(all);
 }
 
 /* ---------- under the water ---------- */
@@ -85,31 +88,32 @@ function meet(kind) {
 }
 const lengthOf = id => { const L = LOOK_CM[id]; return L ? Math.round(L[0] + Math.random() * (L[1] - L[0])) : fishLength(id, Math.random); };
 function addFish(id, x, z) {
-  const m = (S.pool[id] || (S.pool[id] = [])).pop() || caughtFish(id); if (!m) return; const cm = lengthOf(id), h = heightAt(x, z), w = SWIMMERS[id];
+  const m = (S.pool[id] || (S.pool[id] = [])).pop() || caughtFish(id, { own: true, style: STYLE[id] }); if (!m) return; const cm = lengthOf(id), h = heightAt(x, z), w = SWIMMERS[id];
   m.g.scale.setScalar(cm / 100 * 1.35); m.g.rotation.order = 'YXZ'; m.g.castShadow = false; if (!m.g.parent) R.scene.add(m.g); m.g.visible = true;
-  S.fish.push({ id, cm, m, x, z, y: h + (w.low ? 0.45 : 0.9), yaw: Math.random() * 6.28, home: { x, z }, goal: { x, z }, up: w.low ? 0.45 : 0.8 + Math.random() * 1.1, t: 0, spd: 0.4, flee: 0 });
+  const f = { id, cm, m, x, z, y: h + (w.low ? 0.45 : 0.9), yaw: Math.random() * 6.28, home: { x, z }, goal: { x, z }, up: w.low ? 0.45 : 0.8 + Math.random() * 1.1, t: 0, spd: 0.4, flee: 0, nose: 0, on: true }; S.fish.push(f); return f;
 }
-function dropFish(f) { f.m.g.visible = false; S.pool[f.id].push(f.m); S.fish.splice(S.fish.indexOf(f), 1); }
+function dropFish(f) { drop(f, true); f.m.g.visible = false; S.pool[f.id].push(f.m); S.fish.splice(S.fish.indexOf(f), 1); }
 /** new fish come in from where you cannot see well */
 function stock() {
-  const most = R.quality > 2 ? 15 : 9; if (S.fish.length >= most) return;
+  const most = many(R.quality > 2 ? 15 : 9); if (S.fish.length >= most) return;
   const a = Math.random() * 6.28, d = 4.5 + Math.random() * 10, x = G.p.x + Math.cos(a) * d, z = G.p.z + Math.sin(a) * d; if (reefAt(x, z) < 0.3 || seaDepth(x, z) < 1.1) return;
-  const day = G.hour > 6 && G.hour < 18.5, id = whoSwims(Math.random(), k => paintFish(k, 0) && S.fish.filter(f => f.id === k).length < (SWIMMERS[k].gang > 1 ? 6 : 2) && (day || k !== 'tuskfish' && k !== 'parrot' && k !== 'surgeon')); if (!id) return;   // (those sleep at night)
-  for (let i = 0; i < SWIMMERS[id].gang && S.fish.length < most; i++) addFish(id, x + Math.random() * 2 - 1, z + Math.random() * 2 - 1);
+  const day = !isNight(G.hour), id = whoSwims(Math.random(), k => paintFish(k, 0) && S.fish.filter(f => f.id === k).length < (SWIMMERS[k].gang > 1 && (day || k !== 'parrot') ? 6 : 2) && (day || !NIGHT.gone.includes(k)), likely); if (!id) return;   // (those are out of sight at night; a parrotfish sleeps on its own)
+  for (let i = 0; i < (day || id !== 'parrot' ? SWIMMERS[id].gang : 1) && S.fish.length < most; i++) addFish(id, x + Math.random() * 2 - 1, z + Math.random() * 2 - 1);
 }
 /** speed: how fast you are moving. Slow swimmers get closer */
 function moveFish(dt, speed) {
-  const p = G.p, eye = R.camera.position, beat = {}, top = seaLevel();
+  const p = G.p, eye = R.camera.position, top = seaLevel();
   for (let i = S.fish.length - 1; i >= 0; i--) {
-    const f = S.fish[i], w = SWIMMERS[f.id], dx = f.x - p.x, dz = f.z - p.z, d = Math.hypot(dx, dz, f.y - eye.y); if (Math.hypot(dx, dz) > 25) { dropFish(f); continue; }
+    const f = S.fish[i], w = SWIMMERS[f.id], dx = f.x - p.x, dz = f.z - p.z, d = Math.hypot(dx, dz, f.y - eye.y); if (Math.hypot(dx, dz) > (f.act === 'sweep' ? 32 : 25)) { dropFish(f); continue; }
     f.t -= dt; f.flee = Math.max(0, f.flee - dt); const ask = w.ask * (speed > 1.4 ? 1.35 : speed > 0.5 ? 1 : 0.6);
-    if (!f.flee && d < ask) { f.flee = 1.6; f.away = Math.atan2(dx, dz) + (Math.random() - 0.5) * 1.2; f.home.x += Math.sin(f.away) * 5; f.home.z += Math.cos(f.away) * 5; }
-    if (f.t < 0) { f.t = 2 + Math.random() * 4; const nosy = f.id === 'wrasse' && R.dive, r = nosy ? 1.9 : 1 + Math.random() * 5, a = Math.random() * 6.28, c = nosy ? p : f.home; f.goal = { x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r }; f.want = 0.25 + Math.random() * 0.8; }
-    const to = f.flee ? f.away : Math.atan2(f.goal.x - f.x, f.goal.z - f.z), there = !f.flee && Math.hypot(f.goal.x - f.x, f.goal.z - f.z) < 0.5, spd = f.flee ? w.fast : there ? 0.08 : f.want || 0.4;
-    f.spd += (spd - f.spd) * Math.min(1, dt * (f.flee ? 9 : 2)); f.yaw += clamp(angDiff(f.yaw, to), -1, 1) * Math.min(1, dt * (f.flee ? 8 : 1.8)) * (there ? 0.1 : 1);
-    const nx = f.x + Math.sin(f.yaw) * f.spd * dt, nz = f.z + Math.cos(f.yaw) * f.spd * dt; if (seaDepth(nx, nz) > 0.7) { f.x = nx; f.z = nz; } else { f.home = { x: f.x - Math.sin(f.yaw) * 6, z: f.z - Math.cos(f.yaw) * 6 }; f.t = 0; if (f.flee) f.away += 1.6; }
-    const y = clamp(heightAt(f.x, f.z) + f.up, -50, top - 0.35); f.y += (y - f.y) * Math.min(1, dt * 1.5); const g = f.m.g; g.position.set(f.x, f.y + Math.sin(R.t * 1.1 + i) * 0.03, f.z); g.rotation.set(f.id === 'barracod' && f.spd < 0.7 ? 0.55 : 0, f.yaw, 0);
-    if (!beat[f.id]) { beat[f.id] = 1; f.m.swim(dt, f.flee ? 2.2 : 0.7); }   // (all of one kind share a shape, so they beat their tails together)
+    if (!f.flee && d < ask) { f.flee = 1.6; drop(f); f.set = false; if (f.act === 'gang') { for (const o of S.fish) if (o.act === 'gang' && o !== f && !o.flee && Math.hypot(o.x - f.x, o.z - f.z) < 3) { o.flee = 1.5; o.away = Math.atan2(dx, dz); } } f.away = Math.atan2(dx, dz) + (Math.random() - 0.5) * 1.2; f.home.x += Math.sin(f.away) * 5; f.home.z += Math.cos(f.away) * 5; }
+    if (f.t < 0 && !f.flee && !plan(f, S)) { f.t = 2 + Math.random() * 4; const nosy = f.id === 'wrasse' && R.dive, r = nosy ? 1.9 : 1 + Math.random() * 5, a = Math.random() * 6.28, c = nosy ? p : f.home; f.goal = { x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r }; f.want = 0.25 + Math.random() * 0.8; }
+    const q = f.flee ? null : doing(f, dt, S), left = Math.hypot(f.goal.x - f.x, f.goal.z - f.z), there = !f.flee && (q ? !!q.still : left < 0.5), to = f.flee ? f.away : q && (q.still || q.straight) && q.yaw !== undefined ? q.yaw : Math.atan2(f.goal.x - f.x, f.goal.z - f.z), spd = f.flee ? w.fast : q && q.still ? q.move || 0 : there ? 0.08 : f.want || 0.4;
+    f.spd += (spd - f.spd) * Math.min(1, dt * (f.flee || spd > 1.8 ? 9 : 2.5)); f.yaw += clamp(angDiff(f.yaw, to), -1, 1) * Math.min(1, dt * (f.flee ? 8 : q ? 3.5 : 1.8)) * (there && !q ? 0.1 : 1);
+    const nx = f.x + Math.sin(f.yaw) * f.spd * dt, nz = f.z + Math.cos(f.yaw) * f.spd * dt; if (seaDepth(nx, nz) > 0.7) { f.x = nx; f.z = nz; } else { f.home = { x: f.x - Math.sin(f.yaw) * 6, z: f.z - Math.cos(f.yaw) * 6 }; f.t = 0; f.act = ''; drop(f); if (f.flee) f.away += 1.6; }
+    const y = clamp(heightAt(f.x, f.z) + (q && q.up !== undefined ? q.up : f.up), -50, top - 0.35), nose = q ? q.nose || 0 : f.id === 'barracod' && f.spd < 0.7 ? 0.55 : 0; f.y += (y - f.y) * Math.min(1, dt * (q ? 2.4 : 1.5)); f.tip = (f.tip || 0) + (nose - (f.tip || 0)) * Math.min(1, dt * (q && q.push !== undefined ? 14 : 4)); const g = f.m.g, push = q && q.push || 0;
+    g.position.set(f.x + Math.sin(f.yaw) * push, f.y + (q && q.asleep ? 0 : Math.sin(R.t * 1.1 + i) * (q && q.still ? 0.012 : 0.03)), f.z + Math.cos(f.yaw) * push); g.rotation.set(f.tip, f.yaw, 0);
+    f.m.swim(dt, f.flee ? 2.2 : q && q.asleep ? 0.05 : q && q.still ? 0.4 : f.spd > 1.6 ? 1.9 : 0.55 + 0.3 * f.spd);   // (each with a shape of its own, so each has its own beat)
     if (R.dive && LIFE[f.id] && d < 4 && seen(f.id)) meet(f.id);
   }
 }
@@ -123,14 +127,15 @@ function aimedAt(reach) {
 /* ---------- every frame ---------- */
 function buildReef(scene) {
   const geos = reefGeos(); for (const k of ORDER) { const m = S.kinds[k] = new THREE.InstancedMesh(geos[k], MAT_VC_DS, MOST); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; scene.add(m); }
-  S.roof = new THREE.Mesh(new THREE.PlaneGeometry(150, 150).rotateX(-Math.PI / 2), roofMat()); S.roof.frustumCulled = false; S.roof.visible = false; scene.add(S.roof);
+  buildHabits(scene); S.roof = new THREE.Mesh(new THREE.PlaneGeometry(150, 150).rotateX(-Math.PI / 2), roofMat()); S.roof.frustumCulled = false; S.roof.visible = false; scene.add(S.roof);
 }
 let lx = 0, lz = 0, paintT = 0;
 function updateReef(dt) {
   const p = G.p, speed = Math.hypot(p.x - lx, p.z - lz) / Math.max(dt, 1e-3); lx = p.x; lz = p.z;
-  if ((S.wait -= dt) < 0) { S.wait = 0.5; let n = 0; for (const r of [0, 14, 30]) for (let a = 0; a < 6; a++) n = Math.max(n, reefAt(p.x + Math.cos(a * 1.05) * r, p.z + Math.sin(a * 1.05) * r) * (r > 20 ? 0.5 : 1)); S.near = n; if (n > 0.3) { if (!S.at || Math.hypot(S.at.x - p.x, S.at.z - p.z) > 5) plant(p.x, p.z); } else if (S.at) { for (const k of ORDER) S.kinds[k].visible = false; S.at = null; } }
+  if ((S.wait -= dt) < 0) { S.wait = 0.5; let n = 0; for (const r of [0, 14, 30]) for (let a = 0; a < 6; a++) n = Math.max(n, reefAt(p.x + Math.cos(a * 1.05) * r, p.z + Math.sin(a * 1.05) * r) * (r > 20 ? 0.5 : 1)); S.near = n; if (n > 0.3) { if (!S.at || Math.hypot(S.at.x - p.x, S.at.z - p.z) > 5) plant(p.x, p.z); } else if (S.at) { for (const k of ORDER) S.kinds[k].visible = false; S.at = null; noHabits(); } }
   if (S.near > 0.3) { if ((paintT -= dt) < 0) { const k = Object.keys(SWIMMERS).find(k => !paintFish(k, 0)); if (k) paintFish(k, 5); else paintT = 5; } }   // paint their pictures bit by bit, before you are in the water
   if (S.near > 0.3 && (R.swim || S.fish.length)) { if (R.swim && Math.random() < dt * 2.5) stock(); moveFish(dt, speed); } else while (S.fish.length) dropFish(S.fish[0]);
+  if (S.near > 0.3 && S.at) updateHabits(dt, S, addFish);
   if (R.dive) for (const c of S.spots) if (Math.hypot(c.x - p.x, c.z - p.z, c.y + 0.5 - R.camera.position.y) < 2.4) meet(c.k === 'clam' ? 'clam' : 'nemo');
 }
 

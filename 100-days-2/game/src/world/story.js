@@ -160,9 +160,9 @@ const kicking = () => { const t = R.t % 4.6; return t < 1.6 || N.kick > 0; };
 function netStep(dt) {
   const q = s(), here = !R.noStory && (on('ranger', 'net') || N.sharkGo !== null), d = far(AT.net.x, AT.net.z); P.net.visible = here && d < 120 || !!R.showNet; N.kick = Math.max(0, N.kick - dt);
   if (!P.shark && P.net.visible) { P.shark = animal('shark'); if (P.shark) R.scene.add(P.shark.g); } if (!P.shark) return; const g = P.shark.g; g.visible = P.net.visible; if (!g.visible) return;
-  if (N.sharkGo === null) { const k = kicking(); g.position.set(AT.net.x, NETY() + 0.03, AT.net.z); g.rotation.set(0, 0.5 + (k ? Math.sin(R.t * 17) * 0.3 : Math.sin(R.t * 1.5) * 0.03), k ? Math.sin(R.t * 13) * 0.35 : 0.12); P.shark.step(dt * (k ? 3 : 0.5)); if (k && d < 25 && Math.random() < dt * 9) puff(AT.net.x, NETY() + 0.3, AT.net.z, 0xd8e8ea, 2, { size: 0.12, speed: 1.4, up: 2 }); }
+  if (N.sharkGo === null) { const k = kicking(); g.position.set(AT.net.x, NETY() + 0.03, AT.net.z); g.rotation.set(0, 0.5 + (k ? Math.sin(R.t * 17) * 0.3 : Math.sin(R.t * 1.5) * 0.03), k ? Math.sin(R.t * 13) * 0.35 : 0.12); P.shark.still(k ? 'Thrash' : 'Rest'); P.shark.step(dt, 0); if (k && d < 25 && Math.random() < dt * 9) puff(AT.net.x, NETY() + 0.3, AT.net.z, 0xd8e8ea, 2, { size: 0.12, speed: 1.4, up: 2 }); }
   else {   // off she goes, with the hat
-    const t = N.sharkGo += dt, k = Math.min(1, t / 6), z = AT.net.z - k * k * 26, x = AT.net.x + k * 4; g.position.set(x, Math.max(Math.min(seaLevel() - 0.12, heightAt(x, z) + 0.6), heightAt(x, z) + 0.02), z); g.rotation.set(0, Math.PI + Math.sin(t * 9) * 0.22 * (1 - k * 0.5) - 0.15, 0); P.shark.step(dt * 2.6);
+    const t = N.sharkGo += dt, k = Math.min(1, t / 6), z = AT.net.z - k * k * 26, x = AT.net.x + k * 4; g.position.set(x, Math.max(Math.min(seaLevel() - 0.12, heightAt(x, z) + 0.6), heightAt(x, z) + 0.02), z); g.rotation.set(0, Math.PI + Math.sin(t * 9) * 0.22 * (1 - k * 0.5) - 0.15, 0); P.shark.step(dt, 2.3);
     if (!P.hat) { P.hat = hatModel(); P.shark.g.add(P.hat); } if (Math.random() < dt * 12) puff(x, seaLevel() + 0.05, z, 0xffffff, 2, { size: 0.16, speed: 1, up: 1.2 }); if (t > 9) { N.sharkGo = null; g.visible = false; P.net.visible = false; }
   }
 }

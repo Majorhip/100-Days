@@ -123,7 +123,7 @@ const LIGHT = 0.22, FEW = 900;   // from a few metres away an animal is drawn wi
  *  faces count too, so stripes and eyes last as long as they can */
 function lighter({ P, N, C, J, W, T }) {
   const n = P.length / 3, more = new Float32Array(n * 6); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { more[i * 6 + k] = N[i * 3 + k]; more[i * 6 + 3 + k] = C[i * 3 + k]; }
-  const [t] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(T), new Float32Array(P), 3, more, 6, [0.25, 0.25, 0.25, 0.7, 0.7, 0.7], null, Math.floor(Math.max(FEW, T.length / 3 * LIGHT)) * 3, 0.08), at = new Map(), keep = []; for (const i of t) if (!at.has(i)) { at.set(i, keep.length); keep.push(i); }
+  const [t] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(T), new Float32Array(P), 3, more, 6, [0.25, 0.25, 0.25, 0.7, 0.7, 0.7], null, Math.min(T.length, Math.floor(Math.max(FEW, T.length / 3 * LIGHT)) * 3), 0.08), at = new Map(), keep = []; for (const i of t) if (!at.has(i)) { at.set(i, keep.length); keep.push(i); }
   const take = (a, s, K) => K.from(keep.flatMap(i => Array.from({ length: s }, (_, k) => a[i * s + k]))); return { POSITION: take(P, 3, Float32Array), NORMAL: take(N, 3, Float32Array), COLOR_0: take(C, 3, Float32Array), JOINTS_0: take(J, 4, Uint8Array), WEIGHTS_0: take(W, 4, Float32Array), T: Uint16Array.from(t, i => at.get(i)) };
 }
 /** o.bones: [name, parent, place]; o.solids: melted lumps, { cell, melt, shapes, warp(p) }; o.parts: lofts, blades, spikes; o.balls: eyes and tubes;
