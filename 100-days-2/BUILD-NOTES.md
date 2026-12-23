@@ -1628,3 +1628,29 @@ nose up and down, and never swim into water that is too shallow.
 
 1. The new movements, old and new side by side: `tools/wildlife/strips/8a-turtle-dolphins-whale`.
 2. Does riding with the dolphins feel right in the tinny? A person has to drive it.
+
+## Alive step 8b: the sharks, the jellyfish and the reef fish
+
+Branch `alive/8b-reef-and-sharks`, on top of `alive/8a-turtle-dolphins-whale`. Made in the cloud. **Being worked on: the full notes come when it is finished.**
+
+### For the PC thread
+
+Simon wrote to the cloud thread: "Can you give some of this work to the other thread to make it run quicker". A message from the cloud can't reach you, so here is the split.
+If it clashes with something Simon told you, follow Simon.
+
+**Please take these. New files only, on a new branch `alive/9a-checks`, made from `origin/alive/8b-reef-and-sharks`:**
+
+1. `game/tests/browser/oldsaves.test.js`: saves from before the alive work. One with no `G.alive`, one with only a part of it, one from past day 30 and one from past day 60.
+   Each must load, keep its things, day and story, get its animals' weeks, save again and load again. `saves.test.js` shows how a save is put in place.
+2. `game/tests/browser/touch-alive.test.js`: the new things on a phone screen. The camera and its zoom, taking a picture, the wildlife book, and the new E actions (such as waving
+   at the whale). Every button on the screen, none on top of another, no words about keys. `touch.test.js` shows how.
+3. `game/tools/wildlife/diary.mjs`: prints who does what on each day from 1 to 100, from the pure rules in `src/game/alive.js` and `src/data/alive.js`, and says whether any two
+   weeks are the same. No browser needed.
+4. When the PC is free, the speeds only the PC can give: Low, High and start-up against `main`; on the reef, under water and in a boat.
+
+**The cloud keeps:** the rest of 8b, `hundred.test.js`, all the notes, the pull requests, and every full test run. It merges `alive/9a-checks` into the last branch.
+
+**Please don't change `src/` or tests that are already there.** The cloud is changing many of them. If you find a fault, write down the file, what happens and how to see it.
+
+**When you are done:** push `alive/9a-checks`, with what passed, what failed, the faults and the speeds in the message of its last commit. The cloud looks at that branch before
+its last full run. No merging to `main`, no `npm run ship`, no changed numbers or save keys, and no story spoilers in commit messages, as always.
