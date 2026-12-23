@@ -1326,3 +1326,52 @@ Branch `alive/3a-town-walks`, on top of `alive/2-mayor`. Made in the cloud. **No
 1. Look at `tools/wildlife/strips/3a-town-walks/`. `People.html` plays every walk. Yes or no?
 2. Measure speed in the main street at 8 in the morning and at 6 in the evening.
 3. Stand in the street at 6 pm and watch them go home.
+
+## Alive step 3b: the townspeople work
+
+Branch `alive/3b-town-works`, on top of `alive/3a-town-walks`. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+### What was built
+
+| File | What it does |
+|---|---|
+| `tools/people/moves.mjs` | 24 more movements: talk, hammer, sand, sweep, carry, drink, write, read, fish, sit, doze and more |
+| `src/models/props.js` | What they hold: hammer, broom, mug, rod, book, box. A movement brings its own things and puts them away |
+| `src/world/folk-things.js` | Mick's chair, Nev's drum and little boat, Ray's flag, Kai's ball, Jo's ice; and what you can do with them |
+| `WORK`, `HABITS`, `JOB`, `HELP` in `src/data/routines.js` | What each kind of work looks like, their little habits, and the numbers and words for helping |
+
+- **Jo** chalks the board, carries ice to the jetty, and drinks tea. **Mick** naps in a chair and sits on the jetty at dusk. **Nev** builds little boats: ribs, planks, paint, then the next one, 3 to 6 days each. **Ray** raises the flag, and tips his hat. **Mags** sweeps, and reads.
+- **Kai** has a day of his own from day 14: he fishes with a real rod, kicks a ball at Ray's wall, and sits with his feet over the jetty. He goes home to the co-op. He used to vanish at 17:42.
+- **When somebody speaks,** their hands speak too, in stories as well.
+
+### What you can do with them
+
+| What | Where | What you get |
+|---|---|---|
+| Carry a box of ice for Jo | The crates beside the co-op, then the jetty | A dry joke and 10 XP, once a day |
+| Hold a plank for Nev | At his little boat, while he works | A thank-you and 10 XP, once a day |
+| Sit with Mick | On the jetty after 16:36 | He says when the tide turns. W gets you up |
+| Cast against Kai | Talk to him while he fishes, from day 16 | Just for fun |
+
+### Numbers
+
+- **New: 10 XP** for each of the two jobs. That is half of a small story talk (20). No money.
+- **Kai casts** between 62% and 98% of the furthest your own line can go. So a good throw wins, and a lazy one does not.
+- Mick stays out until 19:00. His shop still shuts at 18:00.
+
+### Things to know
+
+- **A new kind of work** is one line in `WORK`. A new thing to hold is one entry in `PROPS`, and one in `HOLDS`.
+- **Kai and stories:** on a comp day, or when a story needs him (`N.kaiAt`), `story.js` has him. On all other days he is one of the town.
+- **`R.kaiToo`** (tests): Kai is there although the stories are off.
+- **Seats** push only you, not the people: they come to them by the path.
+
+### Not built from section 6 of the plan
+
+Jo taping windows, Mags' boxes and buckets, Kai's mad ideas, Ray's paper day. They are small extras. Say if you want them.
+
+### For Simon
+
+1. Look at `tools/wildlife/strips/3b-town-works/`: `in-the-game.webp` first, then `People.html`. Yes or no?
+2. Measure speed in the main street, again.
+3. Play it: carry a box, hold a plank, sit with Mick at five.

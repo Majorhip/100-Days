@@ -850,6 +850,7 @@ only when its movement tests pass and Simon has said yes to how it moves.
 
 ### Step 3: the townspeople
 **3a: cloud part made (23 Dec), branch `alive/3a-town-walks`.** Waiting for Simon's yes on the walks, and a speed check. See "Alive step 3a" in `BUILD-NOTES.md`.
+**3b: cloud part made (23 Dec), branch `alive/3b-town-works`.** Waiting for Simon's yes on the work movements. See "Alive step 3b".
 - **Build in three parts, each playable:** (a) walk, look, doors at night: Jo, Mick, Nev, Ray, Mags, each with their own walk; (b) work movements, Kai's
   rod; (c) light bodies, Bo, Pam, Lil.
 - **Tests:** nobody walks through a wall for three pretend weeks, one dry, one wet, one with a barge, a comp and a Sunday; every shop opens with E at every open hour, wherever its keeper is;
