@@ -13,6 +13,7 @@ import { groundAt } from '../player/movement.js';
 import { heightAt } from '../world/terrain.js';
 import { waterLevel } from '../world/sea.js';
 import { alive, spellOf } from '../world/alive.js';
+import { turtleName } from '../world/turtle.js';
 import { sights } from '../world/sights.js';
 import { showDialog, renderPanel } from './panels.js';
 import { lesson } from './tips.js';
@@ -87,7 +88,7 @@ function mags() {
 }
 
 /* ---------- the book: a tab in the journal ---------- */
-const WHO = { croc: () => CROCS.map(c => ({ name: c.n || c.name || c.id, s: spellOf(c.id) })), pelican: () => [{ s: spellOf('mayor') }], scout: () => [{ s: spellOf('scout') }], hen: () => [{ s: spellOf('hens') }], wallaby: () => [{ s: spellOf('mob1') }], goanna: () => [{ s: spellOf('goanna') }], crab: () => [{ s: spellOf('crabs') }], ray: () => [{ s: spellOf('ray') }], eagle: () => [{ s: spellOf('eagles') }], gull: () => [{ s: spellOf('gulls') }], hermit: () => [{ s: spellOf('hermits') }], goby: () => [{ s: spellOf('gobies') }], cassowary: () => [{ s: cassStage(G.day) === 'eggs' ? 'eggs' : spellOf('cassowary') }] };
+const WHO = { croc: () => CROCS.map(c => ({ name: c.n || c.name || c.id, s: spellOf(c.id) })), pelican: () => [{ s: spellOf('mayor') }], scout: () => [{ s: spellOf('scout') }], hen: () => [{ s: spellOf('hens') }], wallaby: () => [{ s: spellOf('mob1') }], goanna: () => [{ s: spellOf('goanna') }], crab: () => [{ s: spellOf('crabs') }], ray: () => [{ s: spellOf('ray') }], eagle: () => [{ s: spellOf('eagles') }], gull: () => [{ s: spellOf('gulls') }], hermit: () => [{ s: spellOf('hermits') }], goby: () => [{ s: spellOf('gobies') }], turtle: () => [{ name: turtleName() || 'The turtle', s: spellOf('turtle') }], dolphin: () => [{ s: spellOf('dolphins') }], whale: () => [{ s: spellOf('whale') }], cassowary: () => [{ s: cassStage(G.day) === 'eggs' ? 'eggs' : spellOf('cassowary') }] };
 const weekOf = id => { const w = WHO[id] && page(id, alive()).seen ? thisWeek(id, WHO[id](), G.day) : ''; return w ? 'This week: ' + w : ''; };
 const pic = (id, cls) => { const p = alive().photos[id]; return p && p.p && /^data:image\/jpeg;base64,[\w+/=]+$/.test(p.p) ? '<img class="' + cls + '" alt="" src="' + p.p + '">' : '<i class="' + cls + '">' + BOOK[id].e + '</i>'; };
 function bookHTML() {

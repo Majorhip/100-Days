@@ -7,6 +7,7 @@ import { chance } from '../game/money.js';
 import { seasonAt } from '../game/season.js';
 import { angDiff } from '../core/math.js';
 import { lives, spellOf } from './alive.js';
+import { ring, softly, scared } from './used.js';
 import { walker } from './walker.js';
 import { SH } from './collision.js';
 import { sight } from './sights.js';
@@ -54,7 +55,8 @@ function updateWallabies(dt) {
     m.on = true; if (!m.at || (m.at[0] !== gx || m.at[1] !== gz) && d > 80) settle(m); const jumpy = spellOf(id) === 'jumpy', dog = SCOUT.g && SCOUT.g.visible ? SCOUT : null; let near = 1e9, lead = 0;
     for (const q of m.all) { q.w.begin(); let n = q.w.near; if (dog) n = Math.min(n, q.w.far(dog.x, dog.z) + 6); if (n < near) { near = n; lead = q.i; } }
     if (live) {
-      m.t += dt; const fear = R.noAlive ? 0 : wallabyFear(near, near < m.all[lead].w.near - 0.01 ? 0 : YOU.still, jumpy); if (fear && !m.fear) { m.lead = lead; m.tap = 0.8; for (const q of m.all) q.wait = Math.abs(q.i - lead) * 0.35; } if (!fear && m.fear) for (const q of m.all) q.wait = 1 + q.i; m.fear = fear;
+      m.t += dt; const fear = R.noAlive ? 0 : wallabyFear(near / ring(id), near < m.all[lead].w.near - 0.01 ? 0 : YOU.still, jumpy); if (fear && !m.fear) { m.lead = lead; m.tap = 0.8; for (const q of m.all) q.wait = Math.abs(q.i - lead) * 0.35; } if (!fear && m.fear) for (const q of m.all) q.wait = 1 + q.i; m.fear = fear;
+      if (m.mode === 'day' && fear < 3 && near < FAR.see * 1.3 && moved < dt * 3) softly(id, dt); if (fear === 3 && moved > dt * 4 && m.mode === 'day') scared(id);
       if (m.mode === 'day' && fear === 3) { m.mode = 'thump'; m.t = 0; m.lead = lead; m.all[lead].w.busy = false; m.all[lead].w.once('Thump'); if (near < 45) sfx('thump', 0.33); }
       if (m.mode === 'thump' && m.t > 0.5) { m.mode = 'bolt'; m.t = 0; for (const q of m.all) { q.there = false; q.what = null; q.w.busy = false; q.wait = q.i === m.lead ? 0 : 0.10 + 0.13 * q.i; } }
       if (m.mode === 'bolt' && (m.all.every(q => q.there) || m.t > 14)) { m.mode = 'hide'; m.quiet = 0; }

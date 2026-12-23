@@ -36,7 +36,7 @@ const MODELS = {
   Hermit: W('Hermit', { feet: FOUR(['LowAL', 'LowAR', 'LowBL', 'LowBR']), tips: true, off: ['In', 'Hid', 'Peep', 'Swap', 'Empty'] }), HermitTall: W('HermitTall', { feet: FOUR(['LowAL', 'LowAR', 'LowBL', 'LowBR']), tips: true, off: ['In', 'Hid', 'Peep', 'Swap', 'Empty'] }),
   Goby: W('Goby', { water: true }),
   MudCrab: W('MudCrab', { feet: ['A', 'B', 'C'].flatMap((k, i) => [['LegLow' + k + 'L', 'left ' + (i + 1)], ['LegLow' + k + 'R', 'right ' + (i + 1)]]), tips: true, off: ['Swim', 'Bury', 'Buried'], sideways: true }),
-  Turtle: W('Turtle', { water: true, feet: FOUR(['FlipTipL', 'FlipTipR', 'BackL', 'BackR']), off: ['Swim', 'Dive', 'Idle'], sweep: [['Swim', 'FlipTipL', 'y'], ['Swim', 'FlipTipL', 'x'], ['Swim', 'FlipTipL', 'z']] }),
+  Turtle: W('Turtle', { water: true, feet: FOUR(['FlipTipL', 'FlipTipR', 'BackL', 'BackR']), off: ['Swim', 'Dive', 'Idle', 'Glide', 'TurnL', 'TurnR', 'Breathe', 'Eating', 'Sleep'], sweep: [['Swim', 'FlipTipL', 'y'], ['Swim', 'FlipTipL', 'x'], ['Swim', 'FlipTipL', 'z']] }),
   Stingray: W('Stingray', { water: true, sweep: [['Swim', 'Edge4L', 'y'], ['Flee', 'Edge4L', 'y']] }),
   Dolphin: W('Dolphin', { water: true, sweep: [['Swim', 'Fluke', 'y']] }),
   Whale: W('Whale', { water: true, sweep: [['Swim', 'Fluke', 'y']] }),

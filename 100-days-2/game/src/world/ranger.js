@@ -71,12 +71,14 @@ R.paleAt = (x, z) => Math.hypot(x - PALE.x, z - PALE.z) < 6.5;
 function nestNight() {
   loadWildlife(['Turtle']).then(() => fade(() => {
     until(20.6); const n = AT.nest, sea = Math.atan2(170 - n.x, -330 - n.z); /* from the sea, inland */ put({ x: n.x + Math.cos(sea) * 3.4, z: n.z - Math.sin(sea) * 3.4 }); Q.ray = { x: n.x - Math.sin(sea) * 2.1, z: n.z - Math.cos(sea) * 2.1, yaw: sea }; if (!Q.turtle) { Q.turtle = wildlife('Turtle'); if (Q.turtle) { Q.turtle.g.rotation.order = 'YXZ'; R.scene.add(Q.turtle.g); } }
-    Q.crawl = { sea, d: -11, to: 0, dig: false }; hold({ x: n.x, y: heightAt(n.x, n.z) + 0.3, z: n.z }); G.weather = 'clear';
-  }, () => scene('nest1', () => { Q.crawl.go = () => { Q.crawl.dig = true; setTimeout(() => scene('nest2', () => { fade(() => { later(1); Q.crawl.dig = false; }, () => scene('nest3', () => { finish(s(), 'ranger', 'r5', G.day); Q.crawl.back = true; Q.crawl.to = -11; Q.crawl.go = () => fade(() => { later(1); Q.crawl = null; if (Q.turtle) Q.turtle.g.visible = false; Q.ray = null; hold(); put(HOME); }, () => { letGo(); mark(s(), 'nest', G.day); jot('nest'); addXP(120); saveGame(); }); })); }), 3800); }; })));
+    Q.crawl = { sea, d: -5.5, to: 0, dig: false }; hold({ x: n.x, y: heightAt(n.x, n.z) + 0.3, z: n.z }); G.weather = 'clear';
+  }, () => scene('nest1', () => { Q.crawl.go = () => { Q.crawl.dig = true; setTimeout(() => scene('nest2', () => { fade(() => { later(1); Q.crawl.dig = false; }, () => scene('nest3', () => { finish(s(), 'ranger', 'r5', G.day); Q.crawl.back = true; Q.crawl.to = -5.5; Q.crawl.go = () => fade(() => { later(1); Q.crawl = null; if (Q.turtle) Q.turtle.g.visible = false; Q.ray = null; hold(); put(HOME); }, () => { letGo(); mark(s(), 'nest', G.day); jot('nest'); addXP(120); saveGame(); }); })); }), 3800); }; })));
 }
+/* one heave up the beach: metres, seconds (with the rest after it), and when in the movement she really moves */
+const HEAVE = { go: 0.55, secs: 1.2, from: 0.38, to: 0.64 };
 function nestStep(dt) {
-  const k = Q.crawl, t = Q.turtle; if (!k) return; const v = 1.5, way = Math.sign(k.to - k.d); if (k.go && k.d !== k.to) { k.d += way * v * dt; if (Math.sign(k.to - k.d) !== way) { k.d = k.to; const f = k.go; k.go = null; f(); } }
-  if (!t) return; const n = AT.nest, x = n.x + Math.sin(k.sea) * k.d, z = n.z + Math.cos(k.sea) * k.d, moving = !!k.go && k.d !== k.to; t.g.visible = true; t.g.position.set(x, Math.max(heightAt(x, z), seaLevel() - 0.15) + 0.02, z); t.g.rotation.y = k.sea + (k.back ? Math.PI : 0) + (k.dig ? Math.sin(R.t * 2) * 0.06 : 0); t.still(k.dig ? 'Crawl' : 'Rest'); if (moving) t.play('Crawl'); else t.play(null); t.step(dt * (moving ? 1.6 : 1.2), 0);
+  const k = Q.crawl, t = Q.turtle; if (!k) return; const way = Math.sign(k.to - k.d), n0 = t && t.now(), u = n0 && n0.name === 'Crawl' ? n0.u : 0.5; if (k.go && k.d !== k.to) { k.d += way * HEAVE.go / HEAVE.secs * dt * (u > HEAVE.from && u < HEAVE.to ? 1 / (HEAVE.to - HEAVE.from) : 0.02); if (Math.sign(k.to - k.d) !== way) { k.d = k.to; const f = k.go; k.go = null; f(); } }
+  if (!t) return; const n = AT.nest, x = n.x + Math.sin(k.sea) * k.d, z = n.z + Math.cos(k.sea) * k.d, moving = !!k.go && k.d !== k.to; t.g.visible = true; t.g.position.set(x, Math.max(heightAt(x, z), seaLevel() - 0.15) + 0.02, z); t.g.rotation.y = k.sea + (k.back ? Math.PI : 0) + (k.dig ? Math.sin(R.t * 2) * 0.06 : 0); t.still(k.dig ? 'Crawl' : 'Rest'); if (moving) t.play('Crawl'); else t.play(null); t.step(dt * (moving ? 2.4 / HEAVE.secs : 1.2), 0);
   if (k.dig && Math.random() < dt * 9) puff(x - Math.sin(k.sea) * 0.7, t.g.position.y + 0.2, z - Math.cos(k.sea) * 0.7, 0xd9c59a, 5, { size: 0.09, speed: 1.6, up: 2.2 });
 }
 

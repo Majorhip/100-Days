@@ -7,6 +7,7 @@ import { GOANNA_AT as AT, GOANNA_TREES as TREES, GOANNA_FAR as FAR, GOANNA_GO as
 import { goannaDay, goannaDoes, goannaLong, goannaFear } from '../game/goanna.js';
 import { seasonAt } from '../game/season.js';
 import { lives, spellOf } from './alive.js';
+import { ring, softly, scared } from './used.js';
 import { walker } from './walker.js';
 import { NODES } from './nodes.js';
 import { heightAt } from './terrain.js';
@@ -39,7 +40,8 @@ const sunny = () => AT.sun[spellOf('goanna') === 'spot' ? 0 : G.day % AT.sun.len
 /** its round; and past your camp, if that is near: a fire, a table, a chest may smell of fish */
 function round() { const s = G.structures.find(s => ['table', 'smoker', 'campfire', 'chest'].includes(s.k) && Math.hypot(s.x - AT.sun[0][0], s.z - AT.sun[0][1]) < AT.camp); if (!s) return AT.round; const a = Math.atan2(AT.sun[0][0] - s.x, AT.sun[0][1] - s.z); return [...AT.round, [s.x + Math.sin(a) * 1.3, s.z + Math.cos(a) * 1.3]]; }
 function think(dt, day) {
-  const w = Q.w, p = G.p, near = w.near, fear = R.noAlive || R.ride || R.aboard ? 0 : goannaFear(near); Q.t += dt;
+  const w = Q.w, p = G.p, near = w.near, fear = R.noAlive || R.ride || R.aboard ? 0 : goannaFear(near / ring('goanna')); Q.t += dt;
+  const pace = Math.hypot(p.x - (Q.px || p.x), p.z - (Q.pz || p.z)) / Math.max(dt, 1e-3); Q.px = p.x; Q.pz = p.z; if (Q.act === 'day' && fear < 2 && near < FAR.care * 1.6 && pace < 3) softly('goanna', dt); else if (Q.act === 'day' && fear === 3 && pace > 4 && pace < 30) scared('goanna');
   if (Q.act === 'climb') {   // to the foot of it, and up
     const t = Q.tree, a = Q.base = Q.base === null ? Math.atan2(w.x - t.x, w.z - t.z) : Q.base, r = t.col.r + 0.42; if (Q.k <= 0) { if (!w.walk(t.x + Math.sin(a) * r, t.z + Math.cos(a) * r, day === 'tree' && near > 12 ? GO.walk : GO.run, dt, 0.16)) { if (Q.t < 160) return; } if (!w.face(a + Math.PI, dt, 0.3) && Q.t < 162) return; Q.side = a; }
     w.v = 0; Q.k = Math.min(1, Q.k + dt / 0.55); if (Q.k >= 1) { Q.act = 'up'; Q.calm = 0; if (near < 12) sfx('scrape'); } return;
