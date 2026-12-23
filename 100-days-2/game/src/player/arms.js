@@ -11,7 +11,7 @@ import { G, R } from '../state.js';
 import { stow, unstow } from './inventory.js';
 import { refreshViewModel } from './viewmodel.js';
 import { ARM, fist } from '../models/arm.js';
-import { HANDS, mixHands, onHandle, mirrored, pinchAt } from '../models/limb.js';
+import { HANDS, SLANT, mixHands, onHandle, mirrored, pinchAt } from '../models/limb.js';
 
 const FREE = 0.4;   // seconds your hands are free before you take the rod out again
 let free = 0;
@@ -40,9 +40,14 @@ const DOWN = [0.30, -0.80, -0.22];   // out of sight
 const seen = (obj, m) => m.multiplyMatrices(_c.copy(R.camera.matrixWorld).invert(), obj.matrixWorld);
 
 /* ---------- a round handle ----------
-   grip: how far along it (y), how thick, how far round it the palm is. For the left hand the handle is turned over in a mirror */
-const GRIPS = { axe: [{ y: 0.0, r: 0.0205, round: 0.35 }], pick: [{ y: 0.09, r: 0.0200, round: 0.35 }, { y: -0.09, r: 0.0200, round: 0.35 }], torch: [{ y: 0, r: 0.0235, round: 0.35 }], rod: [{ y: 0.0, r: 0.0210, round: 0.35 }, { y: -0.13, r: 0.0215, round: 0.35 }], spear: [{ y: -0.012, r: 0.0185, round: 0.30 }], paddle: { r: 0.0155, round: 0.2, at: 0.33 } };
-function hold(i, m, g) { if (i) mirrored(m); onHandle(m, g.y, g.r, g.round, g.down, want[i]); want[i].fingers = fist(g.r); }
+   grip: how far along it (y), how thick, how far round it the palm is, and how much it slants across the palm (as usual, if it doesn't say).
+   For the left hand the handle is turned over in a mirror. round and slant are set so that the wrist stays nearly straight: a real one bends
+   about 70 degrees back and 30 to the side, and looks wrong well before that. tests/browser/arms.test.js measures it */
+const GRIPS = { axe: [{ y: 0.0, r: 0.0205, round: 1.4 }], pick: [{ y: 0.09, r: 0.0200, round: 1.65 }, { y: -0.09, r: 0.0200, round: 1.62 }], torch: [{ y: 0, r: 0.0235, round: 1.0 }], rod: [{ y: 0.0, r: 0.0210, round: 1.55, slant: 0.69 }, { y: -0.13, r: 0.0215, round: 1.8 }], spear: [{ y: -0.012, r: 0.0185, round: 0.30 }], paddle: { r: 0.0155, round: 0.2, at: 0.33 } };
+const LOOSE = 0.69;   // as a chop comes down (R.chop) the handle turns in the palm, as a real one does, and the wrist stays easy
+function hold(i, m, g) {
+  if (i) mirrored(m); const k = g.slant ? 0 : R.chop || 0; onHandle(m, g.y, g.r, g.round, g.down, want[i], g.slant || SLANT + (LOOSE - SLANT) * k); want[i].fingers = fist(g.r, g.slant || SLANT); if (k > 0) want[i].fingers = mixHands(want[i].fingers, fist(g.r, LOOSE), k);
+}
 
 /* ---------- swimming ----------
    One breaststroke, for the right hand: [when, x, y, z, turn x 3]. Out in front, round to the side with the palm pushing out and
