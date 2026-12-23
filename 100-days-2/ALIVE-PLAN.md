@@ -1,6 +1,6 @@
 # 100 Days 2: making everybody alive
 
-**A plan only. Nothing has been built.** Written 23 Dec 2026 from reading the code, the model files and the existing test
+**A plan. Only step 0 has been done: nothing in the game has changed.** Written 23 Dec 2026 from reading the code, the model files and the existing test
 pictures. The game was not run, so anything that needs a run is in section 14.
 
 **Spoilers:** lines marked 🔒 give away story. Don't show this file to Caspar.
@@ -629,10 +629,14 @@ None is kept just because it exists. Each animal's movements are done in the sam
 
 ### What is wrong with nearly all of them
 
-Measured from the finished model files with a small script, and read in `tools/wildlife/`. Nobody has watched them for this plan.
+Measured from the finished model files with a small script, and read in `tools/wildlife/`. Nobody had watched them when this was written.
 
-1. **Feet slide.** A foot on the ground should stay put. The wallaby's feet cover about 0.3 m while its body covers 0.6 m, because the
-   game is set to move it at 1.7 m/s and the movement was made for far less. The croc's and goanna's legs swing round like oars, so a foot
+**Checked in step 0** with `tools/wildlife/feet.mjs` and the film strips. Most of the numbers were right. The ones that were not are put right below
+and marked *(step 0)*. The new faults the strips showed are listed after the table.
+
+1. **Feet slide.** A foot on the ground should stay put. The wallaby's feet reach 0.28 m, but only about 0.15 m of that is while they are down,
+   and its body covers 0.6 m in that time *(step 0)*. So they slide 45 cm a hop, and 70 cm in the fast hop. The game is set to move it at 1.7 m/s and
+   the movement was made for far less. The croc's and goanna's legs swing round like oars, so a foot
    speeds up and slows down while it is "standing".
 2. **One movement stretched over every speed.** Between half and three times normal it is only played slower or faster. Real
    animals change step length and then change gait.
@@ -647,29 +651,29 @@ Measured from the finished model files with a small script, and read in `tools/w
 
 | Animal | Today | The real one | What we make |
 |---|---|---|---|
-| **Croc** (step 1) | Walk: opposite legs land at the **very same moment (0.98 and 0.98 of a step)**, at 0.42 m/s. One body height. Swim: tail beats well. Lunge: slides out 0.75 m and slides back | Lifts its body for a *high walk*; the low belly walk is mostly for getting up and lying down. Walks at 2 to 4 km/h (0.55 to 1.1 m/s) [6]. Trots, and also steps one foot after another [57]; big ones don't gallop. Swims with the tail, legs folded, faster beats for more speed but the same width [58] | *Belly crawl* (low, wide, chest drags), *high walk* (body up, back foot just before the opposite front one (G), tail tip dragging in an S), *belly slide* (legs trail, front feet push), *turn* in small steps with the tail swinging out, *haul out*, *get up and lie down*. New lunge: coil, burst, snap, fall, roll of water, back in. Check the swimming tail: its joint sweeps **1.8 m, 39% of its length**, which may be too much |
+| **Croc** (step 1) | Walk: opposite legs land at the **very same moment (0.98 and 0.98 of a step)**, at 0.42 m/s. One body height. Swim: tail beats well. Lunge: slides out 0.75 m and slides back | Lifts its body for a *high walk*; the low belly walk is mostly for getting up and lying down. Walks at 2 to 4 km/h (0.55 to 1.1 m/s) [6]. Trots, and also steps one foot after another [57]; big ones don't gallop. Swims with the tail, legs folded, faster beats for more speed but the same width [58] | *Belly crawl* (low, wide, chest drags), *high walk* (body up, back foot just before the opposite front one (G), tail tip dragging in an S), *belly slide* (legs trail, front feet push), *turn* in small steps with the tail swinging out, *haul out*, *get up and lie down*. New lunge: coil, burst, snap, fall, roll of water, back in. Check the swimming tail: its joint sweeps **1.76 m, 38% of its length** *(step 0)*, which may be too much |
 | **Goanna** (6) | The croc's walk with more bend. The bend peaks a **quarter of a step** away from where it should | Whole body swings side to side. In a close relative the body is bent most *as the front foot lands* on the outside of the bend [59] | Bend moved to the right moment; head stays level and steady while the body snakes (G); tail follows late; *run*, *climb* (one leg at a time, belly to the bark), *dig*, *stand up tall to look* |
 | **Wallaby** (6) | **No slow walk.** It does tiny hops, even to shift one step. Both feet land together, good. Feet slide most of all | Slowly: hands down, then tail down, and both back legs swing through. The tail pushes as hard as the other legs together (red kangaroos, 0.6 to 0.9 m/s) [60]. Some small kinds don't do this [61]: **the agile wallaby has to be checked** | *Five-legged shuffle*, *hop* and *bound* with real flight (up fast, hang, land on the toes, tail swinging down as the legs go back), *first hop* from sitting, *stop* in two shorter hops, *turn* in the air. Sitting up, lying, scratching, chewing |
-| **Cassowary** (6) | Best walker: feet placed by `step()` and `reach()`. Steps of **0.56 m are short** for a 1.7 m bird, 0.8 m/s. Run always has both feet in the air for a moment | Emus walk at 1.1 to 1.3 m/s [63]. Big birds have a middle gait, a run with one foot always down [63] | Longer, slower, heavier steps; toes that spread and curl; *middle run*; body level, neck soaking up the bumps. Kick: weight on one leg first |
-| **Hen** (6) | Head nods smoothly like a pump | The head **holds still** while the body walks on, then shoots forward. The faster it goes, the less it holds; running, it doesn't [62] | Proper hold and thrust; sudden stops with one foot up; scratch, scratch, step back, look (G); run with wings out |
+| **Cassowary** (6) | Best walker: feet placed by `step()` and `reach()`. Steps of **0.45 m are short** for a 1.7 m bird, 0.8 m/s. (0.56 m, written here before, is how far each foot reaches, not the step) *(step 0)*. Run has both feet in the air for **23% of the time** | Emus walk at 1.1 to 1.3 m/s [63]. Big birds have a middle gait, a run with one foot always down [63] | Longer, slower, heavier steps; toes that spread and curl; *middle run*; body level, neck soaking up the bumps. Kick: weight on one leg first |
+| **Hen** (6) | Head nods smoothly. It nearly holds still for part of each step, but there is no thrust *(step 0)* | The head **holds still** while the body walks on, then shoots forward. The faster it goes, the less it holds; running, it doesn't [62] | Proper hold and thrust; sudden stops with one foot up; scratch, scratch, step back, look (G); run with wings out |
 | **Pelican, the Mayor** (2) | Waddle is fair. One wing beat, up and down the same, **0.95 s**. Wings appear and vanish instead of opening. No take-off. Landing is 0.6 s on repeat | Flaps some, glides some [64]. Beats per second: only an old number for another kind, so unsure | *Take-off* (run, slap, heavy first beats), *flap* with a fast strong downstroke and a folding upstroke, *flap-flap-glide*, *bank*, *land* in one go (feet forward, brake, ski, settle, fold), wings that really open, a rolling waddle, shuffle round on the post |
 | **Sea eagle** (7) | Glides with wings raised about 15°. Beat is a smooth up and down | Wings in a stiff V; strong deep beats, then short glides [65] | Beats in sets of 3 to 5 then glide, uneven; *bank* and *circle*; *snatch* with a real swoop and a heavier climb after; perch, shuffle, eat; ruffle and shake |
 | **Gull** (7, new) | – | Quick small steps; shakes or shuffles a foot in wet sand [76]. No source found for its wing beat | *Walk*, *run*, *stand* (facing the wind, on one leg), *foot shuffle*, *peck*, *shout* (head down, then thrown back), *take-off* in one jump, light quick *flap*, *hang* on the wind, *land*, *preen*. Wings that really open, as the pelican's |
 | **Hermit crab** (7, new) | – | Pulls in fast, comes out slowly [77]. No source found for its walk | *Walk* (front legs pull, shell drags and tips), *feel* with claws and feelers, *pop in*, *peep out* (feelers, eyes, legs), *swap shells* |
 | **Goby** (7, new) | – | Holds on with its sucker [78] | *Sit* (gills, eyes), *dart* (one flick, then glide), *turn on the spot*, *hop to the next pool*. A fish body, so the third style of the reef fish does |
-| **Mud crab** (7) | Legs in two teams, right idea. The **back paddles walk too**, waving in the air | Fiddler crabs step in alternating fours; the leading and trailing sides go in a different order [73]. The mud crab's last pair are swimming paddles | Three pairs walk, paddles tucked or resting; leading legs pull, trailing legs push; stop-start dashes; sinks and digs itself in; paddles scull when it swims (G) |
+| **Mud crab** (7) | Legs in two teams, right idea. The **back paddles walk too**, waving in the air. In the fast walk its feet do 0.08 m/s and the game moves it at 0.20 *(step 0)* | Fiddler crabs step in alternating fours; the leading and trailing sides go in a different order [73]. The mud crab's last pair are swimming paddles | Three pairs walk, paddles tucked or resting; leading legs pull, trailing legs push; stop-start dashes; sinks and digs itself in; paddles scull when it swims (G) |
 | **Stingray** (7) | **Flaps two stiff wings, like a bird.** It has only two joints a side, so it can't do otherwise | A wave runs along the edge from front to back: about 1.4 waves at once in this very kind [70] | **New joints** (about five along each edge) and a travelling wave: small ripples slow, big ones fast; glide and settle; flick sand over itself |
 | **Green turtle** (8) | A beat every **2.0 s**; flippers go up and down, and in and out only **6 cm**. Back flippers wag | On the Barrier Reef a beat takes **4.2 s** in five parts: down 20%, sweep in 19%, recover 19%, up 28%, recover 14%. Tips nearly clap under the belly. Back flippers tucked [66] | That stroke, half as fast; long coasts; bank with one flipper; breathe; crawl with a heave and a rest (nest night) |
 | **Dolphin** (8) | Tail joint sweeps **0.55 m, 21% of its length** | 20% of its length at any speed; faster means quicker beats [67]. Beats a few times, then glides [68] | **Keep the beat.** Add beat-and-glide, roll to look at you, breathe, bow-ride with tiny corrections, a leap with a clean entry |
 | **Whale** (8) | A beat every 4.5 s; breach leaves at about 66° | Breaches leave at 14 to 82° and 1 to 9 m/s [69]. No source found for its normal beat | Slower and heavier: long glides, a rolling back, tail lifted last. Breach: more water, a slower fall. Flippers steer |
-| **Sharks** (8) | Quaternius' file: 20 joints, "Idle" and "Gallop" are two speeds of swimming | Tail beats faster and wider with speed [71]. Whitetip rests, gills working [31] | **Replace both** with our own wave on the same skeleton: head swings a little against the tail, glide, tight turn, rest |
+| **Sharks** (8) | Quaternius' file: 20 joints, "Idle" and "Gallop" are two speeds of swimming with the **same width of tail, 17%**. The game only ever plays "Idle" *(step 0)* | Tail beats faster and wider with speed [71]. Whitetip rests, gills working [31] | **Replace both** with our own wave on the same skeleton: head swings a little against the tail, glide, tight turn, rest |
 | **Box jellyfish** (8) | One squeeze each 1.2 s; the whole bell shrinks | Squeezes and coasts; bigger ones squeeze less often [72] | Edge squeezes before the top; quick squeeze, slow open; strings trail behind the turn |
 | **Black marlin** (8) | Never seen for longer than a fight. Same width of wave always | No source looked up yet | Check the strip first. Keep the fight's timing exactly, because the rod game depends on it |
 | **Reef fish** (8) | One wave for every kind | Parrotfish and wrasse row with their side fins; trout and trevally use the tail (G) | Three styles: tail, side fins, whole body. Same shader, still cheap |
 
 **Scout** (step 4). His movements come from Quaternius (CC0), made by hand for a bigger dog.
 - **Measured:** walk is back foot, then front foot on the same side, a real dog's walk [74]. The gallop order is right too. **Keep both,** and
-  fix their speed and weight.
+  fix their speed and weight. The game walks him at 0.53 m/s but his feet do 0.40, so they slip up to 12 cm *(step 0)*.
 - **There is no trot,** and a small dog trots most of the time (G). He goes from walk straight to gallop. A trot moves opposite
   legs together [74], so we make one.
 - Made by us on his skeleton: trot, sit, lie, sleep, scratch, shake, play bow, turn, start and stop. His ears (four joints each) and tail (three)
@@ -683,6 +687,28 @@ Measured from the finished model files with a small script, and read in `tools/w
 - Walk is remade per person, not per file: about 60% of a step on the ground, 40% in the air, hips dipping, arms opposite to legs [75].
   Jo strides, Mick rolls with a sore back, Mags reads as she goes, Nev is heavy, Kai bounces, Lil skips.
 - The run is only for Kai and Lil.
+
+### What the strips showed (step 0)
+
+Pictures and pages: `tools/wildlife/strips/before/`. Nothing here has been fixed: each belongs to its animal's own step.
+
+| | Who |
+|---|---|
+| **Looks worst** | Wallaby, both hops. Eating: cassowary, hen and wallaby. Stingray. Croc and goanna walks. Mud crab's walk. Turtle's stroke. Sharks |
+| **Good already** | Dolphin swim and leap. Marlin swim and run. Whale swim and breach. Cassowary walk and run. Scout's gallop order |
+
+New faults, not in the plan before:
+
+- **Hen, Idle:** her head flips over (110°) for an instant at the end of every 4 seconds. `tools/wildlife/birds.mjs:118` reads one past the end of its list. The game
+  uses this hen. Step 6.
+- **Eating:** the cassowary, hen and wallaby tip onto their toes with their feet swinging back, and the head never gets to the ground. It stops about 0.64 m up for the
+  cassowary, 0.41 m for the wallaby and 0.14 m for the hen. Step 6.
+- **Scout, Walk:** his toes point down and dip about 2 cm into the ground as the paw swings. Step 4.
+- **Raw Man, Walk:** it limps a little. The left foot lifts 9 cm and the right 4 cm. Step 3 remakes the walk, so don't copy that.
+- **Croc, Slide:** the legs go 31 to 35 cm under a flat floor. That may be right for a steep bank. Look at it on one in step 1.
+
+Not filmed: **reef fish.** They have no recorded movements. Code in `src/models/fish.js` bends them with the game's own shader, one wave for every kind, so a strip needs the
+game's own drawing. Step 8 has to do that first.
 
 ### New movements
 
@@ -748,7 +774,7 @@ Made in the cloud, one page of pictures for each animal:
 
 **A machine checks what it can,** in plain Node with no browser (`tests/motion.test.js`): a standing foot slips less than 3% of the
 animal's length; feet land in the table's order; nothing goes under the ground; every loop joins up; the hen's head holds still; the turtle's beat is
-about 4 seconds. My measuring script is the start of this test (it reads the model files and works out where each foot goes; it is not in Git yet).
+about 4 seconds. The measuring script is the start of this test: `tools/wildlife/feet.mjs` reads the model files and works out where each foot goes, in about a second.
 
 ## 10. Saves
 
@@ -893,9 +919,35 @@ asked to do anything.
 | The code | All of the repository, not only `100-days-2/`: the packages, the people's skeleton (`assets/animals/raw/Man.glb`) and a test save (`tests/fixtures/save-v3.json`) sit in game 1's part. All of them are in Git |
 | Node | 22.12 or newer. This PC has 24 |
 | Packages | `npm ci` **in the repository's root**. `package-lock.json` is there; game 2 has none and borrows game 1's `node_modules`. The lock file already lists the Linux versions |
-| Chrome | Any recent Chrome or Chromium. Set `CHROME_PATH` to it. The tests look there first, then in Windows folders |
+| Chrome | Any recent Chrome or Chromium. The tests look in `CHROME_PATH` first, then in the Windows folders, then for `/usr/bin/google-chrome` and `/usr/bin/chromium` |
 | Chrome's system libraries and a colour emoji font | A bare Linux machine often lacks both. Without the font the signs show empty boxes in pictures |
 | Internet | For `npm ci`, and once for Chrome |
+| **Leave to push** | The Claude GitHub App has to be on this repository with leave to write. Reading works without it, so this shows only at the first push. **Try it first** |
+
+**The commands that worked (step 0, 23 Dec, Node 22.24, 4 processors, 15 GB).** Chrome 159, its libraries and the emoji font were there already. Nothing but the npm packages was fetched.
+
+```bash
+npm ci
+```
+
+```bash
+cd 100-days-2/game && npx vite build && node tests/build-check.mjs && npx vitest run tests/unit
+```
+
+```bash
+npx vitest run tests/browser --maxWorkers=3
+```
+
+```bash
+node tools/wildlife/feet.mjs Croc
+```
+
+```bash
+node tools/wildlife/look.mjs tools/wildlife/strips/before --strip
+```
+
+The first is run in the repository's root, the rest in `100-days-2/game`. If Chrome is somewhere else, put `CHROME_PATH=/where/it/is` in front.
+To show new beside old, add `--old=<folder with the older .glb files>` to the last one: pictures get the old row on top, and the page plays both.
 
 **Not in Git, and what that means**
 
@@ -922,13 +974,22 @@ asked to do anything.
    sharks and the people. Making pictures of still moments doesn't depend on speed, so this should work even if item 2 goes badly.
 5. **If some browser tests can't be trusted there,** list them. They run on this PC, once a step, when nobody is playing.
 
-Until 1 and 2 are done, don't count on browser tests in the cloud. Code, unit tests, the build and the models don't depend on them.
+**Done, 23 Dec. What was learnt** (the full table is in `BUILD-NOTES.md`, "Alive step 0"):
+
+1. **The tests start on Linux.** On Windows Chrome gets exactly what it got before.
+2. **Software drawing is far too slow to draw every frame,** at any level or window size. The game's clock moves at most 0.1 s a frame, so the game crawls while the
+   tests wait in real seconds, and good checks fail. So away from Windows the helper lets the whole game run but **leaves the drawing out,** apart from the title, every
+   picture a test takes, and anything a test draws itself. No test file was changed. `TEST_DRAW=all` puts all the drawing back.
+3. **Every test on `main` passes there,** three browsers at once, in about 30 minutes. The hundred-day player alone takes 20, and the rest can run beside it.
+4. **The strips and pages are made:** `tools/wildlife/strips/before/`, 89 pictures and 18 pages, 16.4 MB. The whole set takes under a minute to make again.
+5. **Not to be trusted in the cloud:** the check in `reef.test.js` that the reef draws fast enough (it passes only because nothing is drawn), anything from
+   `tools/perf.mjs` in milliseconds, and faults that show only while the picture moves. Those stay on this PC. The rest can be counted on.
 
 ### How a step comes back
 
 1. The plan has to be **on GitHub** first, because a cloud session sees only what is there. Simon said yes to that on 23 Dec.
 2. Each step gets its **own branch**, cut from the newest `main`: `alive/0-cloud`, `alive/1-croc`, `alive/2-mayor`,
-   `alive/3a-town-walks` and so on. **The cloud never pushes to `main`.** `CLAUDE.md` says to push to `main`, so each brief must
+   `alive/3a-town-walks` and so on. (Step 0 is on `alive-step-0`.) **The cloud never pushes to `main`.** `CLAUDE.md` says to push to `main`, so each brief must
    say that this rule is different here.
 3. **One step at a time.** They share the same files (`alive.js`), and the next one starts from what Simon accepted.
 4. It comes back as a pull request: what changed in plain words, pictures, test results, any number that changed (was, is, why),
@@ -963,13 +1024,14 @@ Until 1 and 2 are done, don't count on browser tests in the cloud. Code, unit te
 2. Make the croc fault happen both ways: beside deep water, and with a save within 25 m.
 3. Which difficulty Caspar plays on. On Easy the croc misses and you wake up next morning, so what you see is different.
 4. What `Man_Sitting` and `Man_Standing` look like on our people. Measured: hips go down to 0.41 m, the height of a chair, and
-   stay there. Smaller people need lower seats.
+   stay there. Smaller people need lower seats. **Partly answered in step 0:** both look fine on the raw Man (`strips/before/Man.html`). They have not been tried on our people.
 5. Whether the counters leave room for Jo, Mick and Mags to walk out, or whether they need a side door.
 6. The true speed today in town, creek, forest and mangroves, with other programs closed, before step 1.
 7. Whether an older copy of the game can still open a save made by a newer one.
 8. Whether spells can be *noticed*. Play five days in a row and write down what changed without looking at the code. If the answer is
    "nothing", make the marks and bodies clearer before adding more spells.
-9. The foot measurements in section 9 come from the ankle joints in the files, not from watching. The strips in step 0 must confirm them.
+9. **Done in step 0.** The foot measurements in section 9 came from the ankle joints in the files, not from watching. The strips agree with them, apart from the ones marked
+   *(step 0)* in section 9.
 
 ## 15. What Simon decided (23 Dec 2026)
 
