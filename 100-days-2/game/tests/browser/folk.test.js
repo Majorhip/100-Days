@@ -19,7 +19,7 @@ describe('the paths', () => {
       const wet = a.w === 'wet' && day % 3 === 0; __at(day, 5.3, -222, 326, wet ? 'rain' : 'clear'); __folk(15.2 * 50, t => {
         if (a.w === 'wet' && t > 300 && t < 300.06) G.weather = G.weather === 'rain' ? 'clear' : day % 2 ? 'storm' : 'rain';
         for (const id in F) { const f = F[id]; if (!f.path.length) (been[id] = been[id] || new Set()).add(f.at); const p = was[id]; if (p) { const v = Math.hypot(f.x - p[0], f.z - p[1]) * 10; if (t > 0.2) top = Math.max(top, v); } was[id] = [f.x, f.z]; const inside = S.stopAt(f.from).in || f.path.length && S.stopAt(f.path[0]).in || S.stopAt(f.at).in; if (!inside) { const c = S.collide(f.x, f.z, 0.2); if (Math.hypot(c[0] - f.x, c[1] - f.z) > 0.03 && out.length < 9) out.push([id, day, G.hour.toFixed(2), f.x.toFixed(1), f.z.toFixed(1)].join(' ')); } }
-      }, 1 / 10); } return { out, top, been: Object.fromEntries(Object.entries(been).map(([k, v]) => [k, v.size])), home: Object.values(F).every(f => f.inside && f.act === 'home' && !f.sat) };
+      }, 1 / 10); } return { out, top, been: Object.fromEntries(Object.entries(been).map(([k, v]) => [k, v.size])), home: Object.values(F).every(f => (f.inside || f.at === 'up') && f.act === 'home' && !f.sat) };
   }, { from, w });
   for (const [n, from, w] of [['a dry week', 8, 'dry'], ['a wet week', 64, 'wet'], ['a week with a cup and a Sunday', 15, 'dry']]) it('nobody goes through a wall or jumps in ' + n, async () => { const r = await week(from, w); expect(r.out).toEqual([]); expect(r.top).toBeLessThan(2.2); for (const id in r.been) expect(r.been[id], id).toBeGreaterThan(3); expect(r.home).toBe(true); }, 90000);
 });
@@ -48,7 +48,7 @@ describe('stories come first', () => {
     const b = await run((S, G) => { __at(5, 9, -222, 228); G.p.yaw = Math.PI; __new(); __folk(1); const f = S.FOLK_NOW.ranger; S.placeFolk('ranger', { x: -222.5, y: S.heightAt(-222.5, 232), z: 232, yaw: 1 }); __folk(1); S.placeFolk('ranger', null); __folk(0.1); const first = Math.hypot(f.x + 222.5, f.z - 232); let top = 0, p = [f.x, f.z]; __folk(60, () => { top = Math.max(top, Math.hypot(f.x - p[0], f.z - p[1]) * 20); p = [f.x, f.z]; }); return { first, top, at: f.to === S.folkPlan('ranger', G.day, G.hour, G.weather).at }; }); expect(b.first).toBeLessThan(0.3); expect(b.top).toBeLessThan(2.2); expect(b.at).toBe(true);
   });
   it('in a scene nobody wanders', async () => { const r = await run((S, G) => { __at(5, 8.38, -222, 226); __new(); __folk(16); const F = S.FOLK_NOW, was = Object.values(F).map(f => [f.x, f.z]); S.R.cinematic = true; __folk(20); S.R.cinematic = false; return Math.max(...Object.values(F).map((f, i) => Math.hypot(f.x - was[i][0], f.z - was[i][1]))); }); expect(r).toBe(0); });
-  it('R.noAlive: everybody at their counter, as in the old days', async () => { const r = await run((S, G) => { S.R.noAlive = true; __at(19, 12.5, -222, 230); __folk(3); const out = Object.entries(S.FOLK_NOW).map(([id, f]) => [Math.hypot(f.x - S.stopAt(id).x, f.z - S.stopAt(id).z), f.q.g.visible]); __at(5, 21, -222, 230); __folk(3); const night = Object.values(S.FOLK_NOW).some(f => f.q.g.visible); S.R.noAlive = false; return { out, night }; }); for (const [d, v] of r.out) { expect(d).toBeLessThan(0.05); expect(v).toBe(true); } expect(r.night).toBe(false); });
+  it('R.noAlive: everybody at their counter, as in the old days', async () => { const r = await run((S, G) => { S.R.noAlive = true; __at(19, 12.5, -222, 230); __folk(3); const out = Object.entries(S.FOLK_NOW).filter(([, f]) => f.at !== 'up').map(([id, f]) => [Math.hypot(f.x - S.stopAt(id).x, f.z - S.stopAt(id).z), f.q.g.visible]); __at(5, 21, -222, 230); __folk(3); const night = Object.values(S.FOLK_NOW).some(f => f.q.g.visible); S.R.noAlive = false; return { out, night }; }); for (const [d, v] of r.out) { expect(d).toBeLessThan(0.05); expect(v).toBe(true); } expect(r.night).toBe(false); });
 });
 describe('their work', () => {
   it('each brings the right thing in the hand, and puts it away again', async () => {
@@ -77,6 +77,20 @@ describe('helping', () => {
   it('one cast against Kai: the longer one wins, and he has something to say', async () => {
     const r = await run((S, G) => { const out = []; for (const d of [60, 1]) { __at(d === 60 ? 20 : 21, 9, -219.5, 220); G.inv.rod = 1; __new(); __folk(0.5); S.FOLK_THINGS.dare = 30; S.R.onCast(d); let l = null; S.R.panel = null; for (let t = 0; t < 4 && !l; t += 0.05) { S.R.t += 0.05; S.updateTown(0.05); if (S.R.panel === 'dialog') l = S.R.panelArg.lines; } out.push(l); S.closePanel(); S.R.panel = 'x'; } return out; });
     expect(r[0][0]).toMatch(/^You: 60\.0 metres\. Kai: \d+\.\d metres\.$/); expect(r[0][1]).toMatch(/^KAI: /); expect(r[1][1]).toMatch(/^KAI: /); expect(r[0][1]).not.toBe(r[1][1]);
+  });
+});
+describe('the three from up the road, and light bodies', () => {
+  it('Bo, Pam and Lil come to town each on their day, and have a word for you', async () => {
+    const r = await run((S, G) => ['bo', 'pam', 'lil'].map(id => { const out = []; for (const day of [2, 12]) { __at(day, 9.2, -222, 232); __new(); __folk(0.5); out.push(S.FOLK_NOW[id].act !== 'home'); } const f = S.FOLK_NOW[id]; __at(12, 9.2, f.x + 1.6, f.z + 1.2); __folk(0.3); S.R.panel = null; const o = S.TOWNSFOLK.poi[id + '_out'], on = o.on(); o.act(); const l = S.R.panelArg.lines[0]; S.closePanel(); S.R.panel = 'x'; return [...out, on, l.split(':')[0]]; }));
+    expect(r).toEqual([[false, true, true, 'BO'], [false, true, true, 'PAM'], [false, true, true, 'LIL']]);
+  });
+  it('Lil skips, races crabs or draws, a week each; Pam\'s pots grow', async () => {
+    const r = await run((S, G) => { const out = []; let was = 0; for (const day of [9, 16, 22, 90]) { __at(day, 9, -231, 208); __new(); __folk(6); const W = S.FOLK_THINGS; W.pots.geometry.computeBoundingBox(); const h = W.pots.geometry.boundingBox.max.y; out.push([S.FOLK_NOW.lil.q.now().name, W.rope.visible, W.crabs[0].visible, h >= was]); was = h; } return { out, was }; });
+    expect(r.out).toEqual([['Skip', true, false, true], ['Draw', false, true, true], ['Draw', false, false, true], ['Draw', false, false, true]]); expect(r.was).toBeGreaterThan(1);
+  });
+  it('from 15 metres everybody has a light body, a quarter of the full one; close by the full one', async () => {
+    const r = await run((S, G) => { const f = S.FOLK_NOW.ranger, q = f.q, n = m => m.geometry.index.count / 3; __at(5, 13.6, -222, 234); __new(); const see = d => { G.p.x = f.x + d; G.p.z = f.z; S.R.camera.position.set(G.p.x, f.y + 1.6, G.p.z); __folk(0.1); return [q.body.visible, q.light.visible]; }; __folk(0.1); return { near: see(4), far: see(24), again: see(4), n: [n(q.body), n(q.light)] }; });
+    expect(r.near).toEqual([true, false]); expect(r.far).toEqual([false, true]); expect(r.again).toEqual([true, false]); expect(r.n[1]).toBeLessThan(6100); expect(r.n[0]).toBeGreaterThan(r.n[1] * 4);
   });
 });
 describe('doors', () => { it('open for somebody and shut behind them, and nobody vanishes in the street', async () => {

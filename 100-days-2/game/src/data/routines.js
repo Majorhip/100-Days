@@ -17,13 +17,15 @@ const STOPS = {
   j0: { p: [-222, 216.4] }, j1: { p: [-221.5, 209], look: 90 }, j2: { p: [-222.6, 202], look: 270 }, j3: { p: [-221.6, 194.5], look: 180 },
   beach: { p: [-226.5, 214.6], look: 180 }, beach2: { p: [-236, 212.6], look: 180 }, beach3: { p: [-246, 211.6], look: 200 }, slip: { p: [-214.5, 214.8], look: 180 },
   // Mick's place on the edge of the jetty, and Kai's: where he fishes, sits with his feet over the side, and kicks a ball at Ray's wall
-  medge: { p: [-223.02, 201.8], look: 270 }, kai: { p: [-218.6, 217.6], look: 149 }, kj1: { p: [-221.0, 206], look: 90 }, kend: { p: [-222, 191.7], look: 180 }, kedge: { p: [-220.98, 197.6], look: 90 }, kball: { p: [-232, 235.6], look: 0 }
+  medge: { p: [-223.02, 201.8], look: 270 }, kai: { p: [-218.6, 217.6], look: 149 }, kj1: { p: [-221.0, 206], look: 90 }, kend: { p: [-222, 191.7], look: 180 }, kedge: { p: [-220.98, 197.6], look: 90 }, kball: { p: [-232, 235.6], look: 0 },
+  // Pam's bench and pots at the top of the street, Lil's bit of sand, and the way to where the three of them live
+  bench: { p: [-225.5, 264.4], look: 90 }, bench2: { p: [-225.5, 265.1], look: 90 }, pots: { p: [-225.2, 267.7], look: 270 }, sand: { p: [-231, 214], look: 180 }, lane: { p: [-230, 285] }, up: { p: [-228, 314] }
 };
 /* the paths: who can walk straight to whom, without going through anything (tests/browser/folk.test.js walks every one) */
 const PATHS = ['coop coopback', 'coopback coopdoor', 'coopback kaiback', 'coopdoor coopside', 'coopside board', 'coopside s3', 'board s2', 'board s3', 'board coopfront', 'coopfront s2',
   'bait baitback', 'baitback baitdoor', 'baitdoor baitside', 'baitside baitchair', 'baitside s1', 'baitside s2', 'baitchair s2', 'museum museumback', 'museumback museumdoor', 'museumdoor museumside', 'museumside museumstep', 'museumside s5', 'museumstep s6', 'museumstep s5',
   'shed s4', 'shed shedin', 'shed shedbow', 'shedbow s4', 'shedbow s3', 'sheddrum shedbow', 'sheddrum s5', 'ranger s4', 'ranger rangerdoor', 'rangerdoor rangerin', 'rangerdoor s4', 'flag s3', 'flag s4', 'flag ranger',
-  's1 s2', 's2 s3', 's3 s4', 's4 s5', 's5 s6', 's6 s7', 's1 j0', 'j0 j1', 'j1 j2', 'j2 j3', 's1 beach', 'beach beach2', 'beach2 beach3', 's1 slip', 'j2 medge', 's1 kai', 'j1 kj1', 'j3 kend', 'j3 kedge', 's3 kball'];
+  's1 s2', 's2 s3', 's3 s4', 's4 s5', 's5 s6', 's6 s7', 's1 j0', 'j0 j1', 'j1 j2', 'j2 j3', 's1 beach', 'beach beach2', 'beach2 beach3', 's1 slip', 'j2 medge', 's7 bench', 's7 bench2', 's7 pots', 's7 lane', 'lane up', 'beach sand', 'sand beach2', 's1 kai', 'j1 kj1', 'j3 kend', 'j3 kedge', 's3 kball'];
 
 /* DAYS: for each of them, from this hour: [hour, where, what they do]. A list of places means one after the other, with a rest at each; { any: lists }: one of
    them, another day another one. It is only when the shops are open: before that they are at home, behind the shop. rain: where they are when it rains; a storm
@@ -38,15 +40,31 @@ const DAYS = {
   ranger: { home: 'rangerin', rain: 'ranger', day: [[6, 'flag', 'flag'], [6.7, 'ranger', 'serve'], [8, { any: [['s2', 'j1', 'j3', 'j1'], ['s5', 's7', 's5', 's2']] }, 'look'], [10, 'ranger', 'serve'], [11.2, { any: [['beach', 'beach2', 'beach3'], ['slip', 'j1', 'j2'], ['beach2', 'beach3']] }, 'look'], [13, 'ranger', 'serve'], [15, { any: [['s7', 's5', 's2'], ['s2', 'j2', 'j3']] }, 'look'], [16.6, 'ranger', 'serve'], [18.6, 'flag', 'flag'], [19.2, 'ranger', 'tea']] },
   museum: { home: 'museumback', rain: 'museum', day: [[6.6, 'museumstep', 'sweep'], [7.6, ['s7', 's5'], 'look'], [8.6, 'museum', 'serve'], [12.6, 'museumstep', 'read'], [13.2, 'museum', 'serve'], [16, { any: [['s3', 'beach', 'beach2', 'beach3'], ['s3', 'beach2']] }, 'look'], [17.5, 'museumstep', 'read']] },
   // Kai is Jo's grandson. He isn't in a shop: he is out from 8 to 17.7, from day 14
-  kai: { home: 'kaiback', rain: 'kai', day: [[8, 'kai', 'rod'], [9.8, { any: [['kj1', 'kend'], ['kend'], ['kj1']] }, 'rod'], [12, 'kaiback', 'home'], [12.6, 'kball', 'ball'], [13.6, 'kaiback', 'home'], [14.1, { any: [['kend', 'kj1'], ['kj1', 'kai'], ['kai']] }, 'rod'], [16.4, 'kedge', 'edge']] }
+  kai: { home: 'kaiback', rain: 'kai', day: [[8, 'kai', 'rod'], [9.8, { any: [['kj1', 'kend'], ['kend'], ['kj1']] }, 'rod'], [12, 'kaiback', 'home'], [12.6, 'kball', 'ball'], [13.6, 'kaiback', 'home'], [14.1, { any: [['kend', 'kj1'], ['kj1', 'kai'], ['kai']] }, 'rod'], [16.4, 'kedge', 'edge']] },
+  // the three from up the road. In the rain they stay at home. thursday: the barge is in
+  bo: { home: 'up', day: [[7, 'slip', 'look'], [8, 'coopside', 'look'], [8.8, 'j3', 'haul'], [11, ['s2', 's4'], 'look'], [12.4, 'bench2', 'sit'], [13.8, 'coopside', 'look'], [14.4, 'j2', 'haul'], [16, 's4', 'look']],
+    thursday: [[7, 'j3', 'look'], [8.4, 'coopside', 'unload'], [10.4, 'j3', 'look'], [11.2, 'coopside', 'unload'], [13.2, 'bench2', 'sit'], [14.6, ['s4', 's2'], 'look']] },
+  pam: { home: 'up', day: [[7.6, 'pots', 'water'], [8.6, 'bench', 'sit'], [10, ['s6', 's3'], 'look'], [11.4, 'bench', 'sit'], [13, 'pots', 'water'], [14, ['s2', 'beach'], 'look'], [15.6, 'bench', 'sit']] },
+  lil: { home: 'up', day: [[8.6, 'sand', 'craze'], [10.6, ['j1', 'j2'], 'mayor'], [12.2, 's6', 'craze'], [13.6, ['beach2', 'beach'], 'look'], [14.8, 'sand', 'craze']] }
 };
+/* those without a shop. day: they come to town from this day on; hours: out and about; house: whose house they live in (none: up the road); say: what they tell you */
+const FREE = {
+  kai: { who: 'Kai', day: 14, hours: [8, 17.7], house: 'coop' },
+  bo: { who: 'Bo', day: 3, hours: [7, 17.3], say: ['BO: Boxes. Up the jetty. Down the jetty. It\'s a good life.', 'BO: Thursday is barge day. I eat two breakfasts.', 'BO: Heavy? No. I put it down before it gets heavy.'] },
+  pam: { who: 'Pam', day: 5, hours: [7.6, 17], say: ['PAM: They were tiny when you came. Look at them now.', 'PAM: Talk to the plants. They\'re better listeners than Mick.', 'PAM: Sit down if you like. The bench is free.'] },
+  lil: { who: 'Lil', day: 8, hours: [8.6, 17], say: ['LIL: I\'m following the Mayor. Shh. He knows.', 'LIL: I can do forty-one. Then I fall over.', 'LIL: This crab is winning. This one is resting.'] }
+};
+/* Lil has a craze a week, one after the other */
+const CRAZE = ['Draw', 'Skip', 'Race'];
+/* Pam's pots. grown: on this day they are as big as they get; pots: [how high in the end, the colour of the flowers] */
+const POTS = { grown: 95, pots: [[0.95, 0xe2603c], [0.60, 0xf2c23c], [1.15, 0xc8508c]] };
 /* what each kind of work looks like. still: the movement; now: something else now and then, after so many seconds (every); seat: they sit, on a 'chair' or on an 'edge'; walk: how they walk there */
 const WORK = {
   chalk: { still: 'Chalk' }, sweep: { still: 'Sweep' }, tea: { still: 'Drink' }, read: { still: 'Read' }, sit: { still: 'Sit', seat: 'chair' }, doze: { still: 'Doze', seat: 'chair' }, edge: { still: 'Edge', seat: 'edge' },
-  job: { still: 'Hammer', now: ['Scratch', 'Hips'], every: [7, 13] }, rod: { still: 'Rod', now: ['Cast'], every: [13, 28], walk: 'RodWalk' }, carry: { walk: 'CarryWalk' }, ball: { still: 'Idle', now: ['Kick'], every: [3.2, 5] }, flag: {}
+  job: { still: 'Hammer', now: ['Scratch', 'Hips'], every: [7, 13] }, rod: { still: 'Rod', now: ['Cast'], every: [13, 28], walk: 'RodWalk' }, carry: { walk: 'CarryWalk' }, haul: { walk: 'CarryWalk' }, unload: { walk: 'CarryWalk' }, water: { still: 'Water' }, craze: { still: 'Draw' }, ball: { still: 'Idle', now: ['Kick'], every: [3.2, 5] }, flag: {}
 };
 /* the little things each of them does when there is nothing else to do; and how they say hello */
-const HABITS = { coop: ['Hips', 'Shift', 'Hips'], bait: ['Rub', 'Write', 'Shift', 'Rub'], shed: ['Scratch', 'Shift', 'Hips'], ranger: ['Write', 'Shift', 'Hips'], museum: ['Read', 'Shift', 'Scratch'], kai: ['Scratch', 'Shift', 'Hips'] }, HELLO = { ranger: 'TipHat', bait: 'Nod' };
+const HABITS = { coop: ['Hips', 'Shift', 'Hips'], bait: ['Rub', 'Write', 'Shift', 'Rub'], shed: ['Scratch', 'Shift', 'Hips'], ranger: ['Write', 'Shift', 'Hips'], museum: ['Read', 'Shift', 'Scratch'], kai: ['Scratch', 'Shift', 'Hips'], bo: ['Hips', 'Shift', 'Scratch'], pam: ['Shift', 'Hips'], lil: ['Scratch', 'Shift', 'Wave'] }, HELLO = { ranger: 'TipHat', bait: 'Nod' };
 /* Nev's work: a little boat, from bare ribs to paint. days: from and to, for one boat; paint: the colours they get */
 const JOB = { days: [3, 6], paint: [0xd8553c, 0x3f86a8, 0xe8b13c, 0x5a9a68, 0xf0ead8] };
 /* near: so close, in metres, they stop for you; wait: and for so many seconds; greet: they say hello to each other; hello: and to you */
@@ -58,4 +76,4 @@ const HELP = {
   mick: { down: 'MICK: She\'s going out. Low at {at}.', up: 'MICK: She\'s coming in. High at {at}.', no: 'He doesn\'t say anything else. It is a good sit.' },
   row: [0.62, 0.98], bet: ['KAI: Bet I can cast further than you.', 'KAI: One cast each. I went first. You missed it.'], won: ['KAI: What? No way. The wind helped you.', 'KAI: OK. That was far. Do it again. Don\'t do it again.', 'KAI: I wasn\'t ready. My rod wasn\'t ready.'], lost: ['KAI: HA! Did you see that? Did EVERYBODY see that?', 'KAI: Mine went further! Mine is still going!', 'KAI: It\'s all in the wrist. And the hat.']
 };
-export { STOPS, PATHS, DAYS, WORK, HABITS, HELLO, JOB, HELP, FOLK };
+export { STOPS, PATHS, DAYS, FREE, CRAZE, POTS, WORK, HABITS, HELLO, JOB, HELP, FOLK };
