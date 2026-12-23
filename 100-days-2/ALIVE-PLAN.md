@@ -886,6 +886,7 @@ only when its movement tests pass and Simon has said yes to how it moves.
   anything and never stand in a doorway; a hermit crab always comes out again; the goby is never on dry rock except in a jump; pool finds and bait unchanged.
 
 ### Step 8: the sea
+**Cloud part made (23 Dec), branches `alive/8a-turtle-dolphins-whale` and `alive/8b-reef-and-sharks`.** Waiting for Simon: the movement pages, a ride with the dolphins, fewer stings than before, and the frame time on his PC. See "Alive step 8a" and "Alive step 8b" in `BUILD-NOTES.md`.
 - **Build in two parts:** (a) turtle, dolphins, whale; (b) sharks, box jellyfish, reef fish, marlin check, shapes seen from above. All reworked.
 - **Tests:** the turtle breathes on time for an hour; nothing swims on land at the lowest tide; whale only in its days, mother and calf last; stings
   per swim before and after; fish flee distances unchanged; `reef`, `wreck` and `outer` tests pass.

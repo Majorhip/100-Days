@@ -2,14 +2,15 @@
 // every 75 seconds. Slow swimmers may stay beside her; chase her and she is gone. On a reef that is not hers, one comes past now and then, as before.
 // If the turtle of the story is free, she is the one on the grass, with the name you gave her. The rules: src/game/turtle.js. R.noAlive (tests): the same.
 import * as THREE from 'three';
-import { box, cyl, part, merge, sph } from '../core/geometry.js';
+import { part, merge } from '../core/geometry.js';
 import { angDiff } from '../core/math.js';
-import { MAT_VC, MAT_VC_DS } from '../gfx/core.js';
+import { MAT_VC_DS } from '../gfx/core.js';
 import { G, R } from '../state.js';
 import { FIELDS, BREATH, TURTLE_FAR as FAR, TURTLE_GO as GO } from '../data/turtle.js';
 import { turtleDay, nextBreath, turtleMinds } from '../game/turtle.js';
 import { chance } from '../game/money.js';
 import { loadWildlife, wildlife } from '../models/wildlife.js';
+import { ledge } from '../models/ledge.js';
 import { hint } from '../ui/hud.js';
 import { sfx } from '../audio/audio.js';
 import { lives, spellOf } from './alive.js';
@@ -35,8 +36,8 @@ const storied = () => G.story && G.story.turtle && G.story.is && G.story.is.name
 function plant() {
   const k = Object.keys(FIELDS).find(k => dist(FIELDS[k].x, FIELDS[k].z) < 90) || ''; if (k === T.field) return; T.field = k; if (T.mesh) { for (const m of T.mesh) { R.scene.remove(m); m.geometry.dispose(); } T.mesh = null; } if (!k) return;
   const f = FIELDS[k], l = [], n = 330; for (let i = 0; i < n; i++) { const a = i * 2.4, r = Math.sqrt((i + 0.5) / n) * (f.r + 1.5) + chance(i, 'g') * 0.5, x = f.x + Math.sin(a) * r, z = f.z + Math.cos(a) * r, y = heightAt(x, z), h = 0.16 + 0.20 * chance(i, 'h') * (r > f.r ? 0.6 : 1); for (let q = 0; q < 3; q++) { const b = a + q * 2.1; l.push(part(new THREE.PlaneGeometry(0.035, h, 1, 1), [0x4f7a35, 0x5f8a3c, 0x456b34][(i + q) % 3], [x + Math.sin(b) * 0.06, y + h * 0.46, z + Math.cos(b) * 0.06], [0.25 * Math.sin(b), b, 0.3 * Math.cos(b * 2)], null, 0.05)); } }
-  const g = new THREE.Mesh(merge(l), MAT_VC_DS), sx = f.x + f.ledge[0], sz = f.z + f.ledge[1], sy = heightAt(sx, sz), s = [part(box(2.6, 0.32, 1.9), 0x7d7362, [sx, sy + 0.92, sz], [0.05, 0.3, -0.10], null, 0.10), part(sph(1, 8, 6), 0x877b68, [sx + 1.25, sy + 0.30, sz - 0.2], null, [0.50, 0.62, 0.80], 0.10), part(sph(1, 8, 6), 0x74695a, [sx - 0.6, sy + 0.26, sz - 0.95], null, [0.75, 0.60, 0.35], 0.10), part(cyl(0.20, 0.30, 0.22, 8), 0xb0705c, [sx + 0.4, sy + 1.16, sz + 0.3], null, null, 0.08), part(sph(1, 8, 5), 0x9a8f4a, [sx - 0.5, sy + 1.10, sz - 0.3], null, [0.30, 0.18, 0.28], 0.08)];
-  const st = new THREE.Mesh(merge(s), MAT_VC); T.mesh = [g, st]; for (const m of T.mesh) { m.castShadow = false; m.receiveShadow = true; R.scene.add(m); }
+  const g = new THREE.Mesh(merge(l), MAT_VC_DS), sx = f.x + f.ledge[0], sz = f.z + f.ledge[1], sy = heightAt(sx, sz);
+  T.mesh = [g, ledge(sx, sy, sz)]; for (const m of T.mesh) { m.castShadow = false; m.receiveShadow = true; R.scene.add(m); }
 }
 const bed = f => [f.x + f.ledge[0] - 0.35, f.z + f.ledge[1] + 0.25];
 

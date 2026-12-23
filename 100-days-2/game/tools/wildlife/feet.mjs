@@ -43,7 +43,7 @@ const MODELS = {
   Marlin: W('Marlin', { water: true, sweep: [['Swim', 'Fluke', 'x'], ['Run', 'Fluke', 'x']] }),
   BoxJelly: W('BoxJelly', { water: true, sweep: [['Swim', 'TA4', 'y']] }),
   Scout: { file: join(ROOT, 'assets', 'animals', 'Scout.glb'), height: scout.height, speed: speeds('Scout'), feet: FOUR(['FF.L', 'FF.R', 'FFB.L', 'FFB.R']) },
-  Shark: { file: join(ROOT, 'assets', 'animals', 'Shark.glb'), height: shark.height, speed: { Idle: shark.walk }, feet: [], water: true, sweep: [['Idle', 'Tail4', 'x'], ['Gallop', 'Tail4', 'x']] },
+  Shark: { file: join(ROOT, 'assets', 'animals', 'Shark.glb'), height: shark.height, speed: { Swim: shark.walk, Fast: shark.run }, feet: [], water: true, sweep: [['Swim', 'Tail4', 'x'], ['Fast', 'Tail4', 'x'], ['Swim', 'Head', 'x']] },
   People: { file: join(ROOT, 'assets', 'people', 'people.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], ball: [0, -0.012, 0.160], people: true, sweep: [['Clap', 'Palm.L', 'x']] },
   Man: { file: join(GAME1, 'assets', 'animals', 'raw', 'Man.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], only: ['Walk', 'Run', 'Sitting', 'Standing'], sweep: [['Sitting', 'Hips', 'y'], ['Standing', 'Hips', 'y'], ['Walk', 'Hips', 'y']] }
 };

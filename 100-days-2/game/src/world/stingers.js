@@ -6,7 +6,7 @@ import { box, cyl, part } from '../core/geometry.js';
 import { vcMesh } from '../gfx/core.js';
 import { G, R } from '../state.js';
 import { STING, SIGNS } from '../data/reef.js';
-import { stingers, nextStinger, stung } from '../game/dive.js';
+import { stingers, nextStinger, jellyLine, jellyRests, stung } from '../game/dive.js';
 import { levelOf } from '../data/difficulty.js';
 import { loadWildlife, wildlife } from '../models/wildlife.js';
 import { heightAt } from './terrain.js';
@@ -14,6 +14,7 @@ import { seaLevel, seaDepth } from './sea.js';
 import { spotAt } from './spots.js';
 import { addCollider } from './collision.js';
 import { sight } from './sights.js';
+import { lives, spellOf } from './alive.js';
 import { inv, take } from '../player/inventory.js';
 import { hurtPlayer } from '../player/health.js';
 import { POIS } from '../player/targeting.js';
@@ -22,7 +23,8 @@ import { hint, toast, uiDamage } from '../ui/hud.js';
 import { tipOnce } from '../ui/tips.js';
 import { sfx } from '../audio/audio.js';
 
-/* j: the jellyfish near you { m, on, x, y, z, yaw }. wait: seconds in the water until the next. hurt: seconds of pain left */
+lives('jelly', ['jelly']);
+/* j: the jellyfish near you { m, on, x, y, z, yaw, past: it has stung you, or gone by }. wait: seconds in the water until the next. hurt: seconds of pain left */
 const J = { j: null, wait: null, hurt: 0, tick: 0, asked: false, signs: [] };
 
 /* ---------- the signs ---------- */
@@ -65,14 +67,27 @@ function updateStingers(dt) {
   const p = G.p, wet = !R.aboard && seaDepth(p.x, p.z) > 0.5 && p.y < seaLevel() - 0.4, j = J.j; if (!j) return;
   if (!j.on) {
     if (!wet) { if (!inv('suit') && !R.aboard && seaDepth(p.x, p.z) > -0.4 && seaDepth(p.x, p.z) < 0.5 && STING.where[spotAt(p.x, p.z)]) tipOnce('stingers', '🪼 <b>Stingers</b> are in the sea now. Old Mick sells <b>stinger suits</b>.'); return; }
-    if (J.wait === null) J.wait = nextStinger(G.day, spotAt(p.x, p.z), levelOf(G), Math.random()); if ((J.wait -= dt) > 0) return; J.wait = null;
-    for (let i = 0; i < 8; i++) { const a = p.yaw + Math.PI + (Math.random() - 0.5) * 3.6, x = p.x + Math.sin(a) * 7.5, z = p.z + Math.cos(a) * 7.5; if (seaDepth(x, z) < 0.6) continue; Object.assign(j, { on: true, x, z, y: seaLevel() - 0.35, life: 45, told: false }); j.m.g.visible = true; break; } return;
+    if (due(dt)) come(j); return;
   }
-  const eye = R.dive ? p.y + 0.1 : Math.min(seaLevel() - 0.35, p.y + 0.9), dx = p.x - j.x, dy = eye - j.y, dz = p.z - j.z, d = Math.hypot(dx, dy, dz) || 1, v = STING.drift * dt / d; j.life -= dt; if (wet && j.life > 0) { j.x += dx * v; j.y += dy * v * 0.6; j.z += dz * v; } j.y = Math.min(seaLevel() - 0.25, Math.max(heightAt(j.x, j.z) + 0.4, j.y));
-  j.m.g.position.set(j.x, j.y + Math.sin(R.t * 2.2) * 0.05, j.z); j.m.step(dt, 0.4); if (wet && d < STING.see && !j.told) { j.told = true; sfx('nibble'); hint(inv('suit') ? '🪼 A <b>jellyfish</b>. Your suit keeps you safe.' : '🪼 <b>JELLYFISH!</b> Swim away from it!', 4); }
-  if (wet && d < STING.touch) { sting(); j.life = Math.min(j.life, 0); j.x -= dx / d * 1.5; j.z -= dz / d * 1.5; J.wait = STING.every[1]; }
-  if (j.life < -4 || Math.hypot(dx, dz) > 16 || !wet && j.life < 0) { j.on = false; j.m.g.visible = false; }
+  const eye = level(), dx = p.x - j.x, dz = p.z - j.z, d = Math.hypot(dx, eye - j.y, dz) || 1, b = j.m.now(); j.life -= dt;
+  /* its own straight line, quicker just after each squeeze. It never turns towards you */
+  if (!j.rests) { const v = STING.drift * (b.name === 'Swim' ? 0.55 + 0.9 * Math.exp(-(((b.u + 0.72) % 1) * 2.2)) : 1), nx = j.x + Math.sin(j.yaw) * v * dt, nz = j.z + Math.cos(j.yaw) * v * dt; if (seaDepth(nx, nz) < 0.45) j.yaw = beachAt(j.x, j.z, j.yaw); else { j.x = nx; j.z = nz; } }
+  j.y = Math.min(seaLevel() - 0.25, Math.max(heightAt(j.x, j.z) + (j.rests ? 0.27 : 0.4), j.y)); j.m.g.position.set(j.x, j.y, j.z); j.m.g.rotation.y = j.yaw; j.m.still(j.rests ? 'Rest' : 'Idle'); j.m.step(dt, j.rests ? 0 : STING.drift); if (!j.rests) j.m.rate(1);
+  if (wet && d < STING.see && !j.told) { j.told = true; sfx('nibble'); hint(inv('suit') ? '🪼 A <b>jellyfish</b>. Your suit keeps you safe.' : '🪼 <b>JELLYFISH!</b> Swim away from it!', 4); }
+  if (wet && !j.past && d < STING.touch) { sting(); j.past = true; J.wait = STING.every[1]; }
+  if (Math.sin(j.yaw) * dx + Math.cos(j.yaw) * dz < -1.5 || j.life < 0) j.past = true;
+  if (Math.hypot(dx, dz) > 16) { j.on = false; j.m.g.visible = false; } else if (j.past && wet && Math.hypot(dx, dz) > 9 && due(dt)) come(j);
+}
+/** how deep your eyes are (or your chest, when you stand in it) */
+const level = () => R.dive ? G.p.y + 0.1 : Math.min(seaLevel() - 0.35, G.p.y + 0.9);
+/** is it time for the next one? */
+function due(dt) { if (J.wait === null) J.wait = nextStinger(G.day, spotAt(G.p.x, G.p.z), levelOf(G), Math.random()) * (STING.week[spellOf('jelly')] || 1); if ((J.wait -= dt) > 0) return false; J.wait = null; return true; }
+/** along the beach at x, z: the way nearest to yaw */
+function beachAt(x, z, yaw) { const e = 3, gx = heightAt(x + e, z) - heightAt(x - e, z), gz = heightAt(x, z + e) - heightAt(x, z - e); if (Math.hypot(gx, gz) < 0.02) return yaw; const a = Math.atan2(gz, -gx); return Math.cos(a - yaw) >= 0 ? a : a + Math.PI; }
+function come(j) {
+  const p = G.p, l = jellyLine(beachAt(p.x, p.z, p.yaw), p.yaw + Math.PI, Math.random());   // (the camera looks along -yaw)
+  for (const yaw of [l.yaw, l.yaw + Math.PI]) for (const k of [l.side, -l.side]) { const s = Math.sin(yaw), c = Math.cos(yaw), x = p.x - s * l.back + c * k, z = p.z - c * l.back - s * k; if (seaDepth(x, z) < 0.6) continue; const rests = jellyRests(G.hour); Object.assign(j, { on: true, x, z, yaw, rests, y: rests ? heightAt(x, z) + 0.27 : level(), life: 45, told: false, past: false }); j.m.g.visible = true; return; }
 }
 
-sight('jelly', () => !J.j || !J.j.on || !J.j.m.g.visible ? null : { x: J.j.m.g.position.x, y: J.j.m.g.position.y - 0.3, z: J.j.m.g.position.z });
+sight('jelly', () => !J.j || !J.j.on || !J.j.m.g.visible ? null : { x: J.j.m.g.position.x, y: J.j.m.g.position.y - 0.3, z: J.j.m.g.position.z, yaw: J.j.yaw, doing: J.j.rests ? 'rest' : '', spell: spellOf('jelly') });
 export { J as STING_NOW, buildStingers, updateStingers, sting };

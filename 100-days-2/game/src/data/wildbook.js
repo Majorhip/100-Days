@@ -53,8 +53,15 @@ const BOOK = {
   whale: { n: 'Humpback whale', e: '🐋', long: 13.8, far: 330, where: 'From the headland, on some of the first 30 days.',
     facts: ['It is as long as a bus, and as heavy as six elephants.', 'It sings. Other whales hear it from far away.', 'It swims a long way to have its baby in warm water.'], special: ['wave', 'Waving'], badge: ['whale', 'You waved back'],
     weeks: { pass: ['Passing by', 'a whale swims past the headland today.'], none: ['Out at sea', 'no whale close by today.'], south: ['Far away', 'the whales are far away in the south.'], ice: ['At the ice', 'the whales are eating, down by the ice.'] } },
+  whitetip: { n: 'Whitetip shark', e: '🦈', long: 1.45, far: 30, where: 'On the reef, under a flat stone. You need a mask.',
+    facts: ['It sleeps all day, on its belly.', 'It can breathe lying still. Most sharks can\'t.', 'It is shy, and it leaves you alone.'], special: ['sleep', 'Asleep'],
+    weeks: { this: ['Its own stone', 'the shark sleeps under its flat stone on the reef.'], next: ['The next reef', 'the shark sleeps under a stone on the next reef.'] } },
+  blacktip: { n: 'Blacktip shark', e: '🦈', long: 0.95, far: 30, where: 'Along the beach, when the tide comes in.',
+    facts: ['It swims where the water is knee deep.', 'Its fin has a black end. That is its name!', 'It is afraid of you, and it swims away.'],
+    weeks: { town: ['Town beach', 'the little shark swims along the town beach.'], long: ['The long beach', 'the little shark swims along the long beach.'] } },
   jelly: { n: 'Box jellyfish', e: '🪼', long: 0.9, far: 12, where: 'In the sea when it is hot, after day 60. Wear a suit!',
-    facts: ['It has 24 eyes.', 'It can swim faster than you can walk in water.', 'Vinegar stops the sting from getting worse.'] }
+    facts: ['It has 24 eyes.', 'It can swim faster than you can walk in water.', 'Vinegar stops the sting from getting worse.'], special: ['rest', 'Resting at night'],
+    weeks: { few: ['A few', 'only a few jellyfish in the sea.'], many: ['Lots of them', 'lots of jellyfish! Wear your suit.'] } }
 };
 /* zoom: how near the camera makes things; big: how much of the picture's height it must fill; best: and how much is perfect; xp: for the first
    photo, and for the special one (new numbers); size: of the picture in the book, in pixels; q: how good a jpeg */

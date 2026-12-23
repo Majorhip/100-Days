@@ -28,7 +28,7 @@ croc.play('Lunge', { once: true, then: () => { } });   // one movement, then bac
 | `MudCrab` | 18 cm across the shell | 9 | Idle, Alert, Eating, Walk and Gallop (both **sideways**; WalkR and GallopR go the other way), TurnL, TurnR, Threat (claws up), Bury, Buried, Attack, Swim |
 | `Turtle` | shell 1 m | 10, 12 | Idle, Swim (one slow stroke in five parts), Glide, TurnL, TurnR, Breathe (head out), Eating, Sleep, Dive, Crawl (in heaves, on sand), Rest (on sand) |
 | `Stingray` | 95 cm across | 10 | Idle (on the bottom), Bury (flicks sand over itself), Buried, Swim, Flee, Glide, Threat (tail up: its warning). A wave runs along the edge |
-| `BoxJelly` | bell 24 cm, strings to 1.75 m | 10 | Idle, Swim |
+| `BoxJelly` | bell 24 cm, strings to 1.75 m | 10 | Idle, Swim (the edge squeezes before the top), Rest (on the bottom, at night) |
 | `Dolphin` | 2.6 m | any | Idle, Swim, Glide, Breathe, LookL, LookR (rolls over to see you), Leap (the movement itself lifts it: its middle must be at the surface) |
 | `Marlin` | 3.2 m | any | Idle, Swim, Run, Leap, TailWalk |
 | `Whale` | 13.8 m | any | Idle, Swim, Glide, Blow (a long back, and the puff), Breach, Wave (rolls over and waves a fin), Dive (the tail comes last) |

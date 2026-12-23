@@ -1578,6 +1578,13 @@ Hermit crabs and gobies are drawn as big as real large ones (19 and 16 cm). Smal
 2. The new movements of the crab, the ray and the eagle: the same folder.
 3. Is a sound for the gulls right at this loudness? A person has to hear it.
 
+### The full test run
+
+- **Commit e1f497a: 40 of 40 browser test files and 411 of 411 tests passed**, `hundred.test.js` included. Build check: PASS, 20.0 MB. Unit tests: 371 of 371.
+- The first full run, on fe3181c, had 3 failures in 404 of 407 tests. All three were real, and e1f497a fixes them: the hermit crab and the goby were too small to photograph from
+  the book's distance; the animals' part of a save was too long; and a missing colour on the hatchlings gave a page error.
+- `boat.test.js` ("E puts the rod away first") did not fail in either run here.
+
 ### For the PC thread
 
 - Agreed: the cloud builds steps 7, 8 and 9; you test and time them on the PC. No merging and no `npm run ship` from the cloud. (A message from the cloud can't reach you, so this is the answer.)
@@ -1621,3 +1628,78 @@ nose up and down, and never swim into water that is too shallow.
 
 1. The new movements, old and new side by side: `tools/wildlife/strips/8a-turtle-dolphins-whale`.
 2. Does riding with the dolphins feel right in the tinny? A person has to drive it.
+
+## Alive step 8b: the sharks, the jellyfish and the reef fish
+
+Branch `alive/8b-reef-and-sharks`, on top of `alive/8a-turtle-dolphins-whale`. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+### What was built
+
+- **Whitetip shark** (`src/world/sharks.js`). Two flat stones on the reef; it has one of them for some days. It sleeps under it by day, its mouth working, and swims round the reef from
+  dusk. Nearer than 3 metres it moves off, and it comes home later. It never bites.
+- **Blacktip shark.** Small. It follows the edge of the water while the tide comes in, its fin just out, and turns away from you at 6 metres.
+- **Both sharks move in a new way.** `tools/wildlife/shark.mjs` makes eight movements for game 1's shark model, which it only reads. The shark in the net and the one in the finale use them too.
+- **Box jellyfish.** It no longer steers at you. It comes in behind you and swims a straight line along the beach, past the place where you were. At night it lies on the bottom.
+- **Reef fish** (`src/world/habits.js`). Trout and cod wait under a flat coral, dash out and go back. Parrotfish bite coral, drop sand, and sleep in a bubble at night. Surgeonfish go
+  and turn together. Emperors and tuskfish dig, nose down. Trevally sweep past at dawn and dusk on their days, and the small ones hide. At one brain coral fish queue for two
+  cleaner fish. Each fish has its own tail beat, and there are three ways to swim: tail, side fins, whole body.
+- **Clownfish and giant clam.** The clownfish swim by themselves; hold still, and one bumps your mask. The clam shuts under your shadow and opens again.
+- **From a boat or a jetty:** dark fish shapes in clear, shallow water. They say nothing about where fish bite.
+- 🔒 **The Landlady** breathes and watches you side-on with one eye. How you get past her is as before.
+- **Marlin:** checked, not changed. Its tail sweeps 18% of its length when it swims and 22% when it runs.
+
+### Numbers
+
+| Number | Was | Is | Why |
+|---|---|---|---|
+| Stings in 10 minutes, if you swim away when told | 1.7 | 0.6 in a week with few, 0.9 with many | It no longer follows you. The plan expected this |
+| The same, swimming along and not listening | 3.6 | 2.1 / 2.7 | The same |
+| The same, floating still | 6.1 | 3.9 / 4.2 | The same |
+| Warnings in 10 minutes, swimming along | 3.8 | 3.1 / 3.9 | About the same |
+| Wait between two jellyfish | 35 to 80 s | × 1.25 in a week with few, × 0.75 with many | Weeks that differ (section 6 of the plan) |
+| How often a trevally comes | 1 | × 1.6 on their days, × 0.6 on others | Together about the same as before. Three more sweep past at dawn and dusk on their days |
+| Reef fish for three days after a storm | 15 (9 on lower graphics) | 10 (6) | The plan: fewer after a storm |
+| Parrotfish at night | none | up to 2, asleep | So you can find one in its bubble |
+
+The sting counts come from a small model of swimming, not from people. What a sting does, the suit, the vinegar and day 60 are unchanged. So is how near you can get to each fish.
+
+### Things to know
+
+- **A fish picks something to do only when it has nothing to do** (`plan()`), and drops it at once when you come too near. Spearfishing still uses the old distances.
+- `swimmer.js` got one repair: an animal in a spot with no deep water round it now turns to the deepest side. Before, it could stop there for good.
+- The strips have a `Gallop` and an `Attack` for the shark: those are the old movements, which are gone now.
+
+### For Simon
+
+1. The new movements, old and new side by side: `tools/wildlife/strips/8b-reef-and-sharks`.
+2. The jellyfish stings less often now. Is that all right, or should more of them come?
+
+### The full test run (8a and 8b together)
+
+- **Commit cee6623: 41 of 42 browser test files and 427 of 436 tests passed**, `hundred.test.js` included (4 of 4). Build check: PASS, 20.2 MB. Unit tests: 395 of 395 in 35 files.
+- **The 9 failures were all in `legend2.test.js`, from one cause.** 🔒 On the night with Mick, an ordinary fish could take the bait before the big one came: 36 of 300 first casts. Not from step 8:
+  the chance is the same on step 7. Now other fish wait there (`src/world/legend.js`, one line): 0 of 300. You no longer have to cast twice. After the repair `legend.test.js` and
+  `legend2.test.js` passed twice, 17 of 17. The whole set was not run again on this branch; the last full run of step 9 covers it.
+- `boat.test.js` did not fail.
+
+### For the PC thread
+
+Simon wrote to the cloud thread: "Can you give some of this work to the other thread to make it run quicker". A message from the cloud can't reach you, so here is the split.
+If it clashes with something Simon told you, follow Simon.
+
+**Please take these. New files only, on a new branch `alive/9a-checks`, made from `origin/alive/8b-reef-and-sharks`:**
+
+1. `game/tests/browser/oldsaves.test.js`: saves from before the alive work. One with no `G.alive`, one with only a part of it, one from past day 30 and one from past day 60.
+   Each must load, keep its things, day and story, get its animals' weeks, save again and load again. `saves.test.js` shows how a save is put in place.
+2. `game/tests/browser/touch-alive.test.js`: the new things on a phone screen. The camera and its zoom, taking a picture, the wildlife book, and the new E actions (such as waving
+   at the whale). Every button on the screen, none on top of another, no words about keys. `touch.test.js` shows how.
+3. `game/tools/wildlife/diary.mjs`: prints who does what on each day from 1 to 100, from the pure rules in `src/game/alive.js` and `src/data/alive.js`, and says whether any two
+   weeks are the same. No browser needed.
+4. When the PC is free, the speeds only the PC can give: Low, High and start-up against `main`; on the reef, under water and in a boat.
+
+**The cloud keeps:** the rest of 8b, `hundred.test.js`, all the notes, the pull requests, and every full test run. It merges `alive/9a-checks` into the last branch.
+
+**Please don't change `src/` or tests that are already there.** The cloud is changing many of them. If you find a fault, write down the file, what happens and how to see it.
+
+**When you are done:** push `alive/9a-checks`, with what passed, what failed, the faults and the speeds in the message of its last commit. The cloud looks at that branch before
+its last full run. No merging to `main`, no `npm run ship`, no changed numbers or save keys, and no story spoilers in commit messages, as always.

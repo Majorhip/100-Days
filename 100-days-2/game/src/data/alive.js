@@ -80,6 +80,22 @@ const SPELLS = {
     coast: { days: [2, 5], w: 0.7, seen: 14, after: 'wetrun', more: 3 },   // somewhere else along the coast
     river: { days: [1, 3], w: 1, seen: 8 }                             // in over the bar, at high tide
   },
+  jelly: {
+    few: { days: [2, 5], w: 1, seen: 6 },                              // a few in the sea
+    many: { days: [1, 3], w: 0.8, seen: 9, after: 'storm' }            // a bad week for them
+  },
+  trevally: {
+    here: { days: [1, 3], w: 1, seen: 6 },                             // they sweep over the reef at dawn and dusk
+    away: { days: [2, 4], w: 1, seen: 6 }
+  },
+  whitetip: {
+    this: { days: [4, 8], w: 1.2, seen: 9 },                           // its flat stone
+    next: { days: [2, 4], w: 1, seen: 12 }                             // the one on the next reef
+  },
+  blacktip: {
+    town: { days: [3, 6], w: 1, seen: 8 },                             // along the town beach
+    long: { days: [2, 5], w: 1, seen: 8 }                              // along the long beach
+  },
   whale: {
     pass: { days: [1, 2], w: 1, seen: 4, to: 30 },                     // past the headland
     none: { days: [2, 4], w: 1, seen: 3, to: 30 },

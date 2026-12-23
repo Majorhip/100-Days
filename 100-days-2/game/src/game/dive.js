@@ -20,10 +20,10 @@ function maySpear(id, cm, { spot, hour, esky }) {
   if (id === 'barra' && (hour >= 18 || hour < 6)) return { ok: false, why: 'night' };
   const m = mayKeep(id, cm, esky); return { ok: m.ok, why: m.why };
 }
-/** which kind swims past next. rand: 0 to 1. only: leave the rest out */
-function whoSwims(rand, only = () => true) {
-  const all = Object.keys(SWIMMERS).filter(only); let r = rand * all.reduce((s, k) => s + SWIMMERS[k].w, 0);
-  for (const k of all) if ((r -= SWIMMERS[k].w) < 0) return k; return all[all.length - 1];
+/** which kind swims past next. rand: 0 to 1. only: leave the rest out; likely: how much more or less than always */
+function whoSwims(rand, only = () => true, likely = () => 1) {
+  const all = Object.keys(SWIMMERS).filter(only); let r = rand * all.reduce((s, k) => s + SWIMMERS[k].w * likely(k), 0);
+  for (const k of all) if ((r -= SWIMMERS[k].w * likely(k)) < 0) return k; return all[all.length - 1];
 }
 
 /* ---------- stingers ---------- */
@@ -33,7 +33,12 @@ function nextStinger(day, spot, level, rand) {
   const w = stingers(day) ? STING.where[spot] || 0 : 0; if (!w) return Infinity;
   return (STING.every[0] + (STING.every[1] - STING.every[0]) * rand) / w * STING.calm[level];
 }
+/** where one comes in, and the straight line it swims: along the beach, from the end you are not looking at, past the place where you are now. It never
+ *  follows you, so if you move out of its way it goes by. beach, view: directions; r: 0 to 1. Returns { yaw, back, side } in metres from you */
+const jellyLine = (beach, view, r) => { const yaw = Math.cos(beach - view) >= 0 ? beach : beach + Math.PI; return { yaw, back: STING.from, side: (r * 2 - 1) * STING.past }; };
+/** at night they rest on the bottom [41] */
+const jellyRests = hour => hour >= STING.night[0] || hour < STING.night[1];
 /** what touching one does. 'suit': nothing at all; 'vinegar': you have some; 'bad': you have none */
 const stung = (suit, vinegar) => suit ? 'suit' : vinegar > 0 ? 'vinegar' : 'bad';
 
-export { breathFor, breathe, spearHits, maySpear, whoSwims, stingers, nextStinger, stung };
+export { breathFor, breathe, spearHits, maySpear, whoSwims, stingers, nextStinger, jellyLine, jellyRests, stung };

@@ -16,7 +16,7 @@ import scoutUrl from '../../assets/animals/Scout.glb?url';
 import sharkUrl from '../../assets/animals/Shark.glb?url';
 
 /* height: metres to the top; walk, run: the speed at which its feet don't slide (Scout's walk and trot: src/data/gaits.js; run: his gallop, measured); collar: its colour */
-const KINDS = { scout: { url: scoutUrl, height: 0.62, own: true, go: 'Trot', fast: 'Gallop', walk: gaitSpeed(GAITS.Scout.Trot), run: gaitSpeed(GAITS.Scout.Gallop), collar: 0xd9342b }, shark: { url: sharkUrl, height: 0.34, at: 1.1, walk: 3, run: 6, runAt: 99 } };
+const KINDS = { scout: { url: scoutUrl, height: 0.62, own: true, go: 'Trot', fast: 'Gallop', walk: gaitSpeed(GAITS.Scout.Trot), run: gaitSpeed(GAITS.Scout.Gallop), collar: 0xd9342b }, shark: { url: sharkUrl, height: 0.34, at: 0.34, own: true, go: 'Swim', fast: 'Fast', walk: 0.62, run: 2.1 } };
 const PACE = [0.95, 2.3];   // metres a second: he walks up to the first, trots up to the second, and then he gallops
 const MODELS = {}; let loading = null;
 function loadAnimals() {
@@ -26,8 +26,18 @@ function loadAnimals() {
     const mixer = new THREE.AnimationMixer(scene); if (clips.Idle) mixer.clipAction(clips.Idle).play(); mixer.update(0); const b = posedBox(scene); mixer.stopAllAction(); mixer.uncacheRoot(scene); MODELS[name] = { scene, clips, box: b };
   }))]).catch(e => console.warn('The animals did not load.', e));
 }
-/** a new one, standing at g.position and looking along +z: { g, step(dt, speed, dig), play(name) }. null if it did not load */
-function animal(name) {
+const TIPS = {};
+/** the shark with the ends of its back fin, tail and side fins painted: a reef shark is named after them. g: it, standing at 0, 0, 0 */
+function paintTips(g, o, hex) {
+  const key = hex + o.name; if (!TIPS[key]) {
+    const geo = new THREE.BufferGeometry(), C = o.geometry.attributes.color.clone(), P = o.geometry.attributes.position, c = new THREE.Color(hex), v = new THREE.Vector3(), up = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); }; g.updateMatrixWorld(true);
+    for (let i = 0; i < P.count; i++) { o.boneTransform(i, v); v.applyMatrix4(o.matrixWorld); const k = Math.max(up(0.275, 0.292, v.y), v.z < -0.33 ? Math.max(up(0.235, 0.255, v.y), up(0.050, 0.036, v.y)) : 0, up(0.160, 0.172, Math.abs(v.x))); if (k) C.setXYZ(i, C.getX(i) + (c.r - C.getX(i)) * k, C.getY(i) + (c.g - C.getY(i)) * k, C.getZ(i) + (c.b - C.getZ(i)) * k); }
+    for (const a in o.geometry.attributes) geo.setAttribute(a, a === 'color' ? C : o.geometry.attributes[a]); geo.setIndex(o.geometry.index); TIPS[key] = geo;
+  }
+  o.geometry = TIPS[key];
+}
+/** a new one, standing at g.position and looking along +z: { g, step(dt, speed, dig), play(name) }. null if it did not load. tips: the colour of the ends of its fins */
+function animal(name, { tips } = {}) {
   const k = KINDS[name], src = MODELS[name]; if (!src) return null;
   const inner = SkeletonUtils.clone(src.scene), from = {}, skins = [], mats = {}, furs = []; src.scene.traverse(o => { if (o.isMesh && o.material.userData.coat) from[o.name] = o; });
   inner.traverse(o => {
@@ -38,7 +48,7 @@ function animal(name) {
   const b = src.box, s = k.height / (b.max.y - b.min.y); inner.scale.multiplyScalar(s); inner.position.set(-(b.min.x + b.max.x) / 2 * s, -b.min.y * s, -(b.min.z + b.max.z) / 2 * s);
   const g = new THREE.Group(); g.add(inner); if (k.collar) collar(inner, k.collar, k.height);
   if (k.own) {
-    const bones = {}; inner.traverse(o => { if (o.isBone) bones[o.name] = o; }); const p = player({ g, bones, inner, clips: src.clips, k, gaits: GAITS.Scout }), step = p.step;
+    const bones = {}; inner.traverse(o => { if (o.isBone) bones[o.name] = o; }); if (name !== 'scout') { const m = Object.assign(player({ g, bones, inner, clips: src.clips, k }), { furs }); if (tips !== undefined) for (const o of skins) paintTips(g, o, tips); return m; } const p = player({ g, bones, inner, clips: src.clips, k, gaits: GAITS.Scout }), step = p.step;
     return Object.assign(p, { furs, step(dt, speed = 0, turn = 0) { furNear(p); p.gait(speed < PACE[0] ? 'Walk' : speed < PACE[1] ? 'Trot' : null); step(dt, speed, turn); } });
   }
   const mixer = new THREE.AnimationMixer(inner), act = {}; for (const n in src.clips) act[n] = mixer.clipAction(src.clips[n]); let now = null;

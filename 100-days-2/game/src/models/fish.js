@@ -144,7 +144,7 @@ function pictureOf(kind) {
 const FRONT = .5;   // the nose is at z = FRONT, the tail's root near -.43
 function buildFish(L) {
   const P = [], N = [], U = [], I = [], v3 = (x, y, z, nx, ny, nz, u, v) => { P.push(x, y, z); N.push(nx, ny, nz); U.push(u, v); return P.length / 3 - 1; };
-  const S = 34, A = 20;
+  const S = 34, A = 20; const row = [];   // (row: the corners of the two side fins, and where they are fixed on)
   for (let i = 0; i <= S; i++) {
     const s = Math.pow(i / S, 1.25) * .93, [up, dn, w] = section(L.shape, s), e = section(L.shape, Math.min(.93, s + .01)), q = section(L.shape, Math.max(0, s - .01)), slope = k => (e[k] - q[k]) / .02;
     for (let j = 0; j <= A; j++) {
@@ -177,7 +177,7 @@ function buildFish(L) {
   if (L.eel) { /* one long fin, above */ } else if (L.long) along(.52, .52 + .33 * Math.min(1, L.long * .95), t => .062 * Math.sin(Math.PI * (t * .86 + .1)), .03, -1, 16); else if (!L.finlets) along(.64, .76, t => .08 * (1 - t * .65), .05, -1); else along(.56, .64, t => .045 * (1 - t), .04, -1);
   for (const q of [1, -1]) {
     const w = at(.25, 2), dn = at(.25, 1), big = L.barbels >= 1 ? 1.25 : 1;
-    fin(range(0, 1, 7, t => [q * w * .93, -dn * (.3 + .2 * t), FRONT - .245 - t * .012]), range(0, 1, 7, t => [q * (w + .05 * big), -dn * .42 - (.02 + .07 * t) * big, FRONT - .245 - (.15 - .07 * t) * big]), [q * .8, .6, 0]);
+    const p0 = P.length / 3; fin(range(0, 1, 7, t => [q * w * .93, -dn * (.3 + .2 * t), FRONT - .245 - t * .012]), range(0, 1, 7, t => [q * (w + .05 * big), -dn * .42 - (.02 + .07 * t) * big, FRONT - .245 - (.15 - .07 * t) * big]), [q * .8, .6, 0]); row.push([p0, P.length / 3, q, q * w * .93, -dn * .4, FRONT - .25]);
     const w2 = at(.46, 2), d2 = at(.46, 1);
     if (!L.eel) fin(range(0, 1, 6, t => [q * w2 * .4, -d2 * .88, FRONT - .45 - t * .03]), range(0, 1, 6, t => [q * (w2 * .4 + .03), -d2 * .88 - .055 + .015 * t, FRONT - .45 - .09 + t * .02]), [q * .9, .4, 0]);
   }
@@ -200,12 +200,15 @@ function buildFish(L) {
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = o + i * (m + 1) + j, b = a + m + 1; I.push(a, b, a + 1, a + 1, b, b + 1, a, a + 1, b, a + 1, b + 1, b); }
   }
   const g = new THREE.BufferGeometry(); g.setIndex(I); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(P.length).fill(1), 3)); return g;
+  g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(P.length).fill(1), 3)); g.userData.row = row; return g;
 }
 
 const made = {};   // kind -> { geo, mat }
 /** a fish of this kind, 1 long: { g, mat, swim(dt, fast) }, or null if there is no such look */
-function caughtFish(kind) {
+/** the same shape with places of its own, so it can beat its own tail */
+function ownCopy(geo, rest) { const g = new THREE.BufferGeometry(); g.setIndex(geo.index); for (const n in geo.attributes) g.setAttribute(n, n === 'position' ? new THREE.BufferAttribute(rest.slice(), 3) : geo.attributes[n]); return g; }
+/** own: it doesn't share its shape with others of its kind; style: how it swims, 'tail', 'side' (its side fins row, and the tail only steers) or 'body' */
+function caughtFish(kind, { own = false, style = 'tail' } = {}) {
   if (kind === 'marlin') { const w = wildlife('Marlin'); if (w) { w.g.children[0].scale.multiplyScalar(1 / 3.2); return { g: w.g, mat: null, swim: (dt, fast) => w.step(dt, 1 + fast * 2.6) }; } }   // the real one (../WILDLIFE.md)
   const L = LOOK[kind]; if (!L) return null;
   if (!made[kind]) {
@@ -214,11 +217,14 @@ function caughtFish(kind) {
     if (L.mark === 'ghost') { mat.emissive.setHex(0x3f8fb4); mat.emissiveIntensity = .35; }
     made[kind] = { geo: buildFish(L), mat };
   }
-  const { geo, mat } = made[kind], pos = geo.attributes.position, rest = geo.userData.rest || (geo.userData.rest = pos.array.slice()), m = new THREE.Mesh(geo, mat); m.castShadow = true; m.frustumCulled = false;
-  let t = 0;
+  const { geo: one, mat } = made[kind], rest = one.userData.rest || (one.userData.rest = one.attributes.position.array.slice()), geo = own ? ownCopy(one, rest) : one, pos = geo.attributes.position, m = new THREE.Mesh(geo, mat); m.castShadow = true; m.frustumCulled = false;
+  let t = own ? Math.random() * 9 : 0, side = style === 'side' ? 1 : 0; const deep = style === 'body' ? 1 : 0, long = deep ? 5 : 3.6;
   const swim = (dt, fast) => {   // a wave runs down the body, wider towards the tail
-    t += dt * 5 * fast; const a = pos.array, amp = .03 + .02 * Math.min(2, fast);
-    for (let i = 0; i < a.length; i += 3) { const s = FRONT - rest[i + 2], k = s * s * amp * 1.5; a[i] = rest[i] + Math.sin(t - s * 3.6) * k; }
+    t += dt * 5 * fast; const a = pos.array, amp = (.03 + .02 * Math.min(2, fast)) * 1.5; if (style === 'side') side += ((fast > 1.5 ? 0 : 1) - side) * Math.min(1, dt * 6);   // (in a hurry they all use the tail)
+    const k1 = amp * (1 - .8 * side); for (let i = 0; i < a.length; i += 3) { const s = FRONT - rest[i + 2], k = (deep ? s * (.4 + .7 * s) : s * s) * k1; a[i] = rest[i] + Math.sin(t - s * long) * k; if (side) { a[i + 1] = rest[i + 1]; a[i + 2] = rest[i + 2]; } }
+    if (side > .01) for (const [i0, i1, q, hx, hy, hz] of one.userData.row) {   // the side fins swing out and back, and tilt as they go: rowing
+      const T = t * 1.7, f = (.62 + .55 * Math.sin(T)) * side, c = Math.cos(f), n = Math.sin(f), up = .55 * Math.cos(T) * side; for (let i = i0 * 3; i < i1 * 3; i += 3) { const x = (rest[i] - hx) * q, z = rest[i + 2] - hz, out = x * c - z * n; a[i] = hx + out * q; a[i + 1] = rest[i + 1] + up * out; a[i + 2] = hz + z * c + x * n; }
+    }
     pos.needsUpdate = true;
   };
   return { g: m, mat, swim };
