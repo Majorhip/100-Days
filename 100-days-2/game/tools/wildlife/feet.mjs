@@ -27,7 +27,7 @@ const W = (name, more = {}) => ({ file: join(ROOT, 'assets', 'wildlife', name + 
 const MODELS = {
   Croc: W('Croc', { feet: REPTILE, off: ['Float', 'Swim'], sweep: [['Swim', 'Tail6', 'x'], ['Walk', 'Tail6', 'x'], ['Lunge', 'Body', 'z']] }),
   Goanna: W('Goanna', { feet: REPTILE, sweep: [['Walk', 'Tail6', 'x'], ['Walk', 'Head', 'x']] }),
-  Wallaby: W('Wallaby', { feet: TWO }),
+  Wallaby: W('Wallaby', { feet: TWO, ball: [0, -0.031, 0.210], sweep: [['Hop', 'Body', 'y'], ['Bound', 'Body', 'y']] }),
   Cassowary: W('Cassowary', { feet: TWO }),
   Hen: W('Hen', { feet: TWO, sweep: [['Walk', 'Head', 'z']] }),
   Pelican: W('Pelican', { feet: TWO, off: ['Fly', 'Glide', 'Land', 'Swim', 'Takeoff', 'Brake', 'Dip', 'Patter', 'Ski'], sweep: [['Fly', 'TipL', 'y']] }),

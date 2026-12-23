@@ -48,6 +48,14 @@ const GAITS = {
     Walk: { secs: 0.62, down: 0.62, go: 0.13, lift: 0.032, order: [0, 0.5] },
     Gallop: { secs: 0.30, down: 0.44, go: 0.17, lift: 0.050, order: [0, 0.5] },
     Turn: { secs: 0.66, down: 0.64, turn: 0.80, lift: 0.025, order: [0, 0.5] }
+  },
+  /* A wallaby has two ways to go. Slowly, it leans on its hands (and a little on its tail) while both back feet swing forward together. Fast, it hops: both
+     feet together, and the faster it goes the shorter they are down (after red kangaroos: time down = 0.34 x speed^-0.48). The rest: G. order: [left, right] */
+  Wallaby: {
+    Walk: { secs: 1.30, down: 0.60, go: 0.20, lift: 0.050, order: [0, 0] },
+    Hop: { secs: 0.45, down: 0.42, go: 0.40, lift: 0.075, order: [0, 0] },
+    Bound: { secs: 0.40, down: 0.33, go: 0.46, lift: 0.110, order: [0, 0] },
+    Turn: { secs: 0.60, down: 0.50, turn: 0.80, lift: 0.060, order: [0, 0] }
   }
 };
 /** metres a second at which a gait's feet stay still on the ground (for a turn on the spot: radians a second) */
