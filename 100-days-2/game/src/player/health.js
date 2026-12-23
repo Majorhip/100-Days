@@ -57,7 +57,7 @@ function eat(id) {
   uiDirty(); return true;
 }
 function quickEat() {
-  const order = ['fish', 'smokedfish', 'pie', 'coconut', 'berries', 'limefish', 'curry'].filter(i => inv(i) > 0);   // (the meals that help you come last: you choose when)
+  const order = ['fish', 'smokedfish', 'pie', 'friedegg', 'coconut', 'berries', 'limefish', 'curry'].filter(i => inv(i) > 0);   // (the meals that help you come last: you choose when)
   if (!order.length) { hint('No food! Cook a fish, shake down a coconut or pick berries.'); sfx('deny'); return; }
   const need = 100 - G.p.food;
   const fit = order.filter(i => ITEMS[i].food.food <= need + 8);

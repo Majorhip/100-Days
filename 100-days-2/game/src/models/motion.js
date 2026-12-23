@@ -13,6 +13,7 @@ const BODY = {
   Croc: { look: ['Neck', 'Head'], most: 0.75, chest: 'Chest', breath: 5, blink: ['LidL', 'LidR'], often: 14, tail: TAIL(6), trail: 0.14, legs: FOUR, foot: 0.3 },
   Scout: { look: ['Neck1', 'Neck3', 'Head'], most: 1.2, tail: ['Tail1', 'Tail2', 'Tail3'], trail: 0.25, ears: [['Ear1L', 1], ['Ear1R', -1]], legs: [['FrontUpperLegL', 'FrontLowerLegL', 'IKFrontLegL'], ['FrontUpperLegR', 'FrontLowerLegR', 'IKFrontLegR'], ['BackUpperLegL', 'BackLowerLegL', 'IKBackLegL'], ['BackUpperLegR', 'BackLowerLegR', 'IKBackLegR']], roll: true },   // (his paws hang from the ground, as people's feet do)
   Pelican: { look: ['Neck2', 'Head'], most: 1.5, blink: ['LidL', 'LidR'], often: 9 },
+  Hen: { look: ['Head'], most: 1.3, legs: [['LegL', 'ShankL', 'FootL'], ['LegR', 'ShankR', 'FootR']], roll: true },
   People: { look: ['Neck', 'Head'], most: 1.05, legs: [['UpperLegL', 'LowerLegL', 'FootL'], ['UpperLegR', 'LowerLegR', 'FootR']], roll: true }   // (their feet don't hang from their legs, and roll from heel to toe: only the height is put right)
 };
 const FEET = 12, FINE = 25;   // metres: feet are placed nearer than the first; the rest is done nearer than the second

@@ -8,7 +8,7 @@ const { GOODS } = await import('../../src/data/shop.js');
 const { WASH } = await import('../../src/data/washup.js');
 const { LURES, RIGS } = await import('../../src/data/lures.js');
 
-const FOUND = ['wood', 'stick', 'stone', 'flint', 'fibre', 'coconut', 'berries', 'herb', 'rawfish'];   // trees, rocks, plants, the sea
+const FOUND = ['wood', 'stick', 'stone', 'flint', 'fibre', 'coconut', 'berries', 'herb', 'rawfish', 'egg'];   // trees, rocks, plants, the sea; and Mags' hens
 const WASHED = [...new Set(Object.values(WASH).flatMap(w => [...Object.keys(w.gives), ...(w.or || [])]))].filter(Boolean), TABLE = ['frame', 'smokedfish', 'crab'], STORY = ['tlure', 'mickrod'], BOUGHT = Object.values(GOODS).map(g => g.give).filter(Boolean);   // the tide line, the cleaning table and smokehouse, the shops
 
 describe('what you can make', () => {

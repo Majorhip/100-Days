@@ -42,6 +42,12 @@ const GAITS = {
     Trot: { secs: 0.40, down: 0.47, go: 0.27, lift: 0.050, order: [0, 0.5, 0.5, 0] },
     Gallop: { secs: 0.36, down: 0.29, go: 0.29, lift: 0.075, order: [0.56, 0.45, 0, 0.10] },   // back, back, front, front, and off the ground
     Turn: { secs: 0.70, down: 0.66, turn: 0.80, lift: 0.030, order: [0, 0.5, 0.75, 0.25] }
+  },
+  /* A hen walks with a foot always down; its head waits, then darts forward, twice a round [62]. Running, it doesn't (the sizes: G) */
+  Hen: {
+    Walk: { secs: 0.62, down: 0.62, go: 0.13, lift: 0.032, order: [0, 0.5] },
+    Gallop: { secs: 0.30, down: 0.44, go: 0.17, lift: 0.050, order: [0, 0.5] },
+    Turn: { secs: 0.66, down: 0.64, turn: 0.80, lift: 0.025, order: [0, 0.5] }
   }
 };
 /** metres a second at which a gait's feet stay still on the ground (for a turn on the spot: radians a second) */

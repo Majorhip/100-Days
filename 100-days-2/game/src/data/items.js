@@ -30,6 +30,8 @@ const ITEMS = {
   lime: { n: 'Lime', e: ['🍋'], d: 'From the co-op. Very sour. Good on fish.', food: { food: 2, water: 4 } },
   // food
   berries: { n: 'Berries', e: ['🫐', '🍇'], d: 'A small snack. Safe to eat raw.', food: { food: 6, water: 3 } },
+  egg: { n: 'Egg', e: ['🥚'], d: 'From Mags\' hens. Fry it on a fire.', food: { food: 5 }, cook: 'friedegg' },
+  friedegg: { n: 'Fried Egg', e: ['🍳'], d: 'Hot, with crunchy edges.', food: { food: 18 } },
   rawfish: { n: 'Raw Fish', e: ['🐟'], d: 'Cleaned, and ready to cook on a fire.', food: { food: 8, hp: -5 }, cook: 'fish' },
   fish: { n: 'Cooked Fish', e: ['🍤'], d: 'Flaky and tasty.', food: { food: 32, water: 4 } },
   limefish: { n: 'Lime Fish', e: ['🍽️'], d: 'Hot, sour and salty. Steady hands for 4 hours.', food: { food: 60, water: 6, perk: 'steady', hours: 4 } },

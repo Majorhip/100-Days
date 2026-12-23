@@ -8,7 +8,7 @@ const STOPS = {
   // the co-op. Jo's counter, the staff door in the wall, and the step in front of it
   coop: { at: 'coop', to: [0, 2.58], in: true }, coopback: { at: 'coop', to: [-3.7, 2.0], in: true }, kaiback: { at: 'coop', to: [-3.0, 0.4], in: true }, coopdoor: { at: 'coop', to: [-5.25, 2.0] }, coopside: { at: 'coop', to: [-5.0, 5.2] }, coopfront: { at: 'coop', to: [1.9, 4.35], look: 0 }, board: { at: 'coop', to: [-2.95, 4.35], look: 180 },
   bait: { at: 'bait', to: [0, 2.08], in: true }, baitback: { at: 'bait', to: [-2.4, 1.6], in: true }, baitdoor: { at: 'bait', to: [-3.95, 1.6] }, baitside: { at: 'bait', to: [-4.0, 3.9] }, baitchair: { at: 'bait', to: [-2.2, 3.3], look: 0 },
-  museum: { at: 'museum', to: [0, 2.28], in: true }, museumback: { at: 'museum', to: [2.4, 1.8], in: true }, museumdoor: { at: 'museum', to: [3.95, 1.8] }, museumside: { at: 'museum', to: [4.1, 5.3] }, museumstep: { at: 'museum', to: [1.6, 3.9], look: 0 },
+  museum: { at: 'museum', to: [0, 2.28], in: true }, museumback: { at: 'museum', to: [2.4, 1.8], in: true }, museumdoor: { at: 'museum', to: [3.95, 1.8] }, museumside: { at: 'museum', to: [4.1, 5.3] }, museumstep: { at: 'museum', to: [1.6, 3.9], look: 0 }, museumback2: { at: 'museum', to: [3.95, -3.9] }, hens: { at: 'museum', to: [2.6, -5.0], look: 200 },
   shed: { at: 'shed', to: [2.3, 4.25] }, shedin: { at: 'shed', to: [3.9, 2.3], in: true }, shedbow: { at: 'shed', to: [0, 4.7], look: 180 }, sheddrum: { at: 'shed', to: [-3.6, 4.5], look: 0 },
   ranger: { at: 'ranger', to: [-1.5, 3.65] }, rangerdoor: { at: 'ranger', to: [0.6, 3.75] }, rangerin: { at: 'ranger', to: [0.6, 1.2], in: true }, flag: { at: 'ranger', to: [4.6, 5.6], look: 180 },
   // the street, from the water up
@@ -23,7 +23,7 @@ const STOPS = {
 };
 /* the paths: who can walk straight to whom, without going through anything (tests/browser/folk.test.js walks every one) */
 const PATHS = ['coop coopback', 'coopback coopdoor', 'coopback kaiback', 'coopdoor coopside', 'coopside board', 'coopside s3', 'board s2', 'board s3', 'board coopfront', 'coopfront s2',
-  'bait baitback', 'baitback baitdoor', 'baitdoor baitside', 'baitside baitchair', 'baitside s1', 'baitside s2', 'baitchair s2', 'museum museumback', 'museumback museumdoor', 'museumdoor museumside', 'museumside museumstep', 'museumside s5', 'museumstep s6', 'museumstep s5',
+  'bait baitback', 'baitback baitdoor', 'baitdoor baitside', 'baitside baitchair', 'baitside s1', 'baitside s2', 'baitchair s2', 'museum museumback', 'museumback museumdoor', 'museumdoor museumside', 'museumdoor museumback2', 'museumback2 hens', 'museumside museumstep', 'museumside s5', 'museumstep s6', 'museumstep s5',
   'shed s4', 'shed shedin', 'shed shedbow', 'shedbow s4', 'shedbow s3', 'sheddrum shedbow', 'sheddrum s5', 'ranger s4', 'ranger rangerdoor', 'rangerdoor rangerin', 'rangerdoor s4', 'flag s3', 'flag s4', 'flag ranger',
   's1 s2', 's2 s3', 's3 s4', 's4 s5', 's5 s6', 's6 s7', 's1 j0', 'j0 j1', 'j1 j2', 'j2 j3', 's1 beach', 'beach beach2', 'beach2 beach3', 's1 slip', 'j2 medge', 's7 bench', 's7 bench2', 's7 pots', 's7 lane', 'lane up', 'beach sand', 'sand beach2', 's1 kai', 'j1 kj1', 'j3 kend', 'j3 kedge', 's3 kball'];
 
@@ -38,7 +38,7 @@ const DAYS = {
   shed: { home: 'shedin', rain: 'shedin', day: [[6.1, 'shed', 'serve'], [7.2, 'shedbow', 'job'], [9.4, 'shed', 'serve'], [10.6, 'slip', 'look'], [11.4, 'shed', 'serve'], [12.3, 'sheddrum', 'sit'], [13.1, 'shedbow', 'job'], [15, 'shed', 'serve']],
     sunday: [[8, 'sheddrum', 'sit'], [10.5, ['s2', 'slip'], 'look'], [13, 'sheddrum', 'sit'], [15, ['s5', 's7'], 'look']] },
   ranger: { home: 'rangerin', rain: 'ranger', day: [[6, 'flag', 'flag'], [6.7, 'ranger', 'serve'], [8, { any: [['s2', 'j1', 'j3', 'j1'], ['s5', 's7', 's5', 's2']] }, 'look'], [10, 'ranger', 'serve'], [11.2, { any: [['beach', 'beach2', 'beach3'], ['slip', 'j1', 'j2'], ['beach2', 'beach3']] }, 'look'], [13, 'ranger', 'serve'], [15, { any: [['s7', 's5', 's2'], ['s2', 'j2', 'j3']] }, 'look'], [16.6, 'ranger', 'serve'], [18.6, 'flag', 'flag'], [19.2, 'ranger', 'tea']] },
-  museum: { home: 'museumback', rain: 'museum', day: [[6.6, 'museumstep', 'sweep'], [7.6, ['s7', 's5'], 'look'], [8.6, 'museum', 'serve'], [12.6, 'museumstep', 'read'], [13.2, 'museum', 'serve'], [16, { any: [['s3', 'beach', 'beach2', 'beach3'], ['s3', 'beach2']] }, 'look'], [17.5, 'museumstep', 'read']] },
+  museum: { home: 'museumback', rain: 'museum', day: [[6.6, 'museumstep', 'sweep'], [7.1, 'hens', 'feed'], [7.6, ['s7', 's5'], 'look'], [8.6, 'museum', 'serve'], [12.6, 'museumstep', 'read'], [13.2, 'museum', 'serve'], [16, { any: [['s3', 'beach', 'beach2', 'beach3'], ['s3', 'beach2']] }, 'look'], [17.5, 'museumstep', 'read']] },
   // Kai is Jo's grandson. He isn't in a shop: he is out from 8 to 17.7, from day 14
   kai: { home: 'kaiback', rain: 'kai', day: [[8, 'kai', 'rod'], [9.8, { any: [['kj1', 'kend'], ['kend'], ['kj1']] }, 'rod'], [12, 'kaiback', 'home'], [12.6, 'kball', 'ball'], [13.6, 'kaiback', 'home'], [14.1, { any: [['kend', 'kj1'], ['kj1', 'kai'], ['kai']] }, 'rod'], [16.4, 'kedge', 'edge']] },
   // the three from up the road. In the rain they stay at home. thursday: the barge is in
@@ -61,7 +61,7 @@ const POTS = { grown: 95, pots: [[0.95, 0xe2603c], [0.60, 0xf2c23c], [1.15, 0xc8
 /* what each kind of work looks like. still: the movement; now: something else now and then, after so many seconds (every); seat: they sit, on a 'chair' or on an 'edge'; walk: how they walk there */
 const WORK = {
   chalk: { still: 'Chalk' }, sweep: { still: 'Sweep' }, tea: { still: 'Drink' }, read: { still: 'Read' }, sit: { still: 'Sit', seat: 'chair' }, doze: { still: 'Doze', seat: 'chair' }, edge: { still: 'Edge', seat: 'edge' },
-  job: { still: 'Hammer', now: ['Scratch', 'Hips'], every: [7, 13] }, rod: { still: 'Rod', now: ['Cast'], every: [13, 28], walk: 'RodWalk' }, carry: { walk: 'CarryWalk' }, haul: { walk: 'CarryWalk' }, unload: { walk: 'CarryWalk' }, water: { still: 'Water' }, craze: { still: 'Draw' }, ball: { still: 'Idle', now: ['Kick'], every: [3.2, 5] }, flag: {}
+  job: { still: 'Hammer', now: ['Scratch', 'Hips'], every: [7, 13] }, rod: { still: 'Rod', now: ['Cast'], every: [13, 28], walk: 'RodWalk' }, carry: { walk: 'CarryWalk' }, haul: { walk: 'CarryWalk' }, unload: { walk: 'CarryWalk' }, water: { still: 'Water' }, feed: { still: 'Water' }, craze: { still: 'Draw' }, ball: { still: 'Idle', now: ['Kick'], every: [3.2, 5] }, flag: {}
 };
 /* the little things each of them does when there is nothing else to do; and how they say hello */
 const HABITS = { coop: ['Hips', 'Shift', 'Hips'], bait: ['Rub', 'Write', 'Shift', 'Rub'], shed: ['Scratch', 'Shift', 'Hips'], ranger: ['Write', 'Shift', 'Hips'], museum: ['Read', 'Shift', 'Scratch'], kai: ['Scratch', 'Shift', 'Hips'], bo: ['Hips', 'Shift', 'Scratch'], pam: ['Shift', 'Hips'], lil: ['Scratch', 'Shift', 'Wave'] }, HELLO = { ranger: 'TipHat', bait: 'Nod' };

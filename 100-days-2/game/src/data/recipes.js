@@ -27,6 +27,7 @@ const RECIPES = [
   { id: 'snag', rig: 1, cost: { wire: 1, hook: 1 }, xp: 8 },
   { id: 'berley', cost: { frame: 2, shell: 1 }, xp: 3 },
   { id: 'fish', cost: { rawfish: 1 }, station: 'fire', xp: 3 },
+  { id: 'friedegg', cost: { egg: 1 }, station: 'fire', xp: 3 },
   { id: 'limefish', cost: { rawfish: 2, lime: 1 }, station: 'fire', xp: 6 },
   { id: 'chillicrab', cost: { crab: 1, lime: 1 }, station: 'fire', xp: 10 },
   { id: 'curry', cost: { rawfish: 2, coconut: 1 }, station: 'fire', xp: 6 }
