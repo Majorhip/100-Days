@@ -1,7 +1,8 @@
 // Makes the people of the town: Jo, Mick, Nev, Ray, Mags, Kai and the vet.   node tools/people/people.mjs
 // Each is a new body on the skeleton of 'Man' by Quaternius (CC0), read from game 1's folder and never changed there.
 // Ray's shapes are game 1's (tools/animals/bodies.mjs); the others are made from the same ones. They all share the
-// skeleton and its movements, in one file: assets/people/people.glb. The colours are painted on the corners.
+// skeleton and its movements, in one file: assets/people/people.glb. The colours are painted on the corners. Standing and clapping came
+// with the skeleton; the other movements are in moves.mjs.
 import * as THREE from 'three';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -9,6 +10,7 @@ import { meshopt, prune } from '@gltf-transform/functions';
 import { MeshoptEncoder } from 'meshoptimizer';
 import { join, resolve } from 'node:path';
 import { statSync } from 'node:fs';
+import { addMoves } from './moves.mjs';
 import { V, clamp, ss, rod, egg, both, skinOver, tube } from './solid.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..', '..'), MAN = resolve(ROOT, '..', '..', 'assets', 'animals', 'game', 'Man.glb'), OUT = join(ROOT, 'assets', 'people', 'people.glb');
@@ -103,5 +105,6 @@ for (const name in PEOPLE) {
   const prim = doc.createPrimitive().setMaterial(mat).setAttribute('POSITION', acc('VEC3', new Float32Array(P))).setAttribute('NORMAL', acc('VEC3', new Float32Array(N))).setAttribute('COLOR_0', acc('VEC3', new Float32Array(C))).setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(J))).setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(W))).setIndices(acc('SCALAR', P.length / 3 > 65535 ? new Uint32Array(T) : new Uint16Array(T)));
   scene.addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(prim)).setSkin(skin)); console.log(name.padEnd(5), P.length / 3, 'corners', T.length / 3, 'faces');
 }
+console.log('movements', addMoves(doc).join(' '));
 await MeshoptEncoder.ready; io.registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 await doc.transform(prune({ keepAttributes: true }), meshopt({ encoder: MeshoptEncoder, level: 'high' })); await io.write(OUT, doc); console.log((statSync(OUT).size / 1024).toFixed(0) + ' KB');

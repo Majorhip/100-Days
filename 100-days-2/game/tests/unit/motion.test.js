@@ -43,22 +43,22 @@ describe('the croc', () => {
 
 /** the animal as the game has it, but in plain Node: { g, bone, now, step } like src/models/wildlife.js, always in one movement */
 async function puppet(name, clip) {
-  const r = rig(await open(MODELS[name].file)), g = new THREE.Group(), list = r.bone.map(b => { const o = new THREE.Object3D(); o.name = b.name; return o; }), c = r.clips[clip]; let t = 0;
-  r.bone.forEach((b, i) => (b.up < 0 ? g : list[b.up]).add(list[i])); const set = () => { r.pose(c, t % c.secs); r.bone.forEach((b, i) => { list[i].position.copy(b.t); list[i].quaternion.copy(b.r); list[i].scale.copy(b.s); }); }; set();
+  const r = rig(await open(MODELS[name].file)), g = new THREE.Group(), inner = new THREE.Group(), list = r.bone.map(b => { const o = new THREE.Object3D(); o.name = b.name.replace('.', ''); return o; }), c = r.clips[clip]; let t = 0;
+  r.bone.forEach((b, i) => (b.up < 0 ? inner : list[b.up]).add(list[i])); const set = () => { r.pose(c, t % c.secs); r.bone.forEach((b, i) => { list[i].position.copy(b.t); list[i].quaternion.copy(b.r); list[i].scale.copy(b.s); }); }; set(); g.add(inner); inner.scale.setScalar(MODELS[name].scale || 1);
   return { g, bone: n => list.find(o => o.name === n), now: () => ({ name: clip, u: t % c.secs / c.secs }), step(dt) { t += dt; set(); } };
 }
 describe('the layer on top (src/models/motion.js)', () => {
   it('on a bumpy slope, a foot that is down stays put and touches the ground; and it leaves no trace in the skeleton', async () => {
-    for (const [name, feet] of [['Croc', ['FrontFootL', 'FrontFootR', 'BackFootL', 'BackFootR']]]) {
+    for (const [name, feet] of [['Croc', ['FrontFootL', 'FrontFootR', 'BackFootL', 'BackFootR']], ['People', ['FootL', 'FootR']]]) {
       const gait = GAITS[name].Walk, m = await puppet(name, 'Walk'), b = motion(m, name), v = gaitSpeed(gait), ground = (x, z) => 0.12 * z + 0.05 * Math.sin(x * 3) + 0.04 * Math.sin(z * 2.3), was = feet.map(() => null), P = new THREE.Vector3(), plain = await puppet(name, 'Walk'); let z = 0, worst = 0, off = 0;
       m.g.rotation.order = plain.g.rotation.order = 'YXZ';
       for (let i = 0; i < 400; i++) {
         z += v / 60; m.g.position.set(0, ground(0, z), z); m.g.rotation.x = -Math.atan(0.12); b.step(1 / 60, { speed: v, near: 3, ground }); plain.g.position.copy(m.g.position); plain.g.rotation.copy(m.g.rotation); plain.step(1 / 60); m.g.updateMatrixWorld(true); plain.g.updateMatrixWorld(true);
-        feet.forEach((n, k) => { const u = (m.now().u - gait.order[k] + 2) % 1; P.setFromMatrixPosition(m.bone(n).matrixWorld); if (u > 0.06 && u < gait.down * 0.8) { if (was[k] && i > 80) worst = Math.max(worst, Math.hypot(P.x - was[k].x, P.z - was[k].z)); else was[k] = P.clone(); const flat = new THREE.Vector3().setFromMatrixPosition(plain.bone(n).matrixWorld), plane = m.g.position.y + (flat.z - z) * 0.12; if (i > 80) off = Math.max(off, Math.abs(P.y - ground(P.x, P.z) - (flat.y - plane))); if (!was[k]) was[k] = P.clone(); } else was[k] = null; });
+        feet.forEach((n, k) => { const u = (m.now().u - gait.order[k] + 2) % 1; P.setFromMatrixPosition(m.bone(n).matrixWorld); if (u > (name === 'People' ? 0.1 : 0.06) && u < gait.down * (name === 'People' ? 0.55 : 0.8)) { if (was[k] && i > 80) worst = Math.max(worst, Math.hypot(P.x - was[k].x, P.z - was[k].z)); else was[k] = P.clone(); const flat = new THREE.Vector3().setFromMatrixPosition(plain.bone(n).matrixWorld), plane = m.g.position.y + (flat.z - z) * 0.12; if (i > 80) off = Math.max(off, Math.abs(P.y - ground(P.x, P.z) - (flat.y - plane))); if (!was[k]) was[k] = P.clone(); } else was[k] = null; });
       }
       expect(worst, 'slips').toBeLessThan(0.03); expect(off, 'above or under the ground').toBeLessThan(0.05);
       // turned off, it is exactly the recording again
-      b.state.on = false; b.step(1 / 60, { speed: v, near: 3, ground }); plain.step(1 / 60); for (const n of ['Neck', 'Head', 'Chest', 'Tail3', ...feet]) expect(Math.abs(m.bone(n).quaternion.dot(plain.bone(n).quaternion)), n).toBeGreaterThan(0.999999);
+      b.state.on = false; b.step(1 / 60, { speed: v, near: 3, ground }); plain.step(1 / 60); for (const n of ['Neck', 'Head', 'Chest', 'Tail3', ...feet].filter(n => m.bone(n))) expect(Math.abs(m.bone(n).quaternion.dot(plain.bone(n).quaternion)), n).toBeGreaterThan(0.999999);
     }
   });
   it('it looks at you, but never turns its head further than it can; and it blinks', async () => {
