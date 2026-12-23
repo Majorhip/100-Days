@@ -32,6 +32,11 @@ const SPELLS = {
     broody: { days: [3, 5], w: 0.8, seen: 14 },                        // one of them sits, and won't move
     moult: { days: [5, 7], w: 3, from: 80, to: 90, once: true }        // no eggs, and feathers everywhere, when the days get shorter
   },
+  goanna: {
+    walk: { days: [2, 4], w: 1.4, seen: 7 },                           // for hours and hours
+    spot: { days: [2, 4], w: 1, seen: 8 },                             // one good warm place, every day the same
+    full: { days: [2, 3], w: 0.8, seen: 9, after: 'wetrun', more: 1.5 }   // it has eaten something big. It is up its tree
+  },
   wallaby: {
     home: { days: [3, 5], w: 1.5, seen: 8 },                           // the same grass every evening
     newgrass: { days: [3, 5], w: 1, seen: 9, after: 'wetrun', more: 2 },   // it has rained: there is better grass a bit further on

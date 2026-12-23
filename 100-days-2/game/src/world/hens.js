@@ -79,6 +79,7 @@ function updateHens(dt) {
     const w = q.w; w.hide = q.i === 0 && !!SCOUT.loft; w.begin(); if (live && !w.hide) think(q, dt); else w.v = 0;
     const n = w.m && w.m.now().name, busy = n !== 'Idle' && n !== 'Look' && n !== 'Hot'; w.show(dt, { look: busy || w.near > 6 ? null : { x: p.x, y: p.y + 1.2, z: p.z } }); Object.assign(q.poi, { x: w.x, y: w.hide ? -50 : w.y + 0.2, z: w.z });
   }
+  if (live && R.goannaAt && Math.hypot(R.goannaAt.x - YARD.x, R.goannaAt.z - YARD.z) < 16 && (H.shout = (H.shout || 0) - dt) <= 0) { H.shout = 5 + Math.random() * 4; if (d < 30) squawk(); }   // they shout at the goanna
   if (live && d < 14 && !night() && (H.cluck -= dt) <= 0) { H.cluck = 3 + Math.random() * 7; sfx('cluck'); }
 }
 SCOUT_MEETS.push(() => { let best = null, l = 9; for (const q of H.hens) { const d = Math.hypot(q.w.x - SCOUT.x, q.w.z - SCOUT.z); if (!q.w.hide && q.w.near < 60 && d < l && !SIT[q.what]) { l = d; best = q; } } return best && { x: best.w.x, z: best.w.z, kind: 'hen' }; });
