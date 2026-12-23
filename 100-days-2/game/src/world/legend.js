@@ -43,7 +43,7 @@ function big(x, z, dt, f) {
   const P = AT, wait = n => (L.t += dt) > n;
   if (on('legend', 'l2') && near(P.logwater, x, z) && landed('barra') >= 2 && f.phase === 'work') { if (!f.follow && wait(1.2)) { f.follow = 1; f.chase = null; hint('👀 Something <b>BIG</b> is following it!', 3); sfx('nibble'); } return false; }
   if (on('legend', 'l3') && near(P.pool, x, z)) { if (!swimsDeep(f.lure)) { tried(s(), 'l3', G.day); if (wait(3) && !f.boiled) { f.boiled = 1; boil(x, z); hint('Something huge rolled over, <b>deep down</b>. It never came up.', 4); } return false; } return wait(1.6) && { id: 'l3', secs: 13, why: 'cover' }; }
-  if (on('legend', 'l4') && night() && askedTonight() && did('lantern') && near(P.logwater, x, z)) return wait(2.5) && { id: 'l4', secs: 24, why: 'mick' };
+  if (on('legend', 'l4') && night() && askedTonight() && did('lantern') && near(P.logwater, x, z)) { f.t = Math.max(f.t, 0.3); /* no other fish takes the bait first */ return wait(2.5) && { id: 'l4', secs: 24, why: 'mick' }; }
   if (on('legend', 'l5') && did('jean') && s().is.jeantry !== G.day && near(P.mouth, x, z)) {
     if (dusk() && rising() && swimsDeep(f.lure)) return did('jeanready') && wait(2.5) && { id: 'l5', real: 1, before: go => strike(go) };
     tried(s(), 'l5', G.day);
