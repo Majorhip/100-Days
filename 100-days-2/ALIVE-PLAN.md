@@ -842,6 +842,8 @@ only when its movement tests pass and Simon has said yes to how it moves.
   tide drops under it; walk and jump at it from eight sides; `river.test.js` unchanged and passing.
 
 ### Step 2: the Mayor
+**Cloud part made (23 Dec), branch `alive/2-mayor`.** Waiting for Simon's yes on his looks, and a speed check. See "Alive step 2" in `BUILD-NOTES.md`.
+
 - **Build:** detailed pelican, his day and his weeks, reworked waddle, wing beat, take-off and landing, wings that open, floating, flying between perches, landing; pelicans on the sandbar.
 - **Tests:** never in two places; every scene he is in still works (sandwich, comps, 🔒 finale and statue); stories overrule him
   at any hour; picture before and after.
