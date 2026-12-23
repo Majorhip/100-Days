@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { SkeletonUtils } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { litMat } from '../gfx/core.js';
+import { litMat, MAT_VC } from '../gfx/core.js';
 import { GAITS, gaitSpeed } from '../data/gaits.js';
+import { hands } from './props.js';
 import url from '../../assets/people/people.glb?url';
 
 /* metres to one of the skeleton's units (tools/people/people.mjs), and how tall each is next to Ray */
@@ -35,12 +36,14 @@ function person(who) {
   const inner = SkeletonUtils.clone(FILE.scene), off = [], g = new THREE.Group(), bones = {}, tall = TALL[who] || 1; let head = null, body = null;
   inner.traverse(o => { if (o.isMesh) { if (o.name !== who) off.push(o); else { body = o; o.material = mat; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } } if (o.isBone) { bones[o.name] = o; if (o.name === 'Head') head = o; } }); for (const o of off) o.parent.remove(o);
   if (HEAD[who] && head) head.scale.multiplyScalar(HEAD[who]);
-  inner.scale.multiplyScalar(SIZE * tall); g.add(inner); const mixer = new THREE.AnimationMixer(inner), act = {}, gaits = GAITS.People; for (const n in FILE.clips) act[n] = mixer.clipAction(FILE.clips[n]);
-  const go = act[who + 'Walk'] ? who + 'Walk' : 'Walk'; let now = act.Idle, held = null, rest = 'Idle'; if (now) { now.play(); now.time = Math.random() * 3; } mixer.update(0);
+  inner.scale.multiplyScalar(SIZE * tall); g.add(inner); const hold = hands(g, n => bones[n], tall, MAT_VC), mixer = new THREE.AnimationMixer(inner), act = {}, gaits = GAITS.People; for (const n in FILE.clips) act[n] = mixer.clipAction(FILE.clips[n]);
+  const own = act[who + 'Walk'] ? who + 'Walk' : 'Walk'; let go = own, now = act.Idle, held = null, rest = 'Idle'; if (now) { now.play(); now.time = Math.random() * 3; } mixer.update(0);
   const to = (n, fade = 0.3) => { const a = act[n]; if (!a || a === now) return a; a.reset().setEffectiveTimeScale(1).setEffectiveWeight(1); a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; a.play(); if (now) now.crossFadeTo(a, fade, false); now = a; return a; };
   mixer.addEventListener('finished', e => { if (!held || e.action !== act[held.name]) return; const then = held.then; held = null; if (then) then(); });
   return {
-    g, head, body, who, bone: n => bones[n], pace: gaits[go] ? gaitSpeed(gaits[go]) * tall : 1,
+    g, head, body, who, bone: n => bones[n], get pace() { return gaits[go] ? gaitSpeed(gaits[go]) * tall : 1; }, things: hold.mine,
+    /** how they walk from now on: 'CarryWalk', 'RodWalk', or null for their own way */
+    walks(n) { go = act[n] ? n : own; },
     /** a movement until told otherwise, or once. play('Idle') and play(null) let go of it */
     play(n, { once = false, fade = 0.3, then = null } = {}) { if (!n || n === 'Idle') { held = null; to(rest, fade); return; } if (!act[n]) return; if (once && act[n] === now) now = null; const a = to(n, fade); held = { name: n, then }; if (once) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } },
     /** what they do when they do nothing: 'Idle', or for instance 'Sit' */
@@ -50,7 +53,7 @@ function person(who) {
     /** every frame. speed: metres a second they have really gone, so the feet keep up; turn: radians a second, to the left */
     step(dt, speed = 0, turn = 0) {
       if (held) { /* until it is over */ } else if (speed > 0.05 && act[go]) to(go).setEffectiveTimeScale(Math.min(2.5, Math.max(0.4, speed / (gaitSpeed(gaits[go]) * tall)))); else if (Math.abs(turn) > 0.25 && act.TurnL) to(turn > 0 ? 'TurnL' : 'TurnR', 0.2).setEffectiveTimeScale(Math.min(2.5, Math.max(0.5, Math.abs(turn) / gaitSpeed(gaits.Turn)))); else to(rest, 0.35);
-      mixer.update(dt);
+      hold.use(now.getClip().name); mixer.update(dt);
     }
   };
 }

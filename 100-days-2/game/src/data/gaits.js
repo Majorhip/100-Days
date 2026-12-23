@@ -29,6 +29,8 @@ const GAITS = {
     RayWalk: { secs: 1.20, down: 0.63, go: 0.66, lift: 0.045, order: [0, 0.5] },     // in no hurry
     MagsWalk: { secs: 1.14, down: 0.64, go: 0.54, lift: 0.040, order: [0, 0.5] },    // reading as she goes
     KaiWalk: { secs: 0.92, down: 0.58, go: 0.68, lift: 0.075, order: [0, 0.5] },     // bounces
+    RodWalk: { secs: 0.94, down: 0.59, go: 0.66, lift: 0.070, order: [0, 0.5] },     // Kai with his rod
+    CarryWalk: { secs: 1.14, down: 0.64, go: 0.58, lift: 0.045, order: [0, 0.5] },   // anybody with a box
     Turn: { secs: 1.0, down: 0.62, turn: 0.9, lift: 0.04, order: [0, 0.5] }
   }
 };

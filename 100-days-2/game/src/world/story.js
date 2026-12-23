@@ -256,7 +256,7 @@ function cupAct() {
 function weighIn() {
   const k = compDay(), q = s(), c = COMPS[k], n = card(k);
   if (P.kai) { const x = AT.cup.x + 1.1, z = AT.cup.z + (G.p.z > AT.cup.z ? -1.8 : 1.8); P.kai.g.position.set(x, heightAt(x, z), z);   // (at the other end of the table from you)
-    P.kai.g.visible = true; P.kai.g.rotation.y = Math.atan2(G.p.x - P.kai.g.position.x, G.p.z - P.kai.g.position.z); }
+    P.kai.hide = false; P.kai.g.visible = true; P.kai.g.rotation.y = Math.atan2(G.p.x - P.kai.g.position.x, G.p.z - P.kai.g.position.z); }
   const result = () => {
     n.points = cupPoints(k); n.place = cupPlace(n.points, levelOf(G), c); finish(q, 'comps', k, G.day); mark(q, k === 'creekcup' ? 'cup' : 'done_' + k, G.day); mark(q, 'kai', G.day); G.stats.cups = (G.stats.cups || 0) + (n.place === 1 ? 1 : 0); addXP([80, 50, 25][n.place - 1]);
     N.words = compWords(k); const said = k === 'creekcup' ? ['cupfirst', 'cupsecond', 'cupnone'] : k === 'c5' ? [cupTie(n.points, levelOf(G), c) ? 'c5tie' : 'c5won', 'c5second', 'c5nothing'] : ['won', 'second', 'nothing'];
@@ -264,6 +264,7 @@ function weighIn() {
   };
   if (!MORE.some(m => m.weigh && m.weigh(k, result))) result();
 }
+R.kaiAway = () => !!(P.kai && P.kai.away);
 const kaiHere = () => !R.noStory && G.day >= 14 && G.hour >= 8 && G.hour < 17.7;
 /** what he says when there is nothing special: more of it as he gets to know you */
 const kaiSays = () => { const q = s(), n = ['c2', 'c3', 'c4'].filter(k => did('done_' + k) || q.missed.includes(k)); return n.length ? KAI_MORE[n[n.length - 1]] : KAI_SAYS; };
@@ -273,6 +274,7 @@ function kaiAct() {
   for (const m of MORE) if (m.kai && m.kai()) return;
   if (q.missed.includes('creekcup') && mark(q, 'cupmissed', G.day)) { scene('cupmissed', () => jot('cup')); return; }
   const gone = q.missed.find(k => COMPS[k] && k !== 'creekcup' && !did('told_' + k) && !(k === 'c5' && did('c5open'))); if (gone) { mark(q, 'told_' + gone, G.day); scene('missed'); return; }
+  for (const m of MORE) if (m.lastKai && m.lastKai()) return;   // (only when no story has a word to say)
   const says = kaiSays().filter(l => !l.includes('The one you did') || q.is.towby === 1); q.kaiN = (q.kaiN === undefined ? G.day : q.kaiN + 1) % says.length; showDialog([says[q.kaiN % says.length]]);
 }
 /** the sign on the table says which comp it is */
@@ -306,12 +308,12 @@ function buildStory(scene) {
   poi({ id: 'bin', x: A.bin.x, y: P.bin.position.y + 0.8, z: A.bin.z, reach: 3.2, tall: 0.5, on: () => did('line'), label: () => s().line ? 'Put ' + s().line + ' old line' + (s().line > 1 ? 's' : '') + ' in the bin ($' + s().line * LINE_PAY + ')' : 'The bin for old line', act: binAct });
   poi({ id: 'turtle', x: A.turtle.x, y: 0, z: A.turtle.z, reach: 6.2, tall: 0.2, on: () => on('ranger', 'turtle') && !N.torch, label: () => !did('turtlesick') ? 'Look over the side' : dusk() ? 'Help the vet' : 'Look at the turtle', act: turtleAct });
   poi({ id: 'couch', x: HAT().x + 0.3, y: PLACES.ranger.y + 1, z: HAT().z, reach: 3, tall: 0.8, on: couchOK, label: 'Sleep on Ray\'s couch', act: () => trySleep({ k: 'shelter' }) });
-  poi({ id: 'kai', x: A.kai.x, y: 0, z: A.kai.z, reach: 3.7, tall: 0.9, on: () => !!P.kai && P.kai.g.visible, label: 'Talk to Kai', act: kaiAct });
+  poi({ id: 'kai', x: A.kai.x, y: 0, z: A.kai.z, reach: 3.7, tall: 0.9, on: () => !!P.kai && P.kai.g.visible && !P.kai.inside, label: 'Talk to Kai', act: kaiAct });
   TANGLES.forEach(([x, z], i) => poi({ id: 'line' + i, x, y: heightAt(x, z) + 0.15, z, reach: 3.4, on: () => tanglesOn(s(), G.day).includes(i), label: 'Pick up the old line', act: () => lineAct(i) }));
 }
 /** once the people and Scout have loaded (src/ui/loading.js) */
 function storyArrives() {
-  P.kai = person('Kai'); P.vet = person('Vet'); for (const q of [P.kai, P.vet]) if (q) { q.g.visible = false; R.scene.add(q.g); }
+  P.kai = person('Kai'); P.vet = person('Vet'); for (const q of [P.kai, P.vet]) if (q) { q.g.visible = false; R.scene.add(q.g); } if (P.kai && R.folkJoin) { P.kai.yaw = AT.kai.yaw; R.folkJoin('kai', P.kai); }   // (his days: src/world/folk.js)
   for (const m of MORE) if (m.arrives) m.arrives();
 }
 
@@ -335,7 +337,8 @@ function putPeople() {
   }
   SCOUT.sit = q.week && !did('rod') && !R.noStory ? { x: -220.4, z: 219.6 } : null;
   if (P.vet) { const v = on('ranger', 'turtle') && did('turtlesick') && dusk(); P.vet.g.visible = v && far(AT.turtle.x, AT.turtle.z) < 70; if (v) { P.vet.g.position.set(DECKS[0].x0 + 0.45, DECKS[0].y, AT.turtle.z - 0.6); P.vet.g.rotation.y = -Math.PI / 2; } }
-  if (P.kai) { const k = P.kai.g, c = compDay(), over = !!(c && card(c) && card(c).place), v = kaiHere() && !over, stay = k.visible && over && far(k.position.x, k.position.z) < 12; if (N.kaiAt) { k.visible = far(N.kaiAt.x, N.kaiAt.z) < 140; k.position.set(N.kaiAt.x, N.kaiAt.y, N.kaiAt.z); return; } k.visible = v && far(AT.kai.x, AT.kai.z) < 70 || !!stay; if (v) k.position.set(AT.kai.x, heightAt(AT.kai.x, AT.kai.z), AT.kai.z); }
+  if (P.kai) { const k = P.kai.g, c = compDay(), over = !!(c && card(c) && card(c).place), v = kaiHere() && !over, stay = k.visible && over && far(k.position.x, k.position.z) < 12; const mine = !!(N.kaiAt || c), was = P.kai.away; P.kai.away = mine; P.kai.seen = N.kaiAt ? 140 : 70; if (!mine) { P.kai.hide = false; if (was && R.folkBack) R.folkBack('kai'); return; }   // (an ordinary day: he is one of the town)
+    if (N.kaiAt) { P.kai.hide = false; k.visible = far(N.kaiAt.x, N.kaiAt.z) < 140; k.position.set(N.kaiAt.x, N.kaiAt.y, N.kaiAt.z); return; } k.visible = v && far(AT.kai.x, AT.kai.z) < 70 || !!stay; if (v) k.position.set(AT.kai.x, heightAt(AT.kai.x, AT.kai.z), AT.kai.z); P.kai.hide = !k.visible; }
 }
 const groundAtDeck = (x, z) => { const d = DECKS[0]; return x > d.x0 && x < d.x1 && z > d.z0 && z < d.z1 ? d.y : -99; };
 /** once a second: things that start by themselves. They wait until your hands are free, and none of them stops you */
@@ -367,7 +370,7 @@ function updateStory(dt, live) {
   const w = bargeWay(), b = P.barge; b.visible = w !== null; P.box.off = w !== 0 || P.box.off && [G.p, G.boat || G.p].some(q => Math.abs(q.x - AT.barge.x) < 9 && Math.abs(q.z - AT.barge.z) < 5);   /* (it does not squash a boat that is in the way: it is solid once you have gone) */ if (w !== null) { b.position.set(AT.barge.x + Math.max(0, w - 12) * 0.97, seaLevel() + 0.12 + Math.sin(R.t * 0.8) * 0.02, AT.barge.z - Math.min(w, 12) * 0.9 - Math.max(0, w - 12) * 0.06); b.rotation.z = Math.sin(R.t * 0.6) * 0.004; }
   P.cup.visible = cupOut(); P.cupBox.off = !P.cup.visible; P.bin.visible = did('line') && !R.noStory; P.binBox.off = !P.bin.visible;
   const t = P.turtle, sick = on('ranger', 'turtle'); t.visible = sick; if (sick) { t.position.y = seaLevel() + 0.02 + Math.sin(R.t * 1.1) * 0.03; t.rotation.z = 0.34 + Math.sin(R.t * 0.7) * 0.05; t.userData.step(R.t, false); const o = POIS.find(o => o.id === 'turtle'); o.y = t.position.y + 0.1; } if (N.torch && live) torchStep(dt);
-  if (P.kai && P.kai.g.visible) { const k = P.kai, g = k.g, e = d(G.p.x - g.position.x, G.p.z - g.position.z), o = N.kaiPoi || (N.kaiPoi = POIS.find(o => o.id === 'kai')); Object.assign(o, { x: g.position.x, y: g.position.y + 0.6, z: g.position.z }); if (e < 45) { g.rotation.y += angDiff(g.rotation.y, e < 7 ? Math.atan2(G.p.x - g.position.x, G.p.z - g.position.z) : AT.kai.yaw) * Math.min(1, dt * 4); k.body.castShadow = e < 16; k.step(dt); } }
+  if (P.kai && P.kai.g.visible) { const k = P.kai, g = k.g, e = d(G.p.x - g.position.x, G.p.z - g.position.z), o = N.kaiPoi || (N.kaiPoi = POIS.find(o => o.id === 'kai')); Object.assign(o, { x: g.position.x, y: g.position.y + 0.6, z: g.position.z }); if (e < 45 && k.away) k.yaw = g.rotation.y += angDiff(g.rotation.y, e < 7 ? Math.atan2(G.p.x - g.position.x, G.p.z - g.position.z) : AT.kai.yaw) * Math.min(1, dt * 4); }
   if (P.vet && P.vet.g.visible) P.vet.step(dt);
   const list = R.noStory ? [] : tanglesOn(q, G.day); TANGLES.forEach(([x, z], i) => { const here = list.includes(i) && far(x, z) < 60; if (here && !P.tangles[i]) { P.tangles[i] = tangle(i, i < yours(G.stats.linesLost) && !did('line')); P.tangles[i].position.set(x, heightAt(x, z), z); R.scene.add(P.tangles[i]); } if (P.tangles[i]) P.tangles[i].visible = here; });
 }

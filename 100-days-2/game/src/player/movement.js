@@ -63,7 +63,7 @@ function updatePlayer(dt) {
   // footsteps + head bob
   if (R.stepAcc > (sprint ? 3.0 : 2.3) && grounded) { R.stepAcc = 0; sfx('step', R.stepKind); }
   R.bob = moving && grounded ? R.bob + dt * (sprint ? 13 : 9) : R.bob * 0.9;
-  const cam = R.camera, bobY = Math.sin(R.bob) * (moving && grounded ? 0.055 : 0), eye = wading && !R.swim ? Math.max(1.25, sea + 0.4 - p.y) : 1.62;
+  const cam = R.camera, bobY = Math.sin(R.bob) * (moving && grounded ? 0.055 : 0), eye = wading && !R.swim ? Math.max(1.25, sea + 0.4 - p.y) : R.seat ? 0.95 : 1.62;   // (R.seat: sitting down, src/world/folk-things.js)
   R.eye = lerp(R.eye || 1.62, eye, Math.min(1, dt * 6));
   cam.position.set(p.x, p.y + R.eye + bobY, p.z);
   if (R.shake > 0) { R.shake = Math.max(0, R.shake - dt * 1.6); cam.position.x += rnd(-1, 1) * R.shake * 0.25; cam.position.y += rnd(-1, 1) * R.shake * 0.25; }

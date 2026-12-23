@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { hands } from '../../src/models/props.js';
 
 /* one colour for each foot, in this order (checked for colour-blind eyes); the crab's eight legs get one for each side */
 export const COLOURS = ['#257de0', '#f47230', '#00b894', '#f2a600'], colour = (i, n) => COLOURS[n > 4 ? i % 2 : i];
@@ -18,13 +19,14 @@ export async function model({ glb, info, tall = {}, head = {} }) {
     o.material = new THREE.MeshPhongMaterial({ vertexColors: painted, color: painted ? 0xffffff : eye ? 0x1a100a : o.material.color.clone().convertLinearToSRGB(), skinning: !!o.isSkinnedMesh, specular: 0x141414, shininess: 18, transparent: clear, opacity: clear ? 0.42 : 1, depthWrite: !clear }); o.frustumCulled = false; skins.push(o);
   });
   for (const a of f.animations) clips[clipName(a.name)] = a; inner.scale.multiplyScalar(info.scale); inner.position.y -= info.base; const size0 = inner.scale.x, skull0 = skull && skull.scale.clone();
+  const hold = skins.some(o => o.name in tall) ? hands(g, n => inner.getObjectByName(n), 1, new THREE.MeshPhongMaterial({ vertexColors: true, specular: 0x141414, shininess: 18 })) : null;   // (what they have in their hands)
   const mixer = new THREE.AnimationMixer(inner), v = new THREE.Vector3(); let on = null;
   const m = {
     g, info, clips, people: skins.filter(o => o.name in tall).map(o => o.name),
     who(name) { for (const o of skins) o.visible = o.name === name; inner.scale.setScalar(size0 * (tall[name] || 1)); if (skull) skull.scale.copy(skull0).multiplyScalar(head[name] || 1); },
     /** at: 0 to 1 through the movement */
-    pose(clip, at) { const a = clips[clip]; if (!a) return false; if (on !== a) { mixer.stopAllAction(); const c = mixer.clipAction(a); c.setLoop(THREE.LoopOnce, 1); c.clampWhenFinished = true; c.play(); on = a; } const c = mixer.clipAction(a); c.paused = false; c.enabled = true; c.time = Math.min(at, 0.99999) * a.duration; mixer.update(0); g.updateMatrixWorld(true); return true; },
-    box(every = 5) { const b = new THREE.Box3(); g.updateMatrixWorld(true); for (const o of skins) { if (!o.visible) continue; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += every) { if (o.isSkinnedMesh) o.boneTransform(i, v); else v.fromBufferAttribute(p, i); b.expandByPoint(v.applyMatrix4(o.matrixWorld)); } } return b; },
+    pose(clip, at) { const a = clips[clip]; if (!a) return false; if (on !== a) { mixer.stopAllAction(); const c = mixer.clipAction(a); c.setLoop(THREE.LoopOnce, 1); c.clampWhenFinished = true; c.play(); on = a; } const c = mixer.clipAction(a); c.paused = false; c.enabled = true; c.time = Math.min(at, 0.99999) * a.duration; mixer.update(0); if (hold) hold.use(clip); g.updateMatrixWorld(true); return true; },
+    box(every = 5) { const b = new THREE.Box3(); g.updateMatrixWorld(true); for (const o of skins) { if (!o.visible) continue; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i += every) { if (o.isSkinnedMesh) o.boneTransform(i, v); else v.fromBufferAttribute(p, i); b.expandByPoint(v.applyMatrix4(o.matrixWorld)); } } if (hold) for (const n in hold.mine) if (hold.mine[n].visible && n !== 'line') b.expandByObject(hold.mine[n]); return b; },
     /** is the pose at its end the pose at its start? */
     joins(clip) { const P = [0, 1].map(t => { m.pose(clip, t); const out = []; inner.traverse(o => { if (o.isBone) out.push(o.getWorldPosition(new THREE.Vector3())); }); return out; }); return P[0].every((p, i) => p.distanceTo(P[1][i]) < 0.03 * info.size.y); },
     foot(joint, tip, to = new THREE.Vector3()) { const b = inner.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(joint)); return b ? to.fromArray(tip || [0, 0, 0]).applyMatrix4(b.matrixWorld) : null; }
