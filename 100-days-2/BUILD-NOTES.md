@@ -1095,3 +1095,93 @@ What it found, now put right:
 - The words under the title about Aboriginal and Torres Strait Islander peoples. They are the draft from the plan. A local person's advice would be better than mine.
 - The names in `src/data/names.js`, and the twelve on the *Wren*.
 - **A person has to play it from start to finish.** No test can say if it is fun.
+
+## Alive step 0: the cloud, and today's movements
+
+Step 0 of `ALIVE-PLAN.md`. **Nothing the player gets has changed.** The steps in that plan count from 0 again, so they are called "Alive step".
+
+| What | Where |
+|---|---|
+| The tests start on Linux as well as Windows | `tests/browser/browser.js` |
+| Measures how animals place their feet, in plain Node | `tools/wildlife/feet.mjs` |
+| Film strips, foot charts and pages that play | `tools/wildlife/look.mjs --strip`, with `strip.mjs`, `stage.js`, `strip-page.js`, `player-page.js` |
+| Every movement as it is today | `tools/wildlife/strips/before/` |
+
+### Every test on `main`, in the cloud
+
+`main` at 5643bf8, on 23 Dec 2026. Linux, 4 processors, no graphics chip, three browsers at once. Nothing failed or timed out, so nothing had to be run again.
+Times are how long the test took there, with other work going on. They say nothing about the game's speed.
+
+| Test | Checks | Result | Time | Note |
+|---|---|---|---|---|
+| `npx vite build` | | Pass | 1 s | |
+| `tests/build-check.mjs` | | Pass | 1 s | |
+| `tests/unit` (19 files) | 225 | Pass | 9 s | |
+| `boat` | 11 | Pass | 76 s |  |
+| `camp` | 5 | Pass | 41 s |  |
+| `chapters` | 11 | Pass | 128 s |  |
+| `crafts` | 20 | Pass | 75 s |  |
+| `cyclone` | 15 | Pass | 365 s |  |
+| `days` | 7 | Pass | 61 s |  |
+| `finale` | 10 | Pass | 175 s |  |
+| `fishing` | 16 | Pass | 149 s |  |
+| `friends` | 11 | Pass | 139 s |  |
+| `hundred` | 4 | Pass | 1181 s | Both plays, day 1 to day 101 |
+| `landing` | 8 | Pass | 59 s |  |
+| `legend` | 7 | Pass | 72 s |  |
+| `legend2` | 10 | Pass | 156 s |  |
+| `oldboat` | 9 | Pass | 146 s |  |
+| `outer` | 16 | Pass | 93 s |  |
+| `play` | 9 | Pass | 45 s | It draws and reads its own picture, so that check is real |
+| `reef` | 13 | Pass | 64 s | **One check means nothing here:** that the reef draws fast enough |
+| `river` | 11 | Pass | 76 s |  |
+| `saves` | 6 | Pass | 50 s |  |
+| `story` | 13 | Pass | 169 s |  |
+| `touch` | 11 | Pass | 61 s |  |
+| `town` | 16 | Pass | 78 s |  |
+| `twenty` | 3 | Pass | 72 s |  |
+| `wild` | 16 | Pass | 32 s |  |
+| `wreck` | 10 | Pass | 286 s |  |
+
+268 checks in the browser files. `boat` and `town` were run as they are on `main`, without the boat fix being made on the PC.
+
+### How the tests manage without a graphics chip
+
+Drawing on the processor gives about two pictures a second at Medium, and still far too few at Low in a tiny window. The game's clock moves at most 0.1 s a picture, so the game
+falls behind while the tests wait in real seconds.
+
+So away from Windows the helper leaves the drawing out. The game still runs in full, shaders are still built, and errors still count. It draws for the title, for every
+picture a test takes, and when a test draws one itself. **No test file was changed.**
+
+| Setting | Values | If not set |
+|---|---|---|
+| `TEST_GFX` | 1 (Low) to 4 (Ultra) | 2, as before |
+| `TEST_SIZE` | Such as `800x450`. A test that asks for its own size keeps it | `1200x675`, as before |
+| `TEST_DRAW` | `all`, or `shots` to leave drawing out | `all` on Windows, as before; `shots` elsewhere |
+
+With `TEST_DRAW=all` in the cloud, the reef check above ran out of time. Nothing is wrong with the game there.
+
+### What the cloud can't tell us
+
+- **Speed.** `reef.test.js` wants more than 14 frames a second. In the cloud it passes only because nothing is drawn. Run that file on the PC. The same goes for every
+  time in milliseconds from `tools/perf.mjs`.
+- **Faults seen only while the picture moves:** flicker, popping, a wrong picture between two photographs.
+- **Faults of one graphics chip.** The pictures look right, but compare cloud pictures only with cloud pictures.
+
+### Strips, foot charts and pages
+
+89 pictures (7.5 MB) and 18 pages (8.9 MB): 16.4 MB in all. They cover the 14 wildlife models, Scout, the shark, the people, and the raw man's Walk, Run, Sitting and Standing.
+
+- **A picture** shows one movement: eight moments from the side and from above, over a ruler, with the foot chart under it.
+- **A page** shows one animal and opens in any browser by itself. It has speed, pause and one frame at a time.
+- **Old beside new:** `--strip --old=<folder with the older .glb files>`. Tried with the croc.
+- **Left out: reef fish.** They have no recorded movement. The game's own shader bends them, so a strip needs the game's drawing.
+
+`feet.mjs` counts a foot as down while its ankle is in the lowest 15% of its way up. So a foot that rolls over its toes can seem to lift for a moment in the
+middle of a step. This shows for the croc, goanna, hen, pelican and turtle, and is why some feet "land" twice in its list. It also makes "no foot is down" too high
+for walks. Look at the strip as well.
+
+### Found on the way, not touched
+
+What the strips showed, and which numbers in the plan were wrong, is in `ALIVE-PLAN.md` section 9. Two are plain faults: the hen's head flips over for an instant every
+4 seconds while she stands (`tools/wildlife/birds.mjs:118`), and the wallaby slides 45 to 70 cm on every hop.
