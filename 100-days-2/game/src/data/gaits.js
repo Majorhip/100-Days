@@ -57,6 +57,19 @@ const GAITS = {
     Bound: { secs: 0.42, down: 0.27, go: 0.66, lift: 0.120, order: [0, 0] },
     Turn: { secs: 0.60, down: 0.50, turn: 0.80, lift: 0.060, order: [0, 0] }
   },
+  /* A cassowary has three ways to go, as big birds do: a long slow walk, a run with one foot always down, and one with both in the air for a quarter of it.
+     Its chick is the same bird, a quarter of the size, with quick little steps */
+  Cassowary: {
+    Walk: { secs: 1.00, down: 0.62, go: 0.66, lift: 0.130, order: [0, 0.5] },
+    Trot: { secs: 0.62, down: 0.52, go: 0.66, lift: 0.170, order: [0, 0.5] },
+    Gallop: { secs: 0.50, down: 0.38, go: 0.72, lift: 0.230, order: [0, 0.5] },
+    Turn: { secs: 0.90, down: 0.66, turn: 0.70, lift: 0.110, order: [0, 0.5] }
+  },
+  Chick: {
+    Walk: { secs: 0.44, down: 0.60, go: 0.13, lift: 0.028, order: [0, 0.5] },
+    Gallop: { secs: 0.27, down: 0.42, go: 0.18, lift: 0.042, order: [0, 0.5] },
+    Turn: { secs: 0.50, down: 0.64, turn: 0.80, lift: 0.024, order: [0, 0.5] }
+  },
   /* A goanna walks as a crocodile does, feet in opposite corners together, but sprawling, its back bending from side to side. Up a tree it moves one
      leg at a time, so three always hold on. (All G) */
   Goanna: {
