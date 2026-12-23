@@ -1,0 +1,38 @@
+// What the animals are busy with, for days at a time ("spells"), and what they do from moment to moment ("activities").
+// The rules are in src/game/alive.js; the sources and the guesses in ../ALIVE-PLAN.md, section 6.
+// Standing rule: no three.js, no page.
+
+/* SPELLS: for each kind, its spells. days: [shortest, longest]. w: how often it picks this one, against the others.
+     seen: it picks this one for sure if it hasn't done it for this many days, so nothing is missed for good
+     from, to: only on these days. only: only these animals. once: one time in the 100 days. ends: weather that ends it early (never
+     before its shortest length). after: weather that makes it `more` times as likely
+   WHO: numbers of its own for one animal, over the ones above */
+const SPELLS = {
+  croc: {
+    warm: { days: [3, 6], w: 1, seen: 8, ends: 'wetrun' },              // on the same bank every day
+    hungry: { days: [2, 4], w: 1, seen: 8, after: 'wetrun', more: 2 },   // in the water, with the tide. They feed most in the wet
+    full: { days: [3, 7], w: 1, seen: 8 },                             // fat and sleepy, and hardly moves
+    roam: { days: [1, 3], w: 0.8, seen: 7 },                           // away up the river
+    nest: { days: [14, 18], from: 61, to: 70, once: true, only: ['doris'] }   // she guards it
+  }
+};
+const WHO = { trevor: { roam: { days: [2, 3], w: 2, seen: 4 } }, gary: { roam: { days: [2, 3], w: 2, seen: 4 } }, princess: { full: { w: 2 } } };
+
+/* ACTS: for each kind, what it can be doing. most: the longest it may last, in seconds. next: what comes after that. Every
+   one has both, and following `next` always leads back to an everyday one: nothing can be stuck.
+   land: true if it is out of the water */
+const ACTS = {
+  croc: {
+    bank: { most: 1500, next: 'walkin', land: true },     // in the sun
+    walkin: { most: 25, next: 'slide', land: true },      // up, round, and down to the water
+    slide: { most: 2.4, next: 'water' },                  // frightened, or the last bit: into the water on its belly
+    water: { most: 75, next: 'sink' },                    // eyes and nostrils
+    sink: { most: 26, next: 'water' },                    // under, and up again somewhere else in its pool
+    haul: { most: 45, next: 'bank', land: true },         // out of the water, up to its place
+    strike: { most: 1.1, next: 'hold', land: true },
+    hold: { most: 1, next: 'leave', land: true },         // jaws shut on nothing
+    leave: { most: 11, next: 'slide', land: true },       // back to the water, wherever it is
+    away: { most: 1e9, next: 'water' }                    // not here at all today
+  }
+};
+export { SPELLS, WHO, ACTS };

@@ -46,6 +46,7 @@ function updatePlayer(dt) {
     const dx = (-sn * mz + cs * mx) * speed * dt, dz = (-cs * mz - sn * mx) * speed * dt;
     const tryMove = (ax, az) => {
       let nx = clamp(p.x + ax, -HALF + 4, HALF - 4), nz = clamp(p.z + az, -HALF + 4, HALF - 4);
+      if (R.solid) { const b = R.solid(p.x, p.z, nx, nz); nx = b[0]; nz = b[1]; }   // an animal in the way: src/world/bodies.js
       const c = collide(nx, nz, 0.42); nx = c[0]; nz = c[1];
       const gh = groundAt(nx, nz), run = Math.hypot(nx - p.x, nz - p.z);
       if (gh < R.ground && gh < sea - SEA_LIMIT && gh < sea - (R.swimDeep ? R.swimDeep(nx, nz) : SEA_LIMIT)) { if (!R.tips.deep) { R.tips.deep = 1; hint('The sea is too rough out here. Swim back to the beach!'); setTimeout(() => R.tips.deep = 0, 6000); } return false; }

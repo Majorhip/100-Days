@@ -76,6 +76,7 @@ import { buildReef, updateReef, updateUnder } from './world/reef.js';
 import { buildStingers, updateStingers } from './world/stingers.js';
 import { updateDive } from './player/dive.js';
 import { buildCrocs, crocsArrive, updateCrocs } from './world/crocs.js';
+import { updateBodies } from './world/bodies.js';
 import { cleanName, askBox } from './ui/panels.js';
 
 
@@ -217,7 +218,7 @@ function frame(now) {
     }
   } else R.acc = 0;
   if (live) {
-    updatePlayer(dt); updateBoat(dt); updateTroll(dt); updateFishing(dt); updateBuildGhost(); updateTown(dt); updateWild(dt); updateStory(dt, true); updateMayor(dt); updateScout(dt); updateCrocs(dt, true); updatePots(dt); updateReef(dt); updateStingers(dt); updateDive(dt);
+    updatePlayer(dt); updateBoat(dt); updateTroll(dt); updateFishing(dt); updateBuildGhost(); updateTown(dt); updateWild(dt); updateStory(dt, true); updateMayor(dt); updateScout(dt); updateCrocs(dt, true); updateBodies(dt); updatePots(dt); updateReef(dt); updateStingers(dt); updateDive(dt);
     _secT -= dt; if (_secT <= 0) { _secT = 1; slowTick(); }
     R.target = R.build ? null : findTarget();
     // falling trees and pop-in effects

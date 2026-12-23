@@ -50,10 +50,10 @@ function motion(m, kind) {
   return {
     m, feet, state: S,
     /** forget where the feet were: it has been put somewhere else */
-    moved() { for (const f of feet) { f.down = false; f.ox = f.oz = 0; } },
-    step(dt, { speed = 0, turn = 0, near = 0, look: at = null, ground = null, puffed = 0 } = {}) {
+    moved() { S.trail = 0; for (const f of feet) { f.down = false; f.ox = f.oz = 0; } },
+    step(dt, { speed = 0, turn = 0, near = 0, look: at = null, ground = null, puffed = 0, afloat = false } = {}) {
       for (const [b, q, s] of kept) { b.quaternion.copy(q); b.scale.copy(s); } kept.length = 0;
-      m.step(dt, speed, turn); if (near > FINE || !S.on || !m.g.visible) { this.moved(); return; }
+      m.step(dt, afloat ? 0 : speed, afloat ? 0 : turn); if (near > FINE || !S.on || !m.g.visible) { this.moved(); return; }
       m.g.updateMatrixWorld(true); const size = m.g.scale.y; for (const b of [...look, ...tail, ...lids]) keep(b);
       if (look.length) gaze(dt, at);
       if (tail.length) { S.trail += (turn - S.trail) * Math.min(1, dt * 2.6); if (Math.abs(S.trail) > 0.01) { const e = m.g.matrixWorld.elements; C.set(e[4], e[5], e[6]).normalize(); for (const b of tail) spin(b, C, -clamp(S.trail, -1.2, 1.2) * k.trail); } }

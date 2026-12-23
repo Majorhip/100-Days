@@ -2,15 +2,17 @@
 // src/world/crocs.js and src/player/pots.js connect them. Anything that needs luck takes `rand`.
 import { CROC, POTS, NET, LIVE } from '../data/estuary.js';
 import { FISH } from '../data/fish.js';
-import { chance } from './money.js';
+import { planned } from './alive.js';
 import { mayKeep } from './limits.js';
 import { partOfDay, fishLength } from './fishing.js';
 
 /* ---------- crocs ---------- */
 /** where croc c is now: 'bank' in the sun, 'water', or 'away' (somewhere up the creek today).
- *  They come out at low water, longest in the mild months; on hot days only early and late */
-function crocAt(c, day, hour, tide, dry) {
-  if (chance(day, 'croc' + c.id) < 0.2) return 'away'; if (hour < 7 || hour >= 17.5 || tide > 0.25) return 'water';
+ *  They come out at low water, longest in the mild months; on hot days only early and late.
+ *  spell: what it is busy with these days (src/data/alive.js). In the game that also goes by the weather; without one, it is the
+ *  spell it would be in if the sky had stayed clear */
+function crocAt(c, day, hour, tide, dry, spell = planned('croc', c.id, day).s) {
+  if (spell === 'roam') return 'away'; if (hour < 7 || hour >= 17.5 || tide > 0.25) return 'water'; if (spell === 'hungry') return hour >= 8 && hour < 10 ? 'bank' : 'water';
   return dry > 0.5 || hour < 10 || hour >= 15 ? 'bank' : 'water';
 }
 /** how interested it gets in a second, 0 to 1. s: { edge: metres from the water (0: in it), deep: how deep you stand,

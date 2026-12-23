@@ -45,7 +45,7 @@ function skinMat(shine, clear) {
   const m = MATS[key] = litMat({ vc: true, spec: [0x0c0a08, 0x1c1b18, 0x2c3032][shine], shininess: [10, 26, 40][shine] }); m.skinning = true; if (clear) { m.transparent = true; m.opacity = 0.42; m.depthWrite = false; } return m;
 }
 /** a new one, at g.position (its feet; the middle of the body for what swims) and looking along +z. null if it did not load.
- *  { g, bone(name), step(dt, speed, turn), play(name, { once, fade, then }), still(name), gait(name), now() } */
+ *  { g, bone(name), step(dt, speed, turn), play(name, { once, fade, then }), still(name), gait(name), rate(k), now() } */
 function wildlife(name) {
   const file = FILES[name], k = KINDS[name]; if (!file) return null;
   const inner = SkeletonUtils.clone(file.scene), g = new THREE.Group(), bones = {}; g.add(inner);
@@ -62,6 +62,8 @@ function wildlife(name) {
     still(n) { if (act[n]) rest = n; },
     /** which gait to move with, such as 'Crawl'; null: whichever suits the speed */
     gait(n) { go = act[n] ? n : null; },
+    /** how fast it does the movement it is in: 1 is as it was made */
+    rate(k) { now.setEffectiveTimeScale(k); },
     /** what it is doing, and how far through it is, 0 to 1 */
     now: () => ({ name: now.getClip().name, u: now.time / now.getClip().duration }),
     /** every frame. speed: metres a second it has really gone, so the feet keep up; turn: radians a second, to the left */

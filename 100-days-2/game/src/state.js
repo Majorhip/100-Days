@@ -31,6 +31,7 @@ function newGameState() {
     wild: { met: {}, pool: {}, tins: {} },   // who you met in the rockpools, when you last looked in each, and the old tins you found (src/world/wild.js)
     story: newStory(),                       // your name, and how far the stories have got (src/game/story.js)
     spawn: null, pack: null,                 // dropped backpack after a blackout
+    alive: { v: 1, met: {}, photos: {}, helped: {}, who: {}, sky: [] },   // what each animal is busy with these days, and the weather of the last seven (src/world/alive.js)
     fog: null, sid: 1
   };
 }
