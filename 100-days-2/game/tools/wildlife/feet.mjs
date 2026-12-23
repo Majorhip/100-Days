@@ -28,7 +28,7 @@ const MODELS = {
   Croc: W('Croc', { feet: REPTILE, off: ['Float', 'Swim'], sweep: [['Swim', 'Tail6', 'x'], ['Walk', 'Tail6', 'x'], ['Lunge', 'Body', 'z']] }),
   Goanna: W('Goanna', { feet: REPTILE, sweep: [['Walk', 'Tail6', 'x'], ['Walk', 'Head', 'x']] }),
   Wallaby: W('Wallaby', { feet: TWO, ball: [0, -0.031, 0.248], sweep: [['Hop', 'Body', 'y'], ['Bound', 'Body', 'y']] }),
-  Cassowary: W('Cassowary', { feet: TWO }),
+  Cassowary: W('Cassowary', { feet: TWO }), Chick: W('Chick', { feet: TWO }),
   Hen: W('Hen', { feet: TWO, sweep: [['Walk', 'Head', 'z']] }),
   Pelican: W('Pelican', { feet: TWO, off: ['Fly', 'Glide', 'Land', 'Swim', 'Takeoff', 'Brake', 'Dip', 'Patter', 'Ski'], sweep: [['Fly', 'TipL', 'y']] }),
   SeaEagle: W('SeaEagle', { feet: TWO, off: ['Fly', 'Glide', 'Snatch'], sweep: [['Fly', 'TipL', 'y'], ['Snatch', 'FootL', 'z']] }),
@@ -73,7 +73,7 @@ function rig(root) {
 function corners(g, each, every = 3) {
   const v = new THREE.Vector3(), w = new THREE.Vector3(), o = new THREE.Vector3(), el = [], J = [], K = [];
   for (const n of g.nodes) {
-    const skin = n.getSkin(), mesh = n.getMesh(); if (!mesh || !skin) continue; const joints = skin.listJoints().map(j => g.at.get(j)), ib = skin.getInverseBindMatrices(), IB = joints.map((_, i) => new THREE.Matrix4().fromArray(ib.getElement(i, []))), M = joints.map((j, i) => new THREE.Matrix4().multiplyMatrices(g.bone[j].m, IB[i]));
+    const skin = n.getSkin(), mesh = n.getMesh(); if (!mesh || !skin || n.getName() === 'Far') continue; const joints = skin.listJoints().map(j => g.at.get(j)), ib = skin.getInverseBindMatrices(), IB = joints.map((_, i) => new THREE.Matrix4().fromArray(ib.getElement(i, []))), M = joints.map((j, i) => new THREE.Matrix4().multiplyMatrices(g.bone[j].m, IB[i]));
     for (const p of mesh.listPrimitives()) { const P = p.getAttribute('POSITION'), A = p.getAttribute('JOINTS_0'), Q = p.getAttribute('WEIGHTS_0'); for (let i = 0; i < P.getCount(); i += every) { v.fromArray(P.getElement(i, el)); A.getElement(i, J); Q.getElement(i, K); o.set(0, 0, 0); let sum = 0, top = 0; for (let k = 0; k < 4; k++) if (K[k]) { o.addScaledVector(w.copy(v).applyMatrix4(M[J[k]]), K[k]); sum += K[k]; if (K[k] > K[top]) top = k; } if (sum && isFinite(o.x + o.y + o.z)) each(o.divideScalar(sum), joints[J[top]], K[top] / sum, () => [0, 1, 2, 3].filter(k => K[k]).map(k => [g.bone[joints[J[k]]].m.elements, v.clone().applyMatrix4(IB[J[k]]), K[k] / sum])); } }
   }
 }

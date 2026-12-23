@@ -32,12 +32,13 @@ croc.play('Lunge', { once: true, then: () => { } });   // one movement, then bac
 | `Dolphin` | 2.6 m | any | Idle, Swim, Leap |
 | `Marlin` | 3.2 m | any | Idle, Swim, Run, Leap, TailWalk |
 | `Whale` | 13.8 m | any | Idle, Swim, Breach, Wave (rolls over and waves a fin), Dive |
-| `Cassowary` | 1.7 m tall | any | Idle, Walk, Gallop, Eating, Threat (its warning), Kick |
-| `Wallaby` | 90 cm | any | Idle, Walk and Gallop (hops), Eating |
-| `Goanna` | 1.5 m | any | Idle (flicks its tongue), Walk, Gallop, Eating, Threat |
+| `Cassowary` | 1.7 m tall | any | Idle, Eating (fruit, swallowed whole), Drink, Walk, Trot, Gallop, TurnL, TurnR, Sit (eggs, sleep), Tall, Threat (the rumble), Kick |
+| `Chick` | 40 cm tall | any | The cassowary's: Idle, Eating, Drink, Walk, Gallop, TurnL, TurnR, Sit. Striped. Made bigger as it grows |
+| `Wallaby` | 90 cm | any | Idle, Alert, Tap, Thump, Eating, Lick (its arms, when hot), Lie, Walk (on its hands), Hop, Bound, TurnL, TurnR |
+| `Goanna` | 1.5 m | any | Idle (flicks its tongue), Bask, Walk, Gallop, TurnL, TurnR, Eating (nose down a hole), Dig, Threat, Tall (on its back legs), Climb, Cling (on a trunk) |
 | `Pelican` | 1 m tall | any | Idle, Hunched, Pant (hot), Sleep (bill along its back), Preen, Shake, Clap, Gulp, Walk, TurnL, TurnR, Takeoff, Fly, Glide, Brake, Land, Swim, Dip (fishing), Patter (running off the water), Ski (onto the water) |
 | `SeaEagle` | 60 cm perched, 2.1 m wings | any | Idle (perched), Fly, Glide, Snatch (feet forward), Call |
-| `Hen` | 38 cm | 12 | Idle, Walk, Gallop, Eating, Threat (puffed up and furious) |
+| `Hen` | 38 cm | 12 | Idle, Look, Hot, Shake, Eating, Scratch, Walk, Gallop, TurnL, TurnR, Dust (a bath), Roost, Broody, Threat (puffed up and furious) |
 
 - **These move the animal themselves,** so keep `g` still while they play: `Lunge` (0.75 m forward and back), `Leap` (from 1.2 m
   under to 1.9 m over), `Breach` and `Dive` (down to about 8 to 9 m under). Move `g` forward as well if it should travel.

@@ -2,6 +2,7 @@
 // zooms. The best picture of each animal is kept in the book. The rules are in src/game/photo.js, the words in src/data/wildbook.js.
 // In G.alive: cam: the day you got it; met: { croc: day, 'croc.warm': day }: what you have seen; photos: { croc: { d: day, k: how good, p: the
 // picture }, 'croc.gape': { d } }; shown: how many Mags has seen.
+import { cassStage } from '../game/cassowary.js';
 import * as THREE from 'three';
 import { G, R } from '../state.js';
 import { CROCS } from '../data/estuary.js';
@@ -86,7 +87,7 @@ function mags() {
 }
 
 /* ---------- the book: a tab in the journal ---------- */
-const WHO = { croc: () => CROCS.map(c => ({ name: c.n || c.name || c.id, s: spellOf(c.id) })), pelican: () => [{ s: spellOf('mayor') }], scout: () => [{ s: spellOf('scout') }] };
+const WHO = { croc: () => CROCS.map(c => ({ name: c.n || c.name || c.id, s: spellOf(c.id) })), pelican: () => [{ s: spellOf('mayor') }], scout: () => [{ s: spellOf('scout') }], hen: () => [{ s: spellOf('hens') }], wallaby: () => [{ s: spellOf('mob1') }], goanna: () => [{ s: spellOf('goanna') }], cassowary: () => [{ s: cassStage(G.day) === 'eggs' ? 'eggs' : spellOf('cassowary') }] };
 const weekOf = id => { const w = WHO[id] && page(id, alive()).seen ? thisWeek(id, WHO[id](), G.day) : ''; return w ? 'This week: ' + w : ''; };
 const pic = (id, cls) => { const p = alive().photos[id]; return p && p.p && /^data:image\/jpeg;base64,[\w+/=]+$/.test(p.p) ? '<img class="' + cls + '" alt="" src="' + p.p + '">' : '<i class="' + cls + '">' + BOOK[id].e + '</i>'; };
 function bookHTML() {

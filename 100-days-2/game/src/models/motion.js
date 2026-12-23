@@ -14,6 +14,8 @@ const BODY = {
   Scout: { look: ['Neck1', 'Neck3', 'Head'], most: 1.2, tail: ['Tail1', 'Tail2', 'Tail3'], trail: 0.25, ears: [['Ear1L', 1], ['Ear1R', -1]], legs: [['FrontUpperLegL', 'FrontLowerLegL', 'IKFrontLegL'], ['FrontUpperLegR', 'FrontLowerLegR', 'IKFrontLegR'], ['BackUpperLegL', 'BackLowerLegL', 'IKBackLegL'], ['BackUpperLegR', 'BackLowerLegR', 'IKBackLegR']], roll: true },   // (his paws hang from the ground, as people's feet do)
   Pelican: { look: ['Neck2', 'Head'], most: 1.5, blink: ['LidL', 'LidR'], often: 9 },
   Hen: { look: ['Head'], most: 1.3, legs: [['LegL', 'ShankL', 'FootL'], ['LegR', 'ShankR', 'FootR']], roll: true },
+  Cassowary: { look: ['Neck2', 'Head'], most: 1.4, legs: [['LegL', 'ShankL', 'FootL'], ['LegR', 'ShankR', 'FootR']], roll: true },
+  Chick: { look: ['Neck2', 'Head'], most: 1.4, legs: [['LegL', 'ShankL', 'FootL'], ['LegR', 'ShankR', 'FootR']], roll: true },
   Goanna: { look: ['Neck', 'Head'], most: 1.0, tail: TAIL(6), trail: 0.14, legs: FOUR, foot: 0.12 },
   Wallaby: { look: ['Neck', 'Head'], most: 1.1, ears: [['EarL', 1], ['EarR', -1]], legs: [['ThighL', 'ShinL', 'FootL'], ['ThighR', 'ShinR', 'FootR']], roll: true },
   People: { look: ['Neck', 'Head'], most: 1.05, legs: [['UpperLegL', 'LowerLegL', 'FootL'], ['UpperLegR', 'LowerLegR', 'FootR']], roll: true }   // (their feet don't hang from their legs, and roll from heel to toe: only the height is put right)
@@ -59,7 +61,7 @@ function motion(m, kind) {
     moved() { S.trail = 0; for (const f of feet) { f.down = false; f.ox = f.oz = 0; } },
     step(dt, { speed = 0, turn = 0, near = 0, look: at = null, ground = null, puffed = 0, afloat = false } = {}) {
       for (const [b, q, s, p] of kept) { b.quaternion.copy(q); b.scale.copy(s); b.position.copy(p); } kept.length = 0;
-      m.step(dt, afloat ? 0 : speed, afloat ? 0 : turn); if (near > FINE || !S.on || !m.g.visible) { this.moved(); return; }
+      if (m.detail) m.detail(near); m.step(dt, afloat ? 0 : speed, afloat ? 0 : turn); if (near > FINE || !S.on || !m.g.visible) { this.moved(); return; }
       m.g.updateMatrixWorld(true); const size = m.g.scale.y; for (const b of [...look, ...tail, ...lids, ...earsOf.map(e => e[0])]) keep(b);
       if (look.length) gaze(dt, at);
       if (tail.length) { S.trail += (turn - S.trail) * Math.min(1, dt * 2.6); if (Math.abs(S.trail) > 0.01) { const e = m.g.matrixWorld.elements; C.set(e[4], e[5], e[6]).normalize(); for (const b of tail) spin(b, C, -clamp(S.trail, -1.2, 1.2) * k.trail); } }

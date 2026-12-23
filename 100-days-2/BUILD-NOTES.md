@@ -1465,3 +1465,67 @@ Branch `alive/5-camera`, on top of `alive/4-scout`. Made in the cloud. **Not mea
 
 1. Look at `tools/wildlife/strips/5-camera/`. Is the text big enough for Caspar?
 2. Play it: fetch the camera, and photograph a croc from 25 m.
+
+## Alive step 6: the bush
+
+Branches `alive/6a-lighter-forest`, `6b-hens`, `6c-wallabies`, `6d-goanna`, `6e-cassowary`, each on top of the one before. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+### What was built
+
+| File | What it does |
+|---|---|
+| `src/world/walker.js` | The legs of a wild animal on land: goes somewhere, round what is in the way, never into water. All four use it |
+| `src/data/`, `src/game/`, `src/world/` + `hens.js`, `wallabies.js`, `goanna.js`, `cassowary.js` | The numbers, the rules and the animal, one of each per animal |
+| `src/gfx/cull.js` (`SHADE_TO`) | Small plants throw a shadow only near you |
+| `src/models/wildlife.js` (`detail`), `tools/wildlife/kit.mjs` (`lighter`) | Some way off, an animal is drawn with about a fifth of its triangles |
+
+- **Hens (3), behind the museum.** Scratch, peck, bathe in dust, sit on a rail at night. A tin of grain brings them running. An egg a day while they lay.
+- **Wallabies (two mobs of 3), on the grass behind the town.** They look up, tap, thump and go. Stand still, and they settle sooner.
+- **Goanna (1), between the town and the trees.** Sun, then hours of walking with its nose in holes. Closer than 3 m and it is up a tree, on the far side from you.
+- **Cassowary, up the rainforest creek.** Days 5 to 20 there are two. Then dad sits on the eggs. From day 61 he has two striped chicks, bigger every ten days.
+
+### The cassowary, step by step
+
+1. 18 m: it looks at you. Under 10 m: it stands tall and rumbles, and a big sign says "FACE IT. Back away, slowly".
+2. Face it and walk back: it goes back to its fruit. A badge in the book.
+3. Run, or come closer than 5.5 m: it runs at you, **and always stops**.
+4. Stand still then, and it leaves by itself. Only if you step **even closer** does it kick, once. Then it leaves you alone for 45 seconds.
+- It takes no notice of you while you fish, sit in a boat or talk.
+
+### Numbers
+
+| Number | Was | Is | Why |
+|---|---|---|---|
+| Cassowary kick | none | 12 health on Normal and Hard, 0 on Easy (a shove) | As the plan proposed. A stingray costs 9. It always leaves you at least 5 |
+| Egg | none | 5 food raw, 18 fried (1 egg, at a fire, 3 XP). Can't be sold | Berries are 6, a cooked fish 32 |
+| Eggs | none | 1 a day at most, only in the laying weeks | |
+| Triangles in one frame, plain forest, High | 719,000 | 558,000 | Shadows of small plants that nobody can see. Medium 441,000 to 341,000 |
+
+Triangles with the new animals in view, before step 6 and now (13 m away):
+
+| Place | Low | Medium | High |
+|---|---|---|---|
+| Two cassowaries | 118k, 120k | 439k, 366k | 686k, 563k |
+| Three wallabies | 122k, 125k | 327k, 329k | 499k, 495k |
+| Goanna | 116k, 122k | 309k, 307k | 459k, 452k |
+| Hens (Mags is there too) | 201k, 171k | 417k, 387k | 597k, 558k |
+
+These are counts, not times. **Low is up to 5% more with an animal in view.** The time needs this PC.
+
+### Things to know
+
+- **`Far` in a model file** is the light copy. Rebuild a model with `make.mjs` and it is made again. The croc and the pelican have one too now.
+- **A mesh in a pose with a scale:** `sk.at()` doesn't see it. Never scale `Body` up and down (y): it stretches the legs.
+- **The goanna's trees** are only the ash and the casuarina: they have one straight trunk. Its shape is measured in `GOANNA_TREES`.
+- **The river legend test** waits for a real bite. On a busy machine that took longer than 14 seconds, so it now waits up to 45.
+
+### Not built
+
+- Goanna: sniffing an open esky. The esky is only a panel, so it noses round the table or the fire instead.
+- Cassowary: coming near the gardens after the cyclone. Its ground is 450 m from the town.
+
+### For Simon
+
+1. Look at the pages in `tools/wildlife/strips/6b-hens`, `6c-wallabies`, `6d-goanna` and `6e-cassowary`: old and new side by side.
+2. Is 12 health for a kick right?
+3. Measure the frame time on this PC, on the grass behind the town and at the rainforest creek.

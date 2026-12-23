@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { meshopt } from '@gltf-transform/functions';
-import { MeshoptEncoder } from 'meshoptimizer';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { join, resolve } from 'node:path';
 import { statSync, mkdirSync } from 'node:fs';
 import { V, clamp, ss, rod, egg, both, skinOver, tube } from '../people/solid.mjs';
@@ -117,7 +117,15 @@ function ground(parts, bones, K) {
 
 /* ---------- writing the file ---------- */
 const LID = 0.3;   // an open eyelid is this small, inside the eye; closed, it is 1 (src/models/motion.js blinks them)
-const ONLY = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS); await MeshoptEncoder.ready; io.registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+const ONLY = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS); await MeshoptEncoder.ready; await MeshoptSimplifier.ready; io.registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
+const LIGHT = 0.22, FEW = 900;   // from a few metres away an animal is drawn with this share of its triangles, but never fewer than so many
+/** the same skin with far fewer corners, for when it is some way off ('Far': src/models/wildlife.js shows one or the other). The colours and the way it
+ *  faces count too, so stripes and eyes last as long as they can */
+function lighter({ P, N, C, J, W, T }) {
+  const n = P.length / 3, more = new Float32Array(n * 6); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) { more[i * 6 + k] = N[i * 3 + k]; more[i * 6 + 3 + k] = C[i * 3 + k]; }
+  const [t] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(T), new Float32Array(P), 3, more, 6, [0.25, 0.25, 0.25, 0.7, 0.7, 0.7], null, Math.floor(Math.max(FEW, T.length / 3 * LIGHT)) * 3, 0.08), at = new Map(), keep = []; for (const i of t) if (!at.has(i)) { at.set(i, keep.length); keep.push(i); }
+  const take = (a, s, K) => K.from(keep.flatMap(i => Array.from({ length: s }, (_, k) => a[i * s + k]))); return { POSITION: take(P, 3, Float32Array), NORMAL: take(N, 3, Float32Array), COLOR_0: take(C, 3, Float32Array), JOINTS_0: take(J, 4, Uint8Array), WEIGHTS_0: take(W, 4, Float32Array), T: Uint16Array.from(t, i => at.get(i)) };
+}
 /** o.bones: [name, parent, place]; o.solids: melted lumps, { cell, melt, shapes, warp(p) }; o.parts: lofts, blades, spikes; o.balls: eyes and tubes;
  *  o.paint(p, n, mat): the colour of a corner; o.clips: { name: { secs, pose(u) } }; o.scale: all of it made this much bigger; o.clear: parts you can see through;
  *  o.lids: bones that are eyelids, without the L; fps: how many moments a second a movement is kept at
@@ -129,7 +137,7 @@ async function make(name, o) {
   const order = Object.keys(bones), skin = doc.createSkin(name).setSkeleton(bones.Root.node), arm = doc.createNode(name); scene.addChild(arm); arm.addChild(bones.Root.node); order.forEach(n => skin.addJoint(bones[n].node));
   skin.setInverseBindMatrices(acc('MAT4', new Float32Array(order.flatMap(n => new THREE.Matrix4().makeTranslation(...bones[n].p.map(x => -x * K)).elements))));
   const solids = (o.solids || []).map(s => { const G = skinOver(both(s.shapes), s.cell, s.melt); if (s.warp) { G.P.forEach(s.warp); G.N = normals(G.P, G.T); } return G; }), body = [...solids, ...(o.parts || []).flat(2), ...both((o.balls || []).flat()).map(tube)];
-  let faces = 0, corners = 0; const low = o.land ? ground([...body], bones, K) : null;
+  let faces = 0, corners = 0, light = 0, shape = null, skinned = null; const low = o.land ? ground([...body], bones, K) : null;
   for (const [label, list] of [['Skin', body], ['Clear', (o.clear || []).flat(2)]]) {
     if (!list.length) continue; const P = [], N = [], C = [], J = [], W = [], T = [];
     for (const G of list) {
@@ -137,9 +145,10 @@ async function make(name, o) {
       for (const t of G.T) T.push(...t.map(i => i + at));
     }
     if (P.some(v => !isFinite(v)) || C.some(v => !isFinite(v))) throw new Error(name + ': a corner that is nowhere');
-    const prim = doc.createPrimitive().setMaterial(doc.createMaterial(label)).setAttribute('POSITION', acc('VEC3', new Float32Array(P))).setAttribute('NORMAL', acc('VEC3', new Float32Array(N))).setAttribute('COLOR_0', acc('VEC3', new Float32Array(C))).setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(J))).setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(W))).setIndices(acc('SCALAR', P.length / 3 > 65535 ? new Uint32Array(T) : new Uint16Array(T)));
+    const mat = doc.createMaterial(label); if (label === 'Skin') { shape = { P, N, C, J, W, T }; skinned = mat; } const prim = doc.createPrimitive().setMaterial(mat).setAttribute('POSITION', acc('VEC3', new Float32Array(P))).setAttribute('NORMAL', acc('VEC3', new Float32Array(N))).setAttribute('COLOR_0', acc('VEC3', new Float32Array(C))).setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(J))).setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(W))).setIndices(acc('SCALAR', P.length / 3 > 65535 ? new Uint32Array(T) : new Uint16Array(T)));
     arm.addChild(doc.createNode(label).setMesh(doc.createMesh(label).addPrimitive(prim)).setSkin(skin)); faces += T.length / 3; corners += P.length / 3;
   }
+  if (shape) { const f = lighter(shape), acc2 = { POSITION: 'VEC3', NORMAL: 'VEC3', COLOR_0: 'VEC3', JOINTS_0: 'VEC4', WEIGHTS_0: 'VEC4' }, prim = doc.createPrimitive().setMaterial(skinned); for (const n in acc2) prim.setAttribute(n, acc(acc2[n], f[n])); prim.setIndices(acc('SCALAR', f.T)); arm.addChild(doc.createNode('Far').setMesh(doc.createMesh('Far').addPrimitive(prim)).setSkin(skin)); light = f.T.length / 3; }
   for (const [clip, { secs, pose: move, wet, sit, fps = 20 }] of Object.entries(o.clips)) {
     const pose = u => { const f = move(u); for (const b of o.lids || []) for (const s of 'LR') if (!f[b + s]) f[b + s] = { s: [LID, LID, LID] }; return f; };   // (eyes open, unless it says otherwise)
     const A = doc.createAnimation(clip), n = Math.max(2, Math.round(secs * fps)), times = acc('SCALAR', new Float32Array(Array.from({ length: n + 1 }, (_, i) => i / n * secs))), frames = Array.from({ length: n + 1 }, (_, i) => pose(i / n)); if (low && !wet) for (const f of frames) { const y = low(f); if (process.env.LOW && y < 0.0019 && !sit) console.log(name, clip, 'moved up', (0.002 - y).toFixed(4)); if (y < 0.002 || sit) { const b = f.Body = { ...(f.Body || {}) }; b.t = [...(b.t || [0, 0, 0])]; b.t[1] -= (y - 0.002) / K; } } const used = new Set(frames.flatMap(f => Object.keys(f)));
@@ -151,6 +160,6 @@ async function make(name, o) {
     }
   }
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'high' })); const file = join(OUT, name + '.glb'); await io.write(file, doc);
-  console.log(name.padEnd(11), String(corners).padStart(6), 'corners', String(faces).padStart(6), 'faces', String(order.length).padStart(3), 'bones', (statSync(file).size / 1024).toFixed(0).padStart(5) + ' KB', Object.keys(o.clips).join(' '));
+  console.log(name.padEnd(11), String(corners).padStart(6), 'corners', String(faces).padStart(6), 'faces', String(light).padStart(5), 'far off', String(order.length).padStart(3), 'bones', (statSync(file).size / 1024).toFixed(0).padStart(5) + ' KB', Object.keys(o.clips).join(' '));
 }
 export { skeleton, V, clamp, ss, lerp, TAU, sin, cos, abs, hex, mix, mul, noise, rnd, S, E, loft, blade, spike, strand, eye, chain, reach, step, make };

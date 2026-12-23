@@ -10,7 +10,7 @@ function judge({ long, d, x, y, fov, hid }) {
 /** what a page of the book has: ticks [[words, day or 0], ...], done: how many of them, and seen. a: G.alive */
 function page(id, a) {
   const b = BOOK[id], m = (a && a.met) || {}, p = (a && a.photos) || {}, day = v => (v && v.d) || (typeof v === 'number' ? v : 0), t = [['You have seen it', day(m[id])], ['You have a photo', day(p[id])]];
-  if (b.special) t.push([b.special[1], day(p[id + '.' + b.special[0]])]); const w = Object.entries(b.weeks || {}).map(([s, [n]]) => [n, day(m[id + '.' + s])]); return { seen: day(m[id]) > 0, ticks: t, weeks: w, done: [...t, ...w].filter(q => q[1]).length, of: t.length + w.length };
+  if (b.special) t.push([b.special[1], day(p[id + '.' + b.special[0]])]); if (b.badge) t.push([b.badge[1], day(((a && a.helped) || {})[b.badge[0]])]); const w = Object.entries(b.weeks || {}).map(([s, [n]]) => [n, day(m[id + '.' + s])]); return { seen: day(m[id]) > 0, ticks: t, weeks: w, done: [...t, ...w].filter(q => q[1]).length, of: t.length + w.length };
 }
 /** the pages there are now */
 const pages = a => Object.keys(BOOK).filter(id => !BOOK[id].hide || page(id, a).seen);
