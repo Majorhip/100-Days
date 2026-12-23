@@ -8,6 +8,7 @@ beforeAll(async () => { q = await player(); ({ page, run } = q); await q.begin()
 afterAll(() => q && q.close());
 const hold = async (keys, ms) => { for (const k of keys) await page.keyboard.down(k); await wait(ms); for (const k of keys) await page.keyboard.up(k); };
 const at = () => run((S, G) => ({ x: G.boat.x, z: G.boat.z, yaw: G.boat.yaw, in: G.boat.in, u: S.R.boat.b.u, aboard: !!S.R.aboard, px: G.p.x, pz: G.p.z, cam: S.R.camera.position.y - S.seaLevel() }));
+const until = f => page.waitForFunction(`(${f})(window.__days2, window.__days2.G)`, { timeout: 15000 });
 /** put the boat (and you in it) somewhere */
 const put = (x, z, yaw, hour) => run((S, G, a) => { if (S.R.aboard) S.leaveBoat(); if (a.hour !== undefined) G.hour = a.hour; Object.assign(G.boat, { x: a.x, z: a.z, yaw: a.yaw, in: true }); S.placeBoat(); G.p.yaw = a.yaw; G.p.pitch = -0.1; G.p.hp = G.p.food = G.p.water = 100; }, { x, z, yaw, hour });
 
@@ -49,6 +50,26 @@ describe('the tinny', () => {
   it('you can fish from it, and it holds still while you do', async () => {
     await put(-60, 420, -Math.PI / 2, 9); await run((S, G) => { G.inv.rod = 1; S.selectSlot('rod'); G.p.pitch = -0.1; S.startFishing(S.R.boat.b.x + 9, 420); }); const a = await at(); await hold(['KeyW'], 1200); const b = await at();
     expect(await run(S => !!S.R.fish)).toBe(true); expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(0.3); expect(await run(S => Math.abs(S.R.fish.y0 - S.seaLevel() - 0.05))).toBeLessThan(0.02); await q.shot('boatfish'); await run(S => { S.stopFishing(); S.selectSlot('hands'); });
+  });
+  it('a click only ever fishes: it never puts you out of the boat, or back in', async () => {
+    const click = async (ms = 60) => { await page.mouse.move(600, 300); await page.mouse.down(); await wait(ms); await page.mouse.up(); await wait(250); }, state = () => run(S => ({ aboard: !!S.R.aboard, fish: S.R.fish && S.R.fish.phase }));
+    await put(60, 420, 0, 9); await run((S, G) => { G.inv.rod = 1; G.box.lures = { bait: 9 }; G.tackle.lure = 'bait'; S.selectSlot('rod'); });
+    for (const pitch of [-0.1, 0.35, -1.2]) { await run((S, G, a) => { S.stopFishing(); G.p.pitch = a; }, pitch); await wait(150); await click(450); const s = await state(); expect(s.aboard, 'looking ' + pitch).toBe(true); expect(s.fish, 'looking ' + pitch).toBeTruthy(); }   // the water, the sky, the floor of the boat
+    await run((S, G) => { S.stopFishing(); G.box.lures = {}; G.p.pitch = -0.1; }); await wait(150); await click(); expect(await state()).toEqual({ aboard: true, fish: null });   // nothing to tie on
+    await run((S, G) => { G.box.lures = { bait: 9 }; S.selectSlot('hands'); }); await wait(150); await click(); expect((await state()).aboard).toBe(true);
+    await run((S, G) => { S.setBoat('kayak'); }); await put(60, 420, 0, 9); await wait(200); await click(); expect((await state()).aboard, 'kayak').toBe(true);
+    await run((S, G) => { S.setBoat('tinny'); }); await put(60, 420, 0, 9); await wait(500); await page.keyboard.press('KeyE'); await wait(900); expect((await state()).aboard).toBe(false);
+    await run((S, G) => { const b = G.boat, c = S.R.camera.position; G.p.yaw = Math.atan2(-(b.x - c.x), -(b.z - c.z)); G.p.pitch = -0.05; }); await until(S => S.R.target && S.R.target.ref && S.R.target.ref.id === 'boat'); await click(); expect((await state()).aboard, 'swimming').toBe(false); await page.keyboard.press('KeyE'); await wait(300); expect((await state()).aboard).toBe(true);
+  });
+  it('E twice on a fish keeps it, and leaves you in the boat', async () => {
+    await put(60, 420, 0, 9); await run((S, G) => { G.esky = []; S.selectSlot('rod'); G.p.pitch = -0.1; S.startFishing(S.R.boat.b.x, 411); Object.assign(S.R.fish, { id: 'whiting', cm: 30, phase: 'bite', t: 5, click: true }); }); await until(S => S.R.fish && S.R.fish.phase === 'fight');
+    await run(S => { Object.assign(S.R.fish.fight, { left: 0.001, tried: true, plan: [], mode: 'swim', modeT: 9, tension: 0.5 }); }); await page.mouse.move(600, 300); await page.mouse.down(); await until(S => S.R.fish && ['land', 'show'].includes(S.R.fish.phase)); await page.mouse.up(); await until(S => S.R.fish && S.R.fish.phase === 'show'); await wait(200);
+    await page.keyboard.press('KeyE'); await wait(150); await page.keyboard.press('KeyE'); await wait(300); expect(await run((S, G) => [G.esky.length, !!S.R.aboard, G.p.held])).toEqual([1, true, 'rod']);
+  });
+  it('out on deep water, E puts the rod away first; only the next E is over the side', async () => {
+    await put(60, 420, 0, 9); await run(S => S.selectSlot('rod')); await wait(1800); expect(await page.$eval('#prompt', e => e.textContent)).toMatch(/Put the rod away/); await page.keyboard.press('KeyE'); await wait(150); await page.keyboard.press('KeyE'); await wait(700); expect(await run((S, G) => [!!S.R.aboard, G.p.held])).toEqual([true, 'hands']);
+    expect(await page.$eval('#prompt', e => e.textContent)).toMatch(/Get out of the boat/); await page.keyboard.press('KeyE'); await wait(900); expect(await run(S => !!S.R.aboard)).toBe(false); await page.keyboard.press('KeyE'); await wait(300);
+    const moor = await run(S => S.MOORING); await put(moor.x, moor.z, moor.yaw, 9); await run(S => S.selectSlot('rod')); await wait(600); expect(await page.$eval('#prompt', e => e.textContent)).toMatch(/Get out of the boat/); await page.keyboard.press('KeyE'); await wait(400); expect(await run(S => !!S.R.aboard)).toBe(false); await run(S => S.selectSlot('hands'));   // beside the jetty: straight out
   });
   it('is where you left it after saving and coming back, and you are still in it', async () => {
     await put(150, 300, 0.7, 11); await run(S => S.saveGame()); const a = await at(); await q.reload(); run = q.run; await page.click('#tContinue'); await page.waitForFunction(() => window.__days2.R.started); await wait(500); const b = await at();

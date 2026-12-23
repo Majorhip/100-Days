@@ -61,8 +61,8 @@ const begin = f => Object.assign(f, { px: G.p.x, pz: G.p.z, hp: G.p.hp, down: he
 /** the button went down with the rod in hand: start the power bar, if there is water to throw at */
 function tryCast() {
   if (R.swim) return false;   // (it takes both hands)
-  if (R.target && R.target.kind !== 'water' && !aimsAtWater()) return false;
-  if (!waterAhead()) return false;
+  if (!R.aboard && R.target && R.target.kind !== 'water' && !aimsAtWater()) return false;   // (in a boat it is water all round: throw whichever way you face)
+  if (!waterAhead()) { if (R.aboard) hint('No water that way. Turn round.', 2); return false; }
   if (R.canCast && !R.canCast()) return false;
   if (LURES[G.tackle.lure].way === 'tow') { hint('That one is for <b>towing</b>. Press <b>Z</b> in a boat with rod holders, or press <b>Q</b> to pick another.', 4); sfx('deny'); return true; }
   hideCatch(); R.fish = begin({ phase: 'power', t: 0, hold: 0, power: 0 });
@@ -265,7 +265,7 @@ function keep(f) {
   }
   if (d.cm) { if (!fitsNow(f)) return; R.stow(f.id, f.cm); }
   for (const it in d.junk || {}) give(it, d.junk[it]);
-  sfx('pickup'); stopFishing(); tell('kept', f);
+  R.keptAt = R.t; sfx('pickup'); stopFishing(); tell('kept', f);
 }
 function letGo(f) {
   G.stats.released = (G.stats.released || 0) + 1; sfx('splash'); puff(f.from.x, waterLevel(f.from.x, f.from.z) + 0.1, f.from.z, 0xbfe6ff, 8, { size: 0.14, up: 1.8 });

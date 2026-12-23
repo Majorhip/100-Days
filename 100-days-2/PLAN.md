@@ -407,7 +407,7 @@ rockpools. Keep the animals that fit, and add a saltwater croc.
 |---|---|
 | One step a day | Each story moves on by at most one step a day |
 | Earliest days | Each chapter has a first day it can start |
-| Weekly events | Thursday barge, Saturday comps and market, shop shut on Sunday |
+| Weekly events | Thursday barge, Saturday comps and market, bait shop and boat shed shut on Sunday (the co-op opens 6 to 10 on Sunday mornings) |
 | Tide | Some steps need a very low or very high tide |
 | Travel | Distances take real game hours |
 | Prices | The same fish sold again and again pays less |

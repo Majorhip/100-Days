@@ -9,12 +9,12 @@ const SMOKED = 1.25;   // Jo pays a quarter more for a smoked one
 /* day 1 is a Friday */
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const dayName = day => WEEK[(day + 4) % 7];
-/** the co-op: 6 am to 6 pm, shut on Sundays */
+/** the shops: 6 am to 6 pm. sun: when it shuts on a Sunday (the co-op: src/data/town.js); 0, like the bait shop and the boat shed: it never opens */
 const OPEN = 6, SHUT = 18;
-function shopOpen(day, hour) {
-  if (hour >= OPEN && hour < SHUT && dayName(day) !== 'Sunday') return { open: true };
-  let d = hour < OPEN ? day : day + 1; if (dayName(d) === 'Sunday') d++;
-  return { open: false, next: d, why: dayName(day) === 'Sunday' ? 'Shut on Sundays.' : 'Shut.' };
+function shopOpen(day, hour, sun = 0) {
+  const sunday = d => dayName(d) === 'Sunday', shuts = sunday(day) ? sun : SHUT; if (hour >= OPEN && hour < shuts) return { open: true };
+  let d = hour < OPEN ? day : day + 1; if (sunday(d) && !sun) d++;
+  return { open: false, next: d, why: sunday(day) && sun && hour >= sun ? 'Shut at ' + sun + ' on Sundays.' : sunday(day) && !sun ? 'Shut on Sundays.' : 'Shut.' };
 }
 
 /** the same number from 0 to 1 for the same day and word, every time: prices need no saving */
