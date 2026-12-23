@@ -181,11 +181,12 @@ function act(dt, h, who) {
   if (D.act === 'watch') { D.v = 0; if (yours < FAR.known - 3) { go('along'); return; } if (face(you(), dt, 0.4)) pose('sit'); return; }
   atHome(dt, h);
 }
-/** the others: hens are for playing with, a goanna is for one bark and then hiding behind you, a cassowary is for sitting very still */
+/** the others: hens are for playing with, a goanna is for one bark and then hiding behind you, a cassowary is for sitting very still, and gulls are for running at */
 function meet(dt, q) {
   const to = Math.atan2(q.x - D.x, q.z - D.z), bored = () => { D.bored = { ...D.bored, [q.kind]: R.t + 90 }; go('home'); };
   if (q.kind === 'cassowary') { const b = behind(q.x, q.z); if (D.near > 14 || walk(b.x, b.z, GO.trot, dt, 0.6)) pose('sit'); return; }
   if (q.kind === 'goanna') { if (!D.did) { if (face(to, dt)) { D.did = 1; once('Bark'); if (D.near < 25) sfx('bark'); } } else { const b = behind(q.x, q.z); if (D.near > 12 || walk(b.x, b.z, GO.trot, dt, 0.6)) { pose('sit'); if (D.t > 9) bored(); } } return; }
+  if (q.kind === 'gull') { walk(q.x, q.z, GO.run, dt, 0.3); if (!D.did && D.near < 25) { D.did = 1; sfx('bark'); } if (D.t > 8) bored(); return; }   // (he has never caught one)
   if (!D.did) { if (far(q.x, q.z) > 2.2) walk(q.x, q.z, GO.trot, dt, 2); else if (face(to, dt)) { D.did = 1; once('Bow', () => { D.did = 2; if (D.near < 20) sfx('bark'); }); } } else if (D.did === 2) bored();
 }
 /** rain in his coat: he shakes it out when it is over, or when he is under a roof */

@@ -9,7 +9,7 @@ import { build } from 'vite';
 import { launch } from '../../tests/browser/browser.js';
 import { MODELS, measure } from './feet.mjs';
 
-const HERE = import.meta.dirname, TITLE = { SeaEagle: 'Sea eagle', YoungEagle: 'Young sea eagle', MudCrab: 'Mud crab', BoxJelly: 'Box jellyfish', Man: 'Man (raw file)' }, SPLIT = { Man: 'the raw file the people were made from' };
+const HERE = import.meta.dirname, TITLE = { Gull: 'Silver gull', YoungGull: 'Young silver gull', SeaEagle: 'Sea eagle', YoungEagle: 'Young sea eagle', MudCrab: 'Mud crab', BoxJelly: 'Box jellyfish', Man: 'Man (raw file)' }, SPLIT = { Man: 'the raw file the people were made from' };
 /** this page's code and three.js in one piece */
 async function bundle(file) { const out = await build({ configFile: false, root: HERE, logLevel: 'error', build: { write: false, minify: true, lib: { entry: join(HERE, file), formats: ['es'], fileName: 'page' } } }); return [].concat(out)[0].output[0].code; }
 const slim = info => ({ size: info.size, scale: info.scale, base: info.base, water: info.water, clips: Object.fromEntries(Object.entries(info.clips).map(([n, c]) => [n, { secs: c.secs, off: c.off, gait: c.gait, game: c.game, speed: c.speed, way: c.way, feet: c.feet.map(f => ({ joint: f.joint, tip: f.tip, name: f.name, down: f.down.map(d => d ? 1 : 0).join('') })) }])) });

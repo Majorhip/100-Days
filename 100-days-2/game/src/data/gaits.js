@@ -49,6 +49,12 @@ const GAITS = {
     Gallop: { secs: 0.30, down: 0.44, go: 0.17, lift: 0.050, order: [0, 0.5] },
     Turn: { secs: 0.66, down: 0.64, turn: 0.80, lift: 0.025, order: [0, 0.5] }
   },
+  /* A gull walks with quick small steps, and runs when it is in a hurry. (No study found for a gull: the numbers are a guess from the length of its legs) */
+  Gull: {
+    Walk: { secs: 0.42, down: 0.61, go: 0.085, lift: 0.018, order: [0, 0.5] },
+    Gallop: { secs: 0.25, down: 0.46, go: 0.115, lift: 0.028, order: [0, 0.5] },
+    Turn: { secs: 0.50, down: 0.62, turn: 0.80, lift: 0.016, order: [0, 0.5] }
+  },
   /* A wallaby has two ways to go. Slowly, it leans on its hands (and a little on its tail) while both back feet swing forward together. Fast, it hops: both
      feet together, and the faster it goes the shorter they are down (after red kangaroos: time down = 0.34 x speed^-0.48). The rest: G. order: [left, right] */
   Wallaby: {
@@ -85,6 +91,7 @@ const GAITS = {
     Turn: { secs: 0.80, down: 0.70, turn: 0.70, lift: 0.024, order: [0, 0.5, 0.75, 0.25] }
   }
 };
+GAITS.YoungGull = GAITS.Gull;
 /** metres a second at which a gait's feet stay still on the ground (for a turn on the spot: radians a second) */
 const gaitSpeed = g => (g.go || g.turn) / (g.down * g.secs);
 /** where a foot is, u through the round (0: it lands): [up, forward, how far through its time on the ground (0 to 1) or -1 in the air].

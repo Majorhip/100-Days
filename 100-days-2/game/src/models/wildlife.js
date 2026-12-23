@@ -18,6 +18,8 @@ import chick from '../../assets/wildlife/Chick.glb?url';
 import pelican from '../../assets/wildlife/Pelican.glb?url';
 import seaEagle from '../../assets/wildlife/SeaEagle.glb?url';
 import youngEagle from '../../assets/wildlife/YoungEagle.glb?url';
+import gull from '../../assets/wildlife/Gull.glb?url';
+import youngGull from '../../assets/wildlife/YoungGull.glb?url';
 import hen from '../../assets/wildlife/Hen.glb?url';
 import turtle from '../../assets/wildlife/Turtle.glb?url';
 import dolphin from '../../assets/wildlife/Dolphin.glb?url';
@@ -31,6 +33,7 @@ import marlin from '../../assets/wildlife/Marlin.glb?url';
 const KINDS = {
   Croc: { url: croc, go: 'Walk', shine: 1 }, MudCrab: { url: mudCrab, go: 'Walk', fast: 'Gallop', shine: 1 }, Goanna: { url: goanna, go: 'Walk', fast: 'Gallop', shine: 1 },
   Wallaby: { url: wallaby, go: 'Walk', fast: 'Hop' }, Cassowary: { url: cassowary, go: 'Walk', fast: 'Gallop' }, Chick: { url: chick, go: 'Walk', fast: 'Gallop' }, Pelican: { url: pelican, go: 'Walk', walk: 0.42 }, SeaEagle: { url: seaEagle, go: 'Fly', walk: 10.5 }, YoungEagle: { url: youngEagle, go: 'Fly', walk: 10.5 }, Hen: { url: hen, go: 'Walk', fast: 'Gallop', walk: 0.39, run: 1.2 },
+  Gull: { url: gull, go: 'Walk', fast: 'Gallop' }, YoungGull: { url: youngGull, go: 'Walk', fast: 'Gallop' },
   Turtle: { url: turtle, go: 'Swim', walk: 0.8, shine: 1 }, Dolphin: { url: dolphin, go: 'Swim', walk: 3, shine: 2 }, Stingray: { url: stingray, go: 'Swim', fast: 'Flee', walk: 0.9, run: 3, shine: 1 }, Whale: { url: whale, go: 'Swim', walk: 1.8, shine: 2 }, BoxJelly: { url: boxJelly, go: 'Swim', walk: 0.25, shine: 2 },
   Marlin: { url: marlin, go: 'Swim', fast: 'Run', walk: 2.4, run: 9, shine: 2 }
 };
@@ -57,6 +60,15 @@ function wildlife(name) {
   /* some way off, a lighter copy of the skin is drawn: nobody can see the difference, and it is a fifth of the work. near: metres from you */
   const long = fine.length ? size(fine[0].geometry) : 1; let away = false; const detail = near => { if (!far.length) return; const to = Math.min(14, Math.max(2.5, long * g.scale.y * 4.5)) * ((R.quality || 2) < 2 ? 0.6 : 1), on = near > to * (away ? 0.9 : 1); if (on !== away) { away = on; for (const o of far) o.visible = on; for (const o of fine) o.visible = !on; } };
   return Object.assign(player({ g, bones, inner, clips: file.clips, k, gaits: GAITS[name] }), { detail });
+}
+/** still shapes of an animal, from its light copy: { name: [movement, seconds into it] } gives { name: geometry }, for a flock drawn all together */
+function bakeWildlife(name, poses) {
+  const file = FILES[name]; if (!file) return null; const inner = SkeletonUtils.clone(file.scene), mixer = new THREE.AnimationMixer(inner), out = {}, M = new THREE.Matrix4(), S = new THREE.Matrix4(), v = new THREE.Vector3(), n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(); let far = null; inner.traverse(o => { if (o.isMesh && (o.name === 'Far' || !far)) far = o; });
+  for (const p in poses) {
+    const [clip, at] = poses[p]; mixer.stopAllAction(); mixer.clipAction(file.clips[clip]).play(); mixer.setTime(at); inner.updateMatrixWorld(true); const geo = new THREE.BufferGeometry(), g = far.geometry, P = g.attributes.position, N = g.attributes.normal, I = g.attributes.skinIndex, W = g.attributes.skinWeight, k = far.skeleton, pos = new Float32Array(P.count * 3), nor = new Float32Array(P.count * 3);
+    for (let i = 0; i < P.count; i++) { a.set(0, 0, 0); b.set(0, 0, 0); for (const c of ['X', 'Y', 'Z', 'W']) { const w = W['get' + c](i); if (!w) continue; const j = I['get' + c](i); S.multiplyMatrices(k.bones[j].matrixWorld, k.boneInverses[j]); M.multiplyMatrices(S, far.bindMatrix); v.set(P.getX(i), P.getY(i), P.getZ(i)).applyMatrix4(M); a.addScaledVector(v, w); n.set(N.getX(i), N.getY(i), N.getZ(i)).transformDirection(M); b.addScaledVector(n, w); } a.toArray(pos, i * 3); b.normalize().toArray(nor, i * 3); }
+    geo.setIndex(g.index); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', g.attributes.color); out[p] = geo;
+  } return out;
 }
 /** what plays an animal's movements (Scout's too: src/models/animals.js). k: { go, fast, walk, run }; gaits: its part of src/data/gaits.js */
 function player({ g, bones, inner, clips, k, gaits = {} }) {
@@ -85,4 +97,4 @@ function player({ g, bones, inner, clips, k, gaits = {} }) {
     }
   };
 }
-export { KINDS as WILDLIFE, loadWildlife, wildlife, player };
+export { KINDS as WILDLIFE, loadWildlife, wildlife, bakeWildlife, player };
