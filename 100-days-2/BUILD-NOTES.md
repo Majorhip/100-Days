@@ -1631,7 +1631,48 @@ nose up and down, and never swim into water that is too shallow.
 
 ## Alive step 8b: the sharks, the jellyfish and the reef fish
 
-Branch `alive/8b-reef-and-sharks`, on top of `alive/8a-turtle-dolphins-whale`. Made in the cloud. **Being worked on: the full notes come when it is finished.**
+Branch `alive/8b-reef-and-sharks`, on top of `alive/8a-turtle-dolphins-whale`. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+### What was built
+
+- **Whitetip shark** (`src/world/sharks.js`). Two flat stones on the reef; it has one of them for some days. It sleeps under it by day, its mouth working, and swims round the reef from
+  dusk. Nearer than 3 metres it moves off, and it comes home later. It never bites.
+- **Blacktip shark.** Small. It follows the edge of the water while the tide comes in, its fin just out, and turns away from you at 6 metres.
+- **Both sharks move in a new way.** `tools/wildlife/shark.mjs` makes eight movements for game 1's shark model, which it only reads. The shark in the net and the one in the finale use them too.
+- **Box jellyfish.** It no longer steers at you. It comes in behind you and swims a straight line along the beach, past the place where you were. At night it lies on the bottom.
+- **Reef fish** (`src/world/habits.js`). Trout and cod wait under a flat coral, dash out and go back. Parrotfish bite coral, drop sand, and sleep in a bubble at night. Surgeonfish go
+  and turn together. Emperors and tuskfish dig, nose down. Trevally sweep past at dawn and dusk on their days, and the small ones hide. At one brain coral fish queue for two
+  cleaner fish. Each fish has its own tail beat, and there are three ways to swim: tail, side fins, whole body.
+- **Clownfish and giant clam.** The clownfish swim by themselves; hold still, and one bumps your mask. The clam shuts under your shadow and opens again.
+- **From a boat or a jetty:** dark fish shapes in clear, shallow water. They say nothing about where fish bite.
+- 🔒 **The Landlady** breathes and watches you side-on with one eye. How you get past her is as before.
+- **Marlin:** checked, not changed. Its tail sweeps 18% of its length when it swims and 22% when it runs.
+
+### Numbers
+
+| Number | Was | Is | Why |
+|---|---|---|---|
+| Stings in 10 minutes, if you swim away when told | 1.7 | 0.6 in a week with few, 0.9 with many | It no longer follows you. The plan expected this |
+| The same, swimming along and not listening | 3.6 | 2.1 / 2.7 | The same |
+| The same, floating still | 6.1 | 3.9 / 4.2 | The same |
+| Warnings in 10 minutes, swimming along | 3.8 | 3.1 / 3.9 | About the same |
+| Wait between two jellyfish | 35 to 80 s | × 1.25 in a week with few, × 0.75 with many | Weeks that differ (section 6 of the plan) |
+| How often a trevally comes | 1 | × 1.6 on their days, × 0.6 on others | Together about the same as before. Three more sweep past at dawn and dusk on their days |
+| Reef fish for three days after a storm | 15 (9 on lower graphics) | 10 (6) | The plan: fewer after a storm |
+| Parrotfish at night | none | up to 2, asleep | So you can find one in its bubble |
+
+The sting counts come from a small model of swimming, not from people. What a sting does, the suit, the vinegar and day 60 are unchanged. So is how near you can get to each fish.
+
+### Things to know
+
+- **A fish picks something to do only when it has nothing to do** (`plan()`), and drops it at once when you come too near. Spearfishing still uses the old distances.
+- `swimmer.js` got one repair: an animal in a spot with no deep water round it now turns to the deepest side. Before, it could stop there for good.
+- The strips have a `Gallop` and an `Attack` for the shark: those are the old movements, which are gone now.
+
+### For Simon
+
+1. The new movements, old and new side by side: `tools/wildlife/strips/8b-reef-and-sharks`.
+2. The jellyfish stings less often now. Is that all right, or should more of them come?
 
 ### For the PC thread
 
