@@ -1745,6 +1745,13 @@ The first four were found by the PC thread, the fifth by the first full run.
 
   Start-up: 16.7 s, now 16.8 s. The reef on Medium may be 2 to 4 ms slower. Other tests ran on the PC during some of the Low numbers.
 
+### The full test run
+
+- **Commit 10ce904: 45 of 45 browser test files and 464 of 464 tests passed,** `hundred.test.js` included (4 of 4). Build check: PASS, 20.3 MB. Unit tests: 403 of 403 in 35 files.
+- The run before it, on 8f01553, had 1 failure in 464: the goby's test in `poolfolk.test.js`. The test could start in the very frame in which the goby darted by itself. It now starts when the goby
+  sits quietly. Looking into it also showed the goby above the water line (see "Mended").
+- The commit after 10ce904 holds only notes.
+
 ### Known, and left
 
 - From the water right under the jetty, the camera can say "Pelican" while a post hides him. It looks for ground and floors in the way, not for one thin post.
