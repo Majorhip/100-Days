@@ -32,7 +32,7 @@ function buildLife(scene) {
 function perches(f) { const l = []; for (let r = 24; r <= 120 && l.length < 3; r += 32) { l.length = 0; nodeNear(...f.roost, r, n => { if (NT[n.t].tall && NODE_MESH[n.t]) l.push(n); }); } l.sort((a, b) => Math.hypot(a.x - f.roost[0], a.z - f.roost[1]) - Math.hypot(b.x - f.roost[0], b.z - f.roost[1])); if (!l.length) return null;
   return Array.from({ length: f.n }, (_, i) => { const n = l[i % Math.min(l.length, 4)], g = NODE_MESH[n.t].geo; if (!g.boundingBox) g.computeBoundingBox(); const a = i * 2.4 + n.x, d = 0.35 + 0.35 * (i % 3); return [n.x + Math.sin(a) * d, n.y + g.boundingBox.max.y * n.s * 0.97, n.z + Math.cos(a) * d, n]; }); }
 /** 1: they sleep, or sit out a storm. 0: they fly */
-const birdsRest = (day, weather) => day < 0.45 || weather === 'storm' ? 1 : 0;
+const birdsRest = (day, weather) => day < 0.75 || weather === 'storm' ? 1 : 0;
 const _lm = new THREE.Matrix4(), _lq = new THREE.Quaternion(), _le = new THREE.Euler(), _lp = new THREE.Vector3(), _ls = new THREE.Vector3(1, 1, 1);
 function updateLife(dt) {
   const p = G.p, day = 1 - GU.uNight.value, forest = R.biome === 'forest', w = GU.uWind.value, wa = GU.uWindAmp.value;

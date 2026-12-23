@@ -879,6 +879,7 @@ only when its movement tests pass and Simon has said yes to how it moves.
   you go if you back away; wallabies settle again; the forest is no slower than before.
 
 ### Step 7: shore and sky
+**Cloud part made (23 Dec), branch `alive/7-shore-and-sky`.** Waiting for Simon: a yes to the three new small models, the movement pages, and the frame time on his PC. See "Alive step 7" in `BUILD-NOTES.md`.
 - **Build:** mud crab and burrows, stingray (with new joints), sea eagle, all reworked. **Three new small models:** gull, hermit crab, goby, each
   with a picture for Simon before it goes in the game.
 - **Tests:** crab always reaches its burrow; ray re-buries; the eagle always lands; sting numbers unchanged; gulls never take

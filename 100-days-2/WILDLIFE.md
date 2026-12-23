@@ -25,9 +25,9 @@ croc.play('Lunge', { once: true, then: () => { } });   // one movement, then bac
 | Name | Size | Step | Movements |
 |---|---|---|---|
 | `Croc` | 4.7 m | 9 | Idle (on its belly), Gape (mouth open, in the sun), Asleep, Hiss, Rise, Walk (body held high), Crawl (on its belly), Haul (out of the water), TurnL, TurnR (on the spot), Slide (down the bank), Float, Swim, Lunge |
-| `MudCrab` | 18 cm across the shell | 9 | Idle, Walk and Gallop (both **sideways**, so turn it), Threat (claws up), Attack, Swim |
+| `MudCrab` | 18 cm across the shell | 9 | Idle, Alert, Eating, Walk and Gallop (both **sideways**; WalkR and GallopR go the other way), TurnL, TurnR, Threat (claws up), Bury, Buried, Attack, Swim |
 | `Turtle` | shell 1 m | 10, 12 | Idle, Swim, Dive, Crawl (on sand), Rest (on sand) |
-| `Stingray` | 95 cm across | 10 | Idle (on the bottom), Swim, Flee, Threat (tail up: its warning) |
+| `Stingray` | 95 cm across | 10 | Idle (on the bottom), Bury (flicks sand over itself), Buried, Swim, Flee, Glide, Threat (tail up: its warning). A wave runs along the edge |
 | `BoxJelly` | bell 24 cm, strings to 1.75 m | 10 | Idle, Swim |
 | `Dolphin` | 2.6 m | any | Idle, Swim, Leap |
 | `Marlin` | 3.2 m | any | Idle, Swim, Run, Leap, TailWalk |
@@ -37,7 +37,10 @@ croc.play('Lunge', { once: true, then: () => { } });   // one movement, then bac
 | `Wallaby` | 90 cm | any | Idle, Alert, Tap, Thump, Eating, Lick (its arms, when hot), Lie, Walk (on its hands), Hop, Bound, TurnL, TurnR |
 | `Goanna` | 1.5 m | any | Idle (flicks its tongue), Bask, Walk, Gallop, TurnL, TurnR, Eating (nose down a hole), Dig, Threat, Tall (on its back legs), Climb, Cling (on a trunk) |
 | `Pelican` | 1 m tall | any | Idle, Hunched, Pant (hot), Sleep (bill along its back), Preen, Shake, Clap, Gulp, Walk, TurnL, TurnR, Takeoff, Fly, Glide, Brake, Land, Swim, Dip (fishing), Patter (running off the water), Ski (onto the water) |
-| `SeaEagle` | 60 cm perched, 2.1 m wings | any | Idle (perched), Fly, Glide, Snatch (feet forward), Call |
+| `SeaEagle`, `YoungEagle` (brown) | 60 cm perched, 2.1 m wings | any | Idle, Ruffle, Eating, Feed, Call, Takeoff, Fly, Carry (a fish), Glide, Snatch, Brake, Land |
+| `Gull`, `YoungGull` (brown) | 34 cm | alive 7 | Idle, OneLeg, Walk, Gallop (a run), TurnL, TurnR, Paddle (a foot trembles in wet sand), Eating, Shout, Threat, Preen, Takeoff, Fly, Glide, Brake, Land |
+| `Hermit`, `HermitTall` (long shell) | 19 cm, shell and all | alive 7 | Idle, Feel, Walk, TurnL, TurnR, In (pop!), Hid, Peep, Swap (moves 12 cm to its left, into the next shell), Empty (only the shell) |
+| `Goby` | 16 cm | alive 7 | Idle, Look, Dart, TurnL, TurnR, Hop. The game moves it |
 | `Hen` | 38 cm | 12 | Idle, Look, Hot, Shake, Eating, Scratch, Walk, Gallop, TurnL, TurnR, Dust (a bath), Roost, Broody, Threat (puffed up and furious) |
 
 - **These move the animal themselves,** so keep `g` still while they play: `Lunge` (0.75 m forward and back), `Leap` (from 1.2 m
