@@ -61,7 +61,7 @@ const SFX = {
   build() { burst('lowpass', 900, 0.08, 0.45); burst('lowpass', 700, 0.08, 0.45, 0.13); tone('sine', 130, 80, 0.1, 0.25, 0.13); },
   eat() { for (let i = 0; i < 3; i++) burst('lowpass', 1300, 0.07, 0.3, i * 0.13); },
   drink() { for (let i = 0; i < 3; i++) tone('sine', 300 + i * 60, 520 + i * 60, 0.1, 0.14, i * 0.12); },
-  splash() { burst('highpass', 1500, 0.35, 0.3); burst('lowpass', 600, 0.25, 0.3); },
+  splash(k = 1) { burst('highpass', 1500, 0.35 * k, 0.3); burst('lowpass', 600, 0.25 * k, 0.3); },
   thunk() { burst('lowpass', 800, 0.07, 0.35); },
   step(kind) {
     if (kind === 'snow') burst('highpass', 2600, 0.07, 0.07); else if (kind === 'sand') burst('bandpass', 1500, 0.07, 0.06);
@@ -81,6 +81,8 @@ const SFX = {
   bark() { for (const t of [0, 0.17]) { tone('sawtooth', 340, 190, 0.09, 0.13, t); burst('bandpass', 700, 0.08, 0.2, t, 2); } },
   cluck() { const n = 2 + Math.floor(rnd(3)); for (let i = 0; i < n; i++) tone('sawtooth', 520 + rnd(60), 330, 0.07, 0.035, i * (0.17 + rnd(0.04))); if (n === 4) tone('sawtooth', 480, 760, 0.28, 0.04, 0.78); },
   squawk() { for (const [t, f] of [[0, 620], [0.13, 700], [0.30, 980]]) { tone('sawtooth', f, f * 0.62, t > 0.2 ? 0.4 : 0.09, 0.08, t); burst('bandpass', 1500, 0.10, 0.10, t, 2); } },
+  eagle(k = 1) { for (let i = 0; i < 8; i++) { const t = i * 0.27, f = 700 + (i % 2) * 90 + Math.min(i, 4) * 25; tone('sawtooth', f, f * 0.80, 0.16, 0.055 * k, t); tone('square', f * 1.5, f * 1.25, 0.12, 0.018 * k, t); } },   // (a loud clanking honk, like a goose with a cold)
+  gull(k = 1) { const n = 3 + Math.floor(rnd(4)), f = 1500 + rnd(250); for (let i = 0; i < n; i++) { const t = i * (0.19 + rnd(0.03)), g = f * (1 - i * 0.03); tone('sawtooth', g * 1.12, g * 0.62, 0.15, 0.030 * k, t); tone('triangle', g * 0.56, g * 0.40, 0.15, 0.030 * k, t); } },
   grain() { for (let i = 0; i < 7; i++) burst('highpass', 3400, 0.03, 0.10, i * 0.055 + rnd(0.02)); },
   scrape() { for (let i = 0; i < 9; i++) burst('bandpass', 1900 + rnd(900), 0.03, 0.10, i * 0.09 + rnd(0.03), 3); },
   hiss2() { burst('highpass', 2600, 1.1, 0.12); burst('bandpass', 1500, 0.9, 0.06, 0.05); },

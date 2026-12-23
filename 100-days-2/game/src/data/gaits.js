@@ -49,6 +49,12 @@ const GAITS = {
     Gallop: { secs: 0.30, down: 0.44, go: 0.17, lift: 0.050, order: [0, 0.5] },
     Turn: { secs: 0.66, down: 0.64, turn: 0.80, lift: 0.025, order: [0, 0.5] }
   },
+  /* A gull walks with quick small steps, and runs when it is in a hurry. (No study found for a gull: the numbers are a guess from the length of its legs) */
+  Gull: {
+    Walk: { secs: 0.42, down: 0.61, go: 0.085, lift: 0.018, order: [0, 0.5] },
+    Gallop: { secs: 0.25, down: 0.46, go: 0.115, lift: 0.028, order: [0, 0.5] },
+    Turn: { secs: 0.50, down: 0.62, turn: 0.80, lift: 0.016, order: [0, 0.5] }
+  },
   /* A wallaby has two ways to go. Slowly, it leans on its hands (and a little on its tail) while both back feet swing forward together. Fast, it hops: both
      feet together, and the faster it goes the shorter they are down (after red kangaroos: time down = 0.34 x speed^-0.48). The rest: G. order: [left, right] */
   Wallaby: {
@@ -70,6 +76,12 @@ const GAITS = {
     Gallop: { secs: 0.26, down: 0.42, go: 0.165, lift: 0.042, order: [0, 0.5] },
     Turn: { secs: 0.50, down: 0.64, turn: 0.80, lift: 0.024, order: [0, 0.5] }
   },
+  /* A mud crab goes sideways, three legs and three legs; it is still, or it runs. The same going to its right (R). order: left and right leg of the first
+     pair, the second, the third. Fiddler crabs step like this [73]; how fast is G */
+  MudCrab: (() => {
+    const order = [0, 0.5, 0.5, 0, 0.05, 0.55], Walk = { secs: 0.56, down: 0.60, go: 0.060, lift: 0.018, order }, Gallop = { secs: 0.17, down: 0.50, go: 0.092, lift: 0.022, order };
+    return { Walk, WalkR: Walk, Gallop, GallopR: Gallop, Turn: { secs: 0.50, down: 0.60, turn: 0.42, lift: 0.016, order } };
+  })(),
   /* A goanna walks as a crocodile does, feet in opposite corners together, but sprawling, its back bending from side to side. Up a tree it moves one
      leg at a time, so three always hold on. (All G) */
   Goanna: {
@@ -78,6 +90,12 @@ const GAITS = {
     Climb: { secs: 0.60, down: 0.75, go: 0.15, lift: 0.022, order: [0.25, 0.75, 0, 0.5] },
     Turn: { secs: 0.80, down: 0.70, turn: 0.70, lift: 0.024, order: [0, 0.5, 0.75, 0.25] }
   }
+};
+GAITS.YoungGull = GAITS.Gull;
+/* A hermit crab: two pairs of legs walk, corner with corner, in short quick steps (G). Order: front left, front right, second left, second right */
+GAITS.Hermit = GAITS.HermitTall = {
+  Walk: { secs: 0.44, down: 0.60, go: 0.026, lift: 0.007, order: [0, 0.5, 0.5, 0] },
+  Turn: { secs: 0.5, down: 0.60, turn: 0.45, lift: 0.006, order: [0, 0.5, 0.5, 0] }
 };
 /** metres a second at which a gait's feet stay still on the ground (for a turn on the spot: radians a second) */
 const gaitSpeed = g => (g.go || g.turn) / (g.down * g.secs);

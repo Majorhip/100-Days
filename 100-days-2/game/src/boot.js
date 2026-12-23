@@ -65,6 +65,11 @@ import { updateScout } from './world/scout.js';
 import { buildHens, updateHens } from './world/hens.js';
 import { buildWallabies, updateWallabies } from './world/wallabies.js';
 import { buildGoanna, updateGoanna } from './world/goanna.js';
+import { updateCrabs } from './world/crabs.js';
+import { updateRay } from './world/ray.js';
+import { buildEagles, updateEagles } from './world/eagles.js';
+import { updateGulls } from './world/gulls.js';
+import { updatePoolfolk } from './world/poolfolk.js';
 import { buildCassowary, updateCassowary } from './world/cassowary.js';
 import { buildStory, updateStory, arrive } from './world/story.js';
 import './world/legend.js';
@@ -114,7 +119,7 @@ async function initWorld() {
   await loadStep(0.02, 'Shaping the coast'); buildTerrain(R.scene);
   buildCreek(R.scene); buildWild(R.scene); buildWashup(); buildJetty(R.scene); buildBoat(R.scene); buildTown(R.scene); R.start = { x: START.x, z: START.z };
   await loadStep(0.08, 'Painting the sky'); buildSky(R.scene); buildPrecip(R.scene); buildFx(R.scene);
-  await loadStep(0.11, 'Growing the trees'); placeNodes(R.scene); initCull(R.scene); initPack(); buildMayor(R.scene); buildHens(R.scene); buildWallabies(); buildGoanna(); buildCassowary(R.scene); buildStory(R.scene); buildCrocs(R.scene); buildReef(R.scene); buildStingers(R.scene);
+  await loadStep(0.11, 'Growing the trees'); placeNodes(R.scene); initCull(R.scene); initPack(); buildMayor(R.scene); buildHens(R.scene); buildWallabies(); buildGoanna(); buildCassowary(R.scene); buildEagles(); buildStory(R.scene); buildCrocs(R.scene); buildReef(R.scene); buildStingers(R.scene);
   await loadStep(0.17, 'Planting grass and flowers'); gfxBakeTerrain(); buildLife(R.scene); ppInit();
   R.torchLight = new THREE.PointLight(0xffa850, 0, 18, 1.6); R.torchLight.position.set(0.3, 0.1, -0.5); R.torchLight.userData.on = false; R.camera.add(R.torchLight);
   await loadStep(0.23, 'Drawing the map'); prerenderMap(); buildHUD();
@@ -225,7 +230,7 @@ function frame(now) {
     }
   } else R.acc = 0;
   if (live) {
-    updatePlayer(dt); updateBoat(dt); updateTroll(dt); updateFishing(dt); updateBuildGhost(); updateTown(dt); updateWild(dt); updateStory(dt, true); updateMayor(dt); updateScout(dt); updateHens(dt); updateWallabies(dt); updateGoanna(dt); updateCassowary(dt); updateCrocs(dt, true); updateBodies(dt); updatePots(dt); updateReef(dt); updateStingers(dt); updateDive(dt);
+    updatePlayer(dt); updateBoat(dt); updateTroll(dt); updateFishing(dt); updateBuildGhost(); updateTown(dt); updateWild(dt); updateStory(dt, true); updateMayor(dt); updateScout(dt); updateHens(dt); updateWallabies(dt); updateGoanna(dt); updateCassowary(dt); updateCrabs(dt); updateRay(dt); updateEagles(dt); updateGulls(dt); updatePoolfolk(dt); updateCrocs(dt, true); updateBodies(dt); updatePots(dt); updateReef(dt); updateStingers(dt); updateDive(dt);
     _secT -= dt; if (_secT <= 0) { _secT = 1; slowTick(); }
     R.target = R.build ? null : findTarget();
     // falling trees and pop-in effects
@@ -234,7 +239,7 @@ function frame(now) {
       if (f.kind === 'fall') { f.m.rotation.x = Math.min(Math.PI / 2, f.t * f.t * 2.4); if (f.t > 2.2) { f.m.position.y -= dt * 2; } if (f.t > 3) { R.scene.remove(f.m); R.fx.splice(i, 1); } else if (f.t > 1.1 && !f.dust) { f.dust = true; const a = f.m.rotation.y; puff(f.m.position.x + Math.sin(a) * 4, f.m.position.y + 0.3, f.m.position.z + Math.cos(a) * 4, 0x9a8a6a, 14, { size: 0.5 }); R.shake = Math.max(R.shake, 0.15); } }
       if (f.kind === 'pop') { const k = Math.min(1, f.t / 0.25); f.m.scale.setScalar(0.6 + 0.4 * k + Math.sin(k * Math.PI) * 0.12); if (k >= 1) { f.m.scale.setScalar(1); R.fx.splice(i, 1); } }
     }
-  } else { updatePlayerCamOnly(); updateBoat(dt); updateTown(dt); updateStory(dt, false); updateMayor(dt); updateScout(dt); updateHens(dt); updateWallabies(dt); updateGoanna(dt); updateCassowary(dt); updateCrocs(dt, false); }
+  } else { updatePlayerCamOnly(); updateBoat(dt); updateTown(dt); updateStory(dt, false); updateMayor(dt); updateScout(dt); updateHens(dt); updateWallabies(dt); updateGoanna(dt); updateCassowary(dt); updateCrabs(dt); updateRay(dt); updateEagles(dt); updateGulls(dt); updatePoolfolk(dt); updateCrocs(dt, false); }
   updateArms(dt); updateViewModel(dt); poseArms(dt); drawFishing(dt); updateStructures(dt);
   { const off = !!R.handsOff || R.camUp(); if (off || R.handsWere) { for (const c of R.camera.children) if (!c.isLight) c.visible = !off; R.handsWere = off; } }   // somebody else has the rod
   const lamp = R.fitted('light') && nightAmount() > 0.15 && !R.torchLight.userData.on; if (lamp !== R.lampOn) { R.lampOn = lamp; R.torchLight.color.setHex(lamp ? 0xfff2d8 : 0xffa850); R.torchLight.distance = lamp ? 60 : 18; R.torchLight.position.set(0.3, lamp ? 0.9 : 0.1, lamp ? -12 : -0.5); }

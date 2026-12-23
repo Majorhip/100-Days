@@ -87,7 +87,7 @@ function mags() {
 }
 
 /* ---------- the book: a tab in the journal ---------- */
-const WHO = { croc: () => CROCS.map(c => ({ name: c.n || c.name || c.id, s: spellOf(c.id) })), pelican: () => [{ s: spellOf('mayor') }], scout: () => [{ s: spellOf('scout') }], hen: () => [{ s: spellOf('hens') }], wallaby: () => [{ s: spellOf('mob1') }], goanna: () => [{ s: spellOf('goanna') }], cassowary: () => [{ s: cassStage(G.day) === 'eggs' ? 'eggs' : spellOf('cassowary') }] };
+const WHO = { croc: () => CROCS.map(c => ({ name: c.n || c.name || c.id, s: spellOf(c.id) })), pelican: () => [{ s: spellOf('mayor') }], scout: () => [{ s: spellOf('scout') }], hen: () => [{ s: spellOf('hens') }], wallaby: () => [{ s: spellOf('mob1') }], goanna: () => [{ s: spellOf('goanna') }], crab: () => [{ s: spellOf('crabs') }], ray: () => [{ s: spellOf('ray') }], eagle: () => [{ s: spellOf('eagles') }], gull: () => [{ s: spellOf('gulls') }], hermit: () => [{ s: spellOf('hermits') }], goby: () => [{ s: spellOf('gobies') }], cassowary: () => [{ s: cassStage(G.day) === 'eggs' ? 'eggs' : spellOf('cassowary') }] };
 const weekOf = id => { const w = WHO[id] && page(id, alive()).seen ? thisWeek(id, WHO[id](), G.day) : ''; return w ? 'This week: ' + w : ''; };
 const pic = (id, cls) => { const p = alive().photos[id]; return p && p.p && /^data:image\/jpeg;base64,[\w+/=]+$/.test(p.p) ? '<img class="' + cls + '" alt="" src="' + p.p + '">' : '<i class="' + cls + '">' + BOOK[id].e + '</i>'; };
 function bookHTML() {

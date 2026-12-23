@@ -56,7 +56,7 @@ function stow(id, cm) {
 const atTable = () => R.byTable(), piecesNow = q => pieces(q) + (pieces(q) && atTable() ? 1 : 0);
 /** clean fish number i: raw fish to cook; one that has gone off makes bait */
 function clean(i) {
-  const q = G.esky[i]; if (!q) return; const n = piecesNow(q); G.esky.splice(i, 1); if (atTable()) give('frame', 1);
+  const q = G.esky[i]; if (!q) return; if (R.fishCleaned) R.fishCleaned(); const n = piecesNow(q); G.esky.splice(i, 1); if (atTable()) give('frame', 1);
   if (n) { give(FISH[q.id].pot ? 'crab' : q.smoked ? 'smokedfish' : 'rawfish', n); sfx('pickup'); } else { G.box.lures.bait = lureCount('bait') + 4; toast('🤢 Too far gone to eat, but you get <b>4 baits</b> out of it. Crabs aren\'t fussy.', 'ok', 4000); sfx('pickup'); }
 }
 function throwBack(i) { const q = G.esky[i]; if (!q) return; G.esky.splice(i, 1); sfx('splash'); }

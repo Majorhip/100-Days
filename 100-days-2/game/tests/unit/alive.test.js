@@ -2,13 +2,13 @@
 import { describe, it, expect } from 'vitest';
 import { SPELLS, ACTS } from '../../src/data/alive.js';
 import { CROCS } from '../../src/data/estuary.js';
-import { moveOn, planned, noteSky, skyWords, usualSky, spellsOf, nextAct, EARLY } from '../../src/game/alive.js';
+import { packWeek, openWeek, moveOn, planned, noteSky, skyWords, usualSky, spellsOf, nextAct, EARLY } from '../../src/game/alive.js';
 import { crocAt } from '../../src/game/estuary.js';
 import { seasonAt } from '../../src/game/season.js';
 import { tideAt } from '../../src/game/tide.js';
 
 const dice = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-const WHOLE = { croc: CROCS.map(c => c.id), mayor: ['mayor'], scout: ['scout'], hens: ['hens'], wallaby: ['mob1', 'mob2'], goanna: ['goanna'], cassowary: ['cassowary'] };
+const WHOLE = { croc: CROCS.map(c => c.id), mayor: ['mayor'], scout: ['scout'], hens: ['hens'], wallaby: ['mob1', 'mob2'], goanna: ['goanna'], cassowary: ['cassowary'], crab: ['crabs'], ray: ['ray'], eagle: ['eagles'], gull: ['gulls'], hermit: ['hermits'], goby: ['gobies'] };
 /** one animal's 100 days: [{ s, d, n }] for days 1 to 100, with this weather: (day) => 'clear', 'rain' ... */
 function year(kind, id, weather, from = EARLY) { let q = null; const sky = [], out = []; for (let d = from; d <= 100; d++) { q = moveOn(kind, id, d, sky, q); noteSky(sky, d, d < 1 ? 'clear' : weather(d)); if (d >= 1) out.push(q); } return out; }
 const rolled = seed => { const r = dice(seed), all = {}; return d => all[d] = all[d] || (k => { const s = seasonAt(d); return k < s.storm * 0.4 ? 'storm' : k < s.storm * 0.4 + s.rain * 1.5 ? 'rain' : 'clear'; })(r()); };
@@ -52,6 +52,12 @@ describe('the crocs', () => {
   it('a hungry one only warms up in the morning; the others lie in the sun as they always did', () => { const c = CROCS[0]; expect(crocAt(c, 5, 9, -1, 1, 'hungry')).toBe('bank'); expect(crocAt(c, 5, 12, -1, 1, 'hungry')).toBe('water'); for (const s of ['warm', 'full', 'nest']) { expect(crocAt(c, 5, 12, -1, 1, s)).toBe('bank'); expect(crocAt(c, 5, 12, -1, 0.1, s)).toBe('water'); expect(crocAt(c, 5, 12, 0.5, 1, s)).toBe('water'); expect(crocAt(c, 5, 20, -1, 1, s)).toBe('water'); } });
 });
 
+describe('in a save', () => {
+  it('a week is a few letters, and comes back as it was; an older save, or a broken one, is fine too', () => {
+    for (const kind in SPELLS) for (const id of WHOLE[kind]) for (const day of [1, 7, 45, 99, 140]) { const q = planned(kind, id, day), t = packWeek(kind, q); expect(openWeek(kind, id, t)).toEqual({ s: q.s, d: q.d, n: q.n, l: q.l }); expect(t.length, t).toBeLessThan(45); expect(openWeek(kind, id, q)).toBe(q); }
+    for (const bad of ['', 'x', 'nowhere 3 4', 'x 1 1 2,3', 7, {}, { s: 'nowhere', d: 1 }]) expect(openWeek('croc', 'kevin', bad)).toBe(null);
+  });
+});
 describe('activities', () => {
   it('every one ends, and has a next one that leads back to an everyday one', () => {
     for (const kind in ACTS) for (const a in ACTS[kind]) { const q = ACTS[kind][a]; expect(q.most, a).toBeGreaterThan(0); expect(ACTS[kind][q.next], a).toBeDefined(); expect(q.next).not.toBe(a); expect(nextAct(kind, a, 0)).toBe(a); expect(nextAct(kind, a, q.most)).toBe(q.next); } expect(nextAct('croc', 'dancing', 0)).toBe('bank');

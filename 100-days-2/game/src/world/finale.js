@@ -74,11 +74,11 @@ function card(then) {
 
 /* ---------- afterwards: the nest ---------- */
 TRIPS.hatch = { at: { x: AT.nestboat.x, z: AT.nestboat.z, yaw: 2.2 }, you: { x: AT.nest.x + 2.4, z: AT.nest.z + 2.6, yaw: 0.6 }, who: 'ranger', hour: 17.6, back: 1.5, stay: () => !did('hatch') };
-const sixty = 60, HM = new THREE.Object3D();
+const sixty = 60, WHITE = new THREE.Color(1, 1, 1), HM = new THREE.Object3D();
 /** the way down to the sea from the nest: straight down the slope */
 function downhill() { const n = AT.nest; let best = 0, low = 99; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, h = heightAt(n.x + Math.sin(a) * 26, n.z + Math.cos(a) * 26); if (h < low) { low = h; best = a; } } return best; }
 function hatchGo() {
-  trip('hatch', () => { const a = F.sea = downhill(); hold({ x: AT.nest.x, y: heightAt(AT.nest.x, AT.nest.z), z: AT.nest.z }, 2.2); if (!F.small) { const m = hatchling(); F.small = new THREE.InstancedMesh(m.geometry, m.material, sixty); F.small.frustumCulled = false; R.scene.add(F.small); } F.small.visible = true; F.out = { t: 0, a };
+  trip('hatch', () => { const a = F.sea = downhill(); hold({ x: AT.nest.x, y: heightAt(AT.nest.x, AT.nest.z), z: AT.nest.z }, 2.2); if (!F.small) { const m = hatchling(); F.small = new THREE.InstancedMesh(m.geometry, m.material, sixty); F.small.frustumCulled = false; for (let i = 0; i < sixty; i++) F.small.setColorAt(i, WHITE);   /* (always with colours: the grass has them too, and r128 mixes the two kinds up) */ R.scene.add(F.small); } F.small.visible = true; F.out = { t: 0, a };
     setTimeout(() => scene('hatch', () => { letGo(); hold({ x: AT.nest.x + Math.sin(a) * 16, y: heightAt(AT.nest.x + Math.sin(a) * 16, AT.nest.z + Math.cos(a) * 16) + 0.4, z: AT.nest.z + Math.cos(a) * 16 }); setTimeout(() => scene('hatchend', () => { letGo(); mark(s(), 'hatch', G.day); jot('hatch'); addXP(120); saveGame(); }), 9000); }), 5000); });
 }
 function hatchStep(dt) {

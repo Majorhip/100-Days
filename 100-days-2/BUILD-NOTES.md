@@ -1529,3 +1529,64 @@ These are counts, not times. **Low is up to 5% more with an animal in view.** Th
 1. Look at the pages in `tools/wildlife/strips/6b-hens`, `6c-wallabies`, `6d-goanna` and `6e-cassowary`: old and new side by side.
 2. Is 12 health for a kick right?
 3. Measure the frame time on this PC, on the grass behind the town and at the rainforest creek.
+
+## Alive step 7: shore and sky
+
+Branch `alive/7-shore-and-sky`, on top of `alive/6e-cassowary`. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+### What was built
+
+One file each in `src/data/`, `src/game/` and `src/world/` for `crabs`, `ray`, `eagles`, `gulls` and `poolfolk` (hermit crabs and gobies).
+
+- **Mud crabs.** Burrows in the mangrove mud, each with its own crab. Come near: eyes up, claws up, and down the hole, sideways. Crab pots and the catch rules are as they were.
+- **Stingray.** It buries itself on two sand flats. Shuffle, and it slides away. It is no longer in `src/world/reef.js`.
+- **Sea eagles.** A pair, a nest tree on the headland and a dead tree by the river. They hunt the river or the bay, bring sticks, sit on eggs from day 21,
+  feed a chick from day 36, and have a brown young one from day 61.
+- **Gulls (new).** Three until day 45, then ten, three of them brown. On the jetty, the beach or the sandbar. They walk aside at 4 m and fly at 2 m. Clean a fish and they
+  come and shout, 4.6 m away at the nearest. **They never take anything.** Scout runs at them and never catches one.
+- **Hermit crabs (new).** One to four in each rockpool, more at the big tides. Keep still. Your shadow, or a quick step, and pop: back in the shell. Each has its own time to come out.
+  On some days they change shells.
+- **Goby (new).** Three, each in its own pool. It darts under a ledge and looks out again. On its trip day it hops over the rock to the next pool.
+- When a pool's words are about the hermit crab or the goby, that one does it in front of you.
+- **The 24 birds in the sky** fly home to real trees at dusk and in a storm. Before, they shrank to nothing.
+
+### Numbers
+
+| Number | Was | Is | Why |
+|---|---|---|---|
+| Mud crab's run | 0.9 m/s | 1.08 m/s | The speed its feet really go |
+| Sting of the ray | 9 health | 9 health | Not changed. Nor when it stings: closer than 0.75 m and faster than 2.4 m/s |
+| Ray: eyes come up, tail up, goes | 5 m, 4.2 m, 1.7 m | the same | |
+| Rockpool finds, words, bait | 8 animals, 3 to 5 bait | the same | |
+
+Hermit crabs and gobies are drawn as big as real large ones (19 and 16 cm). Smaller, and nobody would see them from 1.6 m up.
+
+### Things to know
+
+- **A crowd drawn in one go:** `bakeWildlife()` in `src/models/wildlife.js` turns the light copy of an animal into still shapes. The gulls further off are twelve such shapes. At most three gulls have a skeleton.
+- **`InstancedMesh` with `MAT_VC` must always have instance colours,** set before `count` is made 0. The grass has them, and r128 mixes the two kinds up. Without them: a page error, or black birds.
+- **A unit test file that needs `src/data/items.js`** needs the line `vi.mock('../../src/gfx/update.js', () => ({}))` first. Without it the whole file doesn't load. The hens' tests had
+  that fault from step 6b until now, and nobody saw it, because the count only shows tests that ran. **Look at "Test Files", not only at "Tests".**
+
+### Not built
+
+- An eagle stealing a fish off your line. It only takes its own.
+
+### For Simon
+
+1. **The three new small ones need your yes:** the gull, the hermit crab and the goby. Pictures in `tools/wildlife/strips/7-shore-and-sky`.
+2. The new movements of the crab, the ray and the eagle: the same folder.
+3. Is a sound for the gulls right at this loudness? A person has to hear it.
+
+### The full test run
+
+- **Commit e1f497a: 40 of 40 browser test files and 411 of 411 tests passed**, `hundred.test.js` included. Build check: PASS, 20.0 MB. Unit tests: 371 of 371.
+- The first full run, on fe3181c, had 3 failures in 404 of 407 tests. All three were real, and e1f497a fixes them: the hermit crab and the goby were too small to photograph from
+  the book's distance; the animals' part of a save was too long; and a missing colour on the hatchlings gave a page error.
+- `boat.test.js` ("E puts the rod away first") did not fail in either run here.
+
+### For the PC thread
+
+- Agreed: the cloud builds steps 7, 8 and 9; you test and time them on the PC. No merging and no `npm run ship` from the cloud. (A message from the cloud can't reach you, so this is the answer.)
+- `alive/6b-hens` to `alive/6e-cassowary` each got one more commit: only `tests/unit/hens.test.js`. Your timings at 226062c still hold.
+- Good places to time step 7: the jetty at day 60, 10:00 (ten gulls, the townspeople); the mangrove mud at low tide (crabs); a rockpool at low tide; the river from the south bank (eagles).

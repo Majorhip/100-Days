@@ -14,6 +14,7 @@ const BODY = {
   Scout: { look: ['Neck1', 'Neck3', 'Head'], most: 1.2, tail: ['Tail1', 'Tail2', 'Tail3'], trail: 0.25, ears: [['Ear1L', 1], ['Ear1R', -1]], legs: [['FrontUpperLegL', 'FrontLowerLegL', 'IKFrontLegL'], ['FrontUpperLegR', 'FrontLowerLegR', 'IKFrontLegR'], ['BackUpperLegL', 'BackLowerLegL', 'IKBackLegL'], ['BackUpperLegR', 'BackLowerLegR', 'IKBackLegR']], roll: true },   // (his paws hang from the ground, as people's feet do)
   Pelican: { look: ['Neck2', 'Head'], most: 1.5, blink: ['LidL', 'LidR'], often: 9 },
   Hen: { look: ['Head'], most: 1.3, legs: [['LegL', 'ShankL', 'FootL'], ['LegR', 'ShankR', 'FootR']], roll: true },
+  Gull: { look: ['Head'], most: 1.2, legs: [['LegL', 'ShankL', 'FootL'], ['LegR', 'ShankR', 'FootR']], roll: true },
   Cassowary: { look: ['Neck2', 'Head'], most: 1.4, legs: [['LegL', 'ShankL', 'FootL'], ['LegR', 'ShankR', 'FootR']], roll: true },
   Chick: { look: ['Neck2', 'Head'], most: 1.4, legs: [['LegL', 'ShankL', 'FootL'], ['LegR', 'ShankR', 'FootR']], roll: true },
   Goanna: { look: ['Neck', 'Head'], most: 1.0, tail: TAIL(6), trail: 0.14, legs: FOUR, foot: 0.12 },

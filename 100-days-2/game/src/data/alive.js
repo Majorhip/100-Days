@@ -42,6 +42,34 @@ const SPELLS = {
     spot: { days: [2, 4], w: 1, seen: 8 },                             // one good warm place, every day the same
     full: { days: [2, 3], w: 0.8, seen: 9, after: 'wetrun', more: 1.5 }   // it has eaten something big. It is up its tree
   },
+  crab: {
+    feeding: { days: [3, 5], w: 1.5, seen: 7 },                        // about on the mud
+    moulting: { days: [2, 3], w: 0.8, seen: 10 },                      // down its hole, with a soft new shell. The old one lies at the door
+    moving: { days: [1, 2], w: 0.7, seen: 10, after: 'wetrun', more: 3 }   // a long way from home. After heavy rain they head for the sea
+  },
+  gull: {
+    town: { days: [2, 4], w: 1.2, seen: 6 },                           // the jetty, and the sand beside it
+    beach: { days: [2, 4], w: 1.1, seen: 7, after: 'storm', more: 3 },   // along the edge of the sea. After a storm there is a lot to pick at
+    bar: { days: [1, 3], w: 0.7, seen: 9 }                              // on the sandbar with the pelicans
+  },
+  hermit: {
+    shell: { days: [5, 9], w: 1, seen: 10 },                           // happy in this shell
+    shop: { days: [1, 2], w: 1, seen: 10 }                             // trying on others. The next one has another shape
+  },
+  goby: {
+    home: { days: [7, 10], w: 1, seen: 11 },                           // always in the same pool
+    trip: { days: [1, 1], w: 1, seen: 11 }                             // off to another one, hop, hop, hop
+  },
+  eagle: {
+    river: { days: [2, 4], w: 1.2, seen: 7 },                          // they hunt the river from the dead tree on its south bank
+    bay: { days: [2, 4], w: 1.1, seen: 8, after: 'wetrun', more: 2 },    // and the bay from their nest tree: the river is brown
+    nest: { days: [2, 3], w: 0.8, seen: 9 }                             // more sticks on the nest
+  },
+  ray: {
+    flat: { days: [3, 5], w: 1.4, seen: 7 },                           // the sand north of the town beach: fresh pits, all in one place
+    next: { days: [2, 4], w: 1.2, seen: 8 },                           // the sand in the south
+    deep: { days: [1, 2], w: 0.6, seen: 10, after: 'wetrun', more: 2 }   // out in deeper water
+  },
   wallaby: {
     home: { days: [3, 5], w: 1.5, seen: 8 },                           // the same grass every evening
     newgrass: { days: [3, 5], w: 1, seen: 9, after: 'wetrun', more: 2 },   // it has rained: there is better grass a bit further on
