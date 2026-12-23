@@ -25,14 +25,18 @@ function turnRate(u, thr) { const a = Math.abs(u); return Math.sign(u || thr) * 
 /** a paddle turns it on the spot too */
 const paddleTurn = u => 0.95 * Math.max(0.35, 1 - Math.abs(u) / 7);
 
-/** one step. inp: { gas: -1..1, steer: -1 left..1 right }. env: { depth(x, z), boat, top, hold } */
+/* Running up the sand. from: the slowest it can be going and still slide, in m/s (slower, it just stops); grip: how hard sand holds the
+   whole hull back, in m/s a second; plough: more at speed, times the speed squared; steep: a bank that rises more than this stops it dead */
+const SAND = { from: 1.5, grip: 5.5, plough: 0.012, steep: 0.35 };
+
+/** one step. inp: { gas: -1..1, steer: -1 left..1 right }. env: { depth(x, z), boat, top, hold, soft(x, z): is it sand or mud here? } */
 function stepBoat(b, inp, env, dt) {
   const { len, draft } = env.boat, gas = env.hold ? 0 : clamp(inp.gas, -1, 1);
   b.thr += clamp(gas - b.thr, -dt * 2.5, dt * 1.6);                         // the throttle takes a moment to open
   const fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw);
   let u = b.vx * fx + b.vz * fz, s = b.vx * -fz + b.vz * fx;                // forwards, and sideways to the right
   const au = Math.abs(u), back = b.thr < 0 ? 0.35 : 1;
-  u += b.thr * back * push(Math.max(0, u * Math.sign(b.thr || 1)), len, env.top, env.boat.paddle) * dt;
+  u += b.thr * back * (b.thr > 0 ? 1 - (b.load || 0) : 1) * push(Math.max(0, u * Math.sign(b.thr || 1)), len, env.top, env.boat.paddle) * dt;
   u -= Math.sign(u) * Math.min(Math.abs(u), (drag(au, len, env.boat.paddle) + Math.abs(s) * 0.12) * dt);
   s *= Math.exp(-(1.1 + 0.13 * au) * dt);                                   // it slides a little before it follows the bow
   if (env.hold) { const k = Math.exp(-3 * dt); u *= k; s *= k; }
@@ -42,8 +46,20 @@ function stepBoat(b, inp, env, dt) {
   const at = (x, z, yaw) => { const sx = -Math.sin(yaw) * len * 0.42, sz = -Math.cos(yaw) * len * 0.42; return Math.min(env.depth(x, z), env.depth(x + sx, z + sz), env.depth(x - sx, z - sz)); };
   const now = at(b.x, b.z, b.yaw), nx = b.x + b.vx * dt, nz = b.z + b.vz * dt, nyaw = b.yaw + b.r * dt, next = at(nx, nz, nyaw);
   b.aground = now < draft;
-  b.hit = 0;
-  if (next >= draft || next > now + 1e-5) { b.x = nx; b.z = nz; b.yaw = nyaw; if (b.aground) { const k = Math.exp(-2 * dt); b.vx *= k; b.vz *= k; } }
+  b.hit = 0; b.slide = 0; b.load = 0;
+  // fast onto sand or mud: it runs up it. load: how much of its weight is on the ground
+  const v = Math.hypot(b.vx, b.vz);
+  if (env.soft && next < draft && v > (b.sliding ? 0.05 : SAND.from) && (b.sliding || next < now)) {
+    const dx = b.vx / v, dz = b.vz / v, tip = len * 0.42 * (dx * fx + dz * fz < 0 ? -1 : 1), ex = b.x + fx * tip, ez = b.z + fz * tip, ahead = env.depth(ex + dx * 0.8, ez + dz * 0.8), slope = (env.depth(ex, ez) - ahead) / 0.8;
+    if (ahead >= draft || slope < SAND.steep && env.soft(ex + dx * 0.8, ez + dz * 0.8)) {
+      for (const k of [-1, 0, 1]) b.load += clamp((draft - env.depth(b.x + fx * len * 0.42 * k, b.z + fz * len * 0.42 * k)) / draft, 0, 1) / 3;
+      const left = Math.max(0, v - b.load * (SAND.grip + 9.81 * slope + SAND.plough * v * v) * dt) / v;
+      b.vx *= left; b.vz *= left; b.r *= Math.exp(-4 * b.load * dt); b.slide = v * left; b.sliding = left > 0;
+      b.x += b.vx * dt; b.z += b.vz * dt; b.yaw += b.r * dt;
+    } else b.sliding = false;
+  } else b.sliding = false;
+  if (b.sliding) { /* (moved already) */ }
+  else if (next >= draft || next > now + 1e-5) { b.x = nx; b.z = nz; b.yaw = nyaw; if (b.aground) { const k = Math.exp(-2 * dt); b.vx *= k; b.vz *= k; } }
   else { b.hit = Math.hypot(b.vx, b.vz); b.vx = b.vz = b.r = 0; }
   // how it sits: the bow climbs at the hump, then settles; it leans into turns
   const p = env.boat.paddle ? 0 : planing(au, len), rise = env.boat.paddle ? 0 : Math.max(0, b.thr) * (0.03 + 0.13 * hump(au, len)) + 0.035 * p, k = Math.min(1, dt * 3);
@@ -52,4 +68,4 @@ function stepBoat(b, inp, env, dt) {
   return b;
 }
 
-export { newBoat, humpSpeed, hump, drag, push, planing, turnRate, paddleTurn, stepBoat };
+export { SAND, newBoat, humpSpeed, hump, drag, push, planing, turnRate, paddleTurn, stepBoat };
