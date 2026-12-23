@@ -72,6 +72,7 @@ function throwFloat(f) {
   const d = castDistance(f.power, G.tackle.line, castMore(G.skill) * ((heldDef().tool || {}).far || 1)), a = ahead(d); R.practise('cast');
   makeBobber(G.tackle.lure); f.from = rodTip(new THREE.Vector3());
   Object.assign(f, { phase: 'fly', x: a.x, z: a.z, d, go: 0, fly: 0.35 + d * 0.035 });
+  if (R.onCast) R.onCast(d);   // (Kai wants to know: src/world/folk-things.js)
   R.bobber.visible = true; R.bobber.position.copy(f.from);
   sfx('swish'); R.swing = R.swingDur = 0.4; R.swingHit = true;
 }

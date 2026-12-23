@@ -148,7 +148,7 @@ function placeFolk(id, at) {
 /* ---------- every frame ---------- */
 function updateTown(dt) {
   if (!T.lamps) return; const p = G.p, dx = Math.max(TOWN.x0 - p.x, p.x - TOWN.x1, 0), dz = Math.max(TOWN.z0 - p.z, p.z - TOWN.z1, 0), far = Math.hypot(dx, dz);
-  T.lamps.emissiveIntensity = nightAmount() * 0.95; const gone = far > 260; if (gone && !Object.keys(PLACES).some(id => T.folk[id] && T.folk[id].away)) { for (const id in PLACES) if (T.folk[id]) T.folk[id].g.visible = false; return; }   // (somebody who is out with you is still there)
+  T.lamps.emissiveIntensity = nightAmount() * 0.95; const gone = far > 260; if (gone && !Object.keys(PLACES).some(id => T.folk[id] && T.folk[id].away) && !(R.kaiAway && R.kaiAway())) { for (const id in PLACES) if (T.folk[id]) T.folk[id].g.visible = false; return; }   // (somebody who is out with you is still there)
   const key = G.day + '|' + Object.keys(G.fish || {}).length + '|' + JSON.stringify(G.glut || {}) + '|' + (G.order ? G.order.id + G.order.got : '') + (R.thanks ? '!' : ''); if (!gone && key !== T.boardKey) { T.boardKey = key; paintBoard(); } if (!gone && (G.story.town || '') !== (T.town || '')) paintSigns();
   for (const id in T.doors) {   // the shutters come down slowly
     const m = T.doors[id], to = placeOpen(id) ? 0 : 1; m.k = m.k === undefined ? to : m.k + clamp(to - m.k, -dt / 1.6, dt / 1.6); m.visible = m.k > 0.01; if (m.visible) { m.scale.y = m.k; m.position.y = m.top * (1 - m.k); }
