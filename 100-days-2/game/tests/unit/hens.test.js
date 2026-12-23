@@ -1,5 +1,6 @@
 // Mags' hens: what they do all day and all year (src/game/hens.js), and how the hen holds her head (assets/wildlife/Hen.glb).
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+vi.mock('../../src/gfx/update.js', () => ({}));   // load-order import: not needed in Node
 import * as THREE from 'three';
 import { henDay, henLong, eggThere } from '../../src/game/hens.js';
 import { HEN_DAY, HEN_AT, YARD } from '../../src/data/hens.js';
