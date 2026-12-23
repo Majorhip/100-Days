@@ -32,6 +32,7 @@ function lookIn(i) {
   w.pool[i] = tideNo(); if (first) { w.met[id] = G.day; addXP(6); } else addXP(1);
   const bait = POOL_BAIT[0] + Math.floor(Math.random() * (POOL_BAIT[1] - POOL_BAIT[0] + 1)); G.box.lures.bait = (G.box.lures.bait || 0) + bait; sfx('pickup');
   toast(a.e + ' <b>' + a.n + '</b>' + (first ? ' (' + Object.keys(w.met).length + ' of ' + n + ')' : '') + '<br>' + a.d, 'tip', 8000); toast('🦐 +' + bait + ' bait', '', 3500);
+  if (R.poolWords) R.poolWords(i, id);   // (if it is one of the two you can see, it does what the words say: src/world/poolfolk.js)
   if (first && Object.keys(w.met).length === n) toast('🏅 You have met everybody who lives in the rockpools.', 'tip', 8000);
 }
 /* ---------- a tackle tin somebody left ---------- */

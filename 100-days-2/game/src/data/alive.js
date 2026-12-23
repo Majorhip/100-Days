@@ -52,6 +52,14 @@ const SPELLS = {
     beach: { days: [2, 4], w: 1.1, seen: 7, after: 'storm', more: 3 },   // along the edge of the sea. After a storm there is a lot to pick at
     bar: { days: [1, 3], w: 0.7, seen: 9 }                              // on the sandbar with the pelicans
   },
+  hermit: {
+    shell: { days: [5, 9], w: 1, seen: 10 },                           // happy in this shell
+    shop: { days: [1, 2], w: 1, seen: 10 }                             // trying on others. The next one has another shape
+  },
+  goby: {
+    home: { days: [7, 10], w: 1, seen: 11 },                           // always in the same pool
+    trip: { days: [1, 1], w: 1, seen: 11 }                             // off to another one, hop, hop, hop
+  },
   eagle: {
     river: { days: [2, 4], w: 1.2, seen: 7 },                          // they hunt the river from the dead tree on its south bank
     bay: { days: [2, 4], w: 1.1, seen: 8, after: 'wetrun', more: 2 },    // and the bay from their nest tree: the river is brown

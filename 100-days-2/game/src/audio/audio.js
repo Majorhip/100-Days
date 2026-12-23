@@ -61,7 +61,7 @@ const SFX = {
   build() { burst('lowpass', 900, 0.08, 0.45); burst('lowpass', 700, 0.08, 0.45, 0.13); tone('sine', 130, 80, 0.1, 0.25, 0.13); },
   eat() { for (let i = 0; i < 3; i++) burst('lowpass', 1300, 0.07, 0.3, i * 0.13); },
   drink() { for (let i = 0; i < 3; i++) tone('sine', 300 + i * 60, 520 + i * 60, 0.1, 0.14, i * 0.12); },
-  splash() { burst('highpass', 1500, 0.35, 0.3); burst('lowpass', 600, 0.25, 0.3); },
+  splash(k = 1) { burst('highpass', 1500, 0.35 * k, 0.3); burst('lowpass', 600, 0.25 * k, 0.3); },
   thunk() { burst('lowpass', 800, 0.07, 0.35); },
   step(kind) {
     if (kind === 'snow') burst('highpass', 2600, 0.07, 0.07); else if (kind === 'sand') burst('bandpass', 1500, 0.07, 0.06);

@@ -92,6 +92,11 @@ const GAITS = {
   }
 };
 GAITS.YoungGull = GAITS.Gull;
+/* A hermit crab: two pairs of legs walk, corner with corner, in short quick steps (G). Order: front left, front right, second left, second right */
+GAITS.Hermit = GAITS.HermitTall = {
+  Walk: { secs: 0.44, down: 0.60, go: 0.026, lift: 0.007, order: [0, 0.5, 0.5, 0] },
+  Turn: { secs: 0.5, down: 0.60, turn: 0.45, lift: 0.006, order: [0, 0.5, 0.5, 0] }
+};
 /** metres a second at which a gait's feet stay still on the ground (for a turn on the spot: radians a second) */
 const gaitSpeed = g => (g.go || g.turn) / (g.down * g.secs);
 /** where a foot is, u through the round (0: it lands): [up, forward, how far through its time on the ground (0 to 1) or -1 in the air].

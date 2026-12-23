@@ -33,6 +33,8 @@ const MODELS = {
   Pelican: W('Pelican', { feet: TWO, off: ['Fly', 'Glide', 'Land', 'Swim', 'Takeoff', 'Brake', 'Dip', 'Patter', 'Ski'], sweep: [['Fly', 'TipL', 'y']] }),
   SeaEagle: W('SeaEagle', { feet: TWO, off: ['Fly', 'Glide', 'Snatch', 'Carry', 'Brake', 'Takeoff', 'Land'], sweep: [['Fly', 'TipL', 'y'], ['Snatch', 'FootL', 'z']] }), YoungEagle: W('YoungEagle', { feet: TWO, off: ['Fly', 'Glide', 'Snatch', 'Carry', 'Brake', 'Takeoff', 'Land'], sweep: [['Fly', 'TipL', 'y'], ['Snatch', 'FootL', 'z']] }),
   Gull: W('Gull', { feet: TWO, off: ['Fly', 'Glide', 'Takeoff', 'Brake', 'Land'], sweep: [['Fly', 'TipL', 'y']] }), YoungGull: W('YoungGull', { feet: TWO, off: ['Fly', 'Glide', 'Takeoff', 'Brake', 'Land'], sweep: [['Fly', 'TipL', 'y']] }),
+  Hermit: W('Hermit', { feet: FOUR(['LowAL', 'LowAR', 'LowBL', 'LowBR']), tips: true, off: ['In', 'Hid', 'Peep', 'Swap', 'Empty'] }), HermitTall: W('HermitTall', { feet: FOUR(['LowAL', 'LowAR', 'LowBL', 'LowBR']), tips: true, off: ['In', 'Hid', 'Peep', 'Swap', 'Empty'] }),
+  Goby: W('Goby', { water: true }),
   MudCrab: W('MudCrab', { feet: ['A', 'B', 'C'].flatMap((k, i) => [['LegLow' + k + 'L', 'left ' + (i + 1)], ['LegLow' + k + 'R', 'right ' + (i + 1)]]), tips: true, off: ['Swim', 'Bury', 'Buried'], sideways: true }),
   Turtle: W('Turtle', { water: true, feet: FOUR(['FlipTipL', 'FlipTipR', 'BackL', 'BackR']), off: ['Swim', 'Dive', 'Idle'], sweep: [['Swim', 'FlipTipL', 'y'], ['Swim', 'FlipTipL', 'x'], ['Swim', 'FlipTipL', 'z']] }),
   Stingray: W('Stingray', { water: true, sweep: [['Swim', 'Edge4L', 'y'], ['Flee', 'Edge4L', 'y']] }),
