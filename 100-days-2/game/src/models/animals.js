@@ -8,13 +8,16 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { litMat } from '../gfx/core.js';
 import { R } from '../state.js';
 import { unquantize } from './people.js';
+import { player } from './wildlife.js';
+import { GAITS, gaitSpeed } from '../data/gaits.js';
 import { posedBox } from './posed-box.js';
 import { loadHides, readCoat, dress, furNear } from './coats.js';
 import scoutUrl from '../../assets/animals/Scout.glb?url';
 import sharkUrl from '../../assets/animals/Shark.glb?url';
 
-/* height: metres to the top; walk, run: the speed at which its feet don't slide; collar: its colour */
-const KINDS = { scout: { url: scoutUrl, height: 0.62, at: 0.75, walk: 0.64, run: 1.7, runAt: 1.3, collar: 0xd9342b }, shark: { url: sharkUrl, height: 0.34, at: 1.1, walk: 3, run: 6, runAt: 99 } };
+/* height: metres to the top; walk, run: the speed at which its feet don't slide (Scout's walk and trot: src/data/gaits.js; run: his gallop, measured); collar: its colour */
+const KINDS = { scout: { url: scoutUrl, height: 0.62, own: true, go: 'Trot', fast: 'Gallop', walk: gaitSpeed(GAITS.Scout.Trot), run: gaitSpeed(GAITS.Scout.Gallop), collar: 0xd9342b }, shark: { url: sharkUrl, height: 0.34, at: 1.1, walk: 3, run: 6, runAt: 99 } };
+const PACE = [0.95, 2.3];   // metres a second: he walks up to the first, trots up to the second, and then he gallops
 const MODELS = {}; let loading = null;
 function loadAnimals() {
   if (loading) return loading; const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -34,6 +37,10 @@ function animal(name) {
   for (const o of skins) { const f = dress(o, from[o.name], 0, []); if (f) furs.push(f); }
   const b = src.box, s = k.height / (b.max.y - b.min.y); inner.scale.multiplyScalar(s); inner.position.set(-(b.min.x + b.max.x) / 2 * s, -b.min.y * s, -(b.min.z + b.max.z) / 2 * s);
   const g = new THREE.Group(); g.add(inner); if (k.collar) collar(inner, k.collar, k.height);
+  if (k.own) {
+    const bones = {}; inner.traverse(o => { if (o.isBone) bones[o.name] = o; }); const p = player({ g, bones, inner, clips: src.clips, k, gaits: GAITS.Scout }), step = p.step;
+    return Object.assign(p, { furs, step(dt, speed = 0, turn = 0) { furNear(p); p.gait(speed < PACE[0] ? 'Walk' : speed < PACE[1] ? 'Trot' : null); step(dt, speed, turn); } });
+  }
   const mixer = new THREE.AnimationMixer(inner), act = {}; for (const n in src.clips) act[n] = mixer.clipAction(src.clips[n]); let now = null;
   const play = (n, fade = 0.25) => { const a = act[n] || act.Idle; if (!a || a === now) return a; a.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play(); if (now) now.crossFadeTo(a, fade, false); now = a; return a; }; play('Idle', 0);
   const m = { g, furs, play, step(dt, speed = 0, dig = false) {

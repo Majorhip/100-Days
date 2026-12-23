@@ -20,6 +20,12 @@ const SPELLS = {
     holiday: { days: [1, 3], w: 0.9, seen: 9 },                        // on the sandbar with the other pelicans
     boat: { days: [1, 2], w: 0.8, seen: 10 },                          // on the pile by your boat, watching for one to come home
     sulk: { days: [1, 1], w: 0.4, seen: 14, after: 'wetrun', more: 3 }   // on his post, with his back to everybody
+  },
+  scout: {
+    digging: { days: [2, 3], w: 1, seen: 8 },                          // one hole, deeper every day
+    shadow: { days: [2, 4], w: 1.2, seen: 7 },                         // goes where you go
+    guarding: { days: [1, 3], w: 0.8, seen: 9 },                       // lies at the edge of the camp, looking out
+    lazy: { days: [1, 2], w: 0.8, seen: 9 }                            // no
   }
 };
 const WHO = { trevor: { roam: { days: [2, 3], w: 2, seen: 4 } }, gary: { roam: { days: [2, 3], w: 2, seen: 4 } }, princess: { full: { w: 2 } } };
@@ -46,6 +52,17 @@ const ACTS = {
     walk: { most: 30, next: 'stay' },     // on foot
     aside: { most: 5, next: 'stay' },     // you came too close
     fly: { most: 40, next: 'stay' }       // from one place to another
+  },
+  scout: {
+    home: { most: 1e9, next: 'hello' },   // his own day (src/data/scout.js)
+    hello: { most: 14, next: 'home' },    // here you are!
+    lean: { most: 9, next: 'home' },      // after a pat
+    along: { most: 1e9, next: 'watch' },  // walks with you
+    watch: { most: 12, next: 'home' },    // as far as he knows: he sits and looks after you
+    stay: { most: 100, next: 'home' },    // you said so
+    play: { most: 40, next: 'home' },     // the stick
+    shy: { most: 12, next: 'home' },      // a croc: behind you, or away
+    meet: { most: 14, next: 'home' }      // another animal
   }
 };
 export { SPELLS, WHO, ACTS };

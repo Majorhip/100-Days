@@ -34,6 +34,14 @@ const GAITS = {
     BoWalk: { secs: 1.22, down: 0.63, go: 0.68, lift: 0.045, order: [0, 0.5] },     // big and easy
     LilWalk: { secs: 0.80, down: 0.52, go: 0.60, lift: 0.080, order: [0, 0.5] },    // never just walks
     Turn: { secs: 1.0, down: 0.62, turn: 0.9, lift: 0.04, order: [0, 0.5] }
+  },
+  /* Scout. A dog's walk: back foot, then the front foot on the same side. A trot: feet in opposite corners together [74]. Small dogs trot most of the
+     time, with quick short steps (G). A gallop: both back feet, both front feet, then all four in the air */
+  Scout: {
+    Walk: { secs: 0.65, down: 0.64, go: 0.27, lift: 0.035, order: [0.22, 0.72, 0, 0.5] },
+    Trot: { secs: 0.40, down: 0.47, go: 0.27, lift: 0.050, order: [0, 0.5, 0.5, 0] },
+    Gallop: { secs: 0.36, down: 0.29, go: 0.29, lift: 0.075, order: [0.56, 0.45, 0, 0.10] },   // back, back, front, front, and off the ground
+    Turn: { secs: 0.70, down: 0.66, turn: 0.80, lift: 0.030, order: [0, 0.5, 0.75, 0.25] }
   }
 };
 /** metres a second at which a gait's feet stay still on the ground (for a turn on the spot: radians a second) */

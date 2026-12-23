@@ -8,7 +8,7 @@ import { seasonAt } from '../../src/game/season.js';
 import { tideAt } from '../../src/game/tide.js';
 
 const dice = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-const WHOLE = { croc: CROCS.map(c => c.id), mayor: ['mayor'] };
+const WHOLE = { croc: CROCS.map(c => c.id), mayor: ['mayor'], scout: ['scout'] };
 /** one animal's 100 days: [{ s, d, n }] for days 1 to 100, with this weather: (day) => 'clear', 'rain' ... */
 function year(kind, id, weather, from = EARLY) { let q = null; const sky = [], out = []; for (let d = from; d <= 100; d++) { q = moveOn(kind, id, d, sky, q); noteSky(sky, d, d < 1 ? 'clear' : weather(d)); if (d >= 1) out.push(q); } return out; }
 const rolled = seed => { const r = dice(seed), all = {}; return d => all[d] = all[d] || (k => { const s = seasonAt(d); return k < s.storm * 0.4 ? 'storm' : k < s.storm * 0.4 + s.rain * 1.5 ? 'rain' : 'clear'; })(r()); };

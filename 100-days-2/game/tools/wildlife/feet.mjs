@@ -19,7 +19,7 @@ const src = f => readFileSync(join(ROOT, 'src', 'models', f), 'utf8').replace(/\
 /** the speeds the game plays these movements at, read from the game itself so they can't go out of date */
 const line = (text, name) => (text.match(new RegExp('\\b' + name + ': \\{[^}]*\\}')) || [''])[0], wild = src('wildlife.js'), two = src('animals.js'), SIZE = +src('people.js').match(/SIZE = ([\d.]+)/)[1];
 const speeds = name => { if (GAITS[name]) return Object.fromEntries(Object.entries(GAITS[name]).filter(([, g]) => g.go).map(([n, g]) => [n, gaitSpeed(g)])); const t = line(wild, name), go = (t.match(/go: '(\w+)'/) || [])[1], fast = (t.match(/fast: '(\w+)'/) || [])[1]; return { ...(go ? { [go]: num(t, 'walk') } : {}), ...(fast ? { [fast]: num(t, 'run') } : {}) }; };
-const own = name => { const t = line(two, name), k = num(t, 'height') / num(t, 'at'); return { height: num(t, 'height'), walk: num(t, 'walk') * k, run: num(t, 'run') * k }; }, scout = own('scout'), shark = own('shark');
+const own = name => { const t = line(two, name), k = num(t, 'height') / num(t, 'at'); return { height: num(t, 'height'), walk: num(t, 'walk') * k, run: num(t, 'run') * k }; }, dog = line(two, 'scout'), scout = { height: num(dog, 'height') }, shark = own('shark');
 
 const FOUR = f => [[f[0], 'front left'], [f[1], 'front right'], [f[2], 'back left'], [f[3], 'back right']], TWO = [['FootL', 'left'], ['FootR', 'right']], REPTILE = FOUR(['FrontFootL', 'FrontFootR', 'BackFootL', 'BackFootR']);
 const W = (name, more = {}) => ({ file: join(ROOT, 'assets', 'wildlife', name + '.glb'), speed: speeds(name), feet: [], ...more });
@@ -39,7 +39,7 @@ const MODELS = {
   Whale: W('Whale', { water: true, sweep: [['Swim', 'Fluke', 'y']] }),
   Marlin: W('Marlin', { water: true, sweep: [['Swim', 'Fluke', 'x'], ['Run', 'Fluke', 'x']] }),
   BoxJelly: W('BoxJelly', { water: true, sweep: [['Swim', 'TA4', 'y']] }),
-  Scout: { file: join(ROOT, 'assets', 'animals', 'Scout.glb'), height: scout.height, speed: { Walk: scout.walk, Gallop: scout.run }, feet: FOUR(['FF.L', 'FF.R', 'FFB.L', 'FFB.R']) },
+  Scout: { file: join(ROOT, 'assets', 'animals', 'Scout.glb'), height: scout.height, speed: speeds('Scout'), feet: FOUR(['FF.L', 'FF.R', 'FFB.L', 'FFB.R']) },
   Shark: { file: join(ROOT, 'assets', 'animals', 'Shark.glb'), height: shark.height, speed: { Idle: shark.walk }, feet: [], water: true, sweep: [['Idle', 'Tail4', 'x'], ['Gallop', 'Tail4', 'x']] },
   People: { file: join(ROOT, 'assets', 'people', 'people.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], ball: [0, -0.012, 0.160], people: true, sweep: [['Clap', 'Palm.L', 'x']] },
   Man: { file: join(GAME1, 'assets', 'animals', 'raw', 'Man.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], only: ['Walk', 'Run', 'Sitting', 'Standing'], sweep: [['Sitting', 'Hips', 'y'], ['Standing', 'Hips', 'y'], ['Walk', 'Hips', 'y']] }
@@ -113,7 +113,7 @@ async function measure(name, file) {
   return out;
 }
 
-export { MODELS, GAIT, clipName, measure, open, rig, N };
+export { MODELS, GAIT, clipName, measure, open, rig, corners, N };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const only = process.argv.slice(2).filter(a => !a.startsWith('--')), f2 = v => v.toFixed(2), cm = v => (v * 100).toFixed(1) + ' cm', DIR = { x: 'side to side', y: 'up and down', z: 'forward and back' }, all = [];
