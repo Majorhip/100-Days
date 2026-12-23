@@ -1,6 +1,6 @@
 # 100 Days 2: making everybody alive
 
-**A plan. Only step 0 has been done: nothing in the game has changed.** Written 23 Dec 2026 from reading the code, the model files and the existing test
+**The plan, and it has been built: steps 0 to 9, each on its own branch.** What waits for Simon is at the end of `BUILD-NOTES.md`. Written 23 Dec 2026 from reading the code, the model files and the existing test
 pictures. The game was not run, so anything that needs a run is in section 14.
 
 **Spoilers:** lines marked 🔒 give away story. Don't show this file to Caspar.
@@ -892,6 +892,7 @@ only when its movement tests pass and Simon has said yes to how it moves.
   per swim before and after; fish flee distances unchanged; `reef`, `wreck` and `outer` tests pass.
 
 ### Step 9: everything together
+**Cloud part and the PC's checks made (23 Dec), branch `alive/9-everything`.** Waiting for Simon: ten minutes in each place, his yes on the movements, and the release. See "Alive step 9" in `BUILD-NOTES.md`.
 - The whole-game robot (`hundred.test.js`) from day 1 to 100 with everything on; a diary of who did what each day, read by a person to see that no two weeks are alike; old saves; speed everywhere; touch; ten minutes
   by a person in each place. Then `npm run ship`.
 

@@ -1703,3 +1703,55 @@ If it clashes with something Simon told you, follow Simon.
 
 **When you are done:** push `alive/9a-checks`, with what passed, what failed, the faults and the speeds in the message of its last commit. The cloud looks at that branch before
 its last full run. No merging to `main`, no `npm run ship`, no changed numbers or save keys, and no story spoilers in commit messages, as always.
+
+## Alive step 9: everything together
+
+Branch `alive/9-everything`, on top of `alive/8b-reef-and-sharks`. It holds `alive/9a-checks` (made on the PC) and **`main` as it was at ad98a6d** (three rods, the boat on the sand, the wrists), so the last
+test run is of the game as it will be. There were no clashes. Nothing was pushed to `main`.
+
+### Mended
+
+The first four were found by the PC thread.
+
+| What | Where |
+|---|---|
+| On a phone the camera button lay 10 px on DIVE. It is 20 px further left now | `src/ui/styles.css`, `#tCam` |
+| On a phone, pushing the thumb up while you look at Mick did not get you up from the seat | `src/world/folk-things.js`, `sitStep()` |
+| A spoiled save with a number for `alive` stopped the game from loading | `src/world/alive.js`, `alive()` |
+| On a phone a message covered the camera's zoom number | `src/ui/styles.css`, `body.touch.camup #toasts` |
+| Three helpers in the animal tools that nothing used any more are gone. The animals came out the same | `tools/wildlife/birds.mjs`, `land.mjs` |
+
+### Checked
+
+- **Old saves** (`tests/browser/oldsaves.test.js`): three saves made by the game of 2a398c2 itself, on days 12, 36 and 72. Each opens, keeps its things, day and story, gets its animals' weeks,
+  saves and opens again.
+- **Touch** (`tests/browser/touch-alive.test.js`): the camera, the book and the new actions with thumbs only. Every button on the screen, none on another, no words about keys.
+- **The diary** (`node tools/wildlife/diary.mjs`): no two weeks of the hundred days are the same, all animals together, in the usual weather and in 200 others. One animal alone can have two weeks that
+  are the same.
+- **Speed on Simon's PC,** 1600 x 900, the middle of a frame in ms, 2a398c2 against beab703. One pair can be about 3 ms out.
+
+| Place | Low, was | Low, is | High, was | High, is |
+|---|---|---|---|---|
+| Street | 25.8 | 19.7 | 36.7 | 37.9 |
+| Jetty | 22.0 | 25.8 | 32.7 | 34.6 |
+| Reef | 35.4 | 35.2 | 40.4 | 42.5 |
+| Under water | 30.4 | 31.7 | 41.9 | 42.4 |
+| In the tinny | 32.1 | 33.1 | 35.9 | 34.2 |
+| Forest | 29.0 | 29.5 | 46.5 | 48.6 |
+| Creek | 58.5 | 59.2 | 53.8 | 53.0 |
+| Croc's bank | 22.7 | 23.2 | 39.7 | 38.9 |
+| Cassowary | 31.3 | 32.5 | 56.1 | 59.3 |
+
+  Start-up: 16.7 s, now 16.8 s. The reef on Medium may be 2 to 4 ms slower. Other tests ran on the PC during some of the Low numbers.
+
+### Known, and left
+
+- From the water right under the jetty, the camera can say "Pelican" while a post hides him. It looks for ground and floors in the way, not for one thin post.
+- Not done by anybody yet: ten minutes by a person in each place, a real phone, Ultra, and `npm run ship`.
+
+### For Simon
+
+1. **Yes or no to the movements** of steps 2 to 8. The croc has its yes. The pages are in `tools/wildlife/strips/`.
+2. **Yes or no to the three new small animals:** gull, hermit crab, goby.
+3. **Numbers to look at:** the cassowary's kick (12 health), and fewer jellyfish stings than before.
+4. **To play:** a ride with the dolphins, the camera with Caspar's eyes on the words, and how loud the gulls are.
