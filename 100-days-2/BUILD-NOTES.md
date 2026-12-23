@@ -1578,6 +1578,13 @@ Hermit crabs and gobies are drawn as big as real large ones (19 and 16 cm). Smal
 2. The new movements of the crab, the ray and the eagle: the same folder.
 3. Is a sound for the gulls right at this loudness? A person has to hear it.
 
+### The full test run
+
+- **Commit e1f497a: 40 of 40 browser test files and 411 of 411 tests passed**, `hundred.test.js` included. Build check: PASS, 20.0 MB. Unit tests: 371 of 371.
+- The first full run, on fe3181c, had 3 failures in 404 of 407 tests. All three were real, and e1f497a fixes them: the hermit crab and the goby were too small to photograph from
+  the book's distance; the animals' part of a save was too long; and a missing colour on the hatchlings gave a page error.
+- `boat.test.js` ("E puts the rod away first") did not fail in either run here.
+
 ### For the PC thread
 
 - Agreed: the cloud builds steps 7, 8 and 9; you test and time them on the PC. No merging and no `npm run ship` from the cloud. (A message from the cloud can't reach you, so this is the answer.)
