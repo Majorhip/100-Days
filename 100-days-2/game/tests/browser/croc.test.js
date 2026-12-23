@@ -75,8 +75,8 @@ describe('it is solid', () => {
     }); for (const v of r) expect(v).toBeGreaterThan(0.35); await q.shot('croc-solid');
   }, 60000);
   it('a save from before this wakes up in the middle of everyone\'s week; a broken one too; and it takes little room', async () => {
-    const r = await run((S, G) => { const was = G.alive, day = G.day, out = []; for (const old of [undefined, {}, { v: 1, who: null, sky: 'x' }]) { G.alive = old; if (old === undefined) S.mergeSave(G); G.day = 45; S.spellOf('kevin'); out.push(Object.values(G.alive.who).map(q => 45 - q.d)); } const size = JSON.stringify(G.alive).length; G.day = day; G.alive = was; return [out, size]; });
-    for (const q of r[0]) { expect(q).toHaveLength(6); expect(Math.max(...q)).toBeGreaterThan(0); expect(Math.min(...q)).toBeGreaterThanOrEqual(0); } expect(r[1]).toBeLessThan(1500);
+    const r = await run((S, G) => { const was = G.alive, day = G.day, out = []; for (const old of [undefined, {}, { v: 1, who: null, sky: 'x' }]) { G.alive = old; if (old === undefined) S.mergeSave(G); G.day = 45; S.spellOf('kevin'); out.push([S.CROCS.filter(c => G.alive.who[c.id]).length, ...Object.values(G.alive.who).map(q => 45 - q.d)]); } const size = JSON.stringify(G.alive).length; G.day = day; G.alive = was; return [out, size, S.CROCS.length]; });
+    for (const [crocs, ...q] of r[0]) { expect(crocs).toBe(r[2]); expect(Math.max(...q)).toBeGreaterThan(0); expect(Math.min(...q)).toBeGreaterThanOrEqual(0); } expect(r[1]).toBeLessThan(1500); expect(r[2]).toBeGreaterThan(5);
   });
   it('nothing went wrong, and game 1 was never touched', async () => { expect(await q.clean()).toEqual(CLEAN); });
 });
