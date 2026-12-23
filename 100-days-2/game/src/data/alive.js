@@ -14,13 +14,19 @@ const SPELLS = {
     full: { days: [3, 7], w: 1, seen: 8 },                             // fat and sleepy, and hardly moves
     roam: { days: [1, 3], w: 0.8, seen: 7 },                           // away up the river
     nest: { days: [14, 18], from: 61, to: 70, once: true, only: ['doris'] }   // she guards it
+  },
+  mayor: {
+    duty: { days: [3, 5], w: 1, seen: 8 },                             // the jetty, the shops, a nap
+    holiday: { days: [1, 3], w: 0.9, seen: 9 },                        // on the sandbar with the other pelicans
+    boat: { days: [1, 2], w: 0.8, seen: 10 },                          // on the pile by your boat, watching for one to come home
+    sulk: { days: [1, 1], w: 0.4, seen: 14, after: 'wetrun', more: 3 }   // on his post, with his back to everybody
   }
 };
 const WHO = { trevor: { roam: { days: [2, 3], w: 2, seen: 4 } }, gary: { roam: { days: [2, 3], w: 2, seen: 4 } }, princess: { full: { w: 2 } } };
 
 /* ACTS: for each kind, what it can be doing. most: the longest it may last, in seconds. next: what comes after that. Every
    one has both, and following `next` always leads back to an everyday one: nothing can be stuck.
-   land: true if it is out of the water */
+   land: true if it is out of the water. (Where the Mayor goes, and when: src/game/mayor.js) */
 const ACTS = {
   croc: {
     bank: { most: 1500, next: 'walkin', land: true },     // in the sun
@@ -33,6 +39,13 @@ const ACTS = {
     hold: { most: 1, next: 'leave', land: true },         // jaws shut on nothing
     leave: { most: 11, next: 'slide', land: true },       // back to the water, wherever it is
     away: { most: 1e9, next: 'water' }                    // not here at all today
+  },
+  mayor: {
+    stay: { most: 14, next: 'bit' },      // where he is, looking about
+    bit: { most: 8, next: 'stay' },       // a preen, a shake, a clap of the bill, a dip for fish
+    walk: { most: 30, next: 'stay' },     // on foot
+    aside: { most: 5, next: 'stay' },     // you came too close
+    fly: { most: 40, next: 'stay' }       // from one place to another
   }
 };
 export { SPELLS, WHO, ACTS };

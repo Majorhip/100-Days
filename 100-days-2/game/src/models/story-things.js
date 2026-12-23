@@ -1,4 +1,4 @@
-// What the stories need, made from numbers: the pelican, the turtle, a crab, the lost net, the fallen tree, Nev's old
+// What the stories need, made from numbers: the turtle, a crab, the lost net, the fallen tree, Nev's old
 // boat, the barge, the weigh-in table, the line bin and the tangles of old line.
 // Every maker gives a THREE.Group (or a mesh) that stands on y = 0. Colours are on the corners, so no new shaders.
 import * as THREE from 'three';
@@ -18,24 +18,7 @@ function sheet(quads) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); return g;
 }
 
-/* ---------- the Mayor: a pelican, looking along +z, his feet at y = 0 ---------- */
-function pelican() {
-  const W = 0xf4f1ea, K = 0x24262a, B = 0xe8a06a, g = new THREE.Group();
-  const body = mesh([part(sph(0.21, 12, 9), W, [0, 0.30, 0.02], [0.35, 0, 0], [0.85, 0.85, 1.35], 0.02), part(cone(0.10, 0.22, 7), K, [0, 0.235, -0.31], [-1.35, 0, 0], [1.2, 1, 0.5])]);
-  const legs = mesh([-1, 1].flatMap(s => [part(cyl(0.016, 0.018, 0.17, 6), B, [s * 0.07, 0.085, 0.03]), part(cone(0.055, 0.12, 3), B, [s * 0.07, 0.012, 0.075], [Math.PI / 2, 0, 0], [1, 1, 0.25])]));
-  const folded = mesh([-1, 1].flatMap(s => [part(sph(0.17, 9, 7), W, [s * 0.125, 0.35, 0.0], [0.35, 0, 0], [0.4, 0.62, 1.35], 0.02), part(sph(0.15, 8, 6), K, [s * 0.13, 0.27, -0.12], [0.45, 0, 0], [0.34, 0.6, 1.35])]));
-  const wing = s => { const w = group(mesh([part(box(0.46, 0.022, 0.26), W, [s * 0.23, 0, 0.01], null, null, 0.02), part(box(0.46, 0.02, 0.12), K, [s * 0.24, -0.004, -0.16], null, null, 0.03)])), tip = group(mesh([part(box(0.44, 0.018, 0.17), W, [s * 0.2, 0, 0.03], [0, s * 0.12, 0], null, 0.02), part(box(0.5, 0.016, 0.13), K, [s * 0.24, -0.003, -0.10], [0, s * 0.12, 0], null, 0.03)])); tip.position.x = s * 0.45; w.add(tip); w.position.set(s * 0.12, 0.40, 0.03); w.userData.tip = tip; return w; };
-  const wings = [wing(-1), wing(1)], neck = new THREE.Group(), jaw = new THREE.Group(); neck.position.set(0, 0.40, 0.16);
-  neck.add(mesh([part(cyl(0.045, 0.075, 0.34, 9), W, [0, 0.15, 0.05], [0.25, 0, 0], null, 0.02), part(sph(0.085, 10, 8), W, [0, 0.34, 0.11], null, [0.9, 0.95, 1.15], 0.02), part(cone(0.055, 0.50, 7), B, [0, 0.31, 0.38], [1.62, 0, 0], [1, 1, 0.4]), ...[-1, 1].flatMap(s => [part(sph(0.026, 7, 5), 0xf0d060, [s * 0.066, 0.365, 0.15]), part(sph(0.015, 6, 5), 0x120c0a, [s * 0.084, 0.367, 0.158])])]));
-  jaw.position.set(0, 0.29, 0.16); jaw.add(mesh([part(sph(0.075, 9, 7), 0xf0b884, [0, -0.03, 0.14], [0.1, 0, 0], [0.5, 0.62, 2.1]), part(cone(0.03, 0.44, 5), B, [0, 0.0, 0.22], [1.6, 0, 0], [1, 1, 0.4])])); neck.add(jaw);
-  const lunch = sandwich(); lunch.position.set(0, 0.28, 0.42); lunch.visible = false; neck.add(lunch); g.add(body, legs, folded, ...wings, neck);
-  /** air: 0 standing, 1 flying; gulp: 0 to 1, the beak open and the head back; t: seconds */
-  g.userData.pose = (air, gulp, t, look = 0) => {
-    const on = air > 0.02; folded.visible = !on; wings.forEach((w, i) => { const s = i ? 1 : -1, f = Math.sin(t * 7.5); w.visible = on; w.rotation.z = s * (0.15 + f * 0.62) * air; w.userData.tip.rotation.z = s * (Math.sin(t * 7.5 - 0.9) * 0.55 - 0.1) * air; });
-    legs.rotation.x = air * 1.25; legs.position.set(0, air * 0.12, -air * 0.10); body.rotation.x = -air * 0.25; body.position.set(0, air * 0.02, 0); neck.rotation.x = air * 0.35 - gulp * 0.95; neck.position.y = 0.40 - air * 0.06; neck.rotation.y = look * (1 - air); jaw.rotation.x = 0.04 + gulp * 0.42;
-  };
-  g.userData.lunch = lunch; g.userData.pose(0, 0, 0); return g;
-}
+/* ---------- the sandwich the Mayor takes ---------- */
 function sandwich() { return mesh([part(box(0.15, 0.022, 0.13), 0xd9a35c, [0, 0.034, 0]), part(box(0.16, 0.012, 0.14), 0x6fae44, [0, 0.016, 0]), part(box(0.155, 0.014, 0.135), 0xe2504a, [0, 0.003, 0]), part(box(0.15, 0.022, 0.13), 0xd9a35c, [0, -0.016, 0])]); }
 
 /* ---------- a green turtle, 90 cm, swimming along +z; y = 0 is the water ---------- */
@@ -116,4 +99,4 @@ function lineBin() { const g = group(mesh([part(cyl(0.30, 0.27, 0.85, 14), 0x2f8
 /** a bundle of old line, 40 cm. mine: in the colour of your own */
 function tangle(i, mine) { const c = mine ? 0xf08a2c : [0x7fd0c0, 0xb8c4c8, 0x8fb0e0][i % 3], p = []; for (let k = 0; k < 6; k++) p.push(part(new THREE.TorusGeometry(0.13 + (k * 7 + i * 3) % 5 * 0.018, 0.008, 4, 16), c, [Math.sin(k * 2 + i) * 0.05, 0.07 + k * 0.012, Math.cos(k * 3 + i) * 0.05], [1.3 + Math.sin(k + i) * 0.5, k * 0.8, 0], null, 0.05)); p.push(stick([0.1, 0.03, 0.05], [0.32, 0.03, 0.2], 0.007, c, 4), part(sph(0.045, 7, 5), 0xe2503c, [0.33, 0.045, 0.21])); return mesh(p); }
 
-export { pelican, sandwich, turtle, crab, lostNet, bigLog, oldHull, barge, priceTag, cupTable, lineBin, tangle };
+export { sandwich, turtle, crab, lostNet, bigLog, oldHull, barge, priceTag, cupTable, lineBin, tangle };

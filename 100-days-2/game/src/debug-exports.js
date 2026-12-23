@@ -132,6 +132,8 @@ export * from './data/stories.js';
 export { AT } from './data/stories.js';   // (src/player/viewmodel.js has an AT too)
 export { SCENES, GOALS, CREW, CARDS } from './data/story-words.js';
 export * from './world/mayor.js';
+export { FLOCK as PELICANS, barSpot, floorAt } from './world/pelicans.js';
+export * from './game/mayor.js';
 export * from './world/scout.js';
 export * from './world/story.js';
 export * from './ui/story.js';

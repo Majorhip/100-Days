@@ -58,7 +58,7 @@ import { buildWashup, updateWashup } from './world/washup.js';
 import './ui/shop.js';
 import { updateTide } from './ui/tide.js';
 import { updateTackle } from './ui/fishing.js';
-import { buildMayor, updateMayor } from './world/mayor.js';
+import { buildMayor, mayorArrives, updateMayor } from './world/mayor.js';
 import { updateScout } from './world/scout.js';
 import { buildStory, updateStory, arrive } from './world/story.js';
 import './world/legend.js';
@@ -114,7 +114,7 @@ async function initWorld() {
   setupInput(renderer.domElement);
   addEventListener('resize', onResize);
   await loadStep(0.27, 'Setting up the graphics'); setQuality(R.quality);
-  await loadStep(0.29, 'Waking the crocs'); await Promise.race([crocsArrive(), new Promise(res => setTimeout(res, 15000))]);
+  await loadStep(0.29, 'Waking the crocs'); await Promise.race([Promise.all([crocsArrive(), mayorArrives()]), new Promise(res => setTimeout(res, 15000))]);
 }
 
 /* ---------- title screen + intro ---------- */
