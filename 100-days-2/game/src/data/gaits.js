@@ -1,0 +1,27 @@
+// How each animal places its feet, for each speed. The models are made from this table (tools/wildlife/), the game plays them by it
+// (src/models/wildlife.js) and the tests check them against it (tests/unit/motion.test.js).
+// secs: one full round of steps. down: the share of it that a foot is on the ground. go: metres a foot goes back under the body while it is down.
+// lift: how high it swings, in metres. order: when each foot lands, 0 to 1 through the round. So the speed is go / (down * secs).
+// Sources are numbered in ../ALIVE-PLAN.md. G: a guess, chosen by eye.
+// Standing rule: no three.js, no page.
+
+/* four feet: [front left, front right, back left, back right]. two feet: [left, right] */
+const GAITS = {
+  /* A crocodile's high walk is a trot: feet in opposite corners land nearly together [57]. The back one just first (G). 2 to 4 km an hour [6] */
+  Croc: {
+    Walk: { secs: 1.12, down: 0.62, go: 0.46, lift: 0.10, order: [0.05, 0.55, 0.5, 0] },
+    Crawl: { secs: 1.7, down: 0.72, go: 0.36, lift: 0.06, order: [0.05, 0.55, 0.5, 0] },   // on its belly (G)
+    Haul: { secs: 1.5, down: 0.70, go: 0.36, lift: 0.07, order: [0.05, 0.55, 0.5, 0] },    // out of the water (G)
+    Turn: { secs: 1.4, down: 0.70, turn: 0.62, lift: 0.08, order: [0, 0.5, 0.75, 0.25] }   // on the spot: turn is how far round a foot goes, in radians (G)
+  }
+};
+/** metres a second at which a gait's feet stay still on the ground (for a turn on the spot: radians a second) */
+const gaitSpeed = g => (g.go || g.turn) / (g.down * g.secs);
+/** where a foot is, u through the round (0: it lands): [up, forward, how far through its time on the ground (0 to 1) or -1 in the air].
+ *  It goes back at an even speed while it is down, and reaches a little past its place and comes back before it lands, as real feet do */
+function footAt(g, u) {
+  u = (u % 1 + 1) % 1; if (u < g.down) return [0, g.go * (0.5 - u / g.down), u / g.down];
+  const t = (u - g.down) / (1 - g.down), m = -(1 - g.down) / g.down, a = t * t, b = a * t;
+  return [g.lift * Math.sin(Math.PI * t) ** 1.3, g.go * ((2 * b - 3 * a + 1) * -0.5 + (b - 2 * a + t) * m + (3 * a - 2 * b) * 0.5 + (b - a) * m), -1];
+}
+export { GAITS, gaitSpeed, footAt };

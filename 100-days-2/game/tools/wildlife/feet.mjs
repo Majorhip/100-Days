@@ -12,12 +12,13 @@ import * as THREE from 'three';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
+import { GAITS, gaitSpeed } from '../../src/data/gaits.js';
 
 const ROOT = resolve(import.meta.dirname, '..', '..'), GAME1 = resolve(ROOT, '..', '..'), N = 120, LOW = 0.15;
 const src = f => readFileSync(join(ROOT, 'src', 'models', f), 'utf8').replace(/\r/g, ''), num = (t, k) => { const m = t && t.match(new RegExp('\\b' + k + ': ([\\d.]+)')); return m ? +m[1] : undefined; };
 /** the speeds the game plays these movements at, read from the game itself so they can't go out of date */
 const line = (text, name) => (text.match(new RegExp('\\b' + name + ': \\{[^}]*\\}')) || [''])[0], wild = src('wildlife.js'), two = src('animals.js'), SIZE = +src('people.js').match(/SIZE = ([\d.]+)/)[1];
-const speeds = name => { const t = line(wild, name), go = (t.match(/go: '(\w+)'/) || [])[1], fast = (t.match(/fast: '(\w+)'/) || [])[1]; return { ...(go ? { [go]: num(t, 'walk') } : {}), ...(fast ? { [fast]: num(t, 'run') } : {}) }; };
+const speeds = name => { if (GAITS[name]) return Object.fromEntries(Object.entries(GAITS[name]).filter(([, g]) => g.go).map(([n, g]) => [n, gaitSpeed(g)])); const t = line(wild, name), go = (t.match(/go: '(\w+)'/) || [])[1], fast = (t.match(/fast: '(\w+)'/) || [])[1]; return { ...(go ? { [go]: num(t, 'walk') } : {}), ...(fast ? { [fast]: num(t, 'run') } : {}) }; };
 const own = name => { const t = line(two, name), k = num(t, 'height') / num(t, 'at'); return { height: num(t, 'height'), walk: num(t, 'walk') * k, run: num(t, 'run') * k }; }, scout = own('scout'), shark = own('shark');
 
 const FOUR = f => [[f[0], 'front left'], [f[1], 'front right'], [f[2], 'back left'], [f[3], 'back right']], TWO = [['FootL', 'left'], ['FootR', 'right']], REPTILE = FOUR(['FrontFootL', 'FrontFootR', 'BackFootL', 'BackFootR']);
@@ -43,7 +44,7 @@ const MODELS = {
   People: { file: join(ROOT, 'assets', 'people', 'people.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], people: true, sweep: [['Clap', 'Palm.L', 'x']] },
   Man: { file: join(GAME1, 'assets', 'animals', 'raw', 'Man.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], only: ['Walk', 'Run', 'Sitting', 'Standing'], sweep: [['Sitting', 'Hips', 'y'], ['Standing', 'Hips', 'y'], ['Walk', 'Hips', 'y']] }
 };
-const GAIT = /^(Walk|Gallop|Run|Crawl)$/, clipName = n => n.replace(/^.*\|(Man_)?/, '');
+const GAIT = /^(Walk|Gallop|Run|Crawl|Haul|Hop|Bound|Trot|Shuffle)$/, clipName = n => n.replace(/^.*\|(Man_)?/, '');
 
 let io = null;
 async function open(file) { if (!io) { await MeshoptDecoder.ready; io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }); } return (await io.read(file)).getRoot(); }

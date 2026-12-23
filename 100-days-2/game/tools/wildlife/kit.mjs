@@ -85,6 +85,27 @@ function reach(hip, knee, foot, y, z) {
 /** where a foot is, u through its step: down and sliding back for `duty` of it, then swung forward. [up, forward] */
 const step = (u, duty, len, lift) => { u = (u % 1 + 1) % 1; if (u < duty) return [0, len * (0.5 - u / duty)]; const t = (u - duty) / (1 - duty); return [lift * sin(t * Math.PI), len * (-0.5 + t * t * (3 - 2 * t))]; };
 
+/* ---------- feet that stay where they are ---------- */
+const FLIP = (list) => list.flatMap(b => b[2][0] > 0.001 && /L$/.test(b[0]) ? [b, [flipBone(b[0]), flipBone(b[1]), [-b[2][0], b[2][1], b[2][2]]]] : [b]);
+/** for a list of bones: at(pose) says where every bone is in a pose, and plant() turns a leg until its foot is in a certain place, whatever
+ *  the body does. plant(pose, [hip, knee, foot], [x, y, z], { knee: which way the knee points, foot: how the foot itself is turned [x, y, z] }) */
+function skeleton(list) {
+  const B = {}, order = []; for (const [n, up, p] of FLIP(list)) { B[n] = { up, p: V(...p) }; order.push(n); }
+  const turn = r => new THREE.Quaternion().setFromEuler(new THREE.Euler(...(r || [0, 0, 0]), 'YXZ'));
+  const one = (n, pose, M) => { const b = B[n], q = pose[n] || {}, rest = b.up ? V(0, 0, 0).subVectors(b.p, B[b.up].p) : b.p.clone(), m = new THREE.Matrix4().compose(rest.add(V(...(q.t || [0, 0, 0]))), turn(q.r), V(1, 1, 1)); return b.up ? M[b.up].clone().multiply(m) : m; };
+  const at = pose => { const M = {}; for (const n of order) M[n] = one(n, pose, M); return M; };
+  /** a turn that takes the direction a (in a plane with side n) to b (side m) */
+  const swing = (a, n, b, m) => { const f = (x, y) => { x = x.clone().normalize(); const z = y.clone().addScaledVector(x, -y.dot(x)).normalize(); return new THREE.Matrix4().makeBasis(x, V(0, 0, 0).crossVectors(z, x), z); }; return new THREE.Quaternion().setFromRotationMatrix(f(b, m).multiply(f(a, n).transpose())); };
+  const plant = (pose, [hip, low, foot], to, { knee = [0, 1, 0], foot: tilt = [0, 0, 0] } = {}) => {
+    const M = at(pose), H = V(0, 0, 0).setFromMatrixPosition(M[hip]), T = V(...to), a = V(0, 0, 0).subVectors(B[low].p, B[hip].p), b = V(0, 0, 0).subVectors(B[foot].p, B[low].p), l1 = a.length(), l2 = b.length(), d = V(0, 0, 0).subVectors(T, H), far = d.length(), l = clamp(far, abs(l1 - l2) + 1e-3, (l1 + l2) * 0.999); d.divideScalar(far);
+    const x = (l1 * l1 + l * l - l2 * l2) / (2 * l), h = Math.sqrt(Math.max(0, l1 * l1 - x * x)), out = V(...knee); out.addScaledVector(d, -out.dot(d)).normalize();
+    const K = H.clone().addScaledVector(d, x).addScaledVector(out, h), F = H.clone().addScaledVector(d, l), A = V(0, 0, 0).subVectors(K, H), C = V(0, 0, 0).subVectors(F, K), n0 = V(0, 0, 0).crossVectors(a, b), n1 = V(0, 0, 0).crossVectors(A, C), up = new THREE.Quaternion().setFromRotationMatrix(M[B[hip].up]);
+    const q1 = swing(a, n0, A, n1), q2 = swing(b, n0, C, n1), q3 = turn(tilt), say = (n, q) => { const e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); pose[n] = { ...(pose[n] || {}), r: [e.x, e.y, e.z] }; };
+    say(hip, up.invert().multiply(q1)); say(low, q1.clone().invert().multiply(q2)); say(foot, q2.clone().invert().multiply(q3)); return far - l;   // (more than 0: it could not reach)
+  };
+  return { at, plant, B };
+}
+
 /** how low the animal reaches in a pose: moves every corner with its bones, as the game does */
 function ground(parts, bones, K) {
   const P = [], H = []; for (const G of parts) G.P.forEach((p, i) => { P.push(p); const e = Object.entries(G.W[i]), s = e.reduce((a, q) => a + q[1], 0); H.push(e.map(([b, k]) => [b, k / s])); });
@@ -95,9 +116,11 @@ function ground(parts, bones, K) {
 }
 
 /* ---------- writing the file ---------- */
+const LID = 0.3;   // an open eyelid is this small, inside the eye; closed, it is 1 (src/models/motion.js blinks them)
 const ONLY = process.argv.slice(2), io = new NodeIO().registerExtensions(ALL_EXTENSIONS); await MeshoptEncoder.ready; io.registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 /** o.bones: [name, parent, place]; o.solids: melted lumps, { cell, melt, shapes, warp(p) }; o.parts: lofts, blades, spikes; o.balls: eyes and tubes;
  *  o.paint(p, n, mat): the colour of a corner; o.clips: { name: { secs, pose(u) } }; o.scale: all of it made this much bigger; o.clear: parts you can see through;
+ *  o.lids: bones that are eyelids, without the L; fps: how many moments a second a movement is kept at
  *  o.land: no movement may push it into the ground (a clip with wet: 1 may; one with sit: 1 always just touches it) */
 async function make(name, o) {
   if (ONLY.length && !ONLY.includes(name)) return;
@@ -117,8 +140,9 @@ async function make(name, o) {
     const prim = doc.createPrimitive().setMaterial(doc.createMaterial(label)).setAttribute('POSITION', acc('VEC3', new Float32Array(P))).setAttribute('NORMAL', acc('VEC3', new Float32Array(N))).setAttribute('COLOR_0', acc('VEC3', new Float32Array(C))).setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(J))).setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(W))).setIndices(acc('SCALAR', P.length / 3 > 65535 ? new Uint32Array(T) : new Uint16Array(T)));
     arm.addChild(doc.createNode(label).setMesh(doc.createMesh(label).addPrimitive(prim)).setSkin(skin)); faces += T.length / 3; corners += P.length / 3;
   }
-  for (const [clip, { secs, pose, wet, sit }] of Object.entries(o.clips)) {
-    const A = doc.createAnimation(clip), n = Math.max(2, Math.round(secs * 20)), times = acc('SCALAR', new Float32Array(Array.from({ length: n + 1 }, (_, i) => i / n * secs))), frames = Array.from({ length: n + 1 }, (_, i) => pose(i / n)); if (low && !wet) for (const f of frames) { const y = low(f); if (y < 0.002 || sit) { const b = f.Body = { ...(f.Body || {}) }; b.t = [...(b.t || [0, 0, 0])]; b.t[1] -= (y - 0.002) / K; } } const used = new Set(frames.flatMap(f => Object.keys(f)));
+  for (const [clip, { secs, pose: move, wet, sit, fps = 20 }] of Object.entries(o.clips)) {
+    const pose = u => { const f = move(u); for (const b of o.lids || []) for (const s of 'LR') if (!f[b + s]) f[b + s] = { s: [LID, LID, LID] }; return f; };   // (eyes open, unless it says otherwise)
+    const A = doc.createAnimation(clip), n = Math.max(2, Math.round(secs * fps)), times = acc('SCALAR', new Float32Array(Array.from({ length: n + 1 }, (_, i) => i / n * secs))), frames = Array.from({ length: n + 1 }, (_, i) => pose(i / n)); if (low && !wet) for (const f of frames) { const y = low(f); if (process.env.LOW && y < 0.0019 && !sit) console.log(name, clip, 'moved up', (0.002 - y).toFixed(4)); if (y < 0.002 || sit) { const b = f.Body = { ...(f.Body || {}) }; b.t = [...(b.t || [0, 0, 0])]; b.t[1] -= (y - 0.002) / K; } } const used = new Set(frames.flatMap(f => Object.keys(f)));
     for (const b of used) {
       if (!bones[b]) throw new Error(`${name} ${clip}: no bone ${b}`); const get = (f, k, none) => (f[b] && f[b][k]) || none, add = (path, type, a) => { const s = doc.createAnimationSampler().setInput(times).setOutput(acc(type, new Float32Array(a))); A.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(bones[b].node).setTargetPath(path).setSampler(s)); };
       add('rotation', 'VEC4', frames.flatMap(f => new THREE.Quaternion().setFromEuler(new THREE.Euler(...get(f, 'r', [0, 0, 0]), 'YXZ')).toArray()));
@@ -129,4 +153,4 @@ async function make(name, o) {
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'high' })); const file = join(OUT, name + '.glb'); await io.write(file, doc);
   console.log(name.padEnd(11), String(corners).padStart(6), 'corners', String(faces).padStart(6), 'faces', String(order.length).padStart(3), 'bones', (statSync(file).size / 1024).toFixed(0).padStart(5) + ' KB', Object.keys(o.clips).join(' '));
 }
-export { V, clamp, ss, lerp, TAU, sin, cos, abs, hex, mix, mul, noise, rnd, S, E, loft, blade, spike, strand, eye, chain, reach, step, make };
+export { skeleton, V, clamp, ss, lerp, TAU, sin, cos, abs, hex, mix, mul, noise, rnd, S, E, loft, blade, spike, strand, eye, chain, reach, step, make };

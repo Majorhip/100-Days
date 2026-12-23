@@ -1,6 +1,17 @@
 // The croc, the goanna, the wallaby and the mud crab (see kit.mjs).
-import { V, ss, lerp, TAU, sin, cos, abs, hex, mix, mul, noise, S, E, blade, spike, eye, reach, step, make } from './kit.mjs';
-const LR = [['L', 1], ['R', -1]];
+import { skeleton, V, ss, lerp, TAU, sin, cos, abs, hex, mix, mul, noise, S, E, blade, spike, eye, reach, step, make } from './kit.mjs';
+import { GAITS, footAt } from '../../src/data/gaits.js';
+const LR = [['L', 1], ['R', -1]], LEGS4 = [['Front', 'L', 1], ['Front', 'R', -1], ['Back', 'L', 1], ['Back', 'R', -1]];
+/** the four legs of a reptile, put where the table (src/data/gaits.js) says. o: the pose of the body; at: { Front: [x, y, z], Back: [...] } the middle of
+ *  each foot's path; toe: how long the foot is; out: how far the toes turn out; turn: the body turns this way (1: left) and the feet step round it.
+ *  A foot rolls up over its toes before it leaves the ground, and comes down heel first */
+const stride = (sk, g, u, o, at, { toe = [0.19, 0.25], out = 0.25, knee = [1, 0.55, 0], turn = 0 } = {}) => {
+  LEGS4.forEach(([w, s, k], i) => {
+    const [up, on, t] = footAt(turn ? { ...g, go: g.turn } : g, u - g.order[i]), p = at[w], roll = t < 0 ? 0 : ss(0.80, 1, t) * 0.45, sw = t < 0 ? (((u - g.order[i]) % 1 + 1) % 1 - g.down) / (1 - g.down) : 0, tilt = t < 0 ? lerp(0.45, -0.12, ss(0, 0.75, sw)) * (1 - ss(0.88, 1, sw)) : roll;
+    let x = k * p[0], z = p[2] + (turn ? 0 : on); if (turn) { const a = turn * on, c = cos(a), n = sin(a); [x, z] = [x * c + z * n, z * c - x * n]; }
+    sk.plant(o, [w + 'Leg' + s, w + 'Low' + s, w + 'Foot' + s], [x, p[1] + up + toe[i >> 1] * sin(Math.max(0, tilt)) * (t < 0 ? lerp(1, 0.6, ss(0.1, 0.5, sw)) : 1), z], { knee: [k * knee[0], knee[1], (w === 'Back' ? 1 : -1) * (knee[2] || 0.35)], foot: [tilt, k * out + (turn ? turn * on : 0), 0] });
+  }); return o;
+};
 /** a sprawling walk: the legs swing round the body and lift, and the body bends the other way to the tail. sw, li: how far, how high */
 const sprawl = (u, sw, li, bend, tail) => {
   const o = { Body: { r: [0, bend * sin(u * TAU), 0.02 * sin(u * TAU)] }, Chest: { r: [0, -bend * 1.6 * sin(u * TAU), 0] }, Neck: { r: [0, -bend * 0.5 * sin(u * TAU), 0] }, Head: { r: [0, bend * 0.9 * sin(u * TAU), 0] } };
@@ -13,7 +24,7 @@ const sprawl = (u, sw, li, bend, tail) => {
 {
   const TZ = [-0.62, -0.98, -1.34, -1.70, -2.06, -2.38], bones = [['Root', '', [0, 0, 0]], ['Body', 'Root', [0, 0.38, 0]], ['Chest', 'Body', [0, 0.40, 0.45]], ['Neck', 'Chest', [0, 0.42, 0.88]], ['Head', 'Neck', [0, 0.44, 1.20]], ['Jaw', 'Head', [0, 0.39, 1.22]],
     ...TZ.map((z, i) => ['Tail' + (i + 1), i ? 'Tail' + i : 'Body', [0, 0.38 - i * 0.035, z]]),
-    ['FrontLegL', 'Chest', [0.24, 0.36, 0.62]], ['FrontLowL', 'FrontLegL', [0.47, 0.27, 0.54]], ['FrontFootL', 'FrontLowL', [0.50, 0.06, 0.62]], ['BackLegL', 'Body', [0.23, 0.36, -0.44]], ['BackLowL', 'BackLegL', [0.52, 0.30, -0.28]], ['BackFootL', 'BackLowL', [0.54, 0.06, -0.46]]];
+    ['FrontLegL', 'Chest', [0.24, 0.36, 0.62]], ['FrontLowL', 'FrontLegL', [0.47, 0.27, 0.54]], ['FrontFootL', 'FrontLowL', [0.50, 0.06, 0.62]], ['BackLegL', 'Body', [0.23, 0.36, -0.44]], ['BackLowL', 'BackLegL', [0.52, 0.30, -0.28]], ['BackFootL', 'BackLowL', [0.54, 0.06, -0.46]], ['LidL', 'Head', [0.127, 0.574, 1.375]]];
   const tailR = [0.205, 0.180, 0.150, 0.118, 0.086, 0.052], tail = TZ.map((z, i) => S('Tail' + (i + 1), [0, 0.385 - i * 0.030, z + 0.02], [0, 0.355 - i * 0.030, (TZ[i + 1] || -2.62)], tailR[i], tailR[i + 1] || 0.026, 'Main', 0.02));
   const toes = (bone, x, z, n, l) => Array.from({ length: n }, (_, i) => { const a = (i - (n - 1) / 2) * 0.42 + 0.25; return S(bone, [x, 0.045, z], [x + sin(a) * l, 0.022, z + cos(a) * l], 0.030, 0.018, 'Main', 0.02); });
   const claws = (bone, x, z, n, l) => Array.from({ length: n }, (_, i) => { const a = (i - (n - 1) / 2) * 0.42 + 0.25; return spike(bone, [x + sin(a) * l, 0.026, z + cos(a) * l], [x + sin(a) * (l + 0.055), 0.006, z + cos(a) * (l + 0.055)], 0.012, 0.012, 'Claw', 4); });
@@ -31,25 +42,55 @@ const sprawl = (u, sw, li, bend, tail) => {
     let c = mix(mix(OLIVE, TAN, 0.35 + 0.4 * f), DARK, 0.62 * band); c = mix(c, DARK, 0.30 * ss(0.5, 1, n.y)); c = mix(c, CREAM, low * (p.z < -1.2 ? 0.45 : 0.9)); if (m === 'Scute') c = mul(c, 0.80);
     if (m === 'Up' && n.y < -0.55 && p.y > 0.37 && p.z > 1.42 || m === 'Low' && n.y > 0.55 && p.z > 1.30) c = GUM; return mul(c, 1 + 0.13 * g);
   };
-  const lie = (o, d = 1) => { o.Body = { ...(o.Body || {}), t: [0, -0.125 * d, 0] }; for (const [s, k] of LR) for (const w of ['Front', 'Back']) { const b = w === 'Back'; o[w + 'Leg' + s] = { r: [0, -k * (b ? -0.25 : 0.25) * d, k * 0.42 * d] }; o[w + 'Low' + s] = { r: [0, 0, -k * 0.30 * d] }; o[w + 'Foot' + s] = { r: [0, 0, -k * 0.12 * d] }; } return o; };
   const sway = (o, a, u, n = 1) => { for (let i = 1; i <= 6; i++) o['Tail' + i] = { r: [0, a * (0.35 + i * 0.13) * sin(u * TAU * n - i * 0.75), 0] }; return o; };
-  const tuck = (o, u = 0) => { for (const [s, k] of LR) { o['FrontLeg' + s] = { r: [0, k * 1.05, -k * 0.30] }; o['FrontLow' + s] = { r: [0, k * 0.5, k * 0.5] }; o['FrontFoot' + s] = { r: [0.9, 0, 0] }; o['BackLeg' + s] = { r: [0, k * 1.15, -k * (0.22 + 0.05 * sin(u * TAU))] }; o['BackLow' + s] = { r: [0, k * 0.4, k * 0.4] }; o['BackFoot' + s] = { r: [0.9, 0, 0] }; } return o; };
-  await make('Croc', { land: 1, bones, paint, solids: [
+  /** legs folded back along the body, as when it swims: worked out once, then they go with the body */
+  const FOLD = {}; { const sk0 = skeleton(bones); for (const [w, s, k] of LEGS4) sk0.plant(FOLD, [w + 'Leg' + s, w + 'Low' + s, w + 'Foot' + s], w === 'Front' ? [k * 0.35, 0.21, 0.20] : [k * 0.37, 0.21, -1.00], { knee: [k, 0.15, 0], foot: [0.15, k * 2.75, 0] }); }
+  const tuck = (o, u = 0) => { for (const [w, s, k] of LEGS4) { const r = FOLD[w + 'Leg' + s].r; Object.assign(o, { [w + 'Leg' + s]: { r: [r[0], r[1], r[2] + k * 0.03 * sin(u * TAU + (w === 'Back' ? 1 : 0))] }, [w + 'Low' + s]: FOLD[w + 'Low' + s], [w + 'Foot' + s]: FOLD[w + 'Foot' + s] }); } return o; };
+  /* ---- how it moves ---- */
+  const sk = skeleton(bones), G = GAITS.Croc, SPREAD = { Front: [0.60, 0.065, 0.72], Back: [0.66, 0.065, -0.26] }, HIGH = { Front: [0.42, 0.065, 0.66], Back: [0.44, 0.065, -0.42] }, EASY = { knee: [1, 0.55, 0.35] };
+  /** all four feet flat on the ground here */
+  const feet = (o, at, k = 1, to = at) => { for (const [w, s, d] of LEGS4) sk.plant(o, [w + 'Leg' + s, w + 'Low' + s, w + 'Foot' + s], at[w].map((v, i) => (i ? 1 : d) * lerp(v, to[w][i], k)), { knee: [d, 0.55, w === 'Back' ? 0.35 : -0.35], foot: [0, d * lerp(0.5, 0.25, k), 0] }); return o; };
+  /** on its belly. down: 1 is flat */
+  const belly = (o = {}, down = 1) => { o.Body = { ...(o.Body || {}), t: [0, -0.125 * down, 0] }; return feet(o, SPREAD); };
+  /** the tail as a wave that runs back along it. a: how wide; droop: how much it hangs, to keep its tip on the ground when the body is up */
+  const tailWave = (o, a, u, droop = 0, lag = 0.62) => { for (let i = 1; i <= 6; i++) o['Tail' + i] = { r: [i === 1 ? -droop : i < 5 ? -droop * 0.75 : 0, a * (0.45 + i * 0.11) * sin(u * TAU - i * lag), 0] }; return o; };
+  /** the body swings once a round: a shoulder goes forward with its foot, and the hip across from it does too */
+  const swing = (u, chest, hips, up, bob, tail) => { const c = cos((u - 0.03) * TAU); return tailWave({ Body: { r: [0, hips * c, 0.025 * sin(u * TAU)], t: [0, up + bob * cos((u - 0.18) * TAU * 2), 0] }, Chest: { r: [0, -(chest + hips) * c, -0.02 * sin(u * TAU)] }, Neck: { r: [-0.02, chest * 0.55 * c, 0] }, Head: { r: [0.02, chest * 0.5 * c, 0] } }, tail, u + 0.18, up * 0.42 + 0.012); };
+  const float = (o = {}, u = 0, a = 0.07) => sway(tuck({ ...o, Body: { r: [-0.05, 0, 0], t: [0, 0.012 * sin(u * TAU), 0], ...(o.Body || {}) }, Head: { r: [0.05, 0, 0], ...(o.Head || {}) } }, u), a, u);
+  const breathe = (u, n = 1) => -0.014 * sin(u * TAU * n);
+  /** a pose between two others, bone by bone */
+  const between = (a, b, k) => { const o = {}; for (const n of new Set([...Object.keys(a), ...Object.keys(b)])) { const p = a[n] || {}, q = b[n] || {}; o[n] = {}; for (const [w, none] of [['r', 0], ['t', 0]]) if (p[w] || q[w]) o[n][w] = [0, 1, 2].map(i => lerp((p[w] || [])[i] ?? none, (q[w] || [])[i] ?? none, k)); } return o; };
+  const shut = { LidL: { s: [1, 1, 1] }, LidR: { s: [1, 1, 1] } };
+  await make('Croc', { land: 1, bones, paint, lids: ['Lid'], solids: [
     { cell: 0.046, melt: 0.10, warp: p => { p.x *= lerp(1, 0.50, ss(-0.7, -2.0, p.z)); }, shapes: [E('Body', [0, 0.385, -0.08], [0.375, 0.245, 0.64]), E('Chest', [0, 0.40, 0.48], [0.285, 0.205, 0.44]), S('Neck', [0, 0.425, 0.80], [0, 0.440, 1.16], 0.215, 0.180), E('Neck', [0.11, 0.40, 1.05], [0.11, 0.12, 0.18]), ...tail,
       S('FrontLegL', [0.22, 0.36, 0.62], [0.47, 0.27, 0.54], 0.085, 0.062), S('FrontLowL', [0.47, 0.27, 0.54], [0.50, 0.07, 0.61], 0.060, 0.045), S('BackLegL', [0.20, 0.36, -0.46], [0.52, 0.30, -0.28], 0.125, 0.082), S('BackLowL', [0.52, 0.30, -0.28], [0.54, 0.08, -0.45], 0.080, 0.050)] },
     { cell: 0.020, melt: 0.03, shapes: [...toes('FrontFootL', 0.50, 0.62, 5, 0.13), ...toes('BackFootL', 0.54, -0.44, 4, 0.18), E('FrontFootL', [0.50, 0.050, 0.625], [0.055, 0.040, 0.07]), E('BackFootL', [0.54, 0.052, -0.42], [0.062, 0.042, 0.10])] },
     { cell: 0.0235, melt: 0.05, shapes: [E('Head', [0, 0.470, 1.31], [0.225, 0.118, 0.245], 'Up'), E('Head', [0, 0.440, 1.62], [0.155, 0.068, 0.37], 'Up', 0.06), E('Head', [0, 0.436, 1.955], [0.128, 0.058, 0.130], 'Up'), E('Head', [0.092, 0.560, 1.355], [0.050, 0.044, 0.078], 'Up', 0.03), E('Head', [0, 0.488, 1.99], [0.050, 0.026, 0.045], 'Up', 0.03), S('Head', [0.045, 0.505, 1.45], [0.030, 0.480, 1.88], 0.026, 0.018, 'Up', 0.03)] },
     { cell: 0.0235, melt: 0.05, shapes: [E('Jaw', [0, 0.355, 1.33], [0.200, 0.068, 0.21], 'Low'), E('Jaw', [0, 0.360, 1.62], [0.143, 0.044, 0.38], 'Low', 0.06), E('Jaw', [0, 0.366, 1.95], [0.108, 0.036, 0.110], 'Low')] }],
-    parts: [...teeth, ...scutes, ...claws('FrontFootL', 0.50, 0.62, 5, 0.13), ...claws('BackFootL', 0.54, -0.44, 4, 0.18)], balls: [{ bone: 'Head', at: [0.122, 0.572, 1.372], r: 0.030, mat: 'Gold' }, { bone: 'Head', at: [0.139, 0.577, 1.382], r: 0.017, mat: 'Black' }],
+    parts: [...teeth, ...scutes, ...claws('FrontFootL', 0.50, 0.62, 5, 0.13), ...claws('BackFootL', 0.54, -0.44, 4, 0.18)], balls: [{ bone: 'Head', at: [0.122, 0.572, 1.372], r: 0.030, mat: 'Gold' }, { bone: 'Head', at: [0.139, 0.577, 1.382], r: 0.017, mat: 'Black' }, { bone: 'LidL', at: [0.127, 0.574, 1.375], r: 0.0385, mat: 'Main' }],
     clips: {
-      Idle: { sit: 1, secs: 6, pose: u => sway(lie({ Chest: { r: [-0.012 * sin(u * TAU * 2), 0, 0] }, Head: { r: [0.02, 0, 0] } }), 0.05, u) },
-      Gape: { sit: 1, secs: 6, pose: u => sway(lie({ Neck: { r: [-0.10, 0, 0] }, Head: { r: [-0.40 - 0.02 * sin(u * TAU * 2), 0, 0] }, Jaw: { r: [0.52, 0, 0] } }), 0.04, u) },
-      Walk: { secs: 1.15, pose: u => sprawl(u, 0.95, 0.30, 0.11, 6) },
-      Slide: { wet: 1, secs: 0.9, pose: u => sway(tuck(lie({ Head: { r: [-0.08, 0, 0] } }), u), 0.42, u) },
-      Float: { wet: 1, secs: 6, pose: u => sway(tuck({ Body: { r: [-0.05, 0, 0], t: [0, 0.012 * sin(u * TAU), 0] }, Head: { r: [0.05, 0, 0] } }, u), 0.10, u) },
-      Swim: { wet: 1, secs: 1.5, pose: u => sway(tuck({ Body: { r: [0, 0.05 * sin(u * TAU + 0.6), 0] }, Chest: { r: [0, -0.06 * sin(u * TAU + 0.6), 0] }, Head: { r: [0, -0.04 * sin(u * TAU + 0.6), 0] } }, u), 0.52, u) },
-      Lunge: { wet: 1, secs: 1.1, pose: u => { const a = ss(0, 0.25, u) * (1 - ss(0.42, 0.50, u)), b = ss(0.12, 0.40, u) * (1 - ss(0.60, 1, u)); return sway({ Body: { r: [-0.30 * b, 0, 0], t: [0, 0.10 * b, 0.75 * b] }, Neck: { r: [-0.10 * b, 0, 0] }, Head: { r: [-0.45 * a, 0, 0] }, Jaw: { r: [0.62 * a, 0, 0] }, FrontLegL: { r: [0, -0.4 * b, 0.35 * b] }, FrontLegR: { r: [0, 0.4 * b, -0.35 * b] } }, 0.35 * (b + 0.05), u, 2); } },
-      Asleep: { sit: 1, secs: 6, pose: u => lie({ Chest: { r: [-0.015 * sin(u * TAU), 0, 0] }, Head: { r: [0.05, 0.12, 0.05] }, Neck: { r: [0, 0.10, 0] }, Tail1: { r: [0, 0.10, 0] }, Tail2: { r: [0, 0.16, 0] }, Tail3: { r: [0, 0.2, 0] }, Tail4: { r: [0, 0.2, 0] } }, 1.05) }
+      // on the bank
+      Idle: { sit: 1, secs: 6.5, pose: u => belly(sway({ Chest: { r: [breathe(u, 2), 0, 0] }, Head: { r: [0.02, 0, 0] } }, 0.03, u)) },
+      Gape: { sit: 1, secs: 7.5, pose: u => belly(sway({ Neck: { r: [-0.10, 0, 0] }, Head: { r: [-0.40 + breathe(u, 2), 0, 0] }, Jaw: { r: [0.52 + 0.03 * sin(u * TAU), 0, 0] } }, 0.03, u)) },
+      Asleep: { sit: 1, secs: 8, pose: u => belly({ ...shut, Chest: { r: [breathe(u, 2) * 1.3, 0, 0] }, Head: { r: [0.05, 0.12, 0.05] }, Neck: { r: [0, 0.10, 0] }, Tail1: { r: [0, 0.10, 0] }, Tail2: { r: [0, 0.16, 0] }, Tail3: { r: [0, 0.2, 0] }, Tail4: { r: [0, 0.2, 0] } }, 1.05) },
+      Hiss: { secs: 1.8, pose: u => { const a = ss(0, 0.18, u) * (1 - ss(0.82, 1, u)), w = sin((u - 0.18) * TAU * 1.2) * a; const o = belly(sway({ Body: { r: [-0.05 * a, 0, 0] }, Chest: { r: [-0.10 * a, 0.16 * w, 0] }, Neck: { r: [-0.16 * a, 0.22 * w, 0] }, Head: { r: [-0.30 * a, 0.18 * w, 0] }, Jaw: { r: [0.58 * a, 0, 0] } }, 0.10 + 0.16 * a, u, 1), 1 - 0.30 * a); o.Tail1.r[0] = 0.07 * a; return o; } },
+      // up on its feet: front half first, then the back
+      Rise: { secs: 1.5, pose: u => { const f = ss(0.05, 0.65, u), b = ss(0.30, 0.95, u), h = (f + b) / 2; const o = tailWave({ Body: { r: [-(f - b) * 0.10, 0, 0], t: [0, lerp(-0.120, 0.05, h), 0] }, Neck: { r: [-0.08 * f * (1 - b), 0, 0] }, Head: { r: [0.05 * f * (1 - b), 0, 0] } }, 0.03, 0, 0.033 * h); o.Tail1.r[0] += (f - b) * 0.13; return feet(o, SPREAD, h, HIGH); } },
+      Walk: { secs: G.Walk.secs, fps: 30, pose: u => stride(sk, G.Walk, u, swing(u, 0.13, 0.10, 0.05, 0.010, 0.17), HIGH, EASY) },
+      Crawl: { secs: G.Crawl.secs, fps: 30, pose: u => stride(sk, G.Crawl, u, swing(u, 0.17, 0.13, -0.112, 0.006, 0.24), SPREAD, { ...EASY, out: 0.4 }) },
+      Haul: { secs: G.Haul.secs, fps: 30, pose: u => { const o = swing(u, 0.18, 0.15, -0.09, 0.008, 0.34); o.Chest.r[0] = -0.09; o.Neck.r[0] = -0.10; o.Head.r[0] = 0.15; return stride(sk, G.Haul, u, o, SPREAD, { ...EASY, out: 0.4 }); } },
+      ...Object.fromEntries([['TurnL', 1], ['TurnR', -1]].map(([n, k]) => [n, { secs: G.Turn.secs, fps: 30, pose: u => { const o = tailWave({ Body: { r: [0, 0.03 * sin(u * TAU * 2), 0], t: [0, 0.02 + 0.006 * sin(u * TAU * 2), 0] }, Chest: { r: [0, k * 0.12, 0] }, Neck: { r: [0, k * 0.14, 0] }, Head: { r: [0, k * 0.12, 0] } }, 0.05, u, 0.02); for (let i = 1; i <= 6; i++) o['Tail' + i].r[1] += k * 0.13; return stride(sk, G.Turn, u, o, HIGH, { ...EASY, turn: k }); } }])),
+      // down the mud on its belly: the front feet push, the back legs trail
+      Slide: { secs: 0.9, pose: u => { const o = sway({ Body: { r: [0, 0.03 * sin(u * TAU), 0], t: [0, -0.125, 0] }, Head: { r: [-0.08, 0, 0] } }, 0.30, u); for (const [w, s, k] of LEGS4) { const p = sin(u * TAU + (k > 0 ? 0 : Math.PI)); sk.plant(o, [w + 'Leg' + s, w + 'Low' + s, w + 'Foot' + s], w === 'Front' ? [k * 0.56, 0.06 + 0.03 * Math.max(0, -p), 0.50 + 0.16 * cos(u * TAU + (k > 0 ? 0 : Math.PI))] : [k * 0.46, 0.075, -0.98 + 0.03 * p], { knee: [k, 0.5, w === 'Front' ? -0.5 : 0.3], foot: [0, k * (w === 'Front' ? 0.3 : 1.9), 0] }); } return o; } },
+      // in the water
+      Float: { wet: 1, secs: 6, pose: u => float({}, u) },
+      Swim: { wet: 1, secs: 1.5, pose: u => sway(tuck({ Body: { r: [0, 0.035 * sin(u * TAU + 0.6), 0] }, Chest: { r: [0, -0.045 * sin(u * TAU + 0.6), 0] }, Head: { r: [0, -0.03 * sin(u * TAU + 0.6), 0] } }, u), 0.355, u) },
+      /* the strike: coil, burst, SNAP (at 0.5 s, as it always was), fall on its belly. It moves itself 0.75 m forward; the game does the rest */
+      Lunge: { wet: 1, secs: 1.1, fps: 30, pose: u => {
+        const c = ss(0, 0.10, u) * (1 - ss(0.12, 0.22, u)), a = ss(0.10, 0.27, u) * (1 - ss(0.42, 0.455, u)), b = ss(0.12, 0.40, u) * (1 - ss(0.56, 0.80, u)), z = ss(0.12, 0.40, u) * (1 - ss(0.62, 1, u)), k = ss(0.55, 0.92, u), hit = Math.exp(-(((u - 0.47) / 0.035) ** 2)), thump = Math.exp(-(((u - 0.80) / 0.05) ** 2));
+        const o = sway(tuck({ Body: { r: [-0.34 * b + 0.05 * c, 0, 0.05 * b], t: [0, 0.16 * b - 0.05 * c - 0.02 * thump, -0.12 * c + 0.75 * z] }, Chest: { r: [0.10 * hit, 0, 0] }, Neck: { r: [0.10 * c - 0.12 * b, 0, 0] }, Head: { r: [-0.50 * a + 0.10 * hit, 0, 0] }, Jaw: { r: [0.72 * a, 0, 0] } }), 0.10 + 0.42 * b, u * 1.6 + 0.2);
+        return between(o, belly({ Body: { r: [0, 0, 0] }, Head: { r: [0.02, 0, 0] } }), k);
+      } }
     } });
 }
 
