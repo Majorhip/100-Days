@@ -1,0 +1,36 @@
+// The wildlife book: one page for each animal (../ALIVE-PLAN.md, step 5). Short words: Caspar reads slowly. The facts are from the sources
+// in the plan, sections 4 and 14. Standing rule: no three.js, no page.
+/* n: name. e: a picture until you have your own. long: metres from nose to tail, for the camera. far: it counts as seen from so many metres.
+   where: a hint until you have seen it. facts: three. special: [what it must be doing (src/world/sights.js), the words for the tick].
+   weeks: { spell: [the words for the tick, "This week: ..."] }; the spells are in src/data/alive.js. {name}: which one of them.
+   hide: no page until you have seen it */
+const BOOK = {
+  croc: { n: 'Saltwater crocodile', e: '🐊', long: 4.6, far: 75, where: 'On the muddy bank, up the river. Look from far away!',
+    facts: ['It is the biggest reptile in the world.', 'It can hold its breath for more than an hour.', 'It lies with its mouth open to cool down.'], special: ['gape', 'With its mouth open'],
+    weeks: { warm: ['Warming up', '{name} is lying in the sun.'], hungry: ['Hungry', '{name} is hungry, and in the water.'], full: ['Full', '{name} is full, and hardly moves.'], roam: ['Away', '{name} has gone up the river.'], nest: ['On her nest', '{name} is on her nest. Stay away!'] } },
+  pelican: { n: 'Pelican', e: '🐦', long: 1.5, far: 60, where: 'At the end of the jetty. He thinks he is the Mayor.',
+    facts: ['It has the longest bill of any bird.', 'It scoops up water and fish, then lets the water out.', 'Fishing line hurts pelicans. Put yours in a bin.'], special: ['fly', 'In the air'],
+    weeks: { duty: ['On duty', 'the Mayor is on the jetty.'], holiday: ['On holiday', 'the Mayor is on the sandbar.'], boat: ['Waiting for a boat', 'the Mayor is waiting for a boat.'], sulk: ['Sulking', 'the Mayor is sulking.'] } },
+  scout: { n: 'Scout', e: '🐕', long: 0.85, far: 40, where: 'With Uncle Ray. Later, at your camp.',
+    facts: ['He is a very good dog.', 'A dog can smell things that happened yesterday.', 'He wags to the right when he is happy to see you.'], special: ['stick', 'With his stick'],
+    weeks: { digging: ['Digging', 'Scout is digging a hole.'], shadow: ['Your shadow', 'Scout goes where you go.'], guarding: ['On guard', 'Scout is guarding the camp.'], lazy: ['Lazy', 'Scout is having a rest.'] } },
+  crab: { n: 'Mud crab', e: '🦀', long: 0.32, far: 14, where: 'On the mud in the mangroves.',
+    facts: ['Its big claw can crack a shell.', 'It walks sideways, and it can swim.', 'Girls go back in the water. That is the rule here.'], special: ['claws', 'With its claws up'] },
+  turtle: { n: 'Green turtle', e: '🐢', long: 1.1, far: 25, where: 'Over the reef. You need a mask.',
+    facts: ['It eats sea grass, like a cow.', 'It breathes air, so it must come up.', 'A mother comes back to her own beach to lay eggs.'], special: ['breath', 'Coming up for air'] },
+  ray: { n: 'Stingray', e: '🟤', long: 1.3, far: 14, where: 'On the sand, in shallow water. Shuffle your feet!',
+    facts: ['It hides under the sand. Only its eyes stick out.', 'It stings only if you step on it.', 'It is a cousin of the shark.'], special: ['tail', 'With its tail up'] },
+  dolphin: { n: 'Dolphin', e: '🐬', long: 2.6, far: 60, where: 'Beside your boat, out at sea.',
+    facts: ['It is not a fish. It breathes air.', 'It sleeps with half of its brain at a time.', 'It rides on the wave in front of a boat.'], special: ['jump', 'Jumping'] },
+  jelly: { n: 'Box jellyfish', e: '🪼', long: 0.9, far: 12, where: 'In the sea when it is hot, after day 60. Wear a suit!',
+    facts: ['It has 24 eyes.', 'It can swim faster than you can walk in water.', 'Vinegar stops the sting from getting worse.'] }
+};
+/* zoom: how near the camera makes things; big: how much of the picture's height it must fill; best: and how much is perfect; xp: for the first
+   photo, and for the special one (new numbers); size: of the picture in the book, in pixels; q: how good a jpeg */
+const CAM = { zoom: [2, 4, 7], big: 0.09, best: 0.6, seen: 0.022, xp: 15, more: 10, size: [208, 138], q: 0.6, from: 2 };
+const MAGS = {
+  lend: ['MAGS: You! You have good eyes! Have this camera! It was Trevor\'s! He left it!', 'MAGS: Take pictures of the animals! All of them! From FAR AWAY!', 'MAGS: The book is in your journal. It\'s empty! That\'s the best kind!'],
+  show: ['MAGS: Show me! Show me! Oh, that\'s LOVELY!', 'MAGS: Look at that! I\'m going to look at that all day!', 'MAGS: Did you take that? With your own hands? It\'s nearly in the middle!', 'MAGS: That one\'s blurry! No, wait, those are my glasses!'],
+  all: 'MAGS: That\'s ALL of them! That\'s a whole book! I need to sit on an anchor!'
+};
+export { BOOK, CAM, MAGS };

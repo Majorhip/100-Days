@@ -133,7 +133,7 @@ function visit(id) {
   if (!placeOpen(id)) { const s = shopOpen(G.day, G.hour, p.sunTo); hint(p.sun ? 'Nobody\'s here. Back at ' + p.hours[0] + ' am.' : s.why + ' Open again ' + (s.next === G.day ? 'today' : s.next === G.day + 1 ? 'tomorrow' : 'on ' + dayName(s.next)) + ' at 6 am.', 3.5); sfx('deny'); return; }
   if (R.folkCalled) R.folkCalled(id);   // (src/world/folk.js: they come back, wherever they were)
   if (R.storyTalk && R.storyTalk(id)) return;   // (src/world/story.js: something to say first)
-  if (id === 'coop' || id === 'bait' || id === 'shed') { R.openShop(id); return; }
+  if (id === 'coop' || id === 'bait' || id === 'shed') { R.openShop(id); return; } if (id === 'museum' && R.magsCam()) return;   // (src/ui/camera.js)
   R.chatN = R.chatN || {}; const lines = CHAT[p.who], n = R.chatN[id] = (R.chatN[id] === undefined ? G.day : R.chatN[id] + 1); R.say([p.who.toUpperCase() + ': ' + lines[n % lines.length]]);
 }
 /** once the people have loaded (src/ui/loading.js) */

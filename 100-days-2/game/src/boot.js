@@ -73,6 +73,7 @@ import './world/friends.js';
 import './world/cyclone.js';
 import './world/finale.js';
 import './world/gift.js';
+import './ui/camera.js';
 import { updatePots } from './player/pots.js';
 import { buildReef, updateReef, updateUnder } from './world/reef.js';
 import { buildStingers, updateStingers } from './world/stingers.js';
@@ -231,12 +232,12 @@ function frame(now) {
     }
   } else { updatePlayerCamOnly(); updateBoat(dt); updateTown(dt); updateStory(dt, false); updateMayor(dt); updateScout(dt); updateCrocs(dt, false); }
   updateArms(dt); updateViewModel(dt); poseArms(dt); drawFishing(dt); updateStructures(dt);
-  if (R.handsOff || R.handsWere) { for (const c of R.camera.children) if (!c.isLight) c.visible = !R.handsOff; R.handsWere = R.handsOff; }   // somebody else has the rod
+  { const off = !!R.handsOff || R.camUp(); if (off || R.handsWere) { for (const c of R.camera.children) if (!c.isLight) c.visible = !off; R.handsWere = off; } }   // somebody else has the rod
   const lamp = R.fitted('light') && nightAmount() > 0.15 && !R.torchLight.userData.on; if (lamp !== R.lampOn) { R.lampOn = lamp; R.torchLight.color.setHex(lamp ? 0xfff2d8 : 0xffa850); R.torchLight.distance = lamp ? 60 : 18; R.torchLight.position.set(0.3, lamp ? 0.9 : 0.1, lamp ? -12 : -0.5); }
   GU.uLamp.value.set(-Math.sin(G.p.yaw), lamp ? nightAmount() : 0, -Math.cos(G.p.yaw));
   R.torchLight.intensity = lamp ? 4 : R.torchLight.userData.on ? (0.5 + nightAmount() * 1.0) * (1 + Math.sin(R.t * 17) * 0.06) : 0;
-  updateHUD(dt); updateTide(); updateCamp(dt); updateTackle(); updateNums(dt); updateTouch(dt);
-  renderFrame(dt);
+  R.camStep(dt); updateHUD(dt); updateTide(); updateCamp(dt); updateTackle(); updateNums(dt); updateTouch(dt);
+  renderFrame(dt); R.camShot();
 }
 function updatePlayerCamOnly() { const p = G.p; R.camera.position.set(p.x, p.y + (R.eye || 1.62), p.z); R.camera.rotation.set(p.pitch, p.yaw, 0); R.camera.getWorldDirection(_fwd); }
 function renderFrame(dt) {

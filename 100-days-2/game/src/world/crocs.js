@@ -18,6 +18,7 @@ import { levelOf } from '../data/difficulty.js';
 import { loadWildlife, wildlife } from '../models/wildlife.js';
 import { motion } from '../models/motion.js';
 import { lives, spellOf } from './alive.js';
+import { sight } from './sights.js';
 import { body } from './bodies.js';
 import { heightAt } from './terrain.js';
 import { depthAt, seaLevel } from './sea.js';
@@ -205,7 +206,7 @@ const FLOAT = -0.42;   // how far under the surface its belly line sits, in metr
 const WARN = { 1: ['🐊', 'A croc is watching', 'Step back from the water'], 2: ['🐊', 'Step back!', ''], 3: ['🐊', 'GET BACK NOW!', ''], ok: ['👍', 'Safe here', ''] }, SWIM = { 1: ['🐊', 'Crocs swim here', 'Get out of the water'], 2: ['🐊', 'Get out!', ''], 3: ['🐊', 'GET OUT NOW!', ''] };
 function warn(k, secs) {
   let el = $('crocwarn'); if (!el) { el = document.createElement('div'); el.id = 'crocwarn'; $('hud').appendChild(el); }
-  if (!k) { el.className = ''; C.show = null; return; } const [e, t, s] = C.edge === 0 && SWIM[k] || WARN[k]; el.innerHTML = '<div><i>' + e + '</i><b>' + t + '</b>' + (s ? '<span>' + s + '</span>' : '') + '</div>'; el.className = 'on w' + k; C.show = { k, t: secs };
+  if (!k) { el.className = ''; C.show = null; return; } if (k !== 'ok') R.camDown(); const [e, t, s] = C.edge === 0 && SWIM[k] || WARN[k]; el.innerHTML = '<div><i>' + e + '</i><b>' + t + '</b>' + (s ? '<span>' + s + '</span>' : '') + '</div>'; el.className = 'on w' + k; C.show = { k, t: secs };
 }
 function heard(n) {
   const dog = SCOUT.m && SCOUT.m.g.visible && far(SCOUT.x, SCOUT.z) < 30;
@@ -269,6 +270,7 @@ function updateCrocs(dt, live) {
   if (C.wild && C.edge < 9 && !R.noCrocs) lesson('crocs', '🐊', 'Crocs live here', 'Stay <b>5 big steps</b> from the water.', 'Never swim here. Boats are safe.', 'If you see a warning, step back.');
   if (C.show) { const s = C.show; if (s.k !== 'ok' && C.w.said && (C.edge >= CROC.safe || R.aboard)) warn('ok', 2.5); else if ((s.t -= dt) <= 0 && (s.k === 'ok' || !C.w.said || C.w.said < 3 && s.t < -1)) warn(null); }
 }
+sight('croc', () => !C.m || !C.c || C.mode === 'away' || C.mode === 'sink' || !C.m.g.visible ? null : { x: C.x, y: C.y + 0.35, z: C.z, long: 4.7 * C.m.g.scale.y, yaw: C.yaw, doing: C.m.now().name === 'Gape' ? 'gape' : '', spell: spellOf(C.c.id) });
 /** for Scout, who can't ask this file: how far the crocs' water is from here, and where the croc is that he can see */
 R.crocEdge = edgeAt; R.crocHere = () => R.noCrocs || C.mode === 'away' || C.mode === 'sink' || !C.m || !C.m.g.visible ? null : C;
 export { C as CROC_NOW, buildCrocs, crocsArrive, updateCrocs, edgeAt, crocWater, seen as crocSeen, strike as crocStrike, back as backToSave };

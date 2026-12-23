@@ -865,6 +865,7 @@ only when its movement tests pass and Simon has said yes to how it moves.
 - **Tests:** never in water, never in croc range, never blocks a door, home by dark; 🔒 digging, the loft and thunder still work.
 
 ### Step 5: the camera and the wildlife book
+**Cloud part made (23 Dec), branch `alive/5-camera`.** Waiting for Simon: is the text big enough for Caspar? See "Alive step 5" in `BUILD-NOTES.md`.
 - **Build:** a camera Mags lends you; one key to lift it, one to click; a page for each animal with a picture, name, three
   short facts and ticks (seen, photographed, something special, and one for each spell you have seen: section 6), and "This week: ...". Works from far away, so it is safe.
 - **No money** for photos, so the balance doesn't move. A little XP only, stated before it goes in.

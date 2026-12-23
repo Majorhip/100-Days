@@ -151,3 +151,7 @@ export * from './game/dive.js';
 export * from './world/reef.js';
 export * from './world/stingers.js';
 export * from './player/dive.js';
+export * from './ui/camera.js';
+export * from './data/wildbook.js';
+export { judge as judgePhoto, page as bookPage, pages as bookPages, thisWeek } from './game/photo.js';
+export { sights } from './world/sights.js';

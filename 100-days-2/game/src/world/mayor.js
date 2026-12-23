@@ -16,6 +16,7 @@ import { collide } from './collision.js';
 import { heightAt } from './terrain.js';
 import { seaLevel } from './sea.js';
 import { lives, spellOf } from './alive.js';
+import { sight } from './sights.js';
 import { bird, rest, floorAt, barSpot, buildPelicans, pelicansArrive, updatePelicans, FLOAT } from './pelicans.js';
 import { MOORING } from './jetty.js';
 import { placeOpen } from './town.js';
@@ -118,4 +119,5 @@ function updateMayor(dt) {
   b.step(dt, watch ? { x: p.x + Math.sin(a) * 4, y: y.y + 1.2, z: p.z + Math.cos(a) * 4 } : M.where === 'pile' ? { x: MOORING.x + 6, y: 1.4, z: MOORING.z - 3 } : null);
   Object.assign(M.poi, { x: p.x, y: p.y + (b.wet ? 0.7 : 0.6), z: p.z });
 }
+sight('pelican', () => !M.bird || !M.g.visible ? null : { x: M.g.position.x, y: M.g.position.y + 0.45, z: M.g.position.z, doing: M.bird.air ? 'fly' : '', spell: spellOf('mayor') });
 export { M as MAYOR, buildMayor, mayorArrives, updateMayor, flyTo, snatch, sit as mayorSits, post as mayorPost, wants as mayorWants, PLACE as MAYOR_PLACE };

@@ -13,6 +13,7 @@ import { caughtFish, paintFish } from '../models/fish.js';
 import { loadWildlife, wildlife } from '../models/wildlife.js';
 import { heightAt } from './terrain.js';
 import { seaLevel, seaDepth, waterLevel } from './sea.js';
+import { sight } from './sights.js';
 import { spotAt, reefAt } from './spots.js';
 import { puff, nightAmount } from './sky.js';
 import { addXP } from '../player/inventory.js';
@@ -158,6 +159,9 @@ function dolphin(dt, speed) {
   const go = Math.hypot(v.x - px, v.z - pz) / Math.max(dt, 1e-3); if (go > 0.6 && go < 60) v.yaw += angDiff(v.yaw, Math.atan2(v.x - px, v.z - pz)) * Math.min(1, dt * 6); v.m.g.position.set(v.x, seaLevel() + y, v.z); v.m.g.rotation.set(tip, v.yaw, 0); v.m.step(dt, Math.min(9, Math.max(1.5, go))); if (v.back < 6) meet('dolphin'); if (v.life < 0 && v.back > 25) { gone(v); v.t = 90 + Math.random() * 120; }
 }
 const inRiver = b => { const s = spotAt(b.x, b.z); return s === 'river' || s === 'mangrove' || s === 'creek'; };
+
+const spotted = (v, doing, y = 0) => !v || !v.on || !v.m.g.visible ? null : { x: v.m.g.position.x, y: v.m.g.position.y + y, z: v.m.g.position.z, yaw: v.yaw, doing };
+sight('turtle', () => spotted(S.turtle, '')); sight('ray', () => spotted(S.ray, S.ray && S.ray.m.now().name === 'Threat' ? 'tail' : '')); sight('dolphin', () => spotted(S.dolphin, S.dolphin && S.dolphin.up > 0 ? 'jump' : ''));
 
 /* ---------- every frame ---------- */
 function buildReef(scene) {

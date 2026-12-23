@@ -13,6 +13,7 @@ import { seasonAt } from '../game/season.js';
 import { tidePart } from '../game/tide.js';
 import { wildlife } from '../models/wildlife.js';
 import { heightAt } from '../world/terrain.js';
+import { sight } from '../world/sights.js';
 import { depthAt, seaLevel } from '../world/sea.js';
 import { spotAt } from '../world/spots.js';
 import { puff } from '../world/sky.js';
@@ -147,5 +148,6 @@ function updatePots(dt) {
   if (!R.started) return; if (!FLOATS.length) floats(); netStep(dt); crabStep(dt);
   FLOATS.forEach((f, i) => { const q = G.pots[i]; if (f.m.visible !== !!q) floats(); if (!q) return; const w = Math.max(seaLevel(), heightAt(q.x, q.z)) + Math.sin(R.t * 1.7 + i) * 0.03; f.m.position.set(q.x, w, q.z); f.m.rotation.set(Math.sin(R.t * 1.1 + i) * 0.12, i, Math.cos(R.t * 1.3 + i) * 0.12); f.o.y = w + 0.1; f.m.visible = Math.hypot(q.x - G.p.x, q.z - G.p.z) < 170; });
 }
+sight('crab', () => !crabAt || !crab || !crab.g.visible ? null : { x: crabAt.x, y: crab.g.position.y + 0.06, z: crabAt.z, doing: crabAt.up && !crabAt.gone ? 'claws' : '' });
 const potMarks = () => G.pots.map(q => ['🧺', q.x, q.z]); R.potMarks = potMarks;
 export { lift as liftPot, floats as potFloats, updatePots, show as showTank, FLOATS as POT_FLOATS, netAt };
