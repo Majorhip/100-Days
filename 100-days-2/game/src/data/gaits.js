@@ -70,6 +70,12 @@ const GAITS = {
     Gallop: { secs: 0.26, down: 0.42, go: 0.165, lift: 0.042, order: [0, 0.5] },
     Turn: { secs: 0.50, down: 0.64, turn: 0.80, lift: 0.024, order: [0, 0.5] }
   },
+  /* A mud crab goes sideways, three legs and three legs; it is still, or it runs. The same going to its right (R). order: left and right leg of the first
+     pair, the second, the third. Fiddler crabs step like this [73]; how fast is G */
+  MudCrab: (() => {
+    const order = [0, 0.5, 0.5, 0, 0.05, 0.55], Walk = { secs: 0.56, down: 0.60, go: 0.060, lift: 0.018, order }, Gallop = { secs: 0.17, down: 0.50, go: 0.092, lift: 0.022, order };
+    return { Walk, WalkR: Walk, Gallop, GallopR: Gallop, Turn: { secs: 0.50, down: 0.60, turn: 0.42, lift: 0.016, order } };
+  })(),
   /* A goanna walks as a crocodile does, feet in opposite corners together, but sprawling, its back bending from side to side. Up a tree it moves one
      leg at a time, so three always hold on. (All G) */
   Goanna: {

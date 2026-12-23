@@ -87,7 +87,7 @@ function otherBank(c, sign) {
 /** dry ground about 12 m behind it */
 function signSpot(c) { let best = null, most = -9; for (let r = 9; r < 16; r += 1) for (let a = -1.2; a < 1.21; a += 0.2) { const x = c.x + Math.cos(c.to + Math.PI + a) * r, z = c.z + Math.sin(c.to + Math.PI + a) * r, k = Math.min(1.7, heightAt(x, z)) - Math.abs(a) * 0.2 - Math.abs(r - 12) * 0.05; if (k > most) { most = k; best = [x, z]; } } return best; }
 function buildCrocs(scene) {
-  C.file = loadWildlife(['Croc', 'MudCrab']);
+  C.file = loadWildlife(['Croc']);
   const out = [], slab = [];
   for (const c of CROCS) {
     slide1(c, slab);

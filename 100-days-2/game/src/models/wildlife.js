@@ -28,7 +28,7 @@ import marlin from '../../assets/wildlife/Marlin.glb?url';
 /* go, fast: the movements for moving, and moving at speed; walk, run: metres a second at which those look right (for the animals in
    src/data/gaits.js, those come from there) */
 const KINDS = {
-  Croc: { url: croc, go: 'Walk', shine: 1 }, MudCrab: { url: mudCrab, go: 'Walk', fast: 'Gallop', walk: 0.08, run: 0.2, shine: 1 }, Goanna: { url: goanna, go: 'Walk', fast: 'Gallop', shine: 1 },
+  Croc: { url: croc, go: 'Walk', shine: 1 }, MudCrab: { url: mudCrab, go: 'Walk', fast: 'Gallop', shine: 1 }, Goanna: { url: goanna, go: 'Walk', fast: 'Gallop', shine: 1 },
   Wallaby: { url: wallaby, go: 'Walk', fast: 'Hop' }, Cassowary: { url: cassowary, go: 'Walk', fast: 'Gallop' }, Chick: { url: chick, go: 'Walk', fast: 'Gallop' }, Pelican: { url: pelican, go: 'Walk', walk: 0.42 }, SeaEagle: { url: seaEagle, go: 'Fly', walk: 9 }, Hen: { url: hen, go: 'Walk', fast: 'Gallop', walk: 0.39, run: 1.2 },
   Turtle: { url: turtle, go: 'Swim', walk: 0.8, shine: 1 }, Dolphin: { url: dolphin, go: 'Swim', walk: 3, shine: 2 }, Stingray: { url: stingray, go: 'Swim', fast: 'Flee', walk: 0.9, run: 3, shine: 1 }, Whale: { url: whale, go: 'Swim', walk: 1.8, shine: 2 }, BoxJelly: { url: boxJelly, go: 'Swim', walk: 0.25, shine: 2 },
   Marlin: { url: marlin, go: 'Swim', fast: 'Run', walk: 2.4, run: 9, shine: 2 }

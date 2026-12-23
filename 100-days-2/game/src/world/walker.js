@@ -1,5 +1,5 @@
 // The legs of a wild animal on land: it goes somewhere, round what stands in its way, never into the water, with its feet where they belong.
-// Who it is and what it wants is decided by whoever owns it (hens.js, wallabies.js, goanna.js, cassowary.js).
+// Who it is and what it wants is decided by whoever owns it (hens.js, wallabies.js, goanna.js, cassowary.js, crabs.js).
 //   const w = walker('Hen', { wide: 0.15 });  w.come();  w.put(x, z, yaw);  w.walk(x, z, pace, dt) is true when it is there;  w.show(dt, { look })
 import { clamp, angDiff } from '../core/math.js';
 import { G, R } from '../state.js';
@@ -10,11 +10,10 @@ import { heightAt } from './terrain.js';
 import { seaLevel } from './sea.js';
 
 const COME = 110, CLOSE = 26, SHADE = 30;   // metres: its model is read when you are this near; it moves every frame nearer than this; and it casts a shadow
-const dry = (x, z) => heightAt(x, z) > seaLevel() + 0.10;
 /** wide: how much room it needs; seen: from how far; round: how fast it turns, in radians a second; speed: how fast it gets going; slope: it tips with the
- *  ground; size: against the model; ok(x, z): where it may go, besides dry land */
-function walker(kind, { wide = 0.2, seen = 70, round = 4, speed = 5, slope = false, size = 1, ok = () => true } = {}) {
-  let waiting = false; const free = (x, z) => dry(x, z) && ok(x, z) && (([a, b]) => Math.hypot(a - x, b - z) < 0.03)(collide(x, z, wide));
+ *  ground; size: against the model; deep: how deep a water it still walks in; ok(x, z): where it may go, besides that */
+function walker(kind, { wide = 0.2, seen = 70, round = 4, speed = 5, slope = false, size = 1, deep = -0.10, ok = () => true } = {}) {
+  let waiting = false; const dry = (x, z) => heightAt(x, z) > seaLevel() - deep; const free = (x, z) => dry(x, z) && ok(x, z) && (([a, b]) => Math.hypot(a - x, b - z) < 0.03)(collide(x, z, wide));
   const W = {
     kind, g: null, m: null, b: null, x: 0, y: 0, z: 0, up: 0, yaw: 0, v: 0, turn: 0, near: 1e9, stuck: 0, side: 1, sideT: 0, late: 0, busy: false, hide: false, size, then: null, skins: [], hold: null,
     /** reads the model when you come near. true when it is there */

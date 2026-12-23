@@ -11,9 +11,8 @@ import { recordCatch, weightOf } from '../game/fishing.js';
 import { fits } from '../game/esky.js';
 import { seasonAt } from '../game/season.js';
 import { tidePart } from '../game/tide.js';
-import { wildlife } from '../models/wildlife.js';
 import { heightAt } from '../world/terrain.js';
-import { sight } from '../world/sights.js';
+import { showPot } from '../world/crabs.js';
 import { depthAt, seaLevel } from '../world/sea.js';
 import { spotAt } from '../world/spots.js';
 import { puff } from '../world/sky.js';
@@ -50,10 +49,13 @@ R.usePot = () => {
 };
 /** a crab's belly: boys have a narrow flap, girls a wide one */
 const belly = m => '<svg viewBox="0 0 40 30" width="58" height="44"><ellipse cx="20" cy="14" rx="18" ry="12" fill="#d9c9a4" stroke="#6a5a3a" stroke-width="1.5"/><path d="' + (m ? 'M15 25 L20 7 L25 25 Z' : 'M8 24 Q10 7 20 6 Q30 7 32 24 Q20 28 8 24 Z') + '" fill="#b79a62" stroke="#6a5a3a" stroke-width="1.5"/></svg>';
+const inside = q => potCatch({ hours: hours() - (q.day * 24 + q.hour), from: q.hour, spot: spotAt(q.x, q.z) }, seasonAt(G.day).water, Math.random);
+/** you pull it up, and there they are; and then the list */
+const UP = new Set();   // (coming up now: not for the save)
+function pull(i) { const q = G.pots[i]; if (!q || UP.has(q)) return; const got = inside(q); UP.add(q); showPot(q.x, q.z, got.length > 0, () => { UP.delete(q); const n = G.pots.indexOf(q); if (n >= 0) lift(n, got); }); }
 /** pull pot number i up and see */
-function lift(i) {
-  const q = G.pots[i]; if (!q) return; G.pots.splice(i, 1); floats(); give('pot', 1, true); sfx('splash');
-  const got = potCatch({ hours: hours() - (q.day * 24 + q.hour), from: q.hour, spot: spotAt(q.x, q.z) }, seasonAt(G.day).water, Math.random); let kept = 0;
+function lift(i, got) {
+  const q = G.pots[i]; if (!q) return; G.pots.splice(i, 1); floats(); give('pot', 1, true); sfx('splash'); got = got || inside(q); let kept = 0;
   const rows = got.map(c => {
     const r = crabRule(c, R.kept()), room = r.ok && fits(G.esky, R.eskyNow(), weightOf('mudcrab', c.cm)), why = r.why === 'female' ? 'A girl. She goes back.' : r.why === 'small' ? 'Too small. It has to be 15 cm.' : r.why === 'limit' ? 'You have seven. That is the limit.' : !room ? 'No room in the esky.' : 'You keep it!';
     if (room) { G.esky.push({ id: 'mudcrab', cm: c.cm, age: 0 }); kept++; const b = recordCatch(G.fish, 'mudcrab', c.cm); G.fish = b.book; addXP(12); }
@@ -70,7 +72,7 @@ function again(q) { const b = baitNow(); if (!b || !inv('pot')) return; b[3](); 
 function floats() {
   while (FLOATS.length < POTS.most) {
     const i = FLOATS.length, m = vcMesh([part(sph(0.17, 12, 9), 0xf26a1e, [0, 0.05, 0]), part(cyl(0.172, 0.172, 0.05, 14), 0xf4f1e6, [0, 0.06, 0]), part(cyl(0.02, 0.02, 0.34, 6), 0x3a3a38, [0, 0.28, 0]), part(cyl(0.006, 0.006, 3, 4), 0x9a9482, [0.05, -1.5, 0])]);
-    const o = { id: 'pot' + i, x: 0, y: 0, z: 0, reach: 5.6, tall: 0.3, on: () => !!G.pots[i], label: () => 'Lift the crab pot', act: () => lift(i) }; m.castShadow = true; R.scene.add(m); POIS.push(o); FLOATS.push({ m, o });
+    const o = { id: 'pot' + i, x: 0, y: 0, z: 0, reach: 5.6, tall: 0.3, on: () => !!G.pots[i] && !UP.has(G.pots[i]), label: () => 'Lift the crab pot', act: () => pull(i) }; m.castShadow = true; R.scene.add(m); POIS.push(o); FLOATS.push({ m, o });
   }
   FLOATS.forEach((f, i) => { const q = G.pots[i]; f.m.visible = !!q; if (q) { f.o.x = q.x; f.o.z = q.z; } });
 }
@@ -134,20 +136,9 @@ R.useBaitTank = s => {
 function show(s) { const f = s._g && s._g.userData.swim; if (f) f.forEach((m, i) => { m.visible = i < Math.min(4, Math.ceil((s.d.n || 0) / 2.5)); }); }
 
 /* ---------- every frame (src/boot.js) ---------- */
-let crab = null, crabAt = null, crabT = 0;
-/** a mud crab on the mangrove mud near you now and then. It puts its claws up, and leaves */
-function crabStep(dt) {
-  const p = G.p; if (!crab) { crab = wildlife('MudCrab'); if (!crab) return; crab.g.visible = false; crab.g.scale.setScalar(1.15); R.scene.add(crab.g); }
-  if (!crabAt) { if ((crabT -= dt) > 0) return; crabT = 5; if (p.x > -262) return; for (let i = 0; i < 8; i++) { const a = Math.random() * 6.28, x = p.x + Math.cos(a) * 9, z = p.z + Math.sin(a) * 9, d = depthAt(x, z); if (spotAt(x, z) === 'mangrove' && d < 0.05 && d > -0.6) { crabAt = { x, z, yaw: a, t: 0 }; break; } } if (!crabAt) return; }
-  const c = crabAt, d = Math.hypot(p.x - c.x, p.z - c.z); c.t += dt; let v = 0; if (d > 26 || c.gone && depthAt(c.x, c.z) > 0.35) { crabAt = null; crab.g.visible = false; crabT = 14; return; }
-  if (d < 3.2 && !c.up) { c.up = 1; crab.play('Threat'); c.t = 0; } if (c.up && c.t > 1.8 && !c.gone) { c.gone = 1; crab.play(null); let best = 0, a0 = 0; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28, w = depthAt(c.x + Math.cos(a) * 5, c.z + Math.sin(a) * 5) - (Math.cos(a) * (p.x - c.x) + Math.sin(a) * (p.z - c.z)) * 0.1; if (w > best || !i) { best = w; a0 = a; } } c.dir = a0; }
-  if (c.gone) { v = 0.9; c.x += Math.cos(c.dir) * v * dt; c.z += Math.sin(c.dir) * v * dt; if (c.t > 14) { crabAt = null; crab.g.visible = false; crabT = 14; return; } }
-  crab.g.visible = true; crab.g.position.set(c.x, heightAt(c.x, c.z), c.z); crab.g.rotation.y = c.gone ? -c.dir : Math.atan2(p.x - c.x, p.z - c.z); crab.step(dt, v * 0.4);   // (it runs sideways)
-}
 function updatePots(dt) {
-  if (!R.started) return; if (!FLOATS.length) floats(); netStep(dt); crabStep(dt);
+  if (!R.started) return; if (!FLOATS.length) floats(); netStep(dt);
   FLOATS.forEach((f, i) => { const q = G.pots[i]; if (f.m.visible !== !!q) floats(); if (!q) return; const w = Math.max(seaLevel(), heightAt(q.x, q.z)) + Math.sin(R.t * 1.7 + i) * 0.03; f.m.position.set(q.x, w, q.z); f.m.rotation.set(Math.sin(R.t * 1.1 + i) * 0.12, i, Math.cos(R.t * 1.3 + i) * 0.12); f.o.y = w + 0.1; f.m.visible = Math.hypot(q.x - G.p.x, q.z - G.p.z) < 170; });
 }
-sight('crab', () => !crabAt || !crab || !crab.g.visible ? null : { x: crabAt.x, y: crab.g.position.y + 0.06, z: crabAt.z, doing: crabAt.up && !crabAt.gone ? 'claws' : '' });
 const potMarks = () => G.pots.map(q => ['🧺', q.x, q.z]); R.potMarks = potMarks;
 export { lift as liftPot, floats as potFloats, updatePots, show as showTank, FLOATS as POT_FLOATS, netAt };

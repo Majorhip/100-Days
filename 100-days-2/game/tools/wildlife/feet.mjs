@@ -32,9 +32,9 @@ const MODELS = {
   Hen: W('Hen', { feet: TWO, sweep: [['Walk', 'Head', 'z']] }),
   Pelican: W('Pelican', { feet: TWO, off: ['Fly', 'Glide', 'Land', 'Swim', 'Takeoff', 'Brake', 'Dip', 'Patter', 'Ski'], sweep: [['Fly', 'TipL', 'y']] }),
   SeaEagle: W('SeaEagle', { feet: TWO, off: ['Fly', 'Glide', 'Snatch'], sweep: [['Fly', 'TipL', 'y'], ['Snatch', 'FootL', 'z']] }),
-  MudCrab: W('MudCrab', { feet: ['A', 'B', 'C', 'D'].flatMap((k, i) => [['LegLow' + k + 'L', 'left ' + (i + 1)], ['LegLow' + k + 'R', 'right ' + (i + 1)]]), tips: true, off: ['Swim'], sideways: true }),
+  MudCrab: W('MudCrab', { feet: ['A', 'B', 'C'].flatMap((k, i) => [['LegLow' + k + 'L', 'left ' + (i + 1)], ['LegLow' + k + 'R', 'right ' + (i + 1)]]), tips: true, off: ['Swim', 'Bury', 'Buried'], sideways: true }),
   Turtle: W('Turtle', { water: true, feet: FOUR(['FlipTipL', 'FlipTipR', 'BackL', 'BackR']), off: ['Swim', 'Dive', 'Idle'], sweep: [['Swim', 'FlipTipL', 'y'], ['Swim', 'FlipTipL', 'x'], ['Swim', 'FlipTipL', 'z']] }),
-  Stingray: W('Stingray', { water: true, sweep: [['Swim', 'EdgeL', 'y'], ['Flee', 'EdgeL', 'y']] }),
+  Stingray: W('Stingray', { water: true, sweep: [['Swim', 'Edge4L', 'y'], ['Flee', 'Edge4L', 'y']] }),
   Dolphin: W('Dolphin', { water: true, sweep: [['Swim', 'Fluke', 'y']] }),
   Whale: W('Whale', { water: true, sweep: [['Swim', 'Fluke', 'y']] }),
   Marlin: W('Marlin', { water: true, sweep: [['Swim', 'Fluke', 'x'], ['Run', 'Fluke', 'x']] }),
@@ -44,7 +44,7 @@ const MODELS = {
   People: { file: join(ROOT, 'assets', 'people', 'people.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], ball: [0, -0.012, 0.160], people: true, sweep: [['Clap', 'Palm.L', 'x']] },
   Man: { file: join(GAME1, 'assets', 'animals', 'raw', 'Man.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], only: ['Walk', 'Run', 'Sitting', 'Standing'], sweep: [['Sitting', 'Hips', 'y'], ['Standing', 'Hips', 'y'], ['Walk', 'Hips', 'y']] }
 };
-const GAIT = /^(\w*Walk|Gallop|Run|Crawl|Haul|Hop|Bound|Trot|Shuffle|Climb)$/, clipName = n => n.replace(/^.*\|(Man_)?/, '');
+const GAIT = /^(\w*Walk|WalkR|Gallop|GallopR|Run|Crawl|Haul|Hop|Bound|Trot|Shuffle|Climb)$/, clipName = n => n.replace(/^.*\|(Man_)?/, '');
 
 let io = null;
 async function open(file) { if (!io) { await MeshoptDecoder.ready; io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }); } return (await io.read(file)).getRoot(); }
@@ -109,7 +109,8 @@ async function measure(name, file) {
     const slip = (f, speed) => { const s = step(f), from = f.down.findIndex((d, i) => d && !f.down[(i + N - 1) % N]); let at = 0, lo = 0, hi = 0, most = 0; for (let i = 0; i < N; i++) { const d = s[((from < 0 ? 0 : from) + i) % N]; if (d) { at += speed * dt - go(d); lo = Math.min(lo, at); hi = Math.max(hi, at); most = Math.max(most, hi - lo); } else at = lo = hi = 0; } return most; };
     for (const f of c.feet) { f.slip = slip(f, c.speed); if (c.game) f.slipGame = slip(f, c.game); }
   }
-  const len = Math.max(size.z, size.x); for (const [n, joint, dir] of k.sweep || []) { const c = g.clips[n], i = find(joint), v = []; if (!c) continue; for (let q = 0; q <= N; q++) { g.pose(c, c.secs * q / N); v.push(new THREE.Vector3().setFromMatrixPosition(g.bone[i].m).multiplyScalar(scale)[dir] - (dir === 'y' ? base : 0)); } const lo = Math.min(...v), hi = Math.max(...v); out.sweeps.push({ clip: n, joint, dir, by: hi - lo, lo, hi, first: v[0], last: v[N], part: (hi - lo) / len }); }
+  const len = Math.max(size.z, size.x); for (const [n, joint, dir] of k.sweep || []) { const c = g.clips[n], v = []; if (!c || !g.bone.some(b => b.name === joint)) continue; const i = find(joint);   // (an old model may have other joints)
+    for (let q = 0; q <= N; q++) { g.pose(c, c.secs * q / N); v.push(new THREE.Vector3().setFromMatrixPosition(g.bone[i].m).multiplyScalar(scale)[dir] - (dir === 'y' ? base : 0)); } const lo = Math.min(...v), hi = Math.max(...v); out.sweeps.push({ clip: n, joint, dir, by: hi - lo, lo, hi, first: v[0], last: v[N], part: (hi - lo) / len }); }
   return out;
 }
 
