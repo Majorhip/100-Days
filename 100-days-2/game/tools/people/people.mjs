@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { meshopt, prune } from '@gltf-transform/functions';
-import { MeshoptEncoder } from 'meshoptimizer';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { join, resolve } from 'node:path';
 import { statSync } from 'node:fs';
 import { addMoves } from './moves.mjs';
@@ -30,7 +30,7 @@ const PEOPLE = {
   Tess: { belly: 0.90, chest: 0.88, hips: 1.02, bust: 0.26, neck: 0.92, arms: 0.86, jaw: 0.90, nose: 1.15, hair: 'bun', hat: 'bucket', shorts: 1, c: { Shirt: 0x3f7fa8, Cuff: 0x376f94, Pants: 0x5a5f4a, Belt: 0x3a2f24, Boots: 0x6a4a34, Skin: 0xc48a66, Lips: 0xa05c4c, Hat: 0x9fb08a, Band: 0x6f8060, Hair: 0x8a5a34 } },
   Bo: { belly: 1.28, chest: 1.06, hips: 1.06, neck: 1.06, arms: 1.12, jaw: 1.08, nose: 1.1, beard: 1, hair: 'short', hat: null, shorts: 1, c: { Shirt: 0xc85a3c, Cuff: 0xb84f34, Pants: 0x3a4a5c, Belt: 0x2a2a2a, Boots: 0x2c2c2e, Skin: 0x9a6644, Lips: 0x86503c, Beard: 0x1c1512, Hair: 0x1c1512 } },
   Pam: { belly: 1.06, chest: 0.94, hips: 1.12, bust: 0.36, neck: 0.94, arms: 0.86, jaw: 0.92, nose: 0.9, hair: 'curls', hat: null, c: { Shirt: 0x8f5fa8, Cuff: 0x7f5298, Pants: 0xd8cdb4, Belt: 0xb8a888, Boots: 0xe8e4da, Skin: 0xe2b496, Lips: 0xb0584e, Hair: 0xb9b4ac } },
-  Lil: { belly: 0.74, chest: 0.76, hips: 0.88, neck: 0.82, arms: 0.72, jaw: 0.86, nose: 0.72, hair: 'bun', hat: null, shorts: 1, c: { Shirt: 0xf0c23c, Cuff: 0xe0b234, Pants: 0xd0527a, Belt: 0xb84468, Boots: 0x4a86a8, Skin: 0xb87e58, Lips: 0x985044, Hair: 0x2a1c14 } }
+  Lil: { belly: 0.74, chest: 0.76, hips: 0.88, neck: 0.82, arms: 0.72, jaw: 0.86, nose: 0.72, hair: 'curls', hat: null, shorts: 1, c: { Shirt: 0xf0c23c, Cuff: 0xe0b234, Pants: 0xd0527a, Belt: 0xb84468, Boots: 0x4a86a8, Skin: 0xb87e58, Lips: 0x985044, Hair: 0x2a1c14 } }
 };
 
 function bodyOf(k) {
@@ -93,7 +93,8 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS), doc = await io.read(
 for (const s of root.listSkins()) { for (const j of s.listJoints()) bones.push(j); for (const n of root.listNodes()) if (n.getMesh()) { n.getMesh().dispose(); n.setSkin(null); } s.dispose(); }
 const order = bones.map(b => b.getName()), acc = (type, a) => doc.createAccessor().setType(type).setArray(a).setBuffer(buf), skin = doc.createSkin('People'); bones.forEach(b => skin.addJoint(b));
 skin.setInverseBindMatrices(acc('MAT4', new Float32Array(bones.flatMap(b => new THREE.Matrix4().fromArray(b.getWorldMatrix()).invert().multiply(new THREE.Matrix4().makeScale(1 / SIZE, 1 / SIZE, 1 / SIZE)).elements))));
-const mat = doc.createMaterial('Person');
+const mat = doc.createMaterial('Person'), FAR = 6000;   // faces
+await MeshoptSimplifier.ready;
 for (const name in PEOPLE) {
   const k = PEOPLE[name], P = [], N = [], C = [], J = [], W = [], T = [];
   for (const G of [...bodyOf(k).map(s => skinOver(both(s.shapes), s.cell, s.melt)), ...both(partsOf(k)).map(tube)]) {
@@ -103,7 +104,11 @@ for (const name in PEOPLE) {
   }
   if (J.includes(-1)) throw new Error('a bone that is not there: ' + name);
   const prim = doc.createPrimitive().setMaterial(mat).setAttribute('POSITION', acc('VEC3', new Float32Array(P))).setAttribute('NORMAL', acc('VEC3', new Float32Array(N))).setAttribute('COLOR_0', acc('VEC3', new Float32Array(C))).setAttribute('JOINTS_0', acc('VEC4', new Uint8Array(J))).setAttribute('WEIGHTS_0', acc('VEC4', new Float32Array(W))).setIndices(acc('SCALAR', P.length / 3 > 65535 ? new Uint32Array(T) : new Uint16Array(T)));
-  scene.addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(prim)).setSkin(skin)); console.log(name.padEnd(5), P.length / 3, 'corners', T.length / 3, 'faces');
+  scene.addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(prim)).setSkin(skin));
+  // the same person for further away: a fifth of the faces, on the same corners
+  const Q = new Float32Array(N.length * 2); for (let i = 0; i < N.length / 3; i++) for (let a = 0; a < 3; a++) { Q[i * 6 + a] = N[i * 3 + a]; Q[i * 6 + 3 + a] = C[i * 3 + a]; }
+  const [far] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(T), new Float32Array(P), 3, Q, 6, [0.25, 0.25, 0.25, 1, 1, 1], null, Math.min(T.length, FAR * 3), 0.03), low = prim.clone().setIndices(acc('SCALAR', new Uint32Array(far)));
+  scene.addChild(doc.createNode(name + 'Far').setMesh(doc.createMesh(name + 'Far').addPrimitive(low)).setSkin(skin)); console.log(name.padEnd(5), P.length / 3, 'corners', T.length / 3, 'faces;', far.length / 3, 'from far away');
 }
 console.log('movements', addMoves(doc).join(' '));
 await MeshoptEncoder.ready; io.registerDependencies({ 'meshopt.encoder': MeshoptEncoder });

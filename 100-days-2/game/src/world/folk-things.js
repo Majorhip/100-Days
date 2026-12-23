@@ -7,8 +7,8 @@ import { box, cyl, sph, part, merge } from '../core/geometry.js';
 import { MAT_VC, MAT_VC_DS } from '../gfx/core.js';
 import { clamp } from '../core/math.js';
 import { shape } from '../models/props.js';
-import { HELP } from '../data/routines.js';
-import { stopAt, jobOn, flagAt } from '../game/routines.js';
+import { HELP, POTS } from '../data/routines.js';
+import { stopAt, jobOn, flagAt, crazeOn, grownAt } from '../game/routines.js';
 import { CAST_MIN, CAST_MAX, lineOf } from '../game/fishing.js';
 import { nextTurn } from '../game/tide.js';
 import { chance } from '../game/money.js';
@@ -19,6 +19,7 @@ import { nightAmount } from './sky.js';
 import { alive } from './alive.js';
 import { placeOpen } from './town.js';
 import { MORE } from './story.js';
+import { MAYOR } from './mayor.js';
 import { DECKS } from '../player/movement.js';
 import { POIS } from '../player/targeting.js';
 import { addXP, stow } from '../player/inventory.js';
@@ -57,6 +58,34 @@ function nevsBoat() {
   hull(j).forEach((g, i) => { const m = new THREE.Mesh(g, i ? MAT_VC_DS : MAT_VC); m.castShadow = m.receiveShadow = true; W.hull.add(m); });
 }
 
+/* ---------- Pam's bench and pots, and Lil's crazes ---------- */
+/** a plant in a pot, k grown: stems, leaves, and flowers from halfway */
+function plant([high, colour], k, n) {
+  const p = [part(cyl(0.17, 0.125, 0.26, 14), 0xb8643f, [0, 0.13, 0]), part(cyl(0.185, 0.185, 0.045, 14), 0xc6714a, [0, 0.255, 0]), part(cyl(0.155, 0.155, 0.02, 12), 0x3f2e20, [0, 0.272, 0])], h = Math.max(0.10, high * k), many = 3 + Math.round(5 * k);
+  for (let i = 0; i < many; i++) {
+    const a = i * 2.4 + n, tall = h * (0.72 + 0.28 * Math.abs(Math.sin(i * 1.7 + n))), out = 0.05 + 0.13 * k * (i % 3) / 2, x = Math.cos(a), z = Math.sin(a); p.push(part(cyl(0.006, 0.010, tall, 5), 0x4f7a3a, [x * out * 0.7, 0.27 + tall / 2, z * out * 0.7], [z * out * 0.9 / Math.max(tall, 0.2), 0, -x * out * 0.9 / Math.max(tall, 0.2)]));
+    for (let j = 0; j < 2 + Math.round(4 * k); j++) { const u = 0.25 + 0.7 * j / (2 + 4 * k), b = a + j * 2.1, r = (0.035 + 0.045 * k) * (1.15 - u * 0.5), q = out * (0.4 + u); p.push(part(sph(1, 7, 5), j % 2 ? 0x5f9a48 : 0x4a8440, [x * q + Math.cos(b) * r, 0.27 + tall * u, z * q + Math.sin(b) * r], [0.5 * Math.sin(b), -b, -0.4], [r * 1.25, r * 0.22, r * 0.62])); }
+    if (k > 0.45 && i % 2 === 0) { const s = 0.018 + 0.026 * (k - 0.45) / 0.55, y = 0.27 + tall + s * 0.4; for (let j = 0; j < 5; j++) { const b = j * TAU / 5; p.push(part(sph(1, 6, 5), colour, [x * out * 1.4 + Math.cos(b) * s, y, z * out * 1.4 + Math.sin(b) * s], [0, -b, 0.35], [s * 0.95, s * 0.35, s * 0.7])); } p.push(part(sph(s * 0.55, 6, 5), 0xf6d860, [x * out * 1.4, y + s * 0.2, z * out * 1.4])); }
+  } return p;
+}
+const TAU = Math.PI * 2;
+function pamsPots() {
+  const s = stopAt('pots'), key = Math.round(grownAt(G.day) * 30); if (key === W.potKey) return; W.potKey = key; if (W.pots) { R.scene.remove(W.pots); W.pots.geometry.dispose(); }
+  const P = []; POTS.pots.forEach((q, i) => { for (const g of plant(q, grownAt(G.day), i)) { g.translate(0, 0, (i - 1) * 0.52); P.push(g); } }); const x = s.x - 0.62; W.pots = put(P, x, heightAt(x, s.z) - 0.02, s.z); if (!W.potted) { W.potted = true; addCollider({ x, z: s.z, hw: 0.17, hd: 0.70 }); }
+}
+function neighbours() {
+  { const [x, z, a] = behind('bench', 0.36), mid = z + 0.35, y = heightAt(x, mid), P = [], wood = 0x9a7448; for (const s of [-0.72, 0, 0.72]) P.push(part(box(0.07, 0.43, 0.42), 0x5a6468, [s, 0.215, 0]), part(box(0.07, 0.48, 0.06), 0x5a6468, [s, 0.66, -0.235], [-0.14, 0, 0])); for (let i = 0; i < 3; i++) P.push(part(box(1.62, 0.035, 0.13), i % 2 ? 0xa88052 : wood, [0, 0.445, -0.14 + i * 0.145])); for (let i = 0; i < 2; i++) P.push(part(box(1.62, 0.12, 0.03), wood, [0, 0.66 + i * 0.17, -0.235 - i * 0.024], [-0.14, 0, 0])); put(P, x, y, mid, a); body(() => [[x, mid - 0.5, 0.26], [x, mid, 0.26], [x, mid + 0.5, 0.26]]); }
+  pamsPots();
+  { const pts = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * i / 16; pts.push(new THREE.Vector3(-Math.cos(a) * 0.27, -Math.sin(a) * 0.70, 0)); } W.rope = put([part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.008, 5), 0xe8f0f4, [0, 0, 0])], 0, 0, 0); W.rope.visible = false; }
+  W.crabs = [0xc2563a, 0x4f7aa0].map(c => { const p = [part(sph(1, 10, 7), c, [0, 0.030, 0], null, [0.045, 0.022, 0.033])]; for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) p.push(part(cyl(0.004, 0.006, 0.05, 4), c, [s * 0.052, 0.022, -0.018 + i * 0.018], [0, 0, s * 0.9])); p.push(part(sph(1, 6, 5), c, [s * 0.040, 0.028, 0.040], null, [0.016, 0.010, 0.014]), part(sph(0.006, 5, 4), 0x14100e, [s * 0.014, 0.054, 0.024])); } const m = put(p, 0, 0, 0); m.visible = false; return m; });
+}
+function lilStep() {
+  const f = F.lil, on = !!f && f.act === 'craze' && !f.path.length && f.q.g.visible && !f.off, what = crazeOn(G.day), skip = on && f.q.doing() === null && what === 'Skip' && f.q.now().name === 'Skip'; W.rope.visible = skip;
+  if (skip) { const u = f.q.now().u, a = (u - 0.42) * TAU, h = f.y + 0.655 + 0.09 * Math.max(0, Math.sin((u - 0.1) / 0.62 * Math.PI)) * (u > 0.1 && u < 0.72 ? 1 : 0); W.rope.position.set(f.x + Math.sin(f.yaw) * 0.09, h, f.z + Math.cos(f.yaw) * 0.09); W.rope.rotation.set(a, f.yaw, 0, 'YXZ'); }
+  const race = on && what === 'Race'; W.crabs.forEach((m, i) => { m.visible = race; if (!race) return; const t = R.t * 0.22 + i * 0.13, u = t % 1, go = Math.abs(u * 2 - 1), x = f.x + Math.cos(f.yaw) * (go - 0.5) * 0.7 + Math.sin(f.yaw) * (0.46 + i * 0.13), z = f.z - Math.sin(f.yaw) * (go - 0.5) * 0.7 + Math.cos(f.yaw) * (0.46 + i * 0.13); m.position.set(x, heightAt(x, z) + 0.003 * Math.abs(Math.sin(R.t * 22 + i)), z); m.rotation.y = f.yaw + 0.12 * Math.sin(R.t * 3 + i); });
+  if (f && f.act === 'mayor' && MAYOR.g && MAYOR.g.visible) { const p = MAYOR.g.position; f.other = { x: p.x, y: p.y + 0.6, z: p.z }; }
+}
+
 /* ---------- putting it all out (once the people are there) ---------- */
 R.folkBuild = who => {
   F = who; const wood = 0x8a6a44;
@@ -68,7 +97,7 @@ R.folkBuild = who => {
   W.ball = put([part(sph(0.115, 14, 10), 0xf2efe4, [0, 0, 0], null, null, 0), ...[[0, 1, 0], [0.9, -0.3, 0.3], [-0.7, 0.2, 0.7], [-0.2, -0.4, -0.9], [0.4, 0.4, -0.85]].map(v => { const n = new THREE.Vector3(...v).normalize().multiplyScalar(0.062); return part(sph(0.058, 8, 6), 0xe2603c, [n.x, n.y, n.z], null, null, 0); })], BALL.x, 0, BALL.z); W.ball.visible = false;
   W.rod = new THREE.Mesh(shape('rod'), MAT_VC); W.rod.visible = false; W.rod.rotation.y = 0.2; R.scene.add(W.rod);
   for (const [k, at] of [['ice', ICE], ['yours', YOURS]]) { const m = W[k] = new THREE.Mesh(shape('box'), MAT_VC); m.castShadow = true; m.visible = false; m.position.set(at[0], deck() - 0.865, at[1] - 0.355); R.scene.add(m); }
-  nevsBoat(); const s = stopAt('shedbow');
+  nevsBoat(); neighbours(); const s = stopAt('shedbow');
   POIS.push({ id: 'icebox', x: STACK[0], y: heightAt(...STACK) + 0.7, z: STACK[1], reach: 3, tall: 0.8, on: () => !W.haul && once('jo') && G.day > 1 && placeOpen('coop') && !R.noAlive, label: 'Carry a box of ice for Jo', act: lift },
     { id: 'icedrop', x: YOURS[0], y: deck() + 0.4, z: YOURS[1], reach: 3.6, tall: 0.5, on: () => !!W.haul, label: 'Put the box down', act: drop },
     { id: 'plank', x: s.x + 0.7, y: s.y || heightAt(s.x, s.z) + 0.9, z: s.z - 0.8, reach: 3, tall: 0.5, on: () => !!F.shed && F.shed.act === 'job' && !F.shed.path.length && F.shed.at === 'shedbow' && !F.shed.q.away && !W.plank && once('nev') && !R.noAlive, label: 'Hold the plank for Nev', act: hold });
@@ -125,9 +154,9 @@ function flagStep(dt) {
   for (let i = 0; i < l.length; i += 3) { const q = l[i], k = q / 1.05, h = clamp(0.35 + w, 0.4, 1); a.setXYZ(i / 3, 0.03 + q * h, l[i + 1] - q * (1 - h) * 0.9, Math.sin(R.t * 5.2 - q * 6 + l[i + 1]) * 0.075 * k); } a.needsUpdate = true;
 }
 R.folkThings = (dt, gone) => {
-  if (!W.flag) return; if (gone) { if (W.haul) letGo(); return; } if (!R.panel || G.day !== W.day) { W.day = G.day; nevsBoat(); }
+  if (!W.flag) return; if (gone) { if (W.haul) letGo(); return; } if (!R.panel || G.day !== W.day) { W.day = G.day; nevsBoat(); pamsPots(); }
   if (W.haul && (G.p.held !== W.held || R.aboard || R.sleeping || far(...STACK) > 75)) { letGo(); hint('You put the box back.', 3); } if (W.haul) W.haul.visible = !R.panel && !R.cinematic;
-  if (W.plank) plankStep(dt); if (R.seat) sitStep(dt); dareStep(dt); ballStep(); flagStep(dt);
+  if (W.plank) plankStep(dt); if (R.seat) sitStep(dt); dareStep(dt); ballStep(); flagStep(dt); lilStep();
   for (const m of [W.ice, W.yours]) if (m.visible && (m.userData.day !== G.day || G.hour > 17) && (far(...ICE) > 30 || nightAmount() > 0.9 && far(...ICE) > 9)) m.visible = false;
   const k = F.kai; W.rod.visible = !!k && k.sat === 2 && k.seat === 'edge' && !k.q.away; if (W.rod.visible) W.rod.position.set(k.x - 0.35, k.y + 0.03, k.z - 0.9);
 };

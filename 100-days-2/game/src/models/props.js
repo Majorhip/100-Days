@@ -19,11 +19,13 @@ const PROPS = {
   book: { on: 'L', at: -0.95, make: () => [-1, 1].flatMap(s => [part(box(0.155, 0.012, 0.225), 0x8a2f2f, [-0.10 + s * 0.076, 0.030, 0.02], [-0.72, 0, s * 0.16]), part(box(0.145, 0.014, 0.21), 0xf4ecd6, [-0.10 + s * 0.073, 0.040, 0.013], [-0.72, 0, s * 0.16])]) },
   rod: { on: 'R', at: 0, make: () => [stick([0, 0, -0.30], [0, 0, 0.26], 0.014, 0x2a2623), stick([0, 0, 0.26], [0, 0, 1.15], 0.009, 0x2e5f7a, 0.006), stick([0, 0, 1.15], [0, 0.03, 1.95], 0.006, 0xd9e4e8, 0.002), part(cyl(0.032, 0.032, 0.04, 10), 0x22272b, [0, -0.055, 0.12], [0, 0, Math.PI / 2]), stick([0, -0.055, 0.12], [0, 0, 0.12], 0.008, 0x22272b)] },
   line: { on: 'body', make: () => [stick([-0.13, 2.18, 1.80], [-0.13, 1.2, 2.55], 0.0022, 0xf2f6f6, 0.0022, 3), stick([-0.13, 1.2, 2.55], [-0.13, -2.6, 4.2], 0.0022, 0xf2f6f6, 0.0022, 3)] },
+  can: { on: 'R', at: -1.25, make: () => [part(cyl(0.075, 0.085, 0.16, 14), 0x4f8f7a, [0.01, -0.13, 0.06]), part(new THREE.TorusGeometry(0.075, 0.009, 6, 14, Math.PI), 0x3f7a68, [0.01, -0.055, 0.03], [0, Math.PI / 2, 0]), stick([0.01, -0.16, 0.13], [0.01, 0.0, 0.31], 0.014, 0x4f8f7a, 0.010), part(cyl(0.032, 0.014, 0.03, 10), 0x3f7a68, [0.01, 0.008, 0.322], [0.75, 0, 0]), ...[-1, 0, 1].map(s => stick([0.01 + s * 0.012, 0.0, 0.33], [0.01 + s * 0.05, -0.42, 0.44], 0.003, 0xbfe0ea))] },
+  twig: { on: 'R', at: -0.55, make: () => [stick([0, 0.10, -0.05], [0, -0.21, 0.05], 0.009, 0x7a5c3c, 0.005)] },
   chalk: { on: 'R', at: -1.9, make: () => [part(cyl(0.007, 0.007, 0.05, 6), 0xffffff, [0, 0.03, 0.05], [1.2, 0, 0])] },
   cloth: { on: 'R', at: -1.5, make: () => [part(box(0.18, 0.012, 0.15), 0xd8655a, [0.01, -0.028, -0.03], null, null, 0.12)] }
 };
 /* which movement needs what */
-const HOLDS = { Hammer: ['hammer'], Sand: ['block'], Sweep: ['broom'], Carry: ['box'], CarryWalk: ['box'], Drink: ['mug'], Write: ['notebook', 'pencil'], Read: ['book'], MagsWalk: ['book'], Rod: ['rod', 'line'], Cast: ['rod'], RodWalk: ['rod'], Chalk: ['chalk'], Wipe: ['cloth'] };
+const HOLDS = { Hammer: ['hammer'], Sand: ['block'], Sweep: ['broom'], Carry: ['box'], CarryWalk: ['box'], Drink: ['mug'], Write: ['notebook', 'pencil'], Read: ['book'], MagsWalk: ['book'], Rod: ['rod', 'line'], Cast: ['rod'], RodWalk: ['rod'], Chalk: ['chalk'], Wipe: ['cloth'], Water: ['can'], Draw: ['twig'] };
 const MADE = {}, shape = n => MADE[n] = MADE[n] || merge(PROPS[n].make());
 /** the hands of one person. g: they stand in it; bone(name); tall: how big they are; mat: what the things are painted with. Call it before they move: it looks at how their hands hang.
  *  Returns use(movement): the right things in the right hands */

@@ -1375,3 +1375,17 @@ Jo taping windows, Mags' boxes and buckets, Kai's mad ideas, Ray's paper day. Th
 1. Look at `tools/wildlife/strips/3b-town-works/`: `in-the-game.webp` first, then `People.html`. Yes or no?
 2. Measure speed in the main street, again.
 3. Play it: carry a box, hold a plank, sit with Mick at five.
+
+## Alive step 3c: light bodies, and three neighbours
+
+Branch `alive/3c-neighbours`, on top of `alive/3b-town-works`. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+- **Light bodies.** From 15 m away everybody has a body of 6,000 faces instead of 25,000 to 34,000. `peopleSizes()` in `src/models/people.js` picks one each frame. It counts zoom, so a camera won't show the light one close up. `tools/people/people.mjs` makes them.
+- **Bo** (from day 3) carries boxes up and down the jetty. On Thursday he unloads the barge. **Pam** (from day 5) waters three pots and sits on her new bench. The plants grow until day 95. **Lil** (from day 8) skips, races two crabs or draws, a week each. She also follows the Mayor on the jetty.
+- They live up the road, at the stop `up`, and stay at home in the rain. Each has three short lines. They are in no story.
+- Who has no shop is in `FREE` (`src/data/routines.js`): from which day, and which hours.
+
+### For Simon
+
+1. Look at `tools/wildlife/strips/3c-neighbours/in-the-game.webp`. Yes or no?
+2. **Measure the main street at 9 in the morning on day 10.** The plan lets these three in only if the town keeps its speed. If it doesn't, take `bo`, `pam` and `lil` out of `FREE` and `DAYS`; the light bodies can stay.
