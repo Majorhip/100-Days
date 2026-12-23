@@ -1247,3 +1247,43 @@ New tests were run on the old game first. Five of the six failed:
 3. Play: annoy a croc on Easy, and stand on a bank at dusk.
 
 **Not done:** Scout and the other animals don't notice crocs yet (steps 4 and 6). In a flood it uses its second pool, but doesn't turn up in new places.
+
+## Alive step 2: the Mayor
+
+Branch `alive/2-mayor`, on top of `alive/1-croc`. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+### What was built
+
+| File | What it does |
+|---|---|
+| `tools/wildlife/birds.mjs` | The pelican's 20 movements (it had 7). Wings that really open: half open, the arm folds like a Z |
+| `src/game/mayor.js` | Where he is at each hour, and how he stands there. The size of the flock |
+| `src/world/pelicans.js` | One pelican that can walk, take off, fly, soar, land, float and fish. Used by him and by the ones on the sandbar |
+| `src/world/mayor.js` | The Mayor: what he does near you, and what stories may ask of him |
+
+- **A day on duty:** he floats and fishes, walks up and down the jetty, looks in at the co-op and the bait shop, circles high up or naps, waits by the boats, sleeps on his post.
+- **His weeks:** duty, a holiday on the sandbar, waiting for a boat, a day of sulking (more likely after rain).
+- **Rain:** hunched on his post. **Storm:** under the co-op's roof.
+- **Near you:** he looks at you with one eye, then the other. At 1 m he steps aside. Fish off the jetty and he comes and stands behind you.
+- **A pie in your pack** brings him to his post, so the pie joke can always be found.
+- **On the sandbar** across the river: 2 to 4 more pelicans, 5 or 6 for ten days when the wet begins (day 62), then 1 or 2. Walk up to them and they fly off, and come back later.
+- **Stories come first.** `seat()` in `mayor.js` decides: a cup's table or a place a story gives him wins at any hour. The flights in scenes take as long as before.
+- The old simple model is gone. The sandwich hangs on the new bird's bill.
+- Eight new one-line jokes for what he is busy with, and one for Ray.
+
+### Things to know
+
+- `groundAt()` is for the player: it goes by how high **you** stand. Birds use `floorAt()` in `pelicans.js`. Without it he walked on the sea bed under the jetty; the new browser test caught that.
+- Walking speed 0.40 m/s, as before (0.42).
+- **A guess:** a wing beat of 0.56 s (it was 0.95 s). No measured number for a pelican could be read. It is the first thing to change if it looks hurried: `Fly` in `birds.mjs`, and the two sounds in `pelicans.js`.
+- Other sources agree that pelicans take off from water by pushing with both feet together, fly with the head drawn back, and flutter their pouch when hot.
+
+### Checks
+
+- **Unit:** `mayor.test.js`; the pelican is now in `motion.test.js` and `alive.test.js` too.
+- **Browser:** `mayor.test.js`: a whole day without a jump, stories at any hour, stepping aside, the flock.
+
+### For Simon
+
+1. Look at `tools/wildlife/strips/2-mayor/`: `before-and-now.webp` first, then `Pelican.html`. Say yes or no to his looks and how he moves.
+2. Measure speed at the end of the jetty, looking at the sandbar.

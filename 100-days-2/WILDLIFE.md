@@ -35,7 +35,7 @@ croc.play('Lunge', { once: true, then: () => { } });   // one movement, then bac
 | `Cassowary` | 1.7 m tall | any | Idle, Walk, Gallop, Eating, Threat (its warning), Kick |
 | `Wallaby` | 90 cm | any | Idle, Walk and Gallop (hops), Eating |
 | `Goanna` | 1.5 m | any | Idle (flicks its tongue), Walk, Gallop, Eating, Threat |
-| `Pelican` | 1 m tall | any | Idle, Walk, Fly, Glide, Land, Gulp, Swim (sits on the water) |
+| `Pelican` | 1 m tall | any | Idle, Hunched, Pant (hot), Sleep (bill along its back), Preen, Shake, Clap, Gulp, Walk, TurnL, TurnR, Takeoff, Fly, Glide, Brake, Land, Swim, Dip (fishing), Patter (running off the water), Ski (onto the water) |
 | `SeaEagle` | 60 cm perched, 2.1 m wings | any | Idle (perched), Fly, Glide, Snatch (feet forward), Call |
 | `Hen` | 38 cm | 12 | Idle, Walk, Gallop, Eating, Threat (puffed up and furious) |
 

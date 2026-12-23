@@ -13,6 +13,11 @@ const GAITS = {
     Crawl: { secs: 1.7, down: 0.72, go: 0.36, lift: 0.06, order: [0.05, 0.55, 0.5, 0] },   // on its belly (G)
     Haul: { secs: 1.5, down: 0.70, go: 0.36, lift: 0.07, order: [0.05, 0.55, 0.5, 0] },    // out of the water (G)
     Turn: { secs: 1.4, down: 0.70, turn: 0.62, lift: 0.08, order: [0, 0.5, 0.75, 0.25] }   // on the spot: turn is how far round a foot goes, in radians (G)
+  },
+  /* A pelican waddles: short slow steps, the body rolling over the foot that is down (G) */
+  Pelican: {
+    Walk: { secs: 0.80, down: 0.62, go: 0.20, lift: 0.045, order: [0, 0.5] },
+    Turn: { secs: 0.9, down: 0.65, turn: 0.75, lift: 0.04, order: [0, 0.5] }
   }
 };
 /** metres a second at which a gait's feet stay still on the ground (for a turn on the spot: radians a second) */

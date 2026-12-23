@@ -6,7 +6,7 @@ import { measure, open, rig, MODELS } from '../../tools/wildlife/feet.mjs';
 import { GAITS, gaitSpeed, footAt } from '../../src/data/gaits.js';
 import { motion } from '../../src/models/motion.js';
 
-const ONCE = { Croc: ['Rise', 'Lunge', 'Slide'] };   // movements that end somewhere else than they begin
+const ONCE = { Croc: ['Rise', 'Lunge', 'Slide'], Pelican: ['Takeoff', 'Land'] };   // movements that end somewhere else than they begin
 const WET = { Croc: ['Lunge'] };   // out of the water, so its feet may go lower
 const loop = (a, b) => { const d = Math.abs(a - b) % 1; return Math.min(d, 1 - d); };
 

@@ -14,10 +14,12 @@ const PLACES = {
 };
 /* what they say when there is nothing to buy or sell. The stories' words are in story-words.js */
 const CHAT = {
-  Ray: ['G\'day, kiddo. Measure everything. Fish are terrible liars about their size.', 'If it\'s too small, back it goes. If it\'s too big, back it goes. If it\'s just right, dinner.', 'I made soup. Don\'t look in the pot. Actually, don\'t look at the pot.', 'I check eskies now and then. Nothing personal. I check my own.', 'Barra over 120 go back. The biggest ones are the mums.'],
+  Ray: ['G\'day, kiddo. Measure everything. Fish are terrible liars about their size.', 'If it\'s too small, back it goes. If it\'s too big, back it goes. If it\'s just right, dinner.', 'I made soup. Don\'t look in the pot. Actually, don\'t look at the pot.', 'I check eskies now and then. Nothing personal. I check my own.', 'Barra over 120 go back. The biggest ones are the mums.', 'Pies are bad for pelicans. You tell him.'],
   Mags: ['Welcome to the museum! It\'s one room but it\'s a very good room, that\'s an anchor, that\'s another anchor, please don\'t lean on the third anchor!', 'Everything in here came off a beach or out of a shed or was left behind by a man called Trevor!', 'We\'re nearly open! We\'ve been nearly open for eleven years!', 'Mind the pelican on your way out, he bites, no he doesn\'t, yes he does!']
 };
 /* the pelican on the jetty post */
 const PELICAN = ['The pelican looks at you. Then at your esky. Then at you.', 'The pelican has not moved. You feel you should have made an appointment.', 'The pelican yawns. You can see all the way down.', 'The pelican closes one eye. That seems to be a no.'];
+/* the same bird, when he is busy with something: src/world/mayor.js */
+const MAYOR_SAYS = { sleep: 'The Mayor is asleep. He is still in charge.', sulk: 'The Mayor turns his back on you. You know what you did.', boat: 'The Mayor is waiting for a boat. Not yours. A better one.', coop: 'The Mayor is counting the fish. He wants them all.', bait: 'The Mayor looks at the bait. The bait looks nervous.', jetty: 'The Mayor is checking the jetty. So far it is a jetty.', water: 'The Mayor is fishing. He does not need a rod.', rain: 'The Mayor does not like rain. He looks at you as if you did it.' };
 
-export { TOWN, PLACES, CHAT, PELICAN };
+export { TOWN, PLACES, CHAT, PELICAN, MAYOR_SAYS };
