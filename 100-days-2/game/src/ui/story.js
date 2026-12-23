@@ -9,11 +9,11 @@ import { tx } from '../input/touch.js';
 const PLACE = ['First', 'Second', 'Third'];
 /** what a note says: most are always the same, two depend on how it went */
 function noteText(id) {
-  const s = G.story; if (id === 'cup') return s.cup && s.cup.place ? PLACE[s.cup.place - 1] + ' in the Creek Cup, with ' + s.cup.points + ' points. ' + (s.cup.place === 1 ? 'Kai had a new hat.' : 'Kai was first. He has mentioned it.') : 'I missed the Creek Cup. Kai told me about it. All of it.';
+  const s = G.story; if (id === 'cup') return s.cup && s.cup.place ? PLACE[s.cup.place - 1] + ' in the Creek Cup, with ' + s.cup.points + ' points. ' + (s.cup.place === 1 ? 'I beat Kai!' : 'Kai came first. He has told me nine times.') : 'I missed the Creek Cup. Kai told me all about it. It took a very long time.';
   if (id === 'turtle') return s.turtle + ' the turtle is with the vet. She is getting better. I held the torch.';
-  if (id === 'town') return 'Our town has a name now: ' + s.town + '. The sign is finished, after eleven years.';
-  if (id === 'hall') return 'Everybody slept in the hall. ' + ['Mick was out late, but he came home.', 'Mick was lost in the dark. I rang the Wren\'s bell until he found us.', 'Mick waited in the bend behind the log. We worked out that spot together.', 'Jo talked Mick home on the radio. Her hands were shaking.'][s.is.mickhow || 0];
-  if (id === 'named') return s.boat.name + ' is in the water again. Nev carved her name. The crab came too.';
+  if (id === 'town') return 'Our town has a name now: ' + s.town + '. It took eleven years to choose one.';
+  if (id === 'hall') return 'Everybody slept in the hall. ' + ['Mick got home safely in the storm.', 'Mick was lost in the dark. I rang the Wren\'s bell until he found us.', 'Mick waited safely behind the big log. We found that spot together.', 'Mick was lost in the dark. Jo helped him home on the radio.'][s.is.mickhow || 0];
+  if (id === 'named') return s.boat.name + ' is my boat now! Nev carved her name on the back. The crab lives on her, too.';
   if (id === 'nest') return s.turtle + ' came up the beach and laid a hundred eggs. She threw sand at Ray.';
   if (id.startsWith('r_')) { const c = COMPS[id.slice(2)], q = s.comps[id.slice(2)] || {}; return PLACE[(q.place || 3) - 1] + ' in the ' + c.n + (id === 'r_c4' ? ', with Kai' : '') + ': ' + (q.points || 0) + ' points.'; }
   return NOTES[id][1];

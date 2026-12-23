@@ -72,6 +72,8 @@ up in the middle of all of it. Then a cyclone comes, and the town finds out how 
   proud of.
 
 ### How it stays light
+- **Clear first, then funny** (Simon, 24 Dec 2026: "It's like they are always speaking in riddles"). Say the plain thing, then the joke. The rules are at the
+  top of `game/src/data/story-words.js`. The sample lines further down are older than this rule.
 - **The jokes come from who people are,** not from jokes told at you.
 - **One real moment per story.** It's short, it's honest, and then somebody puts the kettle on.
 - **Nobody is laughed at for their sore spot.** We laugh at Mick's fishing, never at him missing his daughter.

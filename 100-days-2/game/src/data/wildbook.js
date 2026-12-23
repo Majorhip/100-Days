@@ -15,11 +15,11 @@ const BOOK = {
     facts: ['He is a very good dog.', 'A dog can smell things that happened yesterday.', 'He wags to the right when he is happy to see you.'], special: ['stick', 'With his stick'],
     weeks: { digging: ['Digging', 'Scout is digging a hole.'], shadow: ['Your shadow', 'Scout goes where you go.'], guarding: ['On guard', 'Scout is guarding the camp.'], lazy: ['Lazy', 'Scout is having a rest.'] } },
   hen: { n: 'Hen', e: '🐔', long: 0.4, far: 25, where: 'Behind the museum. Mags looks after three of them.',
-    facts: ['It scratches, steps back, and looks what is there.', 'It bathes in dust. That keeps the bugs away.', 'It holds its head still when it walks, to see better.'], special: ['cross', 'Very cross'],
+    facts: ['It scratches the ground, then looks for bugs to eat.', 'It bathes in dust. That keeps the bugs away.', 'It holds its head still when it walks, to see better.'], special: ['cross', 'Very cross'],
     weeks: { laying: ['Laying', 'Mags\' hens lay an egg a day.'], broody: ['Sitting on eggs', 'one hen sits on her eggs.'], moult: ['New feathers', 'the hens lose their feathers. No eggs.'] } },
   wallaby: { n: 'Agile wallaby', e: '🦘', long: 1.1, far: 45, where: 'On the grass behind the town, late in the day. Walk softly.',
-    facts: ['It thumps its foot to say: danger!', 'It licks its arms when it is hot.', 'Slow, it leans on its hands. Fast, it hops.'], special: ['hop', 'In the middle of a hop'],
-    weeks: { home: ['At home', 'the wallabies are on the grass behind the town.'], newgrass: ['New grass', 'the wallabies have found new grass, further on.'], jumpy: ['Jumpy', 'the wallabies are nervous. Stand very still.'] } },
+    facts: ['It thumps its foot to say: danger!', 'It licks its arms when it is hot.', 'To go slowly, it uses its hands, too. To go fast, it hops.'], special: ['hop', 'In the middle of a hop'],
+    weeks: { home: ['At home', 'the wallabies are on the grass behind the town.'], newgrass: ['New grass', 'the wallabies have found new grass, further from town.'], jumpy: ['Jumpy', 'the wallabies are nervous. Stand very still.'] } },
   cassowary: { n: 'Cassowary', e: '🦤', long: 1.7, far: 55, where: 'In the rainforest, up the clear creek. Look from far away!',
     facts: ['It is as tall as a grown-up, and it can\'t fly.', 'It eats fruit. New trees grow where it has been.', 'Dad sits on the eggs, and looks after the chicks.'], special: ['chicks', 'Dad with his chicks'], badge: ['cassowary', 'You backed away well'],
     weeks: { tree: ['Under one tree', 'the cassowary has found a tree with fruit.'], walking: ['Walking', 'the cassowary walks from tree to tree.'], creek: ['By the creek', 'the cassowary is by the water.'], eggs: ['On the eggs', 'the cassowary dad sits on his eggs. Stay away!'] } },
@@ -27,14 +27,14 @@ const BOOK = {
     facts: ['It smells with its tongue. In and out, in and out.', 'It can stand up on its back legs to look around.', 'It hides on the far side of a tree. Walk round, and see.'], special: ['tall', 'Standing up tall'],
     weeks: { walk: ['On a long walk', 'the goanna is on a very long walk.'], spot: ['One good spot', 'the goanna has found a warm spot.'], full: ['Full', 'the goanna is full, and up its tree.'] } },
   eagle: { n: 'Sea eagle', e: '🦅', long: 0.85, far: 55, where: 'High in a dead tree: by the river, or on the headland.',
-    facts: ['Its wings are wider than a tall man.', 'It takes a fish off the top of the water with its feet.', 'It stays with the same partner, and the same nest.'], special: ['fish', 'With a fish'],
+    facts: ['Its wings are wider than a tall man.', 'It grabs fish out of the water with its feet.', 'It stays with the same partner, and the same nest.'], special: ['fish', 'With a fish'],
     weeks: { river: ['Hunting the river', 'the sea eagles hunt in the river.'], bay: ['Hunting the bay', 'the sea eagles hunt in the bay by the headland.'], nest: ['Mending the nest', 'the sea eagles bring sticks to their nest.'] } },
   gull: { n: 'Silver gull', e: '🕊️', long: 0.42, far: 25, where: 'On the jetty, the beach or the sandbar.',
     facts: ['It stands on one leg to keep the other one warm.', 'It shakes its foot in wet sand. Worms come up!', 'Chips make gulls sick. Don\'t feed them.'], special: ['shout', 'With its beak wide open'],
     weeks: { town: ['In town', 'the gulls are on the jetty.'], beach: ['On the beach', 'the gulls are along the edge of the sea.'], bar: ['On the sandbar', 'the gulls are on the sandbar with the pelicans.'] } },
   crab: { n: 'Mud crab', e: '🦀', long: 0.32, far: 14, where: 'On the mud in the mangroves.',
-    facts: ['Its big claw can crack a shell.', 'It walks sideways, and it can swim.', 'Girls go back in the water. That is the rule here.'], special: ['claws', 'With its claws up'],
-    weeks: { feeding: ['Hungry', 'the crabs are out on the mud. Best when the tide is low.'], moulting: ['New shells', 'the crabs are getting new shells. The old ones lie at the door.'], moving: ['Moving', 'the crabs go for long walks.'] } },
+    facts: ['Its big claw can crack a shell.', 'It walks sideways, and it can swim.', 'If you catch a girl crab, let her go. That is the rule.'], special: ['claws', 'With its claws up'],
+    weeks: { feeding: ['Hungry', 'the crabs are out on the mud. Best when the tide is low.'], moulting: ['New shells', 'the crabs are getting new shells. Look for the old ones on the mud.'], moving: ['Moving', 'the crabs go for long walks.'] } },
   hermit: { n: 'Hermit crab', e: '🐚', long: 0.19, far: 9, where: 'In the rockpools, when the tide is low. Keep still!',
     facts: ['It lives in a shell that a snail left behind.', 'When it grows, it must find a bigger shell.', 'Some are brave and some are shy. See who comes out first.'], special: ['swap', 'Changing its shell'],
     weeks: { shell: ['A good shell', 'the hermit crabs are happy in their shells.'], shop: ['Shell shopping', 'the hermit crabs are trying on new shells!'] } },
@@ -67,8 +67,8 @@ const BOOK = {
    photo, and for the special one (new numbers); size: of the picture in the book, in pixels; q: how good a jpeg */
 const CAM = { zoom: [2, 4, 7], big: 0.09, best: 0.6, seen: 0.022, xp: 15, more: 10, size: [208, 138], q: 0.6, from: 2 };
 const MAGS = {
-  lend: ['MAGS: You! You have good eyes! Have this camera! It was Trevor\'s! He left it!', 'MAGS: Take pictures of the animals! All of them! From FAR AWAY!', 'MAGS: The book is in your journal. It\'s empty! That\'s the best kind!'],
-  show: ['MAGS: Show me! Show me! Oh, that\'s LOVELY!', 'MAGS: Look at that! I\'m going to look at that all day!', 'MAGS: Did you take that? With your own hands? It\'s nearly in the middle!', 'MAGS: That one\'s blurry! No, wait, those are my glasses!'],
-  all: 'MAGS: That\'s ALL of them! That\'s a whole book! I need to sit on an anchor!'
+  lend: ['MAGS: Do you like animals? I LOVE animals! So I want you to have this camera!', 'MAGS: Take a photo of every animal you can find! But stay FAR AWAY from the crocs!', 'MAGS: Your photos go in a book, in your journal! It\'s empty now, so go and fill it up!'],
+  show: ['MAGS: You took a photo! Show me! Show me! Oh, that\'s LOVELY!', 'MAGS: What a great photo! I\'m going to look at it all day!', 'MAGS: Did you take that photo by yourself? The animal is nearly in the middle!', 'MAGS: Oh no, that photo is all blurry! No, wait! My glasses are dirty!'],
+  all: 'MAGS: You found ALL the animals! The book is FULL! I need to sit down on an anchor!'
 };
 export { BOOK, CAM, MAGS };

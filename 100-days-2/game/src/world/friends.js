@@ -60,7 +60,7 @@ const BOATS = { console: 1, reefer: 1 }, GIANT = 392, EAST = AT.jofish.east;
 const along = () => s().is.jotrip === G.day && !!G.boat && !!BOATS[G.boat.kind];
 function talk(id, go, shop) {
   if (id !== 'coop' || G.day < 80 || did('jofish') || along() || !G.boat || !BOATS[G.boat.kind] || G.hour < 6 || G.hour > 13 || G.weather === 'storm') return false; const q = s(); if (q.is.joasked === G.day) return false; q.is.joasked = G.day;
-  const ask = () => showChoice('Take Jo out to the edge?', [['🚤 Hop in, Jo', 'She sits in your boat. Drive to the outer reef', () => { q.is.jotrip = G.day; F.out = 0; hint('Jo is in your boat.', 3); }], ['Not today', '', () => shop()]]);
+  const ask = () => showChoice('Take Jo to the outer reef?', [['🚤 Hop in, Jo', 'She sits in your boat. You drive', () => { q.is.jotrip = G.day; F.out = 0; hint('Jo is in your boat.', 3); }], ['Not today', '', () => shop()]]);
   if (mark(q, 'joask', G.day)) return go('joask', ask); ask(); return true;
 }
 function where(id) { return id === 'coop' && along() && R.boat ? inMyBoat(1) : null; }
@@ -75,7 +75,7 @@ function fish(what, f) {
 function joStep(dt, live) {
   if (F.jo && R.fish !== F.jo) { F.jo = null; back(); s().is.jotried = G.day; setTimeout(() => scene('jooff'), 900); }
   if (!along()) return; const q = T.folk.coop, a = R.boat && inMyBoat(1); if (q && q.away && a) q.g.position.set(a.x, a.y, a.z);
-  if (!live || !R.aboard) return; if (far(MOORING.x, MOORING.z) < 22 && (did('jofish') || s().is.jotried === G.day || s().is.joback === G.day) && Math.abs(R.boat.b.u) < 1) { delete s().is.jotrip; hint('Jo climbs out. "Right. The shop won\'t open itself."', 4); return; }
+  if (!live || !R.aboard) return; if (far(MOORING.x, MOORING.z) < 22 && (did('jofish') || s().is.jotried === G.day || s().is.joback === G.day) && Math.abs(R.boat.b.u) < 1) { delete s().is.jotrip; hint('Jo climbs out. "Thank you! That was fun. Now I have to go and open the shop."', 4); return; }
   if (R.fish || talking() || did('jofish') || s().is.jotried === G.day || G.boat.x < EAST || spotAt(G.boat.x, G.boat.z) !== 'outer') return; s().is.joback = G.day;
   if (mark(s(), 'joout', G.day)) { F.out = 0; const a = inMyBoat(1); hold({ x: a.x, y: a.y + 1.45, z: a.z }); scene('joout', () => { letGo(); jot('jo'); }); return; } if ((F.out += dt * (R.boat.b.u > 1.5 ? 1 : 0.35)) > 22) { F.out = 0; bite(); }
 }

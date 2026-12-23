@@ -4,10 +4,10 @@
 const POOL_LIFE = {
   star: { n: 'Blue sea star', e: '⭐', w: 5, d: 'It walks on hundreds of tiny tube feet. Very, very slowly.' },
   hermit: { n: 'Hermit crab', e: '🐚', w: 6, d: 'It is trying on a new shell. The old one was tight around the bottom.' },
-  anemone: { n: 'Sea anemone', e: '🌺', w: 5, d: 'It looks like a flower and eats like a goat. Its arms are sticky with tiny stingers.' },
+  anemone: { n: 'Sea anemone', e: '🌺', w: 5, d: 'It looks like a flower, but it is a hungry animal! Its arms have tiny stingers on them.' },
   goby: { n: 'Little goby', e: '🐟', w: 6, d: 'It remembers the way between the pools, and jumps from one to the next.' },
-  cucumber: { n: 'Sea cucumber', e: '🥒', w: 4, d: 'It eats sand and leaves cleaner sand behind. Somebody has to.' },
-  octopus: { n: 'Blue-ringed octopus', e: '🐙', w: 1.5, safe: 0, d: 'As small as a golf ball, and one of the most venomous animals in the sea. Hands behind your back!' },
+  cucumber: { n: 'Sea cucumber', e: '🥒', w: 4, d: 'It eats dirty sand, and poos out clean sand. Thank you, sea cucumber!' },
+  octopus: { n: 'Blue-ringed octopus', e: '🐙', w: 1.5, safe: 0, d: 'As small as a golf ball, and one of the most venomous animals in the sea. Don\'t touch it!' },
   cone: { n: 'Cone shell', e: '🐌', w: 2, safe: 0, d: 'A beautiful shell with a poison dart inside. Never pick one up.' },
   slug: { n: 'Sea slug', e: '🐛', w: 3, d: 'Purple, orange and frilly, like a tiny birthday party.' }
 };

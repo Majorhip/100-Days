@@ -47,7 +47,7 @@ import { sfx } from '../audio/audio.js';
 const C = { m: null, b: null, c: null, mode: 'away', want: 'away', x: 0, y: 0, z: 0, yaw: 0, pitch: 0, t: 0, under: 0, goal: null, pool: null, home: null, w: { m: 0, said: 0, t: 0 }, edge: 99, deep: 0, wild: false, safe: null, calm: 0, look: 0, out: {}, eyes: null, show: null, lurk: false, far: {}, nest: null };
 const WEST = -262;   // no crocs come this far down the river: the town is there
 const now = () => G.day * 24 + G.hour, far = (x, z) => Math.hypot(G.p.x - x, G.p.z - z);
-const RAY = ['Too close to the water, kiddo.', 'Five big steps back. Every time.', 'I found your hat. We will not talk about your sandwich.'];
+const RAY = ['You were too close to the water, kiddo. That\'s where crocs hide.', 'Always stay five big steps back from the water, kiddo.', 'I found your hat, kiddo. The croc kept your sandwich.'];
 
 /* ---------- where the water is ---------- */
 /** metres to the nearest water a croc could use, up to 8; 0: you are in it */
@@ -108,7 +108,7 @@ function buildNest(scene) {
   for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.25 + (i * 7 % 10) / 10 * 0.9; out.push(part(box(0.5, 0.03, 0.05), [0x8a7a45, 0x747a3c, 0x5f5130][i % 3], [x + Math.cos(a) * r, y + 0.62 - r * 0.42, z + Math.sin(a) * r], [0.2 * Math.sin(i), a + 1.1, -0.3])); }
   const m = vcMesh(out); m.castShadow = m.receiveShadow = true; m.visible = false; scene.add(m); C.nest = m;
 }
-const SIGNS = { beryl: 'Ray: "Beryl is shy. Beryl is also four metres long."', kevin: 'Ray: "Kevin likes his space."', doris: 'Ray: "Doris is younger than she looks."', gary: 'Ray: "Gary has eaten one of my boots. Just the one."', trevor: 'Ray: "I called him Trevor so I don\'t panic."', princess: 'Ray: "She was called that before I met her."' };
+const SIGNS = { beryl: 'Ray: "Beryl is shy. Beryl is also four metres long."', kevin: 'Ray: "Kevin does not like visitors."', doris: 'Ray: "Doris is fifty years old. She still has all her teeth."', gary: 'Ray: "Gary ate one of my boots. He did not like it."', trevor: 'Ray: "He is huge, so I gave him a name that isn\'t scary."', princess: 'Ray: "Do not try to kiss her. She is not that kind of princess."' };
 /** once the models are here, behind the loading bar (src/boot.js) */
 async function crocsArrive() {
   await C.file; C.m = wildlife('Croc'); if (!C.m) return; C.b = motion(C.m, 'Croc'); C.m.g.rotation.order = 'YXZ'; C.m.g.position.y = -300; R.scene.add(C.m.g);

@@ -17,5 +17,5 @@ const HEN_DAY = { up: 5.8, bed: 18.4, lay: [7.4, 8.6], dust: [11.4, 13.2], hot: 
 const HEN_LONG = { scratch: [9, 17], peck: [6, 13], look: [2, 4], walk: [3, 6], stand: [5, 9] };
 /* the grain: how long they eat, in seconds, and how long until they want more */
 const GRAIN = { eat: 26, wait: 60 };
-const HEN_SAYS = { tin: 'Scatter some grain', full: ['They have had enough. They don\'t think so.', 'The hens are full. One of them says she isn\'t.'], egg: 'Take the egg', broody: ['She is sitting on eggs. She says NO.', 'She looks at your hand. Better not.'], cross: ['A very cross hen. She was here first.', 'She is bigger than you think. She thinks so too.', 'BUK-AWK. That means you.'], got: '🥚 One egg. Still warm.' };
+const HEN_SAYS = { tin: 'Scatter some grain', full: ['The hens have had enough grain. They still want more.', 'The hens are full. They look like three fat cushions.'], egg: 'Take the egg', broody: ['This hen is sitting on her eggs. She does not want to move.', 'This hen is sitting on her eggs. If you touch them, she will peck you.'], cross: ['This hen is very cross. Stand back a bit!', 'The cross hen puffs up her feathers. Now she looks like an angry pillow.', 'BUK-AWK! That is hen language for "go away".'], got: '🥚 One egg. Still warm.' };
 export { YARD, COOP, HEN_AT, HEN_GO, HEN_FAR, HEN_DAY, HEN_LONG, GRAIN, HEN_SAYS };

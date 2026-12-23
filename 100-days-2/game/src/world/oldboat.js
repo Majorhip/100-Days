@@ -47,7 +47,7 @@ const tideNow = () => { const t = bigTide(); return !!t && t.day === G.day && Ma
 /** E on the old boat in the mud (story.js). True: it was about this */
 function hull() {
   if (!did('drawing')) return false; if (ready()) { pushHer(); return true; }
-  if (did('heave')) return false; if (seaLevel() > LOW) { hint('She is full of water. Come back at <b>low tide</b> to work on her.', 4); return true; }
+  if (did('heave')) return false; if (seaLevel() > LOW) { hint('The boat is full of water. Come back at <b>low tide</b> to work on her.', 4); return true; }
   const left = jobsLeft(); showChoice('🔨 The old boat: ' + (5 - left.length) + ' of 5 jobs done', [...left.map(k => [JOBS[k].n, (need(JOBS[k].cost) || 'You need nothing') + ' · ' + JOBS[k].h + (JOBS[k].h > 1 ? ' hours' : ' hour'), () => work(k)]), ['Not now', '', () => { }]]); return true;
 }
 const hullLabel = () => !did('drawing') || did('heave') ? null : ready() ? tideNow() && on('boat', 'b3') ? 'Push her!' : 'Look at the old boat' : 'Work on the old boat';
@@ -56,7 +56,7 @@ function work(k) {
   fade(() => { later(j.h); sfx('build'); }, () => { B().jobs[k] = G.day; addXP(15); showDialog(SCENES['job_' + k], () => { if (!jobsLeft().length && mark(s(), 'jobsdone', G.day)) scene('alldone', () => { jot('ready'); saveGame(); }); else saveGame(); }); });
 }
 function pushHer() {
-  if (!on('boat', 'b3')) { hint('She is ready. She sinks back into the mud with a sigh.<br>She can wait a bit.', 4); return; }
+  if (!on('boat', 'b3')) { hint('The boat is ready to float, but not today.<br>Come back in a few days.', 4); return; }
   if (!tideNow()) { const t = bigTide(); hint('She needs a <b>very big tide</b>.<br>The next one is ' + (t.day === G.day ? 'today' : t.day === G.day + 1 ? 'tomorrow' : 'on Day ' + t.day) + ', at ' + hourStr(t.hour) + '.', 6); return; }
   if (R.aboard) R.leaveBoat(); hold({ x: AT.hull.x, y: P.hull.position.y + 0.8, z: AT.hull.z }); L.rise = 0.001; sfx('growl');
   setTimeout(() => scene('lift', () => { sfx('bubbles'); L.heave = true; scene('ropes', () => fade(() => { sfx('thunk'); later(1); }, () => scene('heave', () => { finish(s(), 'boat', 'b3', G.day); mark(s(), 'heave', G.day); L.heave = false; fade(() => { later(2); putSlip(); put({ x: AT.slip.x - 6.4, z: AT.slip.z + 3.5, yaw: -Math.PI / 2 + 0.3 }); hold({ x: AT.slip.x, y: L.y + 1.4, z: AT.slip.z }); }, () => { letGo(); jot('lifted'); addXP(80); scene('slipnow', () => { jot('slip'); saveGame(); }); }); }))); }), 2600);
@@ -76,12 +76,12 @@ function putSlip() {
 }
 function slipAct() {
   if (on('boat', 'b4')) { finish(s(), 'boat', 'b4', G.day); hold(L.slip.position.clone().add(new THREE.Vector3(0, 1.4, 0))); scene('secret', () => { letGo(); mark(s(), 'secret', G.day); jot('secret'); addXP(60); saveGame(); }); return; }
-  const st = B().stage; if (st >= 3) { if (on('boat', 'b5')) launch(); else hint(did('secret') ? 'The paint is still drying. Nev says so.' : 'She is nearly ready. Nev is looking at the round holes.', 4); return; }
+  const st = B().stage; if (st >= 3) { if (on('boat', 'b5')) launch(); else hint(did('secret') ? 'The paint is still wet. Come back in a few days.' : 'The boat is nearly ready. Come back in a few days.', 4); return; }
   const j = STAGES[st], left = j.goes - B().days; showChoice('🛠️ ' + j.n + ' (' + (B().days + 1) + ' of ' + j.goes + ')', [[left > 1 ? 'Do some of it' : 'Finish it', (j.pay ? 'Paint: $' + j.pay : need(j.cost)) + ' · ' + j.h + ' hours', () => fix(j)], ['Not now', '', () => { }]]);
 }
 function fix(j) {
   if (j.pay ? !spend(j.pay) : !use(j.cost)) { hint(j.pay ? 'The paint costs <b>$' + j.pay + '</b>.' : 'You need <b>' + need(j.cost) + '</b>.', 3.5); sfx('deny'); return; }
-  const b = B(); fade(() => { later(j.h); sfx('build'); if (++b.days >= j.goes) { b.stage++; b.days = 0; putSlip(); } }, () => { addXP(20); if (b.days) hint('That is a good start.', 2.5); else showDialog(SCENES['stage' + b.stage]); saveGame(); });
+  const b = B(); fade(() => { later(j.h); sfx('build'); if (++b.days >= j.goes) { b.stage++; b.days = 0; putSlip(); } }, () => { addXP(20); if (b.days) hint('Good work! There is a bit more to do.', 2.5); else showDialog(SCENES['stage' + b.stage]); saveGame(); });
 }
 function launch() {
   scene('launch', () => { const pick = n => { const b = B(); b.name = n; finish(s(), 'boat', 'b5', G.day); mark(s(), 'launched', G.day); const had = G.own.reefer; G.own.reefer = 1; if (motorOn(G.own, 'reefer') < 60) putMotor(G.own, 'reefer', 60); if (fuelIn(G.own, 'reefer') < 60) putFuel(G.own, 'reefer', 60);
@@ -113,7 +113,7 @@ function step(dt) {
   sign();
 }
 function slow() {
-  const q = s(); if (ready() && on('boat', 'b3') && G.hour > 6 && G.hour < 16) { const t = bigTide(); if (t && t.day === G.day && t.hour > G.hour && q.is.tidesaid !== G.day && !(q.is.tidesaid >= G.day - 3)) { q.is.tidesaid = G.day; sfx('radio'); toast('📻 <b>NEV:</b> Very big tide today, at ' + hourStr(t.hour) + '. I\'m just saying. I\'m not saying why.', 'tip', 10000); } }
+  const q = s(); if (ready() && on('boat', 'b3') && G.hour > 6 && G.hour < 16) { const t = bigTide(); if (t && t.day === G.day && t.hour > G.hour && q.is.tidesaid !== G.day && !(q.is.tidesaid >= G.day - 3)) { q.is.tidesaid = G.day; sfx('radio'); toast('📻 <b>NEV:</b> There\'s a very big tide today, at ' + hourStr(t.hour) + '. It\'s big enough to float the old boat!', 'tip', 10000); } }
 }
 /** past the swell line for the first time: story.js doesn't ask slow() while you are in a boat, so this looks by itself */
 let wait = 0;

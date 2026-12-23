@@ -148,7 +148,7 @@ function endWeek() { s().week = 0; lesson('week', '🌴', 'That was your first w
 /* ---------- the Ranger: the lost net ---------- */
 const NETY = () => heightAt(AT.net.x, AT.net.z), netLow = () => seaLevel() < AT.net.low;
 function netAct() {
-  const q = s(); if (!netLow()) { tried(q, 'net', G.day); hint('The net is under the water. Something in it is moving.<br>Come back at <b>low tide</b>.', 5); return; }
+  const q = s(); if (!netLow()) { tried(q, 'net', G.day); hint('The net is under the water, and an animal is stuck in it!<br>Come back at <b>low tide</b> to help.', 5); return; }
   if (!did('netmet')) { mark(q, 'netmet', G.day); mark(q, 'netheard', G.day); scene('net'); return; }
   if (kicking()) { sfx('hurt'); R.shake = 0.25; hint('Snap! <b>Wait until she is still.</b>', 3); return; }
   q.cuts++; sfx('chop'); P.net.userData.cuts.forEach((m, i) => { m.visible = i >= q.cuts; }); N.kick = 1.1; addXP(3); if (q.cuts < 5) return;
@@ -172,7 +172,7 @@ function hatModel() { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.
 const dusk = () => G.hour >= 18.3 && G.hour < 23.5;
 function turtleAct() {
   const q = s(); if (!did('turtlesick')) { mark(q, 'turtlesick', G.day); scene('turtle', () => jot('turtlesick')); return; }
-  if (!dusk()) { hint('The vet is coming when it gets dark. She is still floating.', 4); return; }
+  if (!dusk()) { hint('The turtle is resting. The vet is coming when it gets dark.', 4); return; }
   if (N.torch) return; scene('vet', () => { N.torch = { t: 0, said: 0 }; vetsTorch(true); hint('Keep looking at her <b>flipper</b>. Hold it there.', 6); });
 }
 /** a white light that shines a few metres ahead, instead of the burning kind in your hand */
@@ -192,7 +192,7 @@ function nameHer(n) {
 }
 function lineAct(i) {
   const q = s(), first = !did('line'), mine = first && i < yours(G.stats.linesLost); q.tangles[i] = G.day; q.line++; sfx('pickup'); addXP(3);
-  if (first) { q.cleared++; if (mine) hint('This one is <b>your colour</b>. It has your knot in it.', 5); else hint('Old line. ' + (6 - q.cleared ? 6 - q.cleared + ' to go.' : 'That was the last one.'), 3); if (q.cleared >= 6) setTimeout(() => { if (!busy() && !did('line')) lineDone(); }, mine ? 5200 : 2600); }
+  if (first) { q.cleared++; if (mine) hint('Oh no. This bit of line is <b>yours</b>. It has your knot in it.', 5); else hint('Old line. ' + (6 - q.cleared ? 6 - q.cleared + ' to go.' : 'That was the last one.'), 3); if (q.cleared >= 6) setTimeout(() => { if (!busy() && !did('line')) lineDone(); }, mine ? 5200 : 2600); }
   else hint('🧵 Old line. The bin is by the jetty.', 3);
 }
 function lineDone() { mark(s(), 'line', G.day); scene('lineall', () => { jot('line'); saveGame(); }); }
@@ -229,7 +229,7 @@ function hullAct() {
   for (const m of MORE) if (m.hull && m.hull()) return;
   const q = s(); if (on('boat', 'hull')) { finish(q, 'boat', 'hull', G.day); mark(q, 'hull', G.day); scene('hull', () => { jot('hull'); addXP(25); saveGame(); }); return; }
   if (did('hull') && mark(q, 'holes', G.day)) { scene('holes', () => jot('holes')); return; }
-  hint(did('hull') ? 'The crab is still in charge.' : 'An old boat. It is mostly mud.', 3.5);
+  hint(did('hull') ? 'The crab waves its claws at you. It is still the captain.' : 'An old boat. It is full of mud.', 3.5);
 }
 
 /* ---------- the Comps, and Kai (what is special about each one: src/world/comps.js) ---------- */
@@ -247,8 +247,8 @@ function cupCounts(f, free) {
 }
 function cupAct() {
   const k = compSoon(), c = COMPS[k], q = s(); if (!cupDay()) { hint('The ' + c.n + ', on <b>Day ' + c.day + '</b>.<br>' + c.sub + '.<br>Weigh in at 4 pm.', 6); jot(k === 'creekcup' ? 'cupsoon' : k); return; }
-  let n = card(k); if (n && n.place) { hint('It is over. The Mayor has gone to lunch.', 3); return; }
-  if (G.hour >= c.till) { hint('They have packed up. Ask Kai what happened.', 4); return; }
+  let n = card(k); if (n && n.place) { hint('The contest is over. The judge has gone to eat the fish.', 3); return; }
+  if (G.hour >= c.till) { hint('The contest is over. Ask Kai what happened.', 4); return; }
   if (!n || !n.in) { n = n || newCard(k); if (G.hour < c.to) { const go = () => { n.in = 1; scene(k === 'creekcup' ? 'cupin' : k + 'in', () => { jot(k === 'creekcup' ? 'cupsoon' : k); for (const m of MORE) if (m.joined) m.joined(k); }); }; if (!MORE.some(m => m.join && m.join(k, go))) go(); return; } }
   if (G.hour < c.to) { const p = cupPoints(k); if (G.hour < 14) { hint('🏆 You have <b>' + p + ' points</b>. The weigh-in is at 4 pm.', 4.5); return; } showChoice('🏆 You have ' + p + ' points', [['Keep fishing', 'The weigh-in is at 4 pm', () => { }], ['Hand it in now', 'And see who won', weighIn]], true); return; }
   weighIn();
@@ -275,7 +275,7 @@ function kaiAct() {
   if (q.missed.includes('creekcup') && mark(q, 'cupmissed', G.day)) { scene('cupmissed', () => jot('cup')); return; }
   const gone = q.missed.find(k => COMPS[k] && k !== 'creekcup' && !did('told_' + k) && !(k === 'c5' && did('c5open'))); if (gone) { mark(q, 'told_' + gone, G.day); scene('missed'); return; }
   for (const m of MORE) if (m.lastKai && m.lastKai()) return;   // (only when no story has a word to say)
-  const says = kaiSays().filter(l => !l.includes('The one you did') || q.is.towby === 1); q.kaiN = (q.kaiN === undefined ? G.day : q.kaiN + 1) % says.length; showDialog([says[q.kaiN % says.length]]);
+  const says = kaiSays().filter(l => !l.includes('That knot you did') || q.is.towby === 1); q.kaiN = (q.kaiN === undefined ? G.day : q.kaiN + 1) % says.length; showDialog([says[q.kaiN % says.length]]);
 }
 /** the sign on the table says which comp it is */
 function cupSign() { const k = compSoon(); if (!k || P.cup.userData.k === k) return; P.cup.userData.k = k; P.cup.userData.say(COMPS[k].n.toUpperCase(), 'Day ' + COMPS[k].day + '. Weigh in at 4 pm'); }
@@ -287,7 +287,7 @@ function bargeWay() { if (!bargeDay()) return null; const h = G.hour; return h <
 const bargeIn = () => bargeWay() === 0;
 function bargeAct() {
   const q = s(); if (!R.noStory && mark(q, 'barge', G.day)) { scene(G.own.kayak ? 'weekown' : 'week', () => { if (q.week) endWeek(); }); return; }
-  hint(['Tins, nails, mail, and one kayak. It comes every Thursday.', 'Somebody has ordered forty tins of peaches. Nobody will say who.', 'The price tag now says: STILL $450.'][G.day / 7 % 3 | 0], 5);
+  hint(['The barge brings tins, nails, letters and a kayak. It comes every Thursday.', 'Somebody has ordered forty tins of peaches! It says "For Ray" on the box.', 'The price tag on the kayak says: STILL $450. Nobody has $450.'][G.day / 7 % 3 | 0], 5);
 }
 
 /* ---------- building it (src/boot.js, after the trees) ---------- */
@@ -347,14 +347,14 @@ function slow() {
   if (q.week && !did('rod') && (G.day > 1 || G.hour > 11 || p.z > 236 || p.x < -245 || p.x > -200)) { getRod(); placeFolk('ranger', null); toast('🎣 Ray runs up, out of breath, and gives you his dad\'s old rod. Then he has to sit down.', 'tip', 8000); return; }
   if (q.week && !did('rod') && T.folk.ranger.g && far(T.folk.ranger.g.position.x, T.folk.ranger.g.position.z) < 3.4) { meetRay(); return; }
   if (q.week && G.day > WEEK_LAST) { endWeek(); return; }
-  if (on('ranger', 'net') && G.hour > 6.4 && G.hour < 18 && mark(q, 'netheard', G.day)) { sfx('radio'); toast('📻 <b>RAY:</b> Kiddo! There\'s an old net in the mangroves, up the river bank. Low tide is at ' + lowToday() + '. Only if you\'re not busy.', 'tip', 12000); jot('netheard'); }
-  if (q.week && G.day === 4 && G.hour > 6.2 && G.hour < 12 && mark(q, 'radio4', G.day)) { sfx('radio'); toast('📻 <b>RAY:</b> (weather voice) Good morning, coast! Today: wet. Tonight: also wet.', 'tip', 9000); }
+  if (on('ranger', 'net') && G.hour > 6.4 && G.hour < 18 && mark(q, 'netheard', G.day)) { sfx('radio'); toast('📻 <b>RAY:</b> Kiddo! There\'s an old net on the river bank. Can you help me cut it up? Come at low tide. Today that\'s at ' + lowToday() + '.', 'tip', 12000); jot('netheard'); }
+  if (q.week && G.day === 4 && G.hour > 6.2 && G.hour < 12 && mark(q, 'radio4', G.day)) { sfx('radio'); toast('📻 <b>RAY:</b> (weather voice) GOOD MORNING, COAST! Today it will rain. Tonight it will also rain!', 'tip', 9000); }
   const cd = compDay(), cc = cd && COMPS[cd], cn = cd && card(cd); cupSign();
   if (cd && G.hour > 6 && G.hour < 15 && q.is.cupcall !== G.day) { q.is.cupcall = G.day; toast('🏆 The <b>' + cc.n + '</b> is today. The table is by the co-op.', 'tip', 9000); jot(cd === 'creekcup' ? 'cupsoon' : cd); }
   if (cn && cn.in && !cn.place && G.hour >= cc.to && G.hour < cc.till && q.is.cupbell !== G.day && (q.is.cupbell = G.day)) { sfx('quest'); toast('🏆 It is four o\'clock. Bring your card to the table by the co-op, before six.', 'tip', 10000); }
   const c = G.day >= 6 && !did('scout') && camp(); if (c && SCOUT.m && far(c.x, c.z) < 14 && G.hour > 6 && G.hour < 22) { mark(q, 'scout', G.day); const h = scoutHome(); SCOUT.x = h.x; SCOUT.z = h.z; sfx('bark'); scene('scout', () => { jot('scout'); saveGame(); }); return; }
   SCOUT.dig = digging(); for (const m of MORE) if (m.slow) m.slow();
-  if (far(AT.log.x, AT.log.z) < 26 && on('legend', 'log')) tipOnce('biglog', did('mick') ? 'This is the log Mick told you about. It is very quiet here.' : 'That is a very big log. It is very quiet here.');
+  if (far(AT.log.x, AT.log.z) < 26 && on('legend', 'log')) tipOnce('biglog', did('mick') ? 'This is the big log that Mick told you about. Throw a lure in!' : 'That is a very big log. A very big fish could hide under there!');
 }
 /** the wires: a bit of everything, every frame. live: the game is running (not behind a panel) */
 function updateStory(dt, live) {

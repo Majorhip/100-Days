@@ -106,7 +106,7 @@ const once = who => alive().helped[who] !== G.day, turn = (l, w) => l[Math.floor
 
 /* ---------- a box for Jo ---------- */
 function lift() {
-  stow(); W.haul = new THREE.Mesh(shape('box'), MAT_VC); W.haul.position.set(0, -1.62, -0.82 - 0.355); W.haul.frustumCulled = false; R.camera.add(W.haul); W.held = G.p.held; sfx('pickup'); hint('Take it down to the <b>jetty</b>.', 5);
+  stow(); W.haul = new THREE.Mesh(shape('box'), MAT_VC); W.haul.position.set(0, -1.62, -0.82 - 0.355); W.haul.frustumCulled = false; R.camera.add(W.haul); W.held = G.p.held; sfx('pickup'); hint('Carry the box down to the <b>jetty</b>.', 5);
 }
 function letGo() { if (W.haul) { R.camera.remove(W.haul); W.haul = null; } }
 function drop() { letGo(); W.yours.visible = true; W.yours.userData.day = G.day; sfx('thunk'); alive().helped.jo = G.day; addXP(HELP.xp); showDialog([turn(HELP.jo, 'jobox')]); }
@@ -131,7 +131,7 @@ function sitStep(dt) {
 const most = () => CAST_MIN + CAST_MAX * lineOf(G.tackle.line).cast - CAST_MIN;
 MORE.push({ lastKai() {
   if (R.noAlive || G.day < 16 || !F.kai || F.kai.act !== 'rod' || F.kai.path.length || !once('kai') || W.dare) return false; if (!(G.inv.rod > 0)) return false; alive().helped.kai = G.day;
-  showDialog(HELP.bet, () => showChoice('What do you say?', [['Not today.', '', () => showDialog(['KAI: Scared. That\'s OK. Lots of people are.'])], ['You\'re on!', '', () => { W.dare = 75; hint('One cast. As far as you can!', 5); }]], true)); return true;
+  showDialog(HELP.bet, () => showChoice('What do you say?', [['Not today.', '', () => showDialog(['KAI: Are you scared you\'ll lose? That\'s OK. I\'ll ask you again another day!'])], ['You\'re on!', '', () => { W.dare = 75; hint('Throw your line as far as you can!', 5); }]], true)); return true;
 } });
 R.onCast = d => { if (W.dare && F.kai && far(F.kai.x, F.kai.z) < 14) { W.dare = 0; W.castD = d; W.castAt = 2.2; } };
 function dareStep(dt) {
@@ -155,7 +155,7 @@ function flagStep(dt) {
 }
 R.folkThings = (dt, gone) => {
   if (!W.flag) return; if (gone) { if (W.haul) letGo(); return; } if (!R.panel || G.day !== W.day) { W.day = G.day; nevsBoat(); pamsPots(); }
-  if (W.haul && (G.p.held !== W.held || R.aboard || R.sleeping || far(...STACK) > 75)) { letGo(); hint('You put the box back.', 3); } if (W.haul) W.haul.visible = !R.panel && !R.cinematic;
+  if (W.haul && (G.p.held !== W.held || R.aboard || R.sleeping || far(...STACK) > 75)) { letGo(); hint('You put the box back. You can try again.', 3); } if (W.haul) W.haul.visible = !R.panel && !R.cinematic;
   if (W.plank) plankStep(dt); if (R.seat) sitStep(dt); dareStep(dt); ballStep(); flagStep(dt); lilStep();
   for (const m of [W.ice, W.yours]) if (m.visible && (m.userData.day !== G.day || G.hour > 17) && (far(...ICE) > 30 || nightAmount() > 0.9 && far(...ICE) > 9)) m.visible = false;
   const k = F.kai; W.rod.visible = !!k && k.sat === 2 && k.seat === 'edge' && !k.q.away; if (W.rod.visible) W.rod.position.set(k.x - 0.35, k.y + 0.03, k.z - 0.9);

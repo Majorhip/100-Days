@@ -23,7 +23,7 @@ const last = () => run((S, G) => (G.story.at.legend || [0])[0]);
 describe('the follow (day 22)', () => {
   it('a huge shadow comes in behind the lure, looks, burps, and goes', async () => {
     await at(23, 15); const A = await run(S => [S.AT.logwater.x, S.AT.logwater.z + 4]); await cast(A, 'minnow'); await until(S => S.R.fish && S.R.fish.follow, 0, 9000); await wait(500); await q.shot('legend-follow'); await run(S => { S.R.mouseDown = true; });
-    await until(S => !!S.R.cinematic, 0, 30000); await run(S => { S.R.mouseDown = false; }); await wait(1500); await q.shot('legend-burp'); const t = await talk(); expect(t).toContain('It looked at you'); expect(await last()).toBe(2);
+    await until(S => !!S.R.cinematic, 0, 30000); await run(S => { S.R.mouseDown = false; }); await wait(1500); await q.shot('legend-burp'); const t = await talk(); expect(t).toContain('Then it looks at you'); expect(await last()).toBe(2);
   });
   it('Mick shows you his notebook, and shuts it when you ask who drew the good one', async () => { await at(25, 10); const t = await mick(0); expect(t).toContain('Mick shuts the book'); await shut(); expect(await run(S => S.R.storyMarks().some(m => m[0] === '📓'))).toBe(true); });
 });
@@ -31,7 +31,7 @@ describe('the deep pool (day 41)', () => {
   it('without a boat, Mick rows you there', async () => { await at(41, 9); await run((S, G) => { G.own = {}; }); await use('bait'); await until(S => S.R.panel === 'choice'); await wait(400); await page.click('#panel [data-a="choose"][data-id="0"]'); expect(await talk()).toContain('CRUNCH'); await wait(1900); expect(await run((S, G) => Math.hypot(G.p.x - S.AT.pool.x, G.p.z - S.AT.pool.z) < 30 && S.heightAt(G.p.x, G.p.z) > 0.2)).toBe(true); await run((S, G) => { G.own = { kayak: 1 }; }); });
   it('a lure that swims on top only makes her roll over', async () => { const A = await run(S => [S.AT.pool.x, S.AT.pool.z]); await cast(A, 'minnow'); await until(S => S.R.fish && S.R.fish.boiled, 0, 12000); expect(await last()).toBe(2); await run(S => S.stopFishing()); });
   it('one that dives hooks her; she fights, then goes round a snag', async () => {
-    const A = await run(S => [S.AT.pool.x, S.AT.pool.z]); await cast(A, 'diver'); await until(S => S.R.fish && S.R.fish.phase === 'fight', 0, 9000); await fightOn(); await wait(2500); await q.shot('legend-pool'); await until(S => S.R.panel === 'dialog', 0, 25000); expect(await talk()).toContain('nearly turned'); expect(await last()).toBe(3); expect(await run((S, G) => G.box.lures.diver)).toBe(8);
+    const A = await run(S => [S.AT.pool.x, S.AT.pool.z]); await cast(A, 'diver'); await until(S => S.R.fish && S.R.fish.phase === 'fight', 0, 9000); await fightOn(); await wait(2500); await q.shot('legend-pool'); await until(S => S.R.panel === 'dialog', 0, 25000); expect(await talk()).toContain('You nearly had him'); expect(await last()).toBe(3); expect(await run((S, G) => G.box.lures.diver)).toBe(8);
   });
   it('an old lure with a T on it hangs on a branch there', async () => { await use('tlure'); await q.shot('legend-lure').catch(() => {}); expect(await talk()).toContain('T'); await run((S, G) => { delete G.story.is.clue; }); });
 });

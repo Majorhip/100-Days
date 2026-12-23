@@ -58,7 +58,7 @@ function where(id) {
 }
 
 /* ---------- days 90 and 91 ---------- */
-function named(n) { const q = s(); q.town = n; mark(q, 'named', G.day); scene('named_t', () => { jot('town'); banner(n.toUpperCase(), 'That is us, then'); sfx('levelup'); addXP(40); setTimeout(() => scene('jobs', () => { jot('jobs'); letGo(); saveGame(); }), 2600); }); }
+function named(n) { const q = s(); q.town = n; mark(q, 'named', G.day); scene('named_t', () => { jot('town'); banner(n.toUpperCase(), 'is our town\'s name now!'); sfx('levelup'); addXP(40); setTimeout(() => scene('jobs', () => { jot('jobs'); letGo(); saveGame(); }), 2600); }); }
 function meeting() {
   if (!mark(s(), 'meeting', G.day)) return; const g = T.folk.coop && T.folk.coop.g; hold(g ? { x: g.position.x, y: g.position.y + 1.4, z: g.position.z } : null);
   scene('meeting', () => scene('naming', () => showChoice('🪧 What is the town called?', [...NAMES.towns.map(n => [n, '', () => named(n)]), ['✏️ Something else', '', () => showAsk('🪧 What is the town called?', NAMES.towns[0], named)]], true)));
@@ -69,9 +69,9 @@ const working = () => !R.noStory && did('meeting') && !stage() && (G.day === STO
 const jobAt = k => { const m = k.match(/^([a-z]+)(\d)$/); return m ? JOBS[m[1]].at[+m[2]] : END_AT.tie; };
 function doJob(k) {
   const t = st(), kind = k.replace(/\d/, ''); t.jobs[k] = G.day; later(0.25); addXP(12); sfx(kind === 'water' ? 'splash' : kind === 'shut' ? 'chop' : 'thunk'); show();
-  const n = left().length; if (!n) ready(); else hint((kind === 'sand' ? 'That is heavy. Good.' : kind === 'water' ? 'Full. That is a week of tea.' : 'Nothing gets in there now.') + '<br>' + n + ' to go.', 3);
+  const n = left().length; if (!n) ready(); else hint((kind === 'sand' ? 'That sandbag weighs more than Scout!' : kind === 'water' ? 'The drum is full of clean water.' : 'The shutters are up. The wind can\'t get in now.') + '<br>' + n + ' to go.', 3);
 }
-function ready() { if (!mark(s(), 'allready', G.day)) return; sfx('quest'); addXP(60); toast('🧰 Everything is ready! Jo has nothing to complain about.', 'ok', 7000); }
+function ready() { if (!mark(s(), 'allready', G.day)) return; sfx('quest'); addXP(60); toast('🧰 <b>All the jobs are done!</b> The town is ready for the storm.', 'ok', 7000); }
 /** up the creek with it. mine: you did it yourself */
 function tieUp(mine) { const t = st(); if (!G.boat || t.tied) return; t.tied = mine ? G.day : -1; setBoat(G.boat.kind, { x: END_AT.tie.x, z: END_AT.tie.z, yaw: 0.4 }); }
 function tieAct() { fade(() => { tieUp(true); later(1); put({ x: -222, z: 222, yaw: Math.PI }); }, () => scene('tied', () => { addXP(30); if (!left().length) ready(); saveGame(); })); }
@@ -115,10 +115,10 @@ function talk(id, go, shop) {
   if (settled() && HERE[id]) return chat(HERE[id]);
   if (id === 'coop' && (day(STORM.meet) || day(STORM.ready)) && !did('meeting')) { meeting(); return true; }
   if (id === 'coop' && (day(STORM.flood) || day(STORM.clean)) && did('flooded') && !did('clean') && mark(s(), 'cleanask', G.day)) return go('clean', () => { if (G.day === STORM.clean) shop(); });
-  if (id === 'coop' && day(STORM.flood) && did('flooded')) { showDialog(['JO: ' + (did('clean') ? 'Shop opens tomorrow. Everything is a bit damp.' : 'Pick something up. Anything. There\'s plenty.')]); return true; }
+  if (id === 'coop' && day(STORM.flood) && did('flooded')) { showDialog(['JO: ' + (did('clean') ? 'The shop opens again tomorrow. Everything is still a bit wet.' : 'Can you pick up some of the mess in the street? Thank you!')]); return true; }
   return false;
 }
-function kai() { if (settled()) return chat('h_kai'); if (gathered()) { showDialog(['KAI: Shh. My grandma is talking.']); return true; } return false; }
+function kai() { if (settled()) return chat('h_kai'); if (gathered()) { showDialog(['KAI: Shh! Jo is talking. She\'s my grandma. She can hear EVERYTHING.']); return true; } return false; }
 function bed() {
   const first = G.day === STORM.ready, p = G.p; fade(() => { if (first) until(8); else later((STORM.flood - G.day) * 24 + 8.6 - G.hour); p.rest = p.stam = 100; p.food = Math.max(p.food, 85); p.water = Math.max(p.water, 85); p.hp = Math.min(p.maxHp, p.hp + 40); put({ ...inHall(4.6, -3.4), yaw: -YAW - 0.6 }); p.y = C.y; st().in = first ? 3 : 4; }, () => { saveGame(); if (first) { sfx('thunder'); scene('blow'); } else scene('after', () => startRide()); }, 1100);
 }
@@ -168,7 +168,7 @@ function endRide() {
 function dry() { R.flood = 0; R.ride = null; R.handsOff = false; C.ride = null; if (C.boat) C.boat.visible = false; }
 
 /* ---------- picking it all up ---------- */
-const JUNKED = ['A palm leaf. It is longer than Ray.', 'Somebody\'s roof. Only a bit of it.', 'It is the chair! You two have met.', 'Good planks. Nev wants them.', 'The bin. It went a long way for a bin.', 'The flags. They still work.'];
+const JUNKED = ['A palm leaf. It is taller than Ray!', 'A bit of somebody\'s roof. They will want that back.', 'A chair! It flew here all by itself.', 'Some good planks. Nev can use them.', 'The bin! It has been on a long trip.', 'The flags. They are wet, but they still flap.'];
 const messy = () => !R.noStory && did('flooded') && !did('clean') && G.day >= STORM.flood && G.day <= BROWN.to, junkLeft = () => JUNK_AT.map((_, i) => i).filter(i => !st().junk[i]);
 function pickUp(i) { st().junk[i] = G.day; sfx('pickup'); addXP(8); const n = junkLeft().length; hint(JUNKED[i] + (n ? '<br>' + n + ' to go.' : ''), 3); if (n) return; mark(s(), 'clean', G.day); setTimeout(() => scene('cleandone', () => { jot('clean'); addXP(60); saveGame(); }), 1500); }
 
@@ -176,7 +176,7 @@ function pickUp(i) { st().junk[i] = G.day; sfx('pickup'); addXP(8); const n = ju
 const radio = (k, words, ms = 11000) => { if (!mark(s(), k, G.day)) return; sfx('radio'); toast('📻 ' + words, 'tip', ms); };
 function slow() {
   const h = G.hour; if (stage()) return;
-  if (day(STORM.swirl) && h > 6.3 && h < 20) radio('r_swirl', '<b>RAY:</b> Kiddo, come and look at my weather map. When you have time.');
+  if (day(STORM.swirl) && h > 6.3 && h < 20) radio('r_swirl', '<b>RAY:</b> Kiddo, come and see me. There\'s something on my weather map.');
   if (day(STORM.meet) && h > 6.3 && h < 17 && !did('meeting')) radio('r_meet', '<b>JO:</b> A cyclone is coming. Meeting at the hall, behind the museum. It\'s at eight.');
   if (gathered() && inside(0.4)) { meeting(); return; }
   if (day(STORM.ready)) {
@@ -185,7 +185,7 @@ function slow() {
     if (h > STORM.call) radio('r_in', '<b>JO:</b> Everybody to the hall. NOW, please.');
     if (h > STORM.call && inside(0.4)) { enter(false); return; }
   }
-  if (C.trevor && trevorHere() && far(END_AT.green.x, END_AT.green.z) < 9.5) { hint('Trevor opens one eye. You both agree that you should leave.', 4); sfx('growl'); put({ x: -233, z: 300, yaw: 2.6 }); }
+  if (C.trevor && trevorHere() && far(END_AT.green.x, END_AT.green.z) < 9.5) { hint('Trevor opens one eye. You tiptoe away, very fast.', 4); sfx('growl'); put({ x: -233, z: 300, yaw: 2.6 }); }
 }
 function newDay() {
   if (G.day > STORM.meet && !did('meeting')) { mark(s(), 'meeting', G.day); if (!s().town) { s().town = NAMES.towns[0]; jot('town'); toast('🪧 The meeting picked a name for the town. It is <b>' + s().town + '</b> now.', 'tip', 10000); } }
@@ -234,7 +234,7 @@ function build(scn) {
 /* ---------- every frame ---------- */
 const good = R.goodness; R.goodness = f => good(f) * (R.noStory ? 1 : brown(G.day, spotAt(f.x, f.z)));   // (the river after the flood)
 function step(dt, live) {
-  const n = stage(), t = s().storm, near = far(H.x, H.z) < 160; if (!R.noStory) { const w = stormSky(G.day, G.hour); if (w) { if (w === 'storm' && G.weather !== w && G.day === STORM.ready && !n) { toast('⛈️ The wind is getting up.', 'warn'); sfx('thunder'); } G.weather = w; G.weatherHrs = Math.max(G.weatherHrs, 0.5); } }
+  const n = stage(), t = s().storm, near = far(H.x, H.z) < 160; if (!R.noStory) { const w = stormSky(G.day, G.hour); if (w) { if (w === 'storm' && G.weather !== w && G.day === STORM.ready && !n) { toast('⛈️ The wind is getting stronger.', 'warn'); sfx('thunder'); } G.weather = w; G.weatherHrs = Math.max(G.weatherHrs, 0.5); } }
   R.gale = R.noStory ? 0 : gale(G.day, G.hour); R.waits = n > 0 || !!(R.partyWaits && R.partyWaits()); R.indoors = inside() && !R.ride && G.p.y > C.y - 0.5; if (R.indoors) R.sheltered = true;
   C.hall.visible = near; C.green.visible = far(END_AT.green.x, END_AT.green.z) < 170; if (n !== C.was || C.shown !== G.day || live && Math.random() < dt) { C.was = n; C.shown = G.day; show(); doors(); if (n < 4 && R.ride) dry(); } if (C.reefer) C.reefer.visible = n === 4 && !!C.ride; if (C.crate) C.crate.visible = n === 4 && !!C.ride;
   C.swing += ((C.shutIn ? 0 : -1.9) - C.swing) * Math.min(1, dt * 4); C.door.rotation.y = C.swing;

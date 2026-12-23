@@ -37,7 +37,7 @@ const poolLow = () => seaLevel() < -0.15;
 function markAct() { if (mark(s(), 'north', G.day)) scene('northmark', () => { jot('north'); addXP(15); saveGame(); }); else hint('An old arrow, cut in the rock. It points <b>north</b>, to a rockpool.', 4); }
 const tinThere = () => on('wreck', 'w2') && did('north'); R.tinPool = tinThere;   // (the ordinary rockpool waits its turn: src/world/wild.js)
 function tinAct() {
-  if (!poolLow()) { tried(s(), 'w2', G.day); hint('Something shiny, a long way down. The sea keeps washing in.<br>"Leave to stand until the <b>tide has gone out</b>."', 6); return; }
+  if (!poolLow()) { tried(s(), 'w2', G.day); hint('There is something shiny down there! But the water is too deep.<br>Come back at <b>low tide</b>.', 6); return; }
   finish(s(), 'wreck', 'w2', G.day); mark(s(), 'north', G.day); sfx('discover'); scene('spoontin', () => { mark(s(), 'tin', G.day); jot('tin'); addXP(40); saveGame(); });
 }
 
@@ -49,8 +49,8 @@ function talk(id, go) {
   if (on('wreck', 'w3') && did('spoon') && day > q.is.spoon) { biscuit(); return true; }
   if (on('wreck', 'w5') && !did('permit')) { mark(q, 'permit', day); return go('permit', () => { jot('permit'); saveGame(); }); }
   if (on('wreck', 'w6')) { pudding(); return true; }
-  if (on('wreck', 'w2') && hintDue(q, 'w2', day)) return go({ say: ['MAGS: "Until the tide has gone OUT!" It\'s right there in the recipe! Low tide! Go at LOW TIDE!'] });
-  if (on('wreck', 'w2') && did('pearls') && !did('whichhead') && day > q.is.pearls) { mark(q, 'whichhead', day); return go({ say: ['MAGS: "Take one headland!" Well, there\'s only ONE headland! It\'s the one down south, with the flat rocks!', 'MAGS: I\'ve never been! I get seasick on ROCKS!'] }); }
+  if (on('wreck', 'w2') && hintDue(q, 'w2', day)) return go({ say: ['MAGS: The recipe says "Wait until the tide has gone OUT!" So go to the rockpool at LOW TIDE!'] });
+  if (on('wreck', 'w2') && did('pearls') && !did('whichhead') && day > q.is.pearls) { mark(q, 'whichhead', day); return go({ say: ['MAGS: I worked out the first clue! "Take one headland!" It means the big rocky hill at the south end of the beach!', 'MAGS: The next clue is "Add a pinch of NORTH!" So look for something that points north! Go and see!'] }); }
   return false;
 }
 /** Scout has the biscuit. He runs for the door, and off down the street */
@@ -92,12 +92,12 @@ function build(sceneNow) {
   for (const k in SHOTS) POIS.push({ id: 'shot_' + k, x: W.on[k].x, y: W.on[k].y, z: W.on[k].z, reach: SHOTS[k].near, tall: 0.1, on: () => R.dive && on('wreck', 'w4') && !s().photos[k], label: () => k === 'wheel' && W.lady && W.lady.k < 1 ? 'Wait. Somebody lives here' : '📷 Take a photo of ' + SHOTS[k].n, act: () => snap(k) });
   for (const [k, p, l] of [['bell', 'bell', 'Tie the lifting bag to the bell'], ['tin', 'stove', 'Look inside the stove']]) POIS.push({ id: 'lift_' + k, x: W.on[p].x, y: W.on[p].y, z: W.on[p].z, reach: 4, tall: 0.1, on: () => R.dive && on('wreck', 'w5') && did('permit') && !did('up_' + k), label: l, act: () => lift(k) });
   POIS.push({ id: 'bell', x: AT.bell.x, y: heightAt(AT.bell.x, AT.bell.z) + 1.7, z: AT.bell.z, reach: 3.6, tall: 0.5, on: () => did('pudding') && !R.noStory, label: 'Ring the Wren\'s bell', act: ring });
-  POIS.push({ id: 'captain', x: AT.captain.x - 0.6, y: heightAt(AT.captain.x, AT.captain.z) + 0.9, z: AT.captain.z, reach: 3.6, tall: 1, label: 'Read the statue', act: () => hint(did('pudding') ? 'CAPTAIN PLUNKETT. He saved all hands.<br>Somebody has added, in pencil: <b>Finch did.</b>' : 'CAPTAIN PLUNKETT. He saved all hands when the Wren went down.<br>There is something white on his hat. It is the Mayor\'s work.', 6) });
+  POIS.push({ id: 'captain', x: AT.captain.x - 0.6, y: heightAt(AT.captain.x, AT.captain.z) + 0.9, z: AT.captain.z, reach: 3.6, tall: 1, label: 'Read the statue', act: () => hint(did('pudding') ? 'CAPTAIN PLUNKETT. He saved everybody on the Wren.<br>Mags has crossed it out, and written: <b>NO, FINCH DID!</b>' : 'CAPTAIN PLUNKETT. He saved everybody when his ship, the Wren, sank.<br>There is bird poo on his hat. Thank you, Mayor.', 6) });
   W.capBox = addCollider({ x: AT.captain.x, z: AT.captain.z, r: 0.85 }); W.cookBox = addCollider({ x: AT.cook.x, z: AT.cook.z, r: 0.85 }); W.cookBox.off = true; W.bellBox = addCollider({ x: AT.bell.x, z: AT.bell.z, hw: 0.6, hd: 0.2 }); W.bellBox.off = true;
 }
 /** once the people have loaded: the statues are made from two of them */
 function arrives() { const put = (o, p) => { let y = 9; for (const a of [-0.7, 0.7]) for (const b of [-0.7, 0.7]) y = Math.min(y, heightAt(p.x + a, p.z + b)); o.position.set(p.x, y, p.z); o.rotation.y = -Math.PI / 2; R.scene.add(o); return o; }; W.cap = put(statue(false), AT.captain); W.cook = put(statue(true), AT.cook); W.cook.visible = false; }
-function ring() { const night = R.bellRung && R.bellRung(); if (night === true) return; W.swing = 1; sfx('till'); setTimeout(() => sfx('till'), 500); if (!night) hint('Dong. Everybody looks up. Then they wave.', 3); }
+function ring() { const night = R.bellRung && R.bellRung(); if (night === true) return; W.swing = 1; sfx('till'); setTimeout(() => sfx('till'), 500); if (!night) hint('DONG! Everybody looks up, and waves at you.', 3); }
 
 /* ---------- every frame ---------- */
 const _p = new THREE.Vector3();
@@ -122,7 +122,7 @@ function look(dt) {
   if ((wait -= dt) > 0) return; wait = 1; const q = s(); if (R.noStory) return; const d = far(A.x, A.z);
   if (on('wreck', 'w4') && d < 26 && !busyHere() && !R.dive && mark(q, 'sawline', G.day)) { sfx('radio'); scene('line'); return; } if (d < 60) surfaced();
 }
-function slow() { if (!tripNow() && on('wreck', 'w2') && did('mags') && far(AT.north.x, AT.north.z) < 24 && seaLevel() < 0.3) tipOnce('northrock', 'There is a mark cut in that rock.'); if (on('wreck', 'w5') && !did('permit') && shopOpen(G.day, G.hour).open && far(-228, 256) < 60) tipOnce('permit', 'Mags is waving a piece of paper out of the museum window.'); }
+function slow() { if (!tripNow() && on('wreck', 'w2') && did('mags') && far(AT.north.x, AT.north.z) < 24 && seaLevel() < 0.3) tipOnce('northrock', 'Somebody cut a mark in that rock. Go and look at it!'); if (on('wreck', 'w5') && !did('permit') && shopOpen(G.day, G.hour).open && far(-228, 256) < 60) tipOnce('permit', 'Mags is waving at you from the museum. She has some big news!'); }
 const marks = () => [did('north') && !did('tin') && ['🧭', AT.spoon.x, AT.spoon.z], (did('map') || did('wren')) && ['❌', A.x, A.z]];
 OUTINGS.push({ ok: () => wrecking() && !canGo() && !tooLate(6, 14), label: '⚓ To the Wren', sub: 'It takes two hours', go: () => trip('wreck', () => hint('The Wren is right under you. Press <b>C</b> to dive.', 6)) });
 MORE.push({ talk, build, arrives, step: (dt, live) => { step(live ? dt : 0); if (live) look(dt); }, slow, marks });

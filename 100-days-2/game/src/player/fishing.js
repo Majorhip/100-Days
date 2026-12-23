@@ -271,7 +271,7 @@ function keep(f) {
 }
 function letGo(f) {
   G.stats.released = (G.stats.released || 0) + 1; sfx('splash'); puff(f.from.x, waterLevel(f.from.x, f.from.z) + 0.1, f.from.z, 0xbfe6ff, 8, { size: 0.14, up: 1.8 });
-  if (FISH[f.id].cm) hint(f.may.why === 'free' ? '🏷️ You put a little tag in it. It looks at you, and it is gone.' : f.may.why === 'big' ? 'Off she goes: the big ones have the babies.' : 'It flicks its tail and is gone.', f.may.why === 'free' ? 5 : 2.5); stopFishing(); tell('free', f);
+  if (FISH[f.id].cm) hint(f.may.why === 'free' ? '🏷️ You put a little tag in it. It looks at you, and swims away.' : f.may.why === 'big' ? 'Off she goes: the big ones have the babies.' : 'It flicks its tail and is gone.', f.may.why === 'free' ? 5 : 2.5); stopFishing(); tell('free', f);
 }
 /** the stories want to know (src/world/story.js): 'cast', 'caught', 'kept', 'free', 'lost' or 'big' */
 const tell = (what, f) => { if (R.onFish) R.onFish(what, f); };

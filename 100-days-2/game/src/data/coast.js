@@ -27,8 +27,8 @@ const ISLANDS = [
 const HEAD = { z: 900, x: -112, r: 62, h: 17, shelf: [838, 968, -46, 7], pools: [[-42, 858], [-24, 873], [-33, 888], [-12, 894], [-27, 906], [-9, 915], [-36, 924], [-24, 942]] };
 /* an old tackle tin is hidden in each kind of country (src/world/wild.js): what's in it, and who left it */
 const TINS = [
-  { id: 'falls', x: -765, z: -634, box: { spinner: 2 }, say: 'Two spinners, still shiny, and a note: “If you got up here, you earned it.”' },
-  { id: 'river', x: -1046, z: 50, box: { diver: 1 }, say: 'A lure that dives deep. There are tooth marks in it. Something in this hole has a big mouth.' },
+  { id: 'falls', x: -765, z: -634, box: { spinner: 2 }, say: 'Two shiny spinners, and a note: “Well done for climbing up here! These are for you.”' },
+  { id: 'river', x: -1046, z: 50, box: { diver: 1 }, say: 'A lure that dives deep. It has tooth marks in it. A very big fish lives in this pool!' },
   { id: 'head', x: -120, z: 903, box: { popper: 1, slug: 1 }, say: 'A popper, a slug, and half a biscuit. You leave the biscuit.' },
   { id: 'isle', x: 250, z: 620, box: { plastic: 5, slug: 2 }, say: 'Five soft plastics, two slugs, and a drawing of a very large fish. It is not a good drawing.' }
 ];

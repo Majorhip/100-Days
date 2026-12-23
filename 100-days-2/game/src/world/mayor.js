@@ -72,7 +72,7 @@ const asleep = () => M.bird.still === 'Sleep' && !M.bird.air && !M.bird.wet;
 function greet() {
   if (R.mayorSays && R.mayorSays()) return; M.t = 0; if (M.act === 'walk') { M.bird.walk = null; M.act = 'stay'; }
   if (inv('pie') && !R.noStory && G.day >= (G.story.is.pie === undefined ? 0 : G.story.is.pie + 4)) {   // (once in a while)
-    take('pie', 1); G.story.is.pie = G.day; G.story.buns++; M.bird.bit('Gulp'); sfx('eat'); mark(G.story, 'mayor', G.day); hint('🥧 The Mayor eats your pie. Then he looks at you, as if YOU did it.', 5); return;
+    take('pie', 1); G.story.is.pie = G.day; G.story.buns++; M.bird.bit('Gulp'); sfx('eat'); mark(G.story, 'mayor', G.day); hint('🥧 The Mayor stole your pie, and ate it in one gulp! Now he wants another one.', 5); return;
   }
   const busy = seat() ? null : asleep() ? 'sleep' : M.bird.still === 'Hunched' ? 'rain' : !R.noAlive && spellOf('mayor') === 'sulk' ? 'sulk' : M.where === 'pile' ? 'boat' : M.where, own = busy && (M.n % 2 === 0 || busy === 'sleep' || busy === 'rain') && MAYOR_SAYS[busy];
   const line = own || PELICAN[(M.n >> 1) % PELICAN.length]; M.n++; if (!own && /yawns/.test(line)) M.bird.bit('Gulp'); hint(line, 3.5); sfx('click');
@@ -109,7 +109,7 @@ function updateMayor(dt) {
       near(dt); const act = nextAct('mayor', M.act, M.t);
       if (act === 'bit' && M.act === 'stay') {   // time for something
         M.act = 'bit'; M.t = 0; M.bits++; M.eye = -M.eye; const q = !rainy && !b.walk && M.where === 'jetty' && M.bits % 4 ? stroll() : null; if (q && Math.hypot(q.x - p.x, q.z - p.z) > 0.8) { M.act = 'walk'; b.to(q.x, q.z, 1, () => { M.act = 'stay'; M.t = 7; }); } else if (b.wet) b.bit('Dip'); else if (b.still === 'Idle') b.bit(bitAt(G.day, 'mayor', M.bits));
-        if (b.shown !== 'Land' && b.still === 'Idle' && M.where === 'coop' && placeOpen('coop') && M.shoo <= 0 && Math.hypot(y.x - p.x, y.z - p.z) < 12) { M.shoo = 400; hint('Jo: “Shoo. No. Shoo.” The Mayor does not shoo.', 3.5); }
+        if (b.shown !== 'Land' && b.still === 'Idle' && M.where === 'coop' && placeOpen('coop') && M.shoo <= 0 && Math.hypot(y.x - p.x, y.z - p.z) < 12) { M.shoo = 400; hint('Jo: “Shoo! Go away! Shoo!” The Mayor does not go away.', 3.5); }
       } else if (act !== M.act) { M.act = act; M.t = 0; }
       const rest0 = sulk ? Math.PI : M.at && M.at.yaw; if (!b.walk && M.act !== 'aside' && ['post', 'seat', 'pile', 'coop', 'bait', 'roof'].includes(M.where) && rest0 !== undefined) { const a = angDiff(b.yaw, rest0); if (Math.abs(a) > 0.06) b.yaw += clamp(a, -1.1 * dt, 1.1 * dt); }
     }

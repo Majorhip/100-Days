@@ -50,9 +50,9 @@ const DAYS = {
 /* those without a shop. day: they come to town from this day on; hours: out and about; house: whose house they live in (none: up the road); say: what they tell you */
 const FREE = {
   kai: { who: 'Kai', day: 14, hours: [8, 17.7], house: 'coop' },
-  bo: { who: 'Bo', day: 3, hours: [7, 17.3], say: ['BO: Boxes. Up the jetty. Down the jetty. It\'s a good life.', 'BO: Thursday is barge day. I eat two breakfasts.', 'BO: Heavy? No. I put it down before it gets heavy.'] },
-  pam: { who: 'Pam', day: 5, hours: [7.6, 17], say: ['PAM: They were tiny when you came. Look at them now.', 'PAM: Talk to the plants. They\'re better listeners than Mick.', 'PAM: Sit down if you like. The bench is free.'] },
-  lil: { who: 'Lil', day: 8, hours: [8.6, 17], say: ['LIL: I\'m following the Mayor. Shh. He knows.', 'LIL: I can do forty-one. Then I fall over.', 'LIL: This crab is winning. This one is resting.'] }
+  bo: { who: 'Bo', day: 3, hours: [7, 17.3], say: ['BO: I carry boxes up the jetty, and I carry boxes down the jetty. I love boxes!', 'BO: The barge comes on Thursday, with lots of boxes. So on Thursdays I eat two breakfasts.', 'BO: This box is heavy! Want to know my secret? I put it down a lot.'] },
+  pam: { who: 'Pam', day: 5, hours: [7.6, 17], say: ['PAM: My plants were tiny when you came to town. Look how big they are now!', 'PAM: I talk to my plants every day. They\'re good listeners. Mick just goes to sleep.', 'PAM: Sit down on the bench, if you like. It has the best view in town.'] },
+  lil: { who: 'Lil', day: 8, hours: [8.6, 17], say: ['LIL: Shh! I\'m a spy. I\'m following the Mayor. He keeps looking at me!', 'LIL: I can skip forty-one times! Then I fall over.', 'LIL: I\'m having a crab race! This crab is winning. That one is asleep.'] }
 };
 /* Lil has a craze a week, one after the other */
 const CRAZE = ['Draw', 'Skip', 'Race'];
@@ -71,9 +71,9 @@ const JOB = { days: [3, 6], paint: [0xd8553c, 0x3f86a8, 0xe8b13c, 0x5a9a68, 0xf0
 const FOLK = { near: 3.2, wait: 9, greet: 4.2, hello: 11 };
 /* helping them, once a day each. xp: for it (new); jo, nev: what they say then, another day another one; row: how far Kai casts, from and to, of the furthest anybody can */
 const HELP = {
-  xp: 10, jo: ['JO: You put it down the right way up. That\'s a first.', 'JO: Nothing fell out. I looked.', 'JO: Good. The other end of the jetty is where I meant. Leave it.', 'JO: I would say thank you. I\'m thinking about it.'],
-  nev: ['NEV: Got it. Thanks. You can let go now. ...You can let go now.', 'NEV: Straight as anything. Lend me your eyes.', 'NEV: Ta. Two hands is good. Four is better.', 'NEV: Beauty. Have you seen my pencil?'],
-  mick: { down: 'MICK: She\'s going out. Low at {at}.', up: 'MICK: She\'s coming in. High at {at}.', no: 'He doesn\'t say anything else. It is a good sit.' },
-  row: [0.62, 0.98], bet: ['KAI: Bet I can cast further than you.', 'KAI: One cast each. I went first. You missed it.'], won: ['KAI: What? No way. The wind helped you.', 'KAI: OK. That was far. Do it again. Don\'t do it again.', 'KAI: I wasn\'t ready. My rod wasn\'t ready.'], lost: ['KAI: HA! Did you see that? Did EVERYBODY see that?', 'KAI: Mine went further! Mine is still going!', 'KAI: It\'s all in the wrist. And the hat.']
+  xp: 10, jo: ['JO: Thank you! And you didn\'t drop it. Bo dropped three this morning.', 'JO: Good job. And nothing fell out! Yes, I checked.', 'JO: Oh! I wanted it at the other end. Never mind, it\'s fine there. Thanks for helping!', 'JO: Thank you! You\'re a good worker. I\'d give you a hug, but my hands are full of fish.'],
+  nev: ['NEV: Thanks. You can let go now. ...You can let go NOW.', 'NEV: That\'s nice and straight. You\'re very good at holding things.', 'NEV: Thanks. That job needs four hands, and I only have two.', 'NEV: Perfect! Have you seen my pencil? ...Oh. It\'s behind my ear.'],
+  mick: { down: 'MICK: The tide is going out. Low tide is at {at}.', up: 'MICK: The tide is coming in. High tide is at {at}.', no: 'Mick doesn\'t say anything else. It is nice just to sit here.' },
+  row: [0.62, 0.98], bet: ['KAI: I bet I can throw my line further than you!', 'KAI: One throw each. The longest throw wins!'], won: ['KAI: What? You won? The wind helped you!', 'KAI: OK, you won. That was a REALLY long throw. How did you do that?', 'KAI: You won? That doesn\'t count! My nose was itchy!'], lost: ['KAI: I won! Did you see that? Did EVERYBODY see that?', 'KAI: Mine went further! I\'m the champion of the whole jetty!', 'KAI: I won! It\'s because of my lucky hat.']
 };
 export { STOPS, PATHS, DAYS, FREE, CRAZE, POTS, WORK, HABITS, HELLO, JOB, HELP, FOLK };

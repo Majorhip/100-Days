@@ -45,7 +45,7 @@ R.usePot = () => {
   if (G.pots.some(q => Math.hypot(q.x - at.x, q.z - at.z) < 6)) { say('Too close to your other pot.'); return; }
   const b = baitNow(); if (!b) { say('It needs bait. A <b>fish frame</b> is best: clean a fish at a table.', 5); return; }
   b[3](); take('pot', 1); G.pots.push({ x: at.x, z: at.z, day: G.day, hour: G.hour }); sfx('splash'); puff(at.x, seaLevel() + 0.1, at.z, 0xe8f4f4, 10, { size: 0.18, speed: 1.2, up: 1.5 }); floats();
-  toast('🧺 Pot in, with ' + b[1] + '. Come back in <b>half a day</b>.', 'ok', 5000); lesson('pots', '🦀', 'Your crab pot', 'Leave it for a tide: about <b>6 hours</b>.', 'It is on your map.', 'Press <b>E</b> at the float to lift it.');
+  toast('🧺 Pot in, with ' + b[1] + '. Come back in <b>half a day</b>.', 'ok', 5000); lesson('pots', '🦀', 'Your crab pot', 'Leave it for about <b>6 hours</b>.', 'It is on your map.', 'Press <b>E</b> at the float to lift it.');
 };
 /** a crab's belly: boys have a narrow flap, girls a wide one */
 const belly = m => '<svg viewBox="0 0 40 30" width="58" height="44"><ellipse cx="20" cy="14" rx="18" ry="12" fill="#d9c9a4" stroke="#6a5a3a" stroke-width="1.5"/><path d="' + (m ? 'M15 25 L20 7 L25 25 Z' : 'M8 24 Q10 7 20 6 Q30 7 32 24 Q20 28 8 24 Z') + '" fill="#b79a62" stroke="#6a5a3a" stroke-width="1.5"/></svg>';
@@ -62,7 +62,7 @@ function lift(i, got) {
     return '<div class="crab' + (room ? ' ok' : '') + '">' + belly(c.male) + '<b>' + c.cm + ' cm</b><span>' + (room ? '✅ ' : '🌊 ') + why + '</span></div>';
   }).join('');
   G.stats.crabs = (G.stats.crabs || 0) + kept; uiDirty();
-  if (!got.length) { const h = hours() - (q.day * 24 + q.hour); showMessage('🧺 An empty pot', h < 3 ? 'It has only been in for a little while.<br>Leave it for <b>half a day</b>.' : 'Nobody home this time.<br>Try <b>deeper in the mangroves</b>.', null, 'OK'); return; }
+  if (!got.length) { const h = hours() - (q.day * 24 + q.hour); showMessage('🧺 An empty pot', h < 3 ? 'It has only been in for a little while.<br>Leave it for <b>half a day</b>.' : 'No crabs this time.<br>Try <b>deeper in the mangroves</b>.', null, 'OK'); return; }
   sfx(kept ? 'catch' : 'splash'); const more = baitNow();
   showMessage('🦀 ' + got.length + (got.length > 1 ? ' crabs!' : ' crab!'), '<div class="crabs">' + rows + '</div>' + (first() ? '<p>Turn a crab over. <b>Boys</b> have a narrow flap. <b>Girls</b> have a wide one, and go back.</p>' : ''), () => { if (more && !R.panel) R.choose('🧺 Put it back in?', [['Yes, with ' + more[1], '', () => again(q)], ['No, take it with me', '', () => { }]]); }, 'OK');
 }
@@ -129,7 +129,7 @@ R.useBaitTank = s => {
   const n = s.d.n || 0, mine = G.box.lures.mullet || 0, put = Math.min(mine, LIVE.tank - n), out = [];
   if (put) out.push(['🐟 Put ' + put + ' mullet in', 'They stay alive in here.', () => { s.d.n = n + put; G.box.lures.mullet = mine - put; if (G.tackle.lure === 'mullet' && !G.box.lures.mullet) G.tackle.lure = 'bait'; sfx('splash'); show(s); }]);
   if (n) { const some = Math.min(n, 5); out.push(['🪣 Take ' + some + ' with me', 'They last ' + LIVE.hours + ' hours in the bucket.', () => { s.d.n = n - some; G.box.lures.mullet = mine + some; G.live = LIVE.hours; sfx('splash'); show(s); }]); }
-  if (!out.length) { hint(mine ? 'It is full: ' + LIVE.tank + ' mullet, all looking at you.' : 'An empty bait tank. Catch some mullet with a <b>cast net</b>.', 4.5); return; }
+  if (!out.length) { hint(mine ? 'It is full: ' + LIVE.tank + ' mullet, all swimming round and round.' : 'An empty bait tank. Catch some mullet with a <b>cast net</b>.', 4.5); return; }
   out.push(['Leave it', '', () => { }]); R.choose('🐟 Bait tank: ' + n + ' of ' + LIVE.tank, out);
 };
 /** as many mullet swimming in it as there are, up to four */

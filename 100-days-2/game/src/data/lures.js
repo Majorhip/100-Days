@@ -8,7 +8,7 @@
 const LURES = {
   bait: { n: 'Prawn on a hook', e: '🦐', way: 'wait', how: 'Throw it out and wait for the float to go right under.', for: 'A bit of everything. Whiting love it.', c: [0xe2334c, 0xffffff] },
   mullet: { n: 'Live mullet', e: '🐟', way: 'wait', live: 1, how: 'Throw it out. When the float goes right under, click!', for: 'Everything big. Catch them with a cast net.', c: [0x4f86b8, 0xf2f4f2] },
-  popper: { n: 'Popper', e: '🔴', way: 'tap', gap: [0.55, 1.6], wind: 1.4, top: 1, how: 'Tap... tap... tap. Each one goes BLOOP on the surface.', for: 'Big hunters that look up.', c: [0xd8342a, 0xf6f0e0] },
+  popper: { n: 'Popper', e: '🔴', way: 'tap', gap: [0.55, 1.6], wind: 1.4, top: 1, how: 'Tap... tap... tap. Each one goes BLOOP on the surface.', for: 'Big fish that feed at the top of the water.', c: [0xd8342a, 0xf6f0e0] },
   minnow: { n: 'Minnow', e: '🐟', way: 'pair', gap: [0.7, 2.2], wind: 1.4, how: 'Twitch-twitch, then wait. They grab it when it stops.', for: 'Fish that hide in the snags.', c: [0x2f8f86, 0xe9e2b0] },
   plastic: { n: 'Soft plastic prawn', e: '🦞', way: 'tap', gap: [1.2, 3.0], wind: 1.2, how: 'One tap to hop it up, then let it sink back to the bottom.', for: 'Fish that lie on the bottom.', c: [0xc9824a, 0xf0b27a] },
   slug: { n: 'Metal slug', e: '🔩', way: 'fast', wind: 3.4, how: 'Hold and wind flat out. Never slow down!', for: 'Fast silver fish in open water.', c: [0xc9d2da, 0x8fa3b5] },
@@ -28,7 +28,7 @@ const LINES = {
   light: { n: 'Light line', kg: 4, thick: 0, cast: 1.15, d: 'Throws furthest, and shy fish can\'t see it. Big fish snap it.' },
   medium: { n: 'Medium line', kg: 10, thick: 0.4, cast: 1, d: 'Good for most things.' },
   heavy: { n: 'Heavy line', kg: 24, thick: 1, cast: 0.85, d: 'For big fish and bad snags. Shy fish see it and swim away.' },
-  game: { n: 'Game line', kg: 60, thick: 1.15, cast: 0.6, d: 'For marlin. Everything else laughs at it, and it hardly throws.' }
+  game: { n: 'Game line', kg: 60, thick: 1.15, cast: 0.6, d: 'For marlin. It is so thick that other fish see it, and you can\'t throw it far.' }
 };
 
 /** bait of any kind: you leave it there and wait for a bite */

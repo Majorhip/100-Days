@@ -35,8 +35,8 @@ const spareLure = () => Object.keys(LURES).find(id => lureCount(id) > 0) || null
 /** may you throw? (src/player/fishing.js, before a cast) */
 function canCast() {
   if (lureCount(G.tackle.lure) > 0) return true; const next = spareLure();
-  if (next) { G.tackle.lure = next; hint('That one\'s all gone. You tie on a <b>' + LURES[next].n + '</b>.', 3); return true; }
-  hint('Nothing left to tie on! <b>Old Mick</b> has prawns for $' + GOODS.bait.cost + '. If you\'re broke, ask him anyway.', 4.5); sfx('deny'); return false;
+  if (next) { G.tackle.lure = next; hint('You have none of those left. You tie on a <b>' + LURES[next].n + '</b>.', 3); return true; }
+  hint('Nothing left to tie on! <b>Old Mick</b> has prawns for $' + GOODS.bait.cost + '. If you have no money, ask him anyway.', 4.5); sfx('deny'); return false;
 }
 /** a bait eaten, or a lure gone with the line */
 function lostLure() {
@@ -58,10 +58,10 @@ const atTable = () => R.byTable(), piecesNow = q => pieces(q) + (pieces(q) && at
 /** clean fish number i: raw fish to cook; one that has gone off makes bait */
 function clean(i) {
   const q = G.esky[i]; if (!q) return; if (R.fishCleaned) R.fishCleaned(); const n = piecesNow(q); G.esky.splice(i, 1); if (atTable()) give('frame', 1);
-  if (n) { give(FISH[q.id].pot ? 'crab' : q.smoked ? 'smokedfish' : 'rawfish', n); sfx('pickup'); } else { G.box.lures.bait = lureCount('bait') + 4; toast('🤢 Too far gone to eat, but you get <b>4 baits</b> out of it. Crabs aren\'t fussy.', 'ok', 4000); sfx('pickup'); }
+  if (n) { give(FISH[q.id].pot ? 'crab' : q.smoked ? 'smokedfish' : 'rawfish', n); sfx('pickup'); } else { G.box.lures.bait = lureCount('bait') + 4; toast('🤢 This fish is too old and smelly to eat, so you cut it up for bait: <b>+4 baits</b>.', 'ok', 4000); sfx('pickup'); }
 }
 function throwBack(i) { const q = G.esky[i]; if (!q) return; G.esky.splice(i, 1); sfx('splash'); }
-function timePassed(gh) { R.campTime(gh); const was = G.esky.some(q => !freshness(q.age || 0)); G.ice = ageEsky(G.esky, G.ice, gh); if (!was && G.esky.some(q => !freshness(q.age || 0))) hint('🤢 Something in the esky smells.', 4); }
+function timePassed(gh) { R.campTime(gh); const was = G.esky.some(q => !freshness(q.age || 0)); G.ice = ageEsky(G.esky, G.ice, gh); if (!was && G.esky.some(q => !freshness(q.age || 0))) hint('🤢 A fish in your esky has gone bad. Pooh!', 4); }
 
 /* ---------- a new day ---------- */
 /** the water you can get to, for orders */
@@ -134,7 +134,7 @@ function buyFuel(most = Infinity) {
 /** Jo comes and gets you: two hours, and $40 if you have it */
 function tow() {
   if (!R.aboard || R.towing) return; R.towing = true; const cost = Math.min(G.money, TOW); G.money -= cost; R.cinematic = true;
-  uiFade(true, 700, () => { advanceTime(2, true); R.leaveBoat(); G.boat.x = MOORING.x; G.boat.z = MOORING.z; G.boat.yaw = MOORING.yaw; setBoat(G.boat.kind); G.p.x = MOORING.x - 2.2; G.p.z = MOORING.z; G.p.y = 3; G.p.vy = 0; R.cinematic = false; R.towing = false; uiFade(false, 700); R.say(['JO: ' + (cost < TOW ? 'You can owe me the rest. I never forget. Ask anybody.' : 'Forty dollars. The lecture is free.')]); });
+  uiFade(true, 700, () => { advanceTime(2, true); R.leaveBoat(); G.boat.x = MOORING.x; G.boat.z = MOORING.z; G.boat.yaw = MOORING.yaw; setBoat(G.boat.kind); G.p.x = MOORING.x - 2.2; G.p.z = MOORING.z; G.p.y = 3; G.p.vy = 0; R.cinematic = false; R.towing = false; uiFade(false, 700); R.say(['JO: ' + (cost < TOW ? 'You don\'t have forty dollars? Never mind. Next time, take more fuel!' : 'That\'s forty dollars, please. And next time, take more fuel!')]); });
 }
 
 /* ---------- Ray looks in your esky ---------- */
@@ -146,9 +146,9 @@ function rangerTick() {
 }
 function rangerCheck() {
   const r = look(G.esky, G.ranger.fines, levelOf(G)), g = G.ranger; g.last = G.day; g.trust = trustAfter(g.trust, r.bad.length > 0); G.stats.checks = (G.stats.checks || 0) + 1;
-  if (!r.bad.length) { R.say(['RAY: Mind if I look in the esky, kiddo? It\'s my job. Also I\'m nosy.', 'RAY: All good. Every one the right size. ' + ['I\'ll tell the fish you\'re one of the good ones.', 'That\'s how there\'s fish next year.', 'Proud of you. Don\'t tell Jo I said that, she\'ll want to be proud too.'][G.day % 3]]); return; }
+  if (!r.bad.length) { R.say(['RAY: Can I look in your esky, kiddo? It\'s my job to check. Also, I\'m nosy.', 'RAY: Well done! All your fish are the right size. ' + ['I\'ll tell the other fish that you\'re nice.', 'Now there will be lots of fish next year, too.', 'I\'m so proud of you, I might cry. Or maybe it\'s the onions.'][G.day % 3]]); return; }
   const paid = Math.min(G.money, r.fine), q = r.bad[0], L = FISH[q.id].legal, small = L.min && q.cm < L.min; G.esky = G.esky.filter(f => !r.bad.includes(f)); G.money -= paid; g.fines++;
-  R.say(['RAY: Mind if I look in the esky, kiddo?', 'RAY: Ah. This ' + FISH[q.id].n + ' is ' + q.cm + ' centimetres. ' + (small ? 'It has to be ' + L.min + '. It never got to have babies.' : 'Over ' + L.max + ' they go back. The big ones have the most babies.'), 'RAY: ' + (r.bad.length > 1 ? 'I have to take these ' + r.bad.length : 'I have to take it') + ', and the fine is $' + r.fine + '. ' + (paid < r.fine ? 'You\'ve got $' + paid + '. That\'ll do. ' : '') + 'I don\'t like it any more than you do.'], () => { toast('🎫 Fined <b>$' + paid + '</b>. The wrong-size fish are gone.', 'warn', 6000); sfx('deny'); });
+  R.say(['RAY: Can I look in your esky, kiddo?', 'RAY: Oh dear. This ' + FISH[q.id].n + ' is ' + q.cm + ' centimetres. ' + (small ? 'It has to be ' + L.min + '. This one is too young to have had babies.' : 'Over ' + L.max + ' you have to let them go. The big ones have the most babies.'), 'RAY: ' + (r.bad.length > 1 ? 'I have to take these ' + r.bad.length : 'I have to take it') + ', and the fine is $' + r.fine + '. ' + (paid < r.fine ? 'You\'ve got $' + paid + '. That\'ll do. ' : '') + 'Sorry, kiddo. Rules are rules.'], () => { toast('🎫 Fined <b>$' + paid + '</b>. The wrong-size fish are gone.', 'warn', 6000); sfx('deny'); });
 }
 /** saves from before there was money: their fish were already in the pack, and their tinny was theirs */
 function oldSave() { G.esky = G.esky.filter(q => q.raw === undefined); if (G.boat && !G.boat.kind) { Object.assign(G.boat, { kind: 'tinny', fuel: BOATS.tinny.tank }); Object.assign(G.own, { tinny: 1, hp: G.boat.hp }); } }

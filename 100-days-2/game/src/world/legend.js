@@ -81,30 +81,30 @@ function won(f) {
 }
 
 /* ---------- Mick, the shop and the letter ---------- */
-const shopWords = ['Prawns. Hooks. Line. That\'s what I know about.', 'The prawns are fresh. That\'s all I\'ve got to say about anything.'];
+const shopWords = ['I\'m still sorry about your fish. I don\'t want to talk about it. You can look at my old photos, if you like.', 'I\'m a bit sad today. The prawns are nice and fresh, though. And my old photos are on the wall.'];
 /** true: a scene is playing. go(scene, then) plays one; shop(words) opens the shop */
 function talk(id, go, shop) {
   const q = s(), day = G.day, since = (k, n = 1) => did(k) && day >= q.is[k] + n;
   if (id === 'coop' && did('grab') && !did('clue') && day > q.is.grab && G.esky.some(e => e.id === 'barra')) return mark(q, 'clue', day), go('jotess', shop);
   if (id !== 'bait') return false;
-  if (day >= 86 && on('legend', 'l5') && T.folk.bait.away && dusk()) { if (mark(q, 'jeanready', day)) return go('mouth', () => jot('mouth')); return go({ say: [!rising() ? 'MICK: Wait for the tide. It has to be coming up.' : 'MICK: Something that swims deep. Or a live mullet. She likes a live mullet.'] }); }
-  if (T.folk.bait.away && night() && on('legend', 'l4')) { if (mark(q, 'lantern', day)) return go('lantern', () => { G.p.food = Math.min(100, G.p.food + 40); toast('🥪 You eat three of Mick\'s sandwiches. There are fourteen left.', 'ok', 5000); }); return go({ say: ['MICK: Throw it out by the log. Anything you like.', 'MICK: And have another sandwich.'] }); }
+  if (day >= 86 && on('legend', 'l5') && T.folk.bait.away && dusk()) { if (mark(q, 'jeanready', day)) return go('mouth', () => jot('mouth')); return go({ say: [!rising() ? 'MICK: Big Jean isn\'t here yet. Wait until the tide starts coming in.' : 'MICK: Big Jean stays deep down. Use a lure that dives, or a live mullet.'] }); }
+  if (T.folk.bait.away && night() && on('legend', 'l4')) { if (mark(q, 'lantern', day)) return go('lantern', () => { G.p.food = Math.min(100, G.p.food + 40); toast('🥪 You eat three of Mick\'s sandwiches. There are fourteen left.', 'ok', 5000); }); return go({ say: ['MICK: Throw your lure out by the log. Any lure will do.', 'MICK: And have another sandwich. PLEASE. I made far too many.'] }); }
   if (did('jeanwon') && mark(q, 'jeanafter', day)) return go('jeanafter', shop);
   if (did('grab') && !did('shehad')) {
-    if (shut()) return go('tin', shop); if (did('clue')) { mark(q, 'shehad', day); return go('shehad', () => { jot('shehad'); shop('...Prawns are fresh.'); }); }
+    if (shut()) return go('tin', shop); if (did('clue')) { mark(q, 'shehad', day); return go('shehad', () => { jot('shehad'); shop('Thanks for listening. Now, do you need some prawns?'); }); }
     shop(shopWords[day % 2]); return true;
   }
   if (since('shehad') && mark(q, 'jean', day)) return go('jean', () => { jot('jean'); saveGame(); });
   if (since('jean') && !did('letter')) { mark(q, 'letter', day); return go('letter', () => { jot('letter'); shop(); }); }
   if (on('legend', 'l5') && did('jean') && mark(q, 'last', day)) return go('lastpage', () => { jot('lastpage'); shop(); });
-  if (on('legend', 'l5') && hintDue(q, 'l5', day)) return go({ say: ['MICK: Dusk. Tide coming up. Something that swims deep.', 'MICK: I\'ll be there anyway. I\'m always there.'] }, shop);
+  if (on('legend', 'l5') && hintDue(q, 'l5', day)) return go({ say: ['MICK: Meet me at the river mouth when the sun goes down. Bring a lure that dives, or a live mullet.', 'MICK: I\'ll be there every evening. I\'ll be the one with the net on his head.'] }, shop);
   if (did('follow') && mark(q, 'book', day)) return go('book', () => { jot('book'); shop(); });
   if (on('legend', 'l4') && did('pool') && goodOne() && !askedTonight()) { mark(q, 'nightask', day); return go('nightask', () => { jot('nightask'); shop(); }); }
   if (did('pool') && mark(q, 'poolmick', day)) return go('poolmick', shop);
   if (on('legend', 'l3') && !G.own.kayak && !G.own.tinny && G.hour < 16 && did('book') && q.is.punt !== day) {
-    showChoice('MICK: No boat? I could row you up to the deep pool.', [['🚣 Yes please, Mick', 'It takes an hour', () => { q.is.punt = day; go('punt', () => row(AT.poolbank)); }], ['Not today', '', () => shop()]]); return true;
+    showChoice('MICK: You don\'t have a boat? I can row you up the river to the deep pool.', [['🚣 Yes please, Mick', 'It takes an hour', () => { q.is.punt = day; go('punt', () => row(AT.poolbank)); }], ['Not today', '', () => shop()]]); return true;
   }
-  if (on('legend', 'l3') && hintDue(q, 'l3', day)) return go({ say: ['MICK: He lives on the bottom. Your lure swims on the top.', 'MICK: Get one that dives. Or a live mullet.'] }, shop);
+  if (on('legend', 'l3') && hintDue(q, 'l3', day)) return go({ say: ['MICK: Big Jim stays on the bottom of the deep pool. So your lure has to go down deep, too.', 'MICK: Buy a deep diver from me. Or catch a live mullet, and use that.'] }, shop);
   return false;
 }
 /** he shuts the shop for three days. You can still buy things: there is a tin for the money */
@@ -126,13 +126,13 @@ function where(id) {
 
 /* ---------- things to look at ---------- */
 function photos() {
-  const q = s(); let t = '<b>Mick\'s wall.</b><br>Broken rods, with a date under each one.<br>It is like a museum of losing.';
-  if (did('grab')) { t = 'An old photo. Mick, thirty years younger, looks very sorry.<br><br><b>There is a small hand at the edge. It is holding the rod.</b>'; if (mark(q, 'clue', G.day)) jot('hand'); }
+  const q = s(); let t = '<b>Mick\'s wall.</b><br>These are the rods that Big Jim broke. There is a date under each one.<br>There are a lot of rods.';
+  if (did('grab')) { t = 'An old photo of Mick, from thirty years ago. He looks very sad.<br><br><b>A child\'s hand is holding the rod.</b> But you can\'t see who it is. Maybe Mick will tell you.'; if (mark(q, 'clue', G.day)) jot('hand'); }
   if (did('jeanwon')) t = 'A <b>new</b> photo. You, Mick, and 134 cm of fish.<br>Mick is wet. There is a net on his head.<br><br>It is the first one where somebody is smiling.';
   showMessage('🖼️ The wall of broken rods', t, null, 'OK');
 }
 function build(sceneNow) {
-  const w = PLACES.bait; POIS.push({ id: 'photos', x: w.x - w.d / 2 - 0.1, y: w.y + 1.5, z: w.z + 2.6, reach: 3.2, tall: 0.6, on: () => !R.noStory && did('jim'), label: () => shut() ? 'Read the sign' : 'Look at the photos', act: () => shut() ? showMessage('🪧 GONE FISHING', 'Under it, in pencil: <b>not really</b>.<br><br>There is a tin on the counter: <b>Take what you need. Pay the tin.</b>', () => photos(), 'Look at the photos') : photos() });
+  const w = PLACES.bait; POIS.push({ id: 'photos', x: w.x - w.d / 2 - 0.1, y: w.y + 1.5, z: w.z + 2.6, reach: 3.2, tall: 0.6, on: () => !R.noStory && did('jim'), label: () => shut() ? 'Read the sign' : 'Look at the photos', act: () => shut() ? showMessage('🪧 GONE FISHING', 'Under it, somebody wrote: <b>not really</b>.<br><br>There is a tin on the counter. The note says: <b>Take what you need. Put the money in the tin.</b>', () => photos(), 'Look at the photos') : photos() });
   const t = AT.tlure, m = new THREE.Group(); m.add(vcMesh([part(sph(0.05, 10, 8), 0xf0b429, [0, 0, 0], null, [0.8, 1, 2.6]), part(sph(0.022, 8, 6), 0xffffff, [0.035, 0.02, 0.08]), part(sph(0.022, 8, 6), 0xffffff, [-0.035, 0.02, 0.08]), part(sph(0.01, 6, 5), 0x111111, [0.052, 0.02, 0.088]), part(sph(0.01, 6, 5), 0x111111, [-0.052, 0.02, 0.088]), part(cyl(0.05, 0.08, 1.7, 7), 0x5b4b39, [0.1, -0.5, -0.1], [0.5, 0, 0.3])]));
   m.position.set(t.x, heightAt(t.x, t.z) + 0.75, t.z); m.visible = false; sceneNow.add(m); L.lure = m;
   POIS.push({ id: 'tlure', x: t.x, y: m.position.y, z: t.z, reach: 3.6, tall: 0.3, on: () => !R.noStory && did('pool') && !did('tlure'), label: 'Something is caught on this branch', act: () => { mark(s(), 'tlure', G.day); mark(s(), 'clue', G.day); give('tlure', 1, true); sfx('discover'); scene('tlure', () => { jot('tlure'); saveGame(); }); } });
@@ -157,13 +157,13 @@ function step(dt, live) {
   const his = !!(f && f.mickFights); R.handsOff = his || !!R.ride; if (L.rod) L.rod.visible = his; R.mickTip = null;
   if (his) { const a = L.mick, w = a.yaw, t = f.fight.tension, r = L.rod; r.position.set(a.x + Math.sin(w) * 0.32, a.y + 0.95, a.z + Math.cos(w) * 0.32); r.rotation.set(0.45 + t * 0.35, w, 0, 'YXZ'); r.updateMatrixWorld(); R.mickTip = r.localToWorld((L.tip = L.tip || new THREE.Vector3()).set(0, 2.5, 0)); }
   if (!live) return;
-  if (!R.noStory && did('log') && (L.boof -= dt) < 0) { L.boof = 45 + Math.random() * 70; const P = [AT.logwater, AT.pool, AT.mouth].find(p => far(p.x, p.z) < 45); if (P && !busy() && (G.hour < 8 || G.hour > 16)) { const a = Math.random() * 6.28, x = P.x + Math.cos(a) * 5, z = P.z + Math.sin(a) * 5; if (depthAt(x, z) > 1) { boil(x, z); tipOnce('boof', '<b>BOOF.</b> Something big is out there.'); } } }
+  if (!R.noStory && did('log') && (L.boof -= dt) < 0) { L.boof = 45 + Math.random() * 70; const P = [AT.logwater, AT.pool, AT.mouth].find(p => far(p.x, p.z) < 45); if (P && !busy() && (G.hour < 8 || G.hour > 16)) { const a = Math.random() * 6.28, x = P.x + Math.cos(a) * 5, z = P.z + Math.sin(a) * 5; if (depthAt(x, z) > 1) { boil(x, z); tipOnce('boof', '<b>BOOF!</b> That was a very big fish!'); } } }
 }
 /** once a second */
 function slow() {
   const q = s(); if (on('legend', 'l4') && askedTonight() && !did('lantern') && G.hour > 17.5 && G.hour < 19 && q.is.nightsaid !== G.day && q.is.nightask !== G.day - 9) { q.is.nightsaid = G.day; if (G.day <= q.is.nightask + 2) toast('🥪 <b>MICK</b> will be at the big log when it gets dark. He is bringing sandwiches.', 'tip', 9000); }
   if (did('letter') && !did('posted') && dayName(G.day) === 'Thursday' && G.hour > 9 && G.day > q.is.letter) { mark(q, 'posted', G.day); toast('✉️ Mick\'s letter to Tess went on the barge today.', 'tip', 8000); }
-  if (on('legend', 'l5') && did('jean') && dusk() && far(AT.mouth.x, AT.mouth.z) < 50) tipOnce('mouth', 'The river is very quiet. <b>Mick</b> is standing on the bank.');
+  if (on('legend', 'l5') && did('jean') && dusk() && far(AT.mouth.x, AT.mouth.z) < 50) tipOnce('mouth', '<b>Mick</b> is waiting for you on the bank. Go and talk to him.');
 }
 const marks = () => [did('book') && !did('pool') && ['📓', AT.pool.x, AT.pool.z], did('last') && !did('jeanwon') && ['📓', AT.mouth.x, AT.mouth.z]];
 R.followed = followed;

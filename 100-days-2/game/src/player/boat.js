@@ -71,12 +71,12 @@ function setBoat(kind, at = MOORING) { stowBoat(); if (R.aboard) leaveBoat(); co
 /** no fuel left, out on the water */
 function outOfFuel() {
   const cost = Math.min(G.money, TOW);
-  R.choose('⛽ Out of fuel', [['📻 Call Jo for a tow', 'Two hours, and $' + cost + (cost < TOW ? ' (all you have)' : '') + '. She will have something to say about it.', () => R.tow()], quiet() ? ['🔋 Use the electric motor', 'Slow, quiet, and it will get you home.', () => {}] : ['🤚 Paddle with your hands', 'It works. It is not dignified.', () => {}], ['🏊 Get out', '', getOut]]);
+  R.choose('⛽ Out of fuel', [['📻 Call Jo for a tow', 'Two hours, and $' + cost + (cost < TOW ? ' (all you have)' : '') + '. She will also tell you off', () => R.tow()], quiet() ? ['🔋 Use the electric motor', 'Slow, quiet, and it will get you home.', () => {}] : ['🤚 Paddle with your hands', 'It is slow, and you look very silly', () => {}], ['🏊 Get out', '', getOut]]);
 }
 
 /* ---------- in and out ---------- */
 function getIn() {
-  if (R.build || R.fish) return; if (!KIND.paddle && !G.boat.hp) { hint('No motor on it. Nev can fix that.'); sfx('deny'); return; }
+  if (R.build || R.fish) return; if (!KIND.paddle && !G.boat.hp) { hint('This boat has no motor. Nev sells them, at the boat shed.'); sfx('deny'); return; }
   swapped = R.t; G.boat.in = true; R.aboard = drive; G.p.vy = 0; R.swim = false; R.sprinting = false; G.p.yaw = R.boat.b.yaw; G.p.pitch = -0.06; sfx('thunk');
   if (KIND.paddle) { stow(); lesson('kayak', '🛶', 'Your kayak', '<b>W</b> to paddle. <b>S</b> to go back.', '<b>A</b> and <b>D</b> to turn.', 'To fish, stop and press <b>5</b>.'); }
   else lesson('boat', '🚤', 'Your boat', '<b>W</b> to go. <b>S</b> to slow down.', '<b>A</b> and <b>D</b> to steer.', 'It has no brakes!');
@@ -135,7 +135,7 @@ function drive(dt) {
   } else if (q.slid && !b.sliding) { q.slid = 0; if (highAndDry()) hint('Up on the sand! Press <b>E</b> to get out and push.', 4); }
   if (b.hit > 0.8) { sfx('thunk'); R.shake = Math.max(R.shake, Math.min(0.45, b.hit * 0.06)); hint('Too shallow! Go <b>back</b>, or wait for the tide.', 3); }
   if (KIND.paddle) { const on = Math.abs(q.gas) + Math.abs(q.steer) > 0.1 && !R.fish; q.work = lerp(q.work || 0, on ? 1 : 0, Math.min(1, dt * 6)); if (on) { const s = q.stroke || 0; q.stroke = s + dt * 3.4 * (q.gas < 0 ? -1 : 1); const side = Math.floor(q.stroke / Math.PI) % 2 ? 1 : -1; if (Math.floor(s / Math.PI) !== Math.floor(q.stroke / Math.PI) && (q.gas || q.steer * side < 0.3)) { sfx('paddle'); const s = side; puff(b.x - Math.sin(b.yaw) * 0.6 + Math.cos(b.yaw) * s * 0.95, seaLevel() + 0.04, b.z - Math.cos(b.yaw) * 0.6 - Math.sin(b.yaw) * s * 0.95, 0xf4faff, 2, { size: 0.03, speed: 0.5, up: 0.5 }); } } }
-  else if (!dry()) { const was = G.boat.fuel; G.boat.fuel = Math.max(0, was - fuelUsed(G.boat.hp, b.thr, dt / HOUR_SECONDS, G.boat.kind)); if (was > 5 && G.boat.fuel <= 5) { toast('⛽ <b>5 litres left.</b> Time to think about home.', 'warn', 6000); sfx('deny'); } if (!G.boat.fuel) { sfx('thunk'); toast('⛽ The motor coughs twice and stops. <b>Out of fuel.</b> Press <b>E</b>.', 'warn', 8000); } }
+  else if (!dry()) { const was = G.boat.fuel; G.boat.fuel = Math.max(0, was - fuelUsed(G.boat.hp, b.thr, dt / HOUR_SECONDS, G.boat.kind)); if (was > 5 && G.boat.fuel <= 5) { toast('⛽ <b>Only 5 litres of fuel left.</b> Time to go home!', 'warn', 6000); sfx('deny'); } if (!G.boat.fuel) { sfx('thunk'); toast('⛽ The motor coughs twice and stops. <b>Out of fuel.</b> Press <b>E</b>.', 'warn', 8000); } }
   G.stats.dist += Math.hypot(b.x - x0, b.z - z0);
   p.yaw += b.yaw - yaw0;                                  // you turn with the boat, and can still look around
   float(dt); seat(); keep();

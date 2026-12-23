@@ -65,11 +65,11 @@ function talk(id, go) {
 function kai() { if (!party()) return false; if (mark(s(), 'e_kai', G.day)) scene('e_kai', () => addXP(20)); else again('e_kai'); return true; }
 /** the last thing that happens. Then the card; then you just go on */
 function sit() {
-  if (did('season')) { showDialog(['RAY: Same time tomorrow, kiddo?']); return; } const b = END_AT.bench; hold({ x: b.x + 9, y: heightAt(b.x, b.z) + 2.1, z: b.z - 7 });
+  if (did('season')) { showDialog(['RAY: Shall we sit here again tomorrow, kiddo? I\'d like that.']); return; } const b = END_AT.bench; hold({ x: b.x + 9, y: heightAt(b.x, b.z) + 2.1, z: b.z - 7 });
   if (SCOUT.m) moveScout({ x: b.x + 1.1, z: b.z - 0.7 }); F.sat = true; scene('last', () => card(() => letGo()));
 }
 function card(then) {
-  mark(s(), 'season', G.day); showSeason(() => { F.sat = false; if (then) then(); jot('season'); addXP(300); banner('100 DAYS', 'And tomorrow is another one'); sfx('levelup'); saveGame(); setTimeout(() => toast('🌴 The game goes on. Fish, build, explore. Stay as long as you like.', 'tip', 10000), 5000); });
+  mark(s(), 'season', G.day); showSeason(() => { F.sat = false; if (then) then(); jot('season'); addXP(300); banner('100 DAYS', 'You did it!'); sfx('levelup'); saveGame(); setTimeout(() => toast('🌴 The game goes on. Fish, build, explore. Stay as long as you like.', 'tip', 10000), 5000); });
 }
 
 /* ---------- afterwards: the nest ---------- */
@@ -104,7 +104,7 @@ function slow() {
   if (crowd() && far(RIB.x, RIB.z) < 11) { opening(); return; }
   if (party() && !did('party') && far(-222, 242) < 17) { mark(s(), 'party', G.day); scene('party'); return; }
   if (!did('season') && (last() && G.hour > 22.2 && far(-222, 242) > 60 || G.day === LAST + 1 && G.hour > 5)) { sfx('radio'); scene('lastradio', () => card()); return; }
-  if (hatchReady() && G.hour > 6 && G.hour < 18 && mark(s(), 'r_hatch', G.day)) { sfx('radio'); toast('📻 <b>RAY:</b> Kiddo! The nest! It\'s wobbling! Come and find me.', 'tip', 11000); }
+  if (hatchReady() && G.hour > 6 && G.hour < 18 && mark(s(), 'r_hatch', G.day)) { sfx('radio'); toast('📻 <b>RAY:</b> Kiddo! The turtle eggs are hatching! Come and find me, quick!', 'tip', 11000); }
 }
 function goal() {
   if (!last()) return null; if (!did('c5open') && G.hour < 15 && G.hour > 5.8) return ['final', RIB]; if (did('season') || G.hour < 17) return null;

@@ -24,14 +24,14 @@ const SWIMMERS = {
 const LOOK_CM = { parrot: [28, 48], surgeon: [16, 26], wrasse: [90, 160], barracod: [35, 60] };
 /* who you can meet. n, e, d: for the note; none of these may be speared. warn: it says so if you aim at one */
 const LIFE = {
-  parrot: { n: 'Parrotfish', e: '🐠', d: 'It bites coral with its beak. What comes out the other end is white sand. You are welcome.' },
-  surgeon: { n: 'Surgeonfish', e: '🐟', d: 'It has a sharp little blade by its tail. Nobody pushes in front of it.' },
-  wrasse: { n: 'Maori Wrasse', e: '🐳', d: 'As long as you are, and nosy. It is protected, and it seems to know.', safe: 1 },
-  barracod: { n: 'Barramundi Cod', e: '🐟', d: 'White with black spots, and it swims with its nose down, looking for a lost coin. Protected.', safe: 1 },
-  clam: { n: 'Giant Clam', e: '🐚', d: 'Older than your nan. It shuts when a shadow goes past, slowly, like an old door.' },
-  nemo: { n: 'Clownfish', e: '🐠', d: 'They live in a plant that stings everybody else. Good rent.' },
+  parrot: { n: 'Parrotfish', e: '🐠', d: 'It bites the coral with its beak, and then it poos out white sand. Some beaches are made of fish poo!' },
+  surgeon: { n: 'Surgeonfish', e: '🐟', d: 'It has a sharp little blade by its tail, so the other fish are very polite to it.' },
+  wrasse: { n: 'Maori Wrasse', e: '🐳', d: 'This fish is as long as you are, and very nosy. It is protected, so nobody may catch it.', safe: 1 },
+  barracod: { n: 'Barramundi Cod', e: '🐟', d: 'White with black spots. It swims with its nose down, as if it has lost a coin. It is protected, too.', safe: 1 },
+  clam: { n: 'Giant Clam', e: '🐚', d: 'This clam might be older than your nan! It shuts slowly when your shadow goes past.' },
+  nemo: { n: 'Clownfish', e: '🐠', d: 'Their home stings all the other fish, but it never stings them. Nobody ever comes to visit.' },
   turtle: { n: 'Green Turtle', e: '🐢', d: 'She comes up for one big breath, then goes back to her lunch of sea grass.', safe: 1 },
-  stingray: { n: 'Stingray', e: '🟤', d: 'It lies under the sand with only its eyes out. Shuffle your feet and it moves.', safe: 1 },
+  stingray: { n: 'Stingray', e: '🟤', d: 'It lies under the sand with only its eyes out. Shuffle your feet, and it will swim away.', safe: 1 },
   dolphin: { n: 'Dolphin', e: '🐬', d: 'They sleep with half their brain at a time. The other half is laughing at your swimming.', safe: 1 }
 };
 /* the corals, from src/models/reef.js: how common, and how big: [smallest, biggest] */

@@ -1,121 +1,122 @@
 // What people say from day 90 to the end: the cyclone, the flood, day 100, and a little after it.
 // The rules for words are at the top of story-words.js, and the same test checks them.
+// In the hall (h_) and on the last evening (e_) people say one of their lines again if you come back: each has to make sense alone.
 // {storm}: the cyclone; {town}: the town's new name (src/data/names.js).
 // Standing rule: no three.js, no page.
 
 const END = {
   /* ---------- day 90: a swirl on the map ---------- */
-  swirl: { say: ['Ray is looking at the weather map. There is a swirl on it.', 'RAY: That\'s Cyclone {storm}, kiddo. Out at sea. Might come here. Might not.', 'Ray does not do the weather voice.'],
-    ask: [['Are you worried?', ['RAY: I\'m getting ready. It feels better than worrying.']], ['Do the voice.', ['RAY: (weather voice, a small one) ...Windy.']]] },
+  swirl: { say: ['Ray is looking at his weather map. There is a big storm on it, out at sea.', 'RAY: That\'s a cyclone, kiddo. It\'s a giant storm, with very strong wind. It\'s called {storm}.', 'RAY: It might come here, and it might not. We\'ll get ready, just in case.'],
+    ask: [['Are you worried?', ['RAY: A little bit. But I feel better when I\'m getting ready.']], ['Do the weather voice!', ['RAY: (weather voice, but very quiet) Good morning, coast. It might be... a bit windy.']]] },
 
   /* ---------- day 91: the town meeting ---------- */
-  meeting: { say: ['JO: (megaphone) Meeting. Cyclone {storm} gets here tomorrow night.', 'JO: Today and tomorrow we get ready. Sandbags. Water. Shutters.', 'NEV: Boats go up the creek. Tie them in the mangroves.', 'NEV: Last time I did that on my own. This time I\'d like some help.', 'Everybody puts a hand up. The Mayor puts a foot up.'] },
-  naming: { say: ['JO: One more thing. The sign. It has said "name to be decided" for eleven years.', 'MAGS: If the wind takes it, nobody will know where we ARE!', 'JO: {name}, you\'re new. You pick.'] },
-  named_t: { say: ['JO: {town}. Anybody against?', 'The Mayor yawns.', 'JO: Good. That\'s us, then.'] },
-  jobs: { say: ['JO: Do what you can. Whatever is left, we do together.'] },
-  kaijobs: { say: ['KAI: Morning, partner. I brought a rope.', 'KAI: I did some of your jobs already. Only the hard ones.', 'By lunch he has told everybody that he did all of them.'] },
-  tied: { say: ['You tie your boat to four big mangrove trees. The rope goes low, so it can go up with the water.', 'NEV: Good knots. I\'d leave them alone, and I never leave knots alone.', 'She gives you a lift back to town.'] },
+  meeting: { say: ['JO: (megaphone) Listen, everybody! Cyclone {storm} gets here tomorrow night.', 'JO: Today and tomorrow, we get ready. We need sandbags, water and shutters.', 'NEV: Boats go up the creek. Tie them to the mangrove trees, so they don\'t blow away.', 'NEV: I can\'t do it all by myself. Who will help?', 'Everybody puts a hand up. The Mayor puts a foot up.'] },
+  naming: { say: ['JO: One more thing. This town has no name! The sign says "name to be decided".', 'MAGS: It has said that for ELEVEN YEARS! We never decided!', 'JO: {name}, you\'re the newest person here. You choose the name.'] },
+  named_t: { say: ['JO: {town}! Does everybody like it?', 'The Mayor yawns.', 'JO: That\'s a yes. Our town is called {town}!'] },
+  jobs: { say: ['JO: Now, let\'s get ready for the storm. Do as many jobs as you can. We\'ll all help with the rest.'] },
+  kaijobs: { say: ['KAI: Morning, partner! I came to help you get ready for the storm.', 'KAI: I did some of your jobs already. I did the hard ones.', 'By lunch time, Kai is telling everybody that he did ALL the jobs.'] },
+  tied: { say: ['You tie your boat to four big mangrove trees. Now it can\'t blow away.', 'NEV: Those are good knots! I was going to fix them, but I don\'t need to.', 'Nev gives you a lift back to town.'] },
 
   /* ---------- day 92: the hall ---------- */
-  fetched: { say: ['Ray finds you. He is wearing three raincoats.', 'RAY: In you come, kiddo. Everybody is at the hall.'] },
-  hall: { say: ['The door shuts. It is loud outside, and warm inside.', 'JO: Ray. Nev. Mags. Kai. The vet. The Mayor...', 'JO: Where\'s Mick?', 'Nobody knows. His boat went up the river at lunch time.'] },
-  bend: { say: ['MICK: (radio) Jo. I\'m in the bend, behind the big log. The water goes round it, not over.', 'MICK: (radio) {name} and me worked that out. Weeks ago.', 'JO: Stay there till it drops a bit. Then come home SLOWLY.'] },
-  bellask: { say: ['RAY: He\'ll never see the jetty in this. No lights. No moon.', 'YOU: He could HEAR it.', 'Mags stops talking. Then she says it quietly.', 'MAGS: Finch rang the bell.', 'RAY: Raincoat, kiddo. It isn\'t here yet. We\'ve got ten minutes.'] },
-  bellseen: { say: ['A small light. Then a boat under it. Then a very wet man.', 'MICK: Who\'s ringing that?', 'RAY: {name} is!', 'MICK: Well, keep going. It\'s lovely.'] },
-  jotalks: { say: ['JO: (radio) Mick, this is Jo. Can you see the red post? Good. Keep it on your left.', 'JO: (radio) Now count to sixty. Slowly. That\'s it. Now turn right.', 'Her voice is very calm. Only you can see her hands.'] },
-  mickin_book: { say: ['The door bangs open. It is Mick. There is water coming out of his hat.', 'JO: What was so important?', 'MICK: I went back for the notebook.', 'He has it inside his shirt. It is dry.', 'JO: Sit down. Drink this. Don\'t ever do that again.'] },
-  mickin_tess: { say: ['The door bangs open. It is Mick. There is water coming out of his hat.', 'JO: What was so important?', 'He opens his shirt. It is Tess\'s pages. They are dry.', 'MICK: She\'ll want these.', 'JO: Sit down, you silly old man. Drink this.'] },
-  settle: { say: ['RAY: That\'s everybody. Now we wait. Your bed is the blue one, by the wall.'] },
+  fetched: { say: ['Ray runs up to you. He is wearing three raincoats.', 'RAY: The storm is nearly here! Come with me, kiddo. Everybody is in the hall.'] },
+  hall: { say: ['The door shuts. It is noisy outside, but it is warm in here.', 'JO: Is everybody here? Ray, Nev, Mags, Kai, the vet, the Mayor... Wait. Where\'s Mick?', 'NEV: He took his boat up the river at lunch time. He hasn\'t come back!'] },
+  bend: { say: ['MICK: (radio) Jo? It\'s Mick. I\'m safe. I\'m behind the big log, where the water is calm.', 'MICK: (radio) {name} and I found this spot when we were fishing for Big Jean!', 'JO: Good! Stay there until the wind drops a bit. Then come home SLOWLY.'] },
+  bellask: { say: ['RAY: It\'s too dark out there. Mick can\'t see the jetty. How will he find us?', 'YOU: He can\'t SEE us. But he could HEAR us!', 'MAGS: The BELL! Finch rang the bell, and everybody found the beach in the dark!', 'RAY: Get your raincoat, kiddo! We have ten minutes before the big wind gets here.'] },
+  bellseen: { say: ['You see a small light. Then you see a boat. Then you see a very wet man.', 'MICK: Who is ringing that bell?', 'RAY: {name} is!', 'MICK: Then thank you, {name}! I followed the sound all the way home.'] },
+  jotalks: { say: ['JO: (radio) Mick, it\'s Jo. Can you see the red post? Good. Keep it on your left.', 'JO: (radio) Now count to sixty, slowly. Good. Now turn right. You\'re nearly home.', 'Jo sounds very calm. But you can see that her hands are shaking.'] },
+  mickin_book: { say: ['The door bangs open. It\'s Mick! Water is pouring out of his hat.', 'JO: Mick! Why did you go out in a STORM?', 'MICK: I went back for my fishing notebook.', 'He pulls it out from under his shirt. It is perfectly dry. Mick is not.', 'JO: Sit down, and drink this tea. And don\'t EVER do that again!'] },
+  mickin_tess: { say: ['The door bangs open. It\'s Mick! Water is pouring out of his hat.', 'JO: Mick! Why did you go out in a STORM?', 'MICK: I went back for the notebook pages that Tess wrote. I couldn\'t lose them.', 'He pulls them out from under his shirt. They are perfectly dry. Mick is not.', 'JO: You silly old man. Sit down, and drink this tea.'] },
+  settle: { say: ['RAY: Now everybody is here, and everybody is safe.', 'RAY: You can talk to people. When you\'re tired, go to bed. Your bed is the blue one, by the wall.'] },
 
   /* ---------- day 93: the wind ---------- */
-  blow: { say: ['Cyclone {storm} is here. The whole hall hums.', 'RAY: Nobody goes out. It goes past, and we stay in. That\'s the whole plan.'] },
-  nodoor: ['Nobody goes out tonight.'],
-  h_ray: { say: ['RAY: Sixty people, one pot. I made my stew.', 'Everybody eats it. Then everybody has seconds.', 'JO: That\'s how bad the storm is.'] },
-  h_jo: { say: ['JO: This hall has stood up to four of these. I counted.', 'JO: I\'ve got the radio. I\'ve got tea. Go and beat Kai at cards.'] },
-  h_nev: { say: ['NEV: I built this roof. 212 nails.', 'NEV: Listen. That\'s wind. That\'s rain. And that\'s NOT a nail.', 'You both listen for a while. It is nice.'] },
-  h_mags: { say: ['MAGS: I brought the whole museum! It fits in one box! Is that sad or is that good?', 'MAGS: I\'m sitting on the biscuit! Nobody is getting the biscuit!'] },
-  h_mick: { say: ['MICK: You know where the fish are, in this?', 'MICK: On the bottom. Behind something. Waiting.', 'MICK: Smart animals, fish.'] },
-  h_kai: { say: ['KAI: Cards! I\'ll go easy on you.', 'Kai wins with five aces.'], ask: [['How many aces are there?', ['KAI: ...Four. I cheated. I\'m telling you straight away, so it doesn\'t count.']], ['Wow. FIVE aces.', ['KAI: I know! ...All right, I cheated. It felt bad for the whole time.']]] },
-  h_vet: { say: ['VET: Scout is fine. He is under the table with eleven socks.'] },
-  mayorhat: ['The Mayor is asleep on the captain\'s hat. Nobody dares to move him.'],
-  window: ['The trees are bending right over. Something goes past. It was a chair.'],
-  windowkai: ['Something flies past outside. It is Kai\'s lucky hat. It looks happy.'],
+  blow: { say: ['Cyclone {storm} is here! The wind is so loud that the whole hall is humming.', 'RAY: It\'s too dangerous to go outside. We\'ll stay in here, safe and warm, until it goes past.'] },
+  nodoor: ['It is too dangerous outside. Stay in the hall tonight.'],
+  h_ray: { say: ['RAY: There are sixty people here, and they\'re all hungry. So I made a giant pot of stew!', 'Everybody is eating Ray\'s stew. Some people even want more. They must be VERY hungry.'] },
+  h_jo: { say: ['JO: Don\'t worry. This hall has been through four cyclones, and it\'s still standing.', 'JO: I\'ve got a radio, and I\'ve got tea. We\'ll be fine. Go and play cards with Kai.'] },
+  h_nev: { say: ['NEV: I built this roof myself. It has 212 nails in it. It isn\'t going anywhere.', 'NEV: Hear that banging noise? That\'s only the rain. My roof is fine.'] },
+  h_mags: { say: ['MAGS: I brought the whole museum with me! It all fits in one box!', 'MAGS: I\'m sitting on the hundred-year-old biscuit! Now Scout can\'t eat it!'] },
+  h_mick: { say: ['MICK: In a cyclone, the fish hide on the bottom, behind the rocks. They wait until it\'s over.', 'MICK: We\'re hiding in a hall, and the fish are hiding behind a rock. We\'re all the same, really.'] },
+  h_kai: { say: ['KAI: Let\'s play cards! I\'ll go easy on you.', 'Kai wins the card game. He has five aces.'], ask: [['There are only FOUR aces!', ['KAI: OK, I cheated. But I told you the truth really fast! That\'s better, right?']], ['Wow! FIVE aces!', ['KAI: I know! I\'m so good! ...OK, I cheated. Sorry.']]] },
+  h_vet: { say: ['VET: Scout is fine. He\'s asleep under the table, on a pile of eleven socks.'] },
+  mayorhat: ['The Mayor is asleep on somebody\'s hat. Nobody dares to move him.'],
+  window: ['The wind is bending the trees right over. A chair flies past the window!'],
+  windowkai: ['Look, something is flying past outside! It\'s Kai\'s lucky hat! It looks like it\'s having fun.'],
 
   /* ---------- day 94: the river is over the road ---------- */
-  after: { say: ['It is quiet. Somebody opens the door. The street is a river.', 'RAY: It\'s gone past, kiddo. Hop in. Let\'s go and see who needs a hand.'] },
-  ridejo: { say: ['JO: (standing on a crate) We\'re open. Bring your own boat.'] },
-  ridemags: { say: ['MAGS: The museum is DRY! The water stopped at the step! It said NO THANK YOU and it stopped!'] },
-  ridenev: { say: ['NEV: Shed\'s fine. It\'s had worse. So have I.'] },
-  ridepiano: { say: ['Your boat is in the street. She is full of tins, blankets, and one piano.', 'NEV: She\'s carried half the town this morning. Didn\'t even creak.', 'RAY: Whose piano is it?', 'NEV: Nobody knows. She just picked it up.'] },
-  flags: ['RAY: Duck!'],
-  ridetrevor: { say: ['RAY: And that\'s the bowling green. Oh.', 'Trevor is asleep on it. Right in the middle.', 'RAY: Nobody expected THAT.', 'RAY: Good morning, Trevor. We\'ll come back for the green another day.'] },
-  ridetrevor2: { say: ['YOU: Check the bowling green. It\'s high, and flat, and warm.', 'Trevor is asleep on it. Right in the middle.', 'RAY: How did you KNOW that?', 'YOU: You taught me.', 'Ray has something in his eye. He says it is a leaf.'] },
-  rideend: { say: ['RAY: That\'s everybody. Every single one. All safe.', 'RAY: The creeks will be brown for days. But the river mouth? Every fish in the river is there now.'] },
+  after: { say: ['It\'s quiet. The cyclone has gone! You open the door. The street is a river!', 'RAY: Hop in my boat, kiddo. Let\'s go and see if everybody is OK.'] },
+  ridejo: { say: ['JO: (standing on a crate) The shop is open! But you\'ll need a boat to get in.'] },
+  ridemags: { say: ['MAGS: The museum is DRY! The water stopped right at the front step! Good water! Clever water!'] },
+  ridenev: { say: ['NEV: My shed is fine. My socks are wet. But my shed is fine.'] },
+  ridepiano: { say: ['Look, it\'s your boat! She is full of food, blankets, and one piano.', 'NEV: She has been helping people all morning. What a good, strong boat!', 'RAY: Whose piano is that?', 'NEV: Nobody knows. It just floated up and got on.'] },
+  flags: ['RAY: Duck! Low flags!'],
+  ridetrevor: { say: ['RAY: Look, there\'s the bowling green. Oh!', 'Trevor the croc is asleep on it, right in the middle.', 'RAY: Good morning, Trevor! You stay there. We\'ll go... somewhere else.'] },
+  ridetrevor2: { say: ['YOU: Look at the bowling green, Ray. It\'s high and warm. A croc would love it.', 'Trevor the croc is asleep on it, right in the middle!', 'RAY: You were right! How did you KNOW that?', 'YOU: You taught me.', 'Ray wipes his eyes. He says he got a leaf in them.'] },
+  rideend: { say: ['RAY: That\'s everybody, kiddo. They\'re all safe!', 'RAY: The creeks will be brown and muddy for days. But the river mouth will be FULL of fish!'] },
 
   /* ---------- day 95: clean-up ---------- */
-  clean: { say: ['JO: Right. Things are broken. Nobody is hurt. I like it that way round.', 'JO: Pick something up. Anything. There\'s plenty.'] },
-  cleandone: { say: ['JO: That\'s the street. Thank you.', 'JO: The bowling green needs a new sign. "NO SWIMMING. NO CROCS."', 'KAI: I did most of it.', 'JO: You found one hat. It was yours.'] },
+  clean: { say: ['JO: Some things are broken. But nobody is hurt, and that\'s what matters.', 'JO: Can you help us clean up the street? Just pick up anything the wind dropped.'] },
+  cleandone: { say: ['JO: The street is clean again. Thank you, everybody!', 'JO: And I\'ve made a new sign for the bowling green. It says: NO CROCS.', 'KAI: I did most of the cleaning.', 'JO: Kai, you picked up one hat. It was YOUR hat.'] },
 
   /* ---------- day 98: the first barge ---------- */
-  tess: { say: ['Somebody gets off the barge. She has a fishing rod. It is bigger than Mick\'s.', 'TESS: You\'re {name}. He writes about you. He\'s got TERRIBLE writing.', 'Mick comes out of his shop. He has combed his beard.', 'MICK: You\'re late.', 'TESS: Thirty years. The tide was wrong.'] },
-  tess2: { say: ['MICK: There\'s a spot off the jetty. I\'ll show you how to hold the rod.', 'TESS: I know how to hold the rod, Dad.', 'They go to look at the water. Neither of them says anything. It is a good sort of nothing.'] },
-  tesstalk: ['TESS: He\'s told me how to hold it four times.', 'MICK: Three.', 'TESS: He put his hands in his pockets, though. I saw that.'],
+  tess: { say: ['A woman gets off the barge. She has a fishing rod, and it is bigger than Mick\'s.', 'TESS: Hi! You must be {name}. I\'m Tess, Mick\'s daughter. Dad told me all about you!', 'Mick runs out of his shop. He has even combed his beard.', 'MICK: Tess! You came! You\'re late!', 'TESS: Only thirty years late, Dad.'] },
+  tess2: { say: ['MICK: Come and fish with me! I\'ll show you how to hold the rod.', 'TESS: I KNOW how to hold the rod, Dad!', 'They walk down the jetty together. They are both smiling.'] },
+  tesstalk: ['TESS: Dad has shown me how to hold my rod four times today.', 'MICK: Three times!', 'TESS: But he never grabbed it! He kept his hands in his pockets. I\'m so proud of him.'],
 
   /* ---------- day 100: the Grand Final ---------- */
-  c5open: { say: ['The whole town is on the jetty. There is a ribbon.', 'JO: (megaphone) Welcome to {town}, and the Grand Final. The Mayor will cut the ribbon.', 'The Mayor cuts the ribbon. Then he eats it.', 'JO: (megaphone) Close enough.'] },
-  c5in: { say: ['Kai has filled in the board already. It says your name first. Then it says: AND KAI.', 'JO: Everything counts. Any fish, any water. Back here at four.', 'KAI: Good luck. I mean it. That\'s so annoying.'] },
-  c5won: { say: ['JO: (megaphone) Second: Kai, with {kai} points.', 'JO: (megaphone) First: {name}, with {points}!', 'Everybody looks at Kai. They wait for the excuse.', 'KAI: I haven\'t got one. You were better.', 'KAI: TODAY.'] },
-  c5second: { say: ['JO: (megaphone) Second: {name}, with {points} points.', 'JO: (megaphone) First: Kai, with {kai}!', 'Kai looks at the cup. Then he looks at you.', 'KAI: You can hold it on Tuesdays. And weekends. Actually, let\'s just share it.'] },
-  c5tie: { say: ['JO: (megaphone) First: {name} and Kai. It\'s a tie.', 'KAI: We both WON?', 'JO: (megaphone) Nobody has ever tied before. There is one cup. Work it out.', 'KAI: You take the handle. I\'ll take the other handle.'] },
-  c5nothing: { say: ['JO: (megaphone) {name} caught nothing. On the last day. That takes skill.', 'JO: (megaphone) First: Kai. Second: the Mayor.', 'KAI: Come on. You can help me carry the cup.'] },
+  c5open: { say: ['The whole town is at the jetty. There is a ribbon across it.', 'JO: (megaphone) Welcome to {town}, and to the Grand Final! The Mayor will cut the ribbon.', 'The Mayor bites the ribbon in half. Then he eats it.', 'JO: (megaphone) Close enough! The Grand Final is open!'] },
+  c5in: { say: ['Kai has already put you both on the list. He wrote YOUR name first!', 'JO: Every fish counts today. Fish anywhere you like, and be back here by 4 o\'clock.', 'KAI: Good luck! I really mean it. I\'m not even joking.'] },
+  c5won: { say: ['JO: (megaphone) Second place: Kai, with {kai} points!', 'JO: (megaphone) First place: {name}, with {points} points!', 'Everybody looks at Kai. They are waiting for his excuse.', 'KAI: No excuses. You were better than me.', 'KAI: Today, I mean. Just today.'] },
+  c5second: { say: ['JO: (megaphone) Second place: {name}, with {points} points!', 'JO: (megaphone) First place: Kai, with {kai} points!', 'Kai looks at the cup. Then he looks at you.', 'KAI: Let\'s share it. I\'ll have it on weekdays, and you can have it on weekends.'] },
+  c5tie: { say: ['JO: (megaphone) First place: {name} AND Kai! It\'s a tie!', 'KAI: We BOTH won?', 'JO: (megaphone) There\'s only one cup, so you\'ll have to share it.', 'KAI: It has two handles! One each!'] },
+  c5nothing: { say: ['JO: (megaphone) {name} didn\'t catch a fish today. Never mind!', 'JO: (megaphone) Second place: the Mayor. First place: Kai!', 'KAI: Come on, you can help me carry the cup. We\'re a team!'] },
 
   /* ---------- the evening ---------- */
-  party: { say: ['The lanterns are on. Something smells good. That means it isn\'t Ray\'s.', 'JO: Go and say hello to everybody. Then come and sit down.'] },
-  e_kai: { say: ['KAI: A hundred days. Do you know how many excuses I\'ve got left?', 'KAI: None. I used them all up on you.', 'KAI: Same time tomorrow? I\'ll bring the good lure.'] },
-  e_nev: { say: ['NEV: I\'m drawing a new boat. On a napkin.', 'NEV: What do you think? I\'ve asked three people now. I don\'t know what\'s got into me.'], ask: [['I love it.', ['NEV: Hm. It\'s only a napkin. ...Do you really?']], ['Is that the front?', ['NEV: That\'s the back. No. You\'re right. That\'s the front.']]] },
-  e_mags: { say: ['MAGS: There\'s a QUEUE! Outside the MUSEUM! They\'re not even lost!', 'MAGS: We\'re not nearly open any more. We\'re open.'] },
-  e_mick: { say: ['MICK: Good season.', 'He thinks about it for a long time.', 'MICK: Best one.'] },
-  boots: { say: ['Tess and Mick are sharing one rod, badly. It bends!', 'It is an old boot. A right one.', 'RAY: My BOOTS! I wondered where they went!', 'JO: One down, one still in the river. Leave it there. The fish like it.'] },
-  boots0: { say: ['Mick\'s rod bends. Everybody runs over to look.', 'It is an old boot. A right one.', 'RAY: My BOOTS! I wondered where they went!'] },
-  thatwasme: { say: ['RAY: You know, a boat came and got me once, years ago. I\'d run out of fuel. In a storm.', 'RAY: Never found out who it was. They cut off a big fish to come and get me, too.', 'You look at Jo. Jo looks at the sky.', 'RAY: ...That was ME?', 'JO: Who wants a sausage?'] },
-  e_jo: { say: ['Jo\'s price board has no prices on it. It just says THANKS.', 'JO: Don\'t read anything into it. I ran out of chalk.'] },
-  last: { say: ['Ray sits down next to you. Scout sits down on both of you.', 'RAY: A hundred days, kiddo. You know what I like about this place?', 'RAY: It wasn\'t finished when you came. It isn\'t finished now.'], ask: [['Can I stay?', ['RAY: Stay? You LIVE here. Your bed\'s got a dog in it and everything.']], ['What\'s for dinner?', ['RAY: Stew.', 'JO: Sausages. I took the pot away.']]] },
-  lastradio: { say: ['RAY: (radio) A hundred days, kiddo! We\'re all on the jetty. We saved you a sausage. Scout ate it.', 'RAY: (radio) You know what I like about this place? It wasn\'t finished when you came. It isn\'t finished now.'] },
+  party: { say: ['The lanterns are on, and dinner smells great. So Ray can\'t be cooking!', 'JO: Go and say hello to everybody. Then come and sit on the bench with Ray.'] },
+  e_kai: { say: ['KAI: I had a hundred excuses for losing when you came here. You made me use ALL of them!', 'KAI: Fishing is more fun with a friend. I\'m glad you came here.', 'KAI: Let\'s go fishing again tomorrow! You can use my best lure.'] },
+  e_nev: { say: ['NEV: I\'m drawing a new boat. Look! It\'s on this napkin.', 'NEV: I\'m asking everybody what they think of my new boat. I never used to ask anybody!'], ask: [['I love it!', ['NEV: Really? ...Thank you. I love it, too.']], ['Is that the front?', ['NEV: No, that\'s the back. Wait. You\'re right. That IS the front!']]] },
+  e_mags: { say: ['MAGS: There was a QUEUE outside the museum today! Real people! And they weren\'t even lost!', 'MAGS: We were nearly open for eleven years! And now we\'re OPEN!'] },
+  e_mick: { say: ['MICK: This was a good summer.', 'MICK: No, wait. It was the BEST one. That\'s better.'] },
+  boots: { say: ['Tess and Mick are sharing one rod. It bends! They\'ve caught something!', 'It\'s... an old boot.', 'RAY: My BOOT! I lost that years ago!', 'JO: The other one is still in the river. Leave it there. A fish lives in it.'] },
+  boots0: { say: ['Mick\'s rod bends! Everybody runs over to see what he caught.', 'It\'s... an old boot.', 'RAY: My BOOT! I lost that years ago!'] },
+  thatwasme: { say: ['RAY: Years ago, my boat ran out of fuel in a storm. Somebody came and saved me.', 'RAY: They had to let a giant fish go to do it! And I never found out who it was.', 'You look at Jo. Jo looks at the sky.', 'RAY: Wait. JO? That was YOU?', 'JO: Who wants a sausage?'] },
+  e_jo: { say: ['There are no prices on Jo\'s board tonight. It just says THANKS.', 'JO: I wrote THANKS on my board because I ran out of chalk. That\'s the only reason. (It isn\'t.)'] },
+  last: { say: ['Ray sits down next to you. Scout sits down on top of both of you.', 'RAY: You\'ve been here for a hundred days, kiddo! I\'m so proud of you.', 'RAY: And do you know the best thing? There are still plenty of fish out there.'], ask: [['Can I stay?', ['RAY: Of course you can! You live here! Scout has already stolen half your bed.']], ['What\'s for dinner?', ['RAY: Stew!', 'JO: Sausages. I hid the stew.']]] },
+  lastradio: { say: ['RAY: (radio) A hundred days, kiddo! We\'re all at the jetty. We saved you a sausage. Then Scout ate it.', 'RAY: (radio) I\'m so proud of you. And there are still plenty of fish out there!'] },
 
   /* ---------- afterwards ---------- */
-  hatchask: { say: ['RAY: Kiddo! The nest! It\'s wobbling!'] },
-  hatch: { say: ['The sand moves. A very small nose comes out. Then another one. Then a hundred.', 'RAY: Don\'t help them. They have to do it on their own.', 'RAY: ...Go on, little one. Go ON.'] },
-  hatchend: { say: ['They all go down to the sea. Every one of them goes the right way.', 'RAY: In thirty years, some of them will come back here. To this beach.', 'RAY: I hope somebody saves them a spot.'] },
-  sharkhat: ['A small shark lives in an old brown hat. It is Ray\'s hat. She looks very happy with it.']
+  hatchask: { say: ['RAY: Kiddo, come quickly! The baby turtles are coming out of their eggs!'] },
+  hatch: { say: ['The sand moves. A tiny nose pops out. Then another one. Then a hundred!', 'RAY: Don\'t pick them up. They have to walk to the sea by themselves.', 'RAY: Go on, little ones! You can do it!'] },
+  hatchend: { say: ['All the baby turtles made it to the sea. Every single one!', 'RAY: In thirty years, some of them will come back to this beach. Then they\'ll lay their own eggs!', 'RAY: I\'ll be very old by then. You\'ll have to count them for me.'] },
+  sharkhat: ['It\'s Susan, the little shark you saved! She lives in Ray\'s old hat now. She looks very happy.']
 };
 
 const END_NOTES = {
-  gift: ['🎁', 'Ray sent three good lures: a minnow, a popper and a metal slug. "I heard about you and that island."'],
-  swirl: ['🌀', 'There is a cyclone out at sea. Ray did not do the voice.'],
-  jobs: ['🧰', 'We are getting ready. Sandbags, water, shutters, boats.'],
+  gift: ['🎁', 'Ray sent me three good lures: a minnow, a popper and a metal slug. He knows I like fishing.'],
+  swirl: ['🌀', 'There is a cyclone out at sea. That is a giant storm. It might come here.'],
+  jobs: ['🧰', 'We are getting ready for the cyclone. Sandbags, water, shutters, boats.'],
   town: ['🪧', ''],
   hall: ['🏠', ''],
-  flood: ['🛶', 'The river came over the road. We went down the main street by boat. Trevor was asleep on the bowling green.'],
-  clean: ['🧹', 'Things were broken. Nobody was hurt. We fixed the street together.'],
-  tess: ['🎣', 'Tess came back on the barge. Her rod is bigger than Mick\'s.'],
-  c5: ['🏆', 'The Grand Final is on Day 100. Everything counts. Weigh in by the co-op at 4 pm.'],
+  flood: ['🛶', 'The street was full of water! We went down it by boat. Trevor the croc was asleep on the bowling green.'],
+  clean: ['🧹', 'We cleaned up the street together. Nobody was hurt.'],
+  tess: ['🎣', 'Tess came home on the barge! Her fishing rod is bigger than Mick\'s.'],
+  c5: ['🏆', 'The Grand Final is on Day 100. Every fish counts. Weigh in by the co-op at 4 pm.'],
   r_c5: ['🏆', ''],
-  boots: ['🥾', 'The boots were Ray\'s.'],
-  season: ['🌅', 'A hundred days. It wasn\'t finished when I came. It isn\'t finished now.'],
-  hatch: ['🐢', 'The nest hatched. A hundred tiny turtles, all going the right way.'],
-  sharkhat: ['🦈', 'The little shark lives in Ray\'s hat now.']
+  boots: ['🥾', 'Mick caught an old boot. It was Ray\'s!'],
+  season: ['🌅', 'I did a hundred days! And there are still plenty of fish out there.'],
+  hatch: ['🐢', 'The baby turtles came out! A hundred of them walked down to the sea.'],
+  sharkhat: ['🦈', 'Susan the little shark lives in Ray\'s old hat now.']
 };
 
 const END_GOALS = {
-  meeting: 'Meeting at the hall, behind the museum', ready: 'Get ready for the cyclone. Jobs to do: {left}', tohall: 'Everybody to the hall. Now, please',
-  bell: 'Ring the bell! Keep ringing', settle: 'Talk to people. Or go to bed: the blue one', clean: 'Pick up what the wind dropped. {left} to go',
-  final: 'The Grand Final! Everybody is at the jetty', party: 'The lanterns are on. Go down the main street', sit: 'Say hello. Then sit with Ray on the bench'
+  meeting: 'Meeting at the hall, behind the museum', ready: 'Get ready for the cyclone. Jobs to do: {left}', tohall: 'The storm is coming! Go to the hall NOW',
+  bell: 'Ring the bell! Keep ringing', settle: 'Talk to people, or go to bed: the blue one', clean: 'Pick up what the wind dropped. {left} to go',
+  final: 'The Grand Final! Everybody is at the jetty', party: 'The lanterns are on. Go down the main street', sit: 'Say hello to people. Then sit with Ray'
 };
 
 /* the last page of the season card: one line from each of them */
 const LAST_WORDS = {
-  Ray: 'Best kiddo I\'ve got. Only one I\'ve got. Still.', Jo: 'You can stay. That\'s not a kind thing. It\'s a fact.', Mick: 'Knows when to let go.', Nev: 'I\'ve seen worse.',
-  Mags: 'YOU ARE GOING ON THE WALL! IN A FRAME! NEXT TO THE BISCUIT!', Kai: 'Second best angler in town. Some days.', Mayor: '(He is asleep.)', Scout: 'Woof. (Ray says it means "yes".)'
+  Ray: 'The best kiddo in the whole world. I checked.', Jo: 'You can stay as long as you like. I mean it.', Mick: 'Knows when to pull, and when to let go.', Nev: 'A very good helper. I don\'t say that to many people.',
+  Mags: 'YOU ARE GOING ON THE MUSEUM WALL! IN A FRAME! NEXT TO THE BISCUIT!', Kai: 'Second best fisher in town. Some days, first best.', Mayor: '(He is asleep.)', Scout: 'Woof! (That means "best friend".)'
 };
 
 export { END, END_NOTES, END_GOALS, LAST_WORDS };

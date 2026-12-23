@@ -2,7 +2,7 @@
 // src/game/camp.js. Standing rule: no three.js, no page.
 /* gives: always; or: one of these as well (null: nothing) */
 const WASH = {
-  net: { n: 'an old net', verb: 'Cut up the old net', gives: { net: 3, rope: 1 }, say: 'Old nets go on catching things for years. Not this one.' },
+  net: { n: 'an old net', verb: 'Cut up the old net', gives: { net: 3, rope: 1 }, say: 'Old nets go on catching animals for years. But not this one. Well done!' },
   shells: { n: 'shells', verb: 'Pick through the shells', gives: { shell: 3, feather: 2 } },
   junk: { n: 'junk', verb: 'Look through the junk', gives: { wire: 2 }, or: ['spoon', 'spoon', 'drum', null] }
 };

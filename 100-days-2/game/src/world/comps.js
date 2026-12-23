@@ -61,7 +61,7 @@ function step(dt, live) {
   if (live && K.fun > 0 && (K.fun -= dt) <= 0) { if (R.fish || R.panel || R.cinematic || !pairs()) K.fun = pairs() ? 1 : 0; else if (mark(s(), 'cucumber', G.day)) { sfx('splash'); showDialog(SCENES.cucumber); } }
 }
 /** the radio, once: somebody can see him going round */
-function slow() { if (adrift() && G.hour > 10 && compCard('c2') && compCard('c2').in && !talking() && mark(s(), 'driftsaid', G.day)) { sfx('radio'); toast('📻 <b>JO:</b> Kai is going round in circles by the big log. He says he is fine. He isn\'t.', 'tip', 9000); } }
+function slow() { if (adrift() && G.hour > 10 && compCard('c2') && compCard('c2').in && !talking() && mark(s(), 'driftsaid', G.day)) { sfx('radio'); toast('📻 <b>JO:</b> Kai\'s boat has broken down by the big log. Can you go and help him?', 'tip', 9000); } }
 const marks = () => [adrift() && did('driftsaid') && ['🛟', D.x, D.z]];
 function build() { POIS.push(K.poi = { id: 'kaidrift', x: D.x, y: -50, z: D.z, reach: 9, tall: 1, boat: 12, on: adrift, label: 'Talk to Kai. He looks stuck', act: driftAct }); }
 MORE.push({ build, step, slow, marks, kai, join, joined, weigh, weighed, fish });
