@@ -47,6 +47,11 @@ const SPELLS = {
     moulting: { days: [2, 3], w: 0.8, seen: 10 },                      // down its hole, with a soft new shell. The old one lies at the door
     moving: { days: [1, 2], w: 0.7, seen: 10, after: 'wetrun', more: 3 }   // a long way from home. After heavy rain they head for the sea
   },
+  eagle: {
+    river: { days: [2, 4], w: 1.2, seen: 7 },                          // they hunt the river from the dead tree on its south bank
+    bay: { days: [2, 4], w: 1.1, seen: 8, after: 'wetrun', more: 2 },    // and the bay from their nest tree: the river is brown
+    nest: { days: [2, 3], w: 0.8, seen: 9 }                             // more sticks on the nest
+  },
   ray: {
     flat: { days: [3, 5], w: 1.4, seen: 7 },                           // the sand north of the town beach: fresh pits, all in one place
     next: { days: [2, 4], w: 1.2, seen: 8 },                           // the sand in the south
