@@ -26,12 +26,12 @@ croc.play('Lunge', { once: true, then: () => { } });   // one movement, then bac
 |---|---|---|---|
 | `Croc` | 4.7 m | 9 | Idle (on its belly), Gape (mouth open, in the sun), Asleep, Hiss, Rise, Walk (body held high), Crawl (on its belly), Haul (out of the water), TurnL, TurnR (on the spot), Slide (down the bank), Float, Swim, Lunge |
 | `MudCrab` | 18 cm across the shell | 9 | Idle, Alert, Eating, Walk and Gallop (both **sideways**; WalkR and GallopR go the other way), TurnL, TurnR, Threat (claws up), Bury, Buried, Attack, Swim |
-| `Turtle` | shell 1 m | 10, 12 | Idle, Swim, Dive, Crawl (on sand), Rest (on sand) |
+| `Turtle` | shell 1 m | 10, 12 | Idle, Swim (one slow stroke in five parts), Glide, TurnL, TurnR, Breathe (head out), Eating, Sleep, Dive, Crawl (in heaves, on sand), Rest (on sand) |
 | `Stingray` | 95 cm across | 10 | Idle (on the bottom), Bury (flicks sand over itself), Buried, Swim, Flee, Glide, Threat (tail up: its warning). A wave runs along the edge |
 | `BoxJelly` | bell 24 cm, strings to 1.75 m | 10 | Idle, Swim |
-| `Dolphin` | 2.6 m | any | Idle, Swim, Leap |
+| `Dolphin` | 2.6 m | any | Idle, Swim, Glide, Breathe, LookL, LookR (rolls over to see you), Leap (the movement itself lifts it: its middle must be at the surface) |
 | `Marlin` | 3.2 m | any | Idle, Swim, Run, Leap, TailWalk |
-| `Whale` | 13.8 m | any | Idle, Swim, Breach, Wave (rolls over and waves a fin), Dive |
+| `Whale` | 13.8 m | any | Idle, Swim, Glide, Blow (a long back, and the puff), Breach, Wave (rolls over and waves a fin), Dive (the tail comes last) |
 | `Cassowary` | 1.7 m tall | any | Idle, Eating (fruit, swallowed whole), Drink, Walk, Trot, Gallop, TurnL, TurnR, Sit (eggs, sleep), Tall, Threat (the rumble), Kick |
 | `Chick` | 40 cm tall | any | The cassowary's: Idle, Eating, Drink, Walk, Gallop, TurnL, TurnR, Sit. Striped. Made bigger as it grows |
 | `Wallaby` | 90 cm | any | Idle, Alert, Tap, Thump, Eating, Lick (its arms, when hot), Lie, Walk (on its hands), Hop, Bound, TurnL, TurnR |

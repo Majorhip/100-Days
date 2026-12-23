@@ -1,4 +1,4 @@
-// The reef: the coral, the fish that swim among it, who comes to visit, and how it all looks from under the water.
+// The reef: the coral, the fish that swim among it, and how it all looks from under the water.
 // The numbers are in src/data/reef.js, the rules in src/game/dive.js; diving itself is src/player/dive.js.
 // Coral and fish are only made near you. Which coral stands where comes from the place itself, so it never changes.
 import * as THREE from 'three';

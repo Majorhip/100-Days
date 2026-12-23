@@ -1583,3 +1583,41 @@ Hermit crabs and gobies are drawn as big as real large ones (19 and 16 cm). Smal
 - Agreed: the cloud builds steps 7, 8 and 9; you test and time them on the PC. No merging and no `npm run ship` from the cloud. (A message from the cloud can't reach you, so this is the answer.)
 - `alive/6b-hens` to `alive/6e-cassowary` each got one more commit: only `tests/unit/hens.test.js`. Your timings at 226062c still hold.
 - Good places to time step 7: the jetty at day 60, 10:00 (ten gulls, the townspeople); the mangrove mud at low tide (crabs); a rockpool at low tide; the river from the south bank (eagles).
+
+## Alive step 8a: the turtle, the dolphins and the whales
+
+Branch `alive/8a-turtle-dolphins-whale`, on top of `alive/7-shore-and-sky`. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+### What was built
+
+One file each in `src/data/`, `src/game/` and `src/world/` for `turtle`, `dolphins`, `whale` and `used`. `src/world/swimmer.js` is what the turtle and the dolphins share: they bend,
+nose up and down, and never swim into water that is too shallow.
+
+- **Turtle.** Two fields of sea grass: one off the town beach, one by the south island. She eats early and late, sleeps under a flat stone at midday and at night, and comes up for a breath
+  about every 75 seconds. Slow swimmers may stay beside her. Chase her, and she is off. On other reefs a turtle comes past now and then, as before.
+- **Dolphins.** Three. They come from 85 m or more away and leave by swimming away. Drive steadily and they ride your bow; swerve or race for 1.6 seconds and they go. On some days
+  they come into the river mouth at high tide.
+- **Whales.** On some of the days 1 to 30, past the headland, north until day 15 and then south. A mother and her calf from day 21. From the flat rocks: E, **Wave back**, and she waves again.
+  By boat: a sign at 300 m; nearer than 100 m it dives and is gone for the day.
+- **Getting used to you** (section 6 of the plan). Go softly near the same animal on different days, and it lets you a tenth closer each day, at the most four tenths. Chase it, and it takes
+  three calm days. The turtle, the wallabies and the goanna have it. Never the croc, the cassowary, the ray, the jellyfish or fish you can spear.
+- **The turtle on the beach at night** comes up in heaves of about half a metre, with a rest after each, as real ones do.
+
+### Numbers
+
+| Number | Was | Is | Why |
+|---|---|---|---|
+| Dolphins | 1, beside a moving boat for some seconds | 3, for 45 to 80 seconds | The plan |
+| Time between two visits | 90 to 210 s | 60 to 150 s, only on their days | They are not there on every day now |
+| The turtle on the beach starts | 11 m from her nest | 5.5 m | She is slower now. The scene takes about as long as before |
+
+### Things to know
+
+- **Where the whale is comes from the day and the hour** (`whaleAt()`). Only a day you frightened it away is saved.
+- **A save got bigger with every animal.** Each week is now a few letters (`packWeek()` in `src/game/alive.js`). Older saves still open.
+- The whale is drawn from 400 m, and nothing of it is made before you are near the headland.
+
+### For Simon
+
+1. The new movements, old and new side by side: `tools/wildlife/strips/8a-turtle-dolphins-whale`.
+2. Does riding with the dolphins feel right in the tinny? A person has to drive it.
