@@ -82,6 +82,8 @@ const SFX = {
   cluck() { const n = 2 + Math.floor(rnd(3)); for (let i = 0; i < n; i++) tone('sawtooth', 520 + rnd(60), 330, 0.07, 0.035, i * (0.17 + rnd(0.04))); if (n === 4) tone('sawtooth', 480, 760, 0.28, 0.04, 0.78); },
   squawk() { for (const [t, f] of [[0, 620], [0.13, 700], [0.30, 980]]) { tone('sawtooth', f, f * 0.62, t > 0.2 ? 0.4 : 0.09, 0.08, t); burst('bandpass', 1500, 0.10, 0.10, t, 2); } },
   grain() { for (let i = 0; i < 7; i++) burst('highpass', 3400, 0.03, 0.10, i * 0.055 + rnd(0.02)); },
+  tap(at = 0) { burst('lowpass', 420, 0.05, 0.16, at); },
+  thump(at = 0) { tone('sine', 95, 46, 0.16, 0.5, at); burst('lowpass', 260, 0.12, 0.6, at); },
   pant() { for (let i = 0; i < 6; i++) burst('bandpass', i % 2 ? 1500 : 1100, 0.09, 0.05, i * 0.16, 1.5); },
   sniff() { for (let i = 0; i < 5; i++) burst('highpass', 2600, 0.045, 0.06, i * 0.10 + (i > 2 ? 0.14 : 0)); },
   sigh() { burst('bandpass', 620, 0.7, 0.07, 0, 1); },

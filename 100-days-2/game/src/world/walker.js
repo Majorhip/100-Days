@@ -9,16 +9,16 @@ import { collide } from './collision.js';
 import { heightAt } from './terrain.js';
 import { seaLevel } from './sea.js';
 
-const COME = 110, CLOSE = 26;   // metres: its model is read when you are this near; and it moves every frame nearer than this
+const COME = 110, CLOSE = 26, SHADE = 30;   // metres: its model is read when you are this near; it moves every frame nearer than this; and it casts a shadow
 const dry = (x, z) => heightAt(x, z) > seaLevel() + 0.10;
 /** wide: how much room it needs; seen: from how far; round: how fast it turns, in radians a second; speed: how fast it gets going; slope: it tips with the
  *  ground; size: against the model; ok(x, z): where it may go, besides dry land */
 function walker(kind, { wide = 0.2, seen = 70, round = 4, speed = 5, slope = false, size = 1, ok = () => true } = {}) {
   let waiting = false; const free = (x, z) => dry(x, z) && ok(x, z) && (([a, b]) => Math.hypot(a - x, b - z) < 0.03)(collide(x, z, wide));
   const W = {
-    kind, g: null, m: null, b: null, x: 0, y: 0, z: 0, up: 0, yaw: 0, v: 0, turn: 0, near: 1e9, stuck: 0, side: 1, sideT: 0, late: 0, busy: false, hide: false, size, then: null,
+    kind, g: null, m: null, b: null, x: 0, y: 0, z: 0, up: 0, yaw: 0, v: 0, turn: 0, near: 1e9, stuck: 0, side: 1, sideT: 0, late: 0, busy: false, hide: false, size, then: null, skins: [],
     /** reads the model when you come near. true when it is there */
-    come() { if (W.m) return true; if (!waiting && W.near < COME) { waiting = true; loadWildlife([kind]).then(() => { W.m = wildlife(kind); if (!W.m) return; W.b = motion(W.m, kind); W.g = W.m.g; W.g.rotation.order = 'YXZ'; W.g.visible = false; W.g.scale.setScalar(W.size); R.scene.add(W.g); if (W.then) W.then(W); }); } return false; },
+    come() { if (W.m) return true; if (!waiting && W.near < COME) { waiting = true; loadWildlife([kind]).then(() => { W.m = wildlife(kind); if (!W.m) return; W.b = motion(W.m, kind); W.g = W.m.g; W.g.rotation.order = 'YXZ'; W.g.visible = false; W.g.scale.setScalar(W.size); W.g.traverse(o => { if (o.isMesh) W.skins.push(o); }); R.scene.add(W.g); if (W.then) W.then(W); }); } return false; },
     put(x, z, yaw) { W.x = x; W.z = z; W.y = heightAt(x, z); if (yaw !== undefined) W.yaw = yaw; W.v = 0; W.stuck = 0; W.busy = false; if (W.m) { W.m.play(null); W.b.moved(); } },
     far: (x, z) => Math.hypot(W.x - x, W.z - z), free,
     /** which way to go, round whatever stands there. It keeps to the side it took */
@@ -46,6 +46,7 @@ function walker(kind, { wide = 0.2, seen = 70, round = 4, speed = 5, slope = fal
     /** at the end of it: put it there, and move its bones. o: see motion.js */
     show(dt, o = {}) {
       if (!W.come()) return; const g = W.g, on = !W.hide && W.near < seen; if (g.visible !== on) { g.visible = on; if (on) W.b.moved(); } if (!on) return; if (W.was && Math.hypot(W.x - W.was[0], W.z - W.was[1]) < 1e-5) W.v = 0;
+      const shade = W.near < SHADE; if (shade !== W.shade) { W.shade = shade; for (const o of W.skins) o.castShadow = shade; }
       const y = heightAt(W.x, W.z) + W.up; W.y += (y - W.y) * (Math.abs(y - W.y) > 1.5 ? 1 : Math.min(1, dt * 14)); g.position.set(W.x, W.y, W.z); g.rotation.y = W.yaw;
       if (slope) { const l = 0.35 * W.size, a = heightAt(W.x + Math.sin(W.yaw) * l, W.z + Math.cos(W.yaw) * l), c = heightAt(W.x - Math.sin(W.yaw) * l, W.z - Math.cos(W.yaw) * l); g.rotation.x += (-Math.atan2(a - c, l * 2) - g.rotation.x) * Math.min(1, dt * 8); }
       W.late += dt; if (W.near > CLOSE && W.late < 0.066) return; W.b.step(Math.min(W.late, 0.12), { speed: W.busy ? 0 : W.v / W.size, turn: W.v > 0.05 ? 0 : W.turn, near: W.near, ground: W.up > 0.02 ? null : heightAt, ...o }); W.late = 0;

@@ -54,7 +54,7 @@ const GAITS = {
   Wallaby: {
     Walk: { secs: 1.30, down: 0.60, go: 0.20, lift: 0.050, order: [0, 0] },
     Hop: { secs: 0.45, down: 0.42, go: 0.40, lift: 0.075, order: [0, 0] },
-    Bound: { secs: 0.40, down: 0.33, go: 0.46, lift: 0.110, order: [0, 0] },
+    Bound: { secs: 0.42, down: 0.27, go: 0.66, lift: 0.120, order: [0, 0] },
     Turn: { secs: 0.60, down: 0.50, turn: 0.80, lift: 0.060, order: [0, 0] }
   }
 };
