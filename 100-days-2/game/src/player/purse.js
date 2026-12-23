@@ -14,7 +14,8 @@ import { fits, ageEsky, eskyKg, pieces, freshness } from '../game/esky.js';
 import { checkDue, look, trustAfter } from '../game/ranger.js';
 import { weightOf } from '../game/fishing.js';
 import { levelOf } from '../data/difficulty.js';
-import { give } from './inventory.js';
+import { give, pickTool, take, unpick } from './inventory.js';
+import { ITEMS } from '../data/items.js';
 import { setBoat, stowBoat } from './boat.js';
 import { MOORING } from '../world/jetty.js';
 import { advanceTime } from '../world/days.js';
@@ -82,9 +83,17 @@ function handOver() {
 }
 /** you only need one of these, and you have it: in your pack or put up somewhere */
 const hasOne = g => (G.inv[g.give] || 0) > 0 || G.structures.some(s => s.k === g.give);
+/** what it costs now: a rod that snapped is only mended */
+const snapped = id => !!(G.flags.snapped && G.flags.snapped[id]), costOf = id => snapped(id) ? GOODS[id].mend : GOODS[id].cost;
+/** the fish was too big for it (src/player/fishing.js) */
+R.rodSnapped = id => {
+  if (!GOODS[id]) return; take(id, 1); unpick('rod'); (G.flags.snapped || (G.flags.snapped = {}))[id] = 1; sfx('crocsnap'); R.shake = Math.max(R.shake, 0.4);
+  hint('💥 <b>SNAP!</b> That fish was too big for your ' + GOODS[id].n + '. Old Mick can mend it for <b>$' + GOODS[id].mend + '</b>.', 7);
+};
 function buy(id) {
-  const g = GOODS[id]; if (g.esky && G.eskySize === g.esky || g.one && hasOne(g) || !spend(g.cost)) return false;
-  if (g.give) give(g.give, g.many || 1); if (g.lure) G.box.lures[g.lure] = lureCount(g.lure) + g.many; if (g.line) G.box.lines[g.line] = 1; if (g.ice) G.ice = Math.min(72, G.ice + g.ice); if (g.esky) G.eskySize = g.esky; return true;
+  const g = GOODS[id]; if (g.esky && G.eskySize === g.esky || g.one && hasOne(g) || !spend(costOf(id))) return false; if (snapped(id)) delete G.flags.snapped[id];
+  if (g.give) { give(g.give, g.many || 1); if ((ITEMS[g.give].tool || {}).slot === 'rod') pickTool(g.give); }   // (a new rod is the one you use)
+  if (g.lure) G.box.lures[g.lure] = lureCount(g.lure) + g.many; if (g.line) G.box.lines[g.line] = 1; if (g.ice) G.ice = Math.min(72, G.ice + g.ice); if (g.esky) G.eskySize = g.esky; return true;
 }
 /** no money and nothing to fish with: Mick helps out */
 const broke = () => !spareLure() && G.money < GOODS.bait.cost;
@@ -146,4 +155,4 @@ function oldSave() { G.esky = G.esky.filter(q => q.raw === undefined); if (G.boa
 
 Object.assign(R, { eskyNow, newDay, timePassed, canCast, lostLure, stow });
 
-export { has, earn, spend, lureCount, spareLure, canCast, lostLure, stow, clean, throwBack, timePassed, reach, newDay, sell, handOver, buy, broke, freeBait, buyHull, buyMotor, buyFitting, needsTicket, coming, fitMotor, bargeIn, shiftMotor, thirsty, hasOne, piecesNow, tankSize, tankRoom, atJetty, buyFuel, tow, rangerTick, rangerCheck, oldSave };
+export { has, earn, spend, lureCount, spareLure, canCast, lostLure, stow, clean, throwBack, timePassed, reach, newDay, sell, handOver, buy, broke, freeBait, buyHull, buyMotor, buyFitting, needsTicket, coming, fitMotor, bargeIn, shiftMotor, thirsty, hasOne, piecesNow, snapped, costOf, tankSize, tankRoom, atJetty, buyFuel, tow, rangerTick, rangerCheck, oldSave };

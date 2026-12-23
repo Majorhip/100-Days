@@ -246,6 +246,11 @@ function crank(rod, T) {
   for (const o of rod.children) if (o.geometry === NAT.geo.rodReelM) o.geometry = NAT.geo.reelM;
   rod.userData.crank = { g, knob: new THREE.Vector3(-0.050, 0.032, 0) };
 }
+/** a bought rod: painted, not bare cane */
+function paintRod(g, tint, mats) {
+  const key = 'cane' + tint; if (!NAT.geo[key]) { const q = NAT.geo[key] = NAT.geo.rodCaneW.clone(), c = new THREE.Color(tint), n = q.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); q.setAttribute('color', new THREE.BufferAttribute(a, 3)); q.userData.shared = true; }
+  for (const o of g.children) if (o.geometry === NAT.geo.rodCaneW) { o.geometry = NAT.geo[key]; o.material = mats.P; }
+}
 /** the parts for a tool held in the hand, or null for a kind there is no model of.
  *  kind: its class ('hands', 'axe'...); iron: an iron head, not stone; tool: its entry in ITEMS */
 function handModel(kind, iron, tool = {}) {
@@ -258,6 +263,7 @@ function handModel(kind, iron, tool = {}) {
     if (TOOL_TURN[kind]) m.rotation.y = TOOL_TURN[kind];
   }
   if (kind === 'bow') { const a = new THREE.Group(); add('arrowP', T.still.P, a); add('arrowTipP', T.still.P, a); g.add(a); g.userData.arrow = a; }
+  if (kind === 'rod' && tool.tint) paintRod(g, tool.tint, mats);
   if (kind === 'rod') { g.userData.tip = new THREE.Vector3(0, ROD_LEN, -0.03); g.userData.bend = ROD_BEND.value; crank(g, T); }
   return g;
 }

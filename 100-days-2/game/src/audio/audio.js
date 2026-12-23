@@ -92,6 +92,7 @@ const SFX = {
   // fishing 
   nibble() { tone('sine', 620, 760, 0.06, 0.07); burst('highpass', 2500, 0.06, 0.05); },
   reel(winding) { burst('bandpass', winding ? 2600 : 3400, 0.025, winding ? 0.16 : 0.1, 0, 6); },
+  rodcreak() { tone('sawtooth', 95, 150, 0.28, 0.1); tone('square', 210, 120, 0.2, 0.05, 0.08); burst('bandpass', 900, 0.12, 0.15, 0.1); },
   snap() { burst('highpass', 2200, 0.08, 0.5); tone('square', 900, 180, 0.12, 0.14); },
   catch() { [587, 740, 880].forEach((f, i) => tone('triangle', f, f, 0.16, 0.15, i * 0.08)); },
   bite() { tone('sine', 880, 1320, 0.12, 0.2); tone('sine', 1320, 880, 0.12, 0.2, 0.12); },
