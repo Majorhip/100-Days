@@ -1389,3 +1389,45 @@ Branch `alive/3c-neighbours`, on top of `alive/3b-town-works`. Made in the cloud
 
 1. Look at `tools/wildlife/strips/3c-neighbours/in-the-game.webp`. Yes or no?
 2. **Measure the main street at 9 in the morning on day 10.** The plan lets these three in only if the town keeps its speed. If it doesn't, take `bo`, `pam` and `lil` out of `FREE` and `DAYS`; the light bodies can stay.
+
+## Alive step 4: Scout
+
+Branch `alive/4-scout`, on top of `alive/3c-neighbours`. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+### What was built
+
+| File | What it does |
+|---|---|
+| `tools/wildlife/scout.mjs` | Makes his 24 movements on game 1's dog, into `assets/animals/Scout.glb`. Game 1's file is only read |
+| `src/data/scout.js` | His numbers: how far, how fast, his day hour by hour, and what each kind of week changes |
+| `src/game/scout.js` | The rules: what he does now, for how long, and whether he comes along |
+| `src/world/scout.js` | Moves him: the camp, you, the stick, the others |
+
+- **His day:** a stretch at dawn, sniffing round the camp, a nap under a tree at noon, by the fire in the evening, then bed. Rain keeps him by his bed; afterwards he shakes himself.
+- **His weeks:** digging (one hole, bigger every day), shadow (goes where you go), guarding (lies at the edge of the camp), lazy.
+- **You:** he runs over, wags and sits. Pat him and he leans on you, then walks with you, up to 40 m from his bed. There he sits and looks after you.
+- **The stick:** pat him, then press E again to throw. He brings it back as often as you like.
+- **Stay and come:** E, once he walks with you and is 14 m from home. At bedtime he goes home by himself.
+- **A croc:** he growls from behind you, and never goes within 8 m of it or its water.
+- **In a doorway** he makes room.
+
+### Numbers
+
+| What | Was | Is | Why |
+|---|---|---|---|
+| Runs to you | 4.2 m/s | 3.2 m/s | So that his feet don't slide. You run faster than he does |
+| Trots | 2.2 m/s | 1.75 m/s | The same |
+| Walks | 1.1 m/s | 0.66 m/s | The same |
+| His file | 322 KB | 505 KB | More movements. Game 1's Death, Attack and Hit are gone: nothing can hurt him |
+
+### Things to know
+
+- **A story comes first:** `SCOUT.sit`, `SCOUT.dig`, `SCOUT.loft`, `moveScout`, `R.scoutLabel` and `R.scoutAct` work as before.
+- **`SCOUT_MEETS`** is a list for the other animals. Hens, the goanna and the cassowary come in step 6: he bows, barks once and hides, or sits very still.
+- **`R.crocEdge` and `R.crocHere`** are set by `crocs.js`, because `scout.js` loads before it.
+- **His paws are free** in this skeleton (they hang from the ground). `scout.mjs` puts them on the ends of the legs, and the legs follow.
+
+### For Simon
+
+1. Look at `tools/wildlife/strips/4-scout/`: `in-the-game.webp` first, then `Scout.html` (old and new side by side). Yes or no?
+2. Play it: pat him, throw the stick, walk to the beach with him, say stay.

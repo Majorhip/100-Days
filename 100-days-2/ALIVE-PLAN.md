@@ -860,6 +860,7 @@ only when its movement tests pass and Simon has said yes to how it moves.
   `friends`, `hundred`) pass with routines off **and** on.
 
 ### Step 4: Scout
+**Cloud part made (23 Dec), branch `alive/4-scout`.** Waiting for Simon's yes on how he moves. See "Alive step 4" in `BUILD-NOTES.md`.
 - **Build:** trot, sit, lie, sleep, sniff, starts, stops and turns, ears and tail, round of camp, walking with you, stick, stay and come.
 - **Tests:** never in water, never in croc range, never blocks a door, home by dark; 🔒 digging, the loft and thunder still work.
 
