@@ -13,13 +13,6 @@ const stride = (sk, g, u, o, at, { toe = [0.19, 0.25], out = 0.25, knee = [1, 0.
     sk.plant(o, [w + 'Leg' + s, w + 'Low' + s, w + 'Foot' + s], [x, p[1] + up + toe[i >> 1] * sin(Math.max(0, tilt)) * (t < 0 ? lerp(1, 0.6, ss(0.1, 0.5, sw)) : 1), z], { knee: [k * knee[0], knee[1], (w === 'Back' ? 1 : -1) * (knee[2] || 0.35)], foot: [tilt, k * out + (turn ? turn * on : 0), 0] });
   }); return o;
 };
-/** a sprawling walk: the legs swing round the body and lift, and the body bends the other way to the tail. sw, li: how far, how high */
-const sprawl = (u, sw, li, bend, tail) => {
-  const o = { Body: { r: [0, bend * sin(u * TAU), 0.02 * sin(u * TAU)] }, Chest: { r: [0, -bend * 1.6 * sin(u * TAU), 0] }, Neck: { r: [0, -bend * 0.5 * sin(u * TAU), 0] }, Head: { r: [0, bend * 0.9 * sin(u * TAU), 0] } };
-  for (let i = 1; i <= tail; i++) o['Tail' + i] = { r: [0, bend * 1.15 * sin(u * TAU - i * 0.55), 0] };
-  for (const [leg, at] of [['FrontLeg', 0], ['BackLeg', 0.5]]) for (const [s, k] of LR) { const t = (u + at + (k > 0 ? 0 : 0.5)) % 1, f = t < 0.62 ? 0.5 - t / 0.62 : -0.5 + ss(0, 1, (t - 0.62) / 0.38), up = t < 0.62 ? 0 : sin((t - 0.62) / 0.38 * Math.PI); o[leg + s] = { r: [0, -k * f * sw, k * up * li] }; o[leg.replace('Leg', 'Low') + s] = { r: [0, -k * f * sw * 0.3, -k * up * li * 0.5] }; o[leg.replace('Leg', 'Foot') + s] = { r: [up * 0.5, k * f * sw * 0.9, 0] }; }
-  return o;
-};
 
 // ---------------------------------------------------------------- the saltwater croc: 4.6 m, a big male
 {

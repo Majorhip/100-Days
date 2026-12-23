@@ -1,14 +1,10 @@
 // The cassowary, the pelican, the sea eagle and the hen (see kit.mjs).
 // The two that fly have both pairs of wings: folded ones (Fold) and spread ones (Wing), and every movement shows one pair and
 // shrinks the other to nothing, so going from one movement to the next opens or closes them.
-import { clamp, ss, lerp, TAU, sin, cos, abs, hex, mix, mul, noise, rnd, S, E, blade, loft, spike, eye, reach, step, skeleton, make } from './kit.mjs';
+import { clamp, ss, lerp, TAU, sin, cos, abs, hex, mix, mul, noise, rnd, S, E, blade, loft, spike, step, skeleton, make } from './kit.mjs';
 import * as THREE from 'three';
 import { GAITS, footAt } from '../../src/data/gaits.js';
 const LR = [['L', 1], ['R', -1]];
-/** legs that hold the feet at these places. F: hip, knee (the bend that points back) and foot, [y, z]; at: { L: [up, forward], R } from rest */
-const legs = (o, F, at) => { for (const [s] of LR) { const [y, z, roll = 0] = at[s] || [0, 0], [a, b] = reach(F.hip, F.knee, F.foot, F.foot[0] + y, F.foot[1] + z); o['Leg' + s] = { r: [a, 0, 0] }; o['Shank' + s] = { r: [b, 0, 0] }; o['Foot' + s] = { r: [-a - b + roll, 0, 0] }; } return o; };
-/** a bird's walk: long steps, toes that curl as the foot lifts, and a head that waits and catches up twice in every stride */
-const strut = (F, len, lift, bob, nod, duty = 0.6) => u => { const o = { Body: { t: [0, bob * cos(u * TAU * 2) - bob, 0], r: [0.03 * sin(u * TAU * 2), 0.05 * sin(u * TAU), 0.03 * sin(u * TAU)] }, Neck: { r: [nod * sin(u * TAU * 2), 0, 0] }, Head: { r: [-nod * 0.9 * sin(u * TAU * 2 - 0.3), 0, 0] } }, at = {}; for (const [s, k] of LR) { const v = (u + (k > 0 ? 0 : 0.5)) % 1, [y, z] = step(v, duty, len, lift); at[s] = [y, z, v > duty ? 0.9 * sin((v - duty) / (1 - duty) * Math.PI) : 0]; } return legs(o, F, at); };
 /** two feet put where the table (src/data/gaits.js) says, whatever the body does. at: [x, y, z] the middle of the left foot's path; toe: how long the
  *  foot is; turn: the body turns this way (1: left) and the feet step round it. A foot rolls up over its toes, hangs, and comes down flat. steep: it comes down
  *  from higher up, quicker, as a big heavy foot does */
