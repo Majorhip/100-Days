@@ -15,7 +15,7 @@ function plain(geo) { for (const n in geo.attributes) { const a = geo.attributes
 export async function model({ glb, info, tall = {}, head = {} }) {
   const f = await new Promise((ok, no) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(bytes(glb).buffer, '', ok, no)), inner = f.scene, g = new THREE.Group(), clips = {}, skins = []; g.add(inner); let skull = null;
   inner.traverse(o => {
-    if (o.isBone && o.name === 'Head') skull = o; if (!o.isMesh) return; plain(o.geometry); if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); const clear = /Clear/.test(o.material.name), painted = !!o.geometry.attributes.color, eye = /^Eye/.test(o.material.name);
+    if (o.isBone && o.name === 'Head') skull = o; if (!o.isMesh) return; if (o.name === 'Far') { o.visible = false; return; } plain(o.geometry); if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); const clear = /Clear/.test(o.material.name), painted = !!o.geometry.attributes.color, eye = /^Eye/.test(o.material.name);
     o.material = new THREE.MeshPhongMaterial({ vertexColors: painted, color: painted ? 0xffffff : eye ? 0x1a100a : o.material.color.clone().convertLinearToSRGB(), skinning: !!o.isSkinnedMesh, specular: 0x141414, shininess: 18, transparent: clear, opacity: clear ? 0.42 : 1, depthWrite: !clear }); o.frustumCulled = false; skins.push(o);
   });
   for (const a of f.animations) clips[clipName(a.name)] = a; inner.scale.multiplyScalar(info.scale); inner.position.y -= info.base; const size0 = inner.scale.x, skull0 = skull && skull.scale.clone();

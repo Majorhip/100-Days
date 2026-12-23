@@ -873,6 +873,7 @@ only when its movement tests pass and Simon has said yes to how it moves.
 - **Tests:** each animal can be framed; touch works; text fits; the book saves and loads.
 
 ### Step 6: the bush
+**Cloud part made (23 Dec), branches `alive/6a-lighter-forest` to `alive/6e-cassowary`.** Waiting for Simon: the movement pages, the kick (12 health), and the frame time on his PC. See "Alive step 6" in `BUILD-NOTES.md`.
 - **Build:** wallabies, goanna, cassowary (and chicks in the wet), hens, **with four reworked sets of movements**. One animal at a time, each on its own branch. Speed saving in forest and creek **first**.
 - **Tests:** each stays on its own ground for 100 pretend days; chicks appear, grow and keep with their dad; the cassowary always warns first, never kills, and always lets
   you go if you back away; wallabies settle again; the forest is no slower than before.

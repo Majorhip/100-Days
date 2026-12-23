@@ -10,6 +10,7 @@ describe('the new animals', () => {
   for (const { name, go, fast } of kinds) it(`${name} has its bones, colours and movements`, () => {
     const g = read(name), clips = g.animations.map(a => a.name), prims = g.meshes.flatMap(m => m.primitives); expect(clips).toContain('Idle'); expect(clips).toContain(go); if (fast) expect(clips).toContain(fast);
     for (const p of prims) for (const a of ['POSITION', 'NORMAL', 'COLOR_0', 'JOINTS_0', 'WEIGHTS_0']) expect(p.attributes[a], a).toBeDefined(); expect(g.skins.length).toBeGreaterThan(0); expect(g.materials.every(m => m.name === 'Skin' || m.name === 'Clear')).toBe(true);
-    const faces = prims.reduce((n, p) => n + g.accessors[p.indices].count / 3, 0); expect(faces).toBeLessThan(20000);
+    const count = l => l.flatMap(m => m.primitives).reduce((n, p) => n + g.accessors[p.indices].count / 3, 0), far = g.nodes.filter(n => n.name === 'Far').map(n => g.meshes[n.mesh]), faces = count(g.meshes.filter(m => !far.includes(m))); expect(faces).toBeLessThan(20000);
+    if (far.length) expect(count(far), 'the light copy, for a few metres away').toBeLessThan(faces * 0.27);
   });
 });

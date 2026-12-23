@@ -8,6 +8,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { litMat } from '../gfx/core.js';
 import { GAITS, gaitSpeed } from '../data/gaits.js';
 import { unquantize } from './people.js';
+import { R } from '../state.js';
 import croc from '../../assets/wildlife/Croc.glb?url';
 import mudCrab from '../../assets/wildlife/MudCrab.glb?url';
 import goanna from '../../assets/wildlife/Goanna.glb?url';
@@ -45,13 +46,16 @@ function skinMat(shine, clear) {
   const key = shine + (clear ? 'c' : ''); if (MATS[key]) return MATS[key];
   const m = MATS[key] = litMat({ vc: true, spec: [0x0c0a08, 0x1c1b18, 0x2c3032][shine], shininess: [10, 26, 40][shine] }); m.skinning = true; if (clear) { m.transparent = true; m.opacity = 0.42; m.depthWrite = false; } return m;
 }
+const size = g => { if (!g.boundingBox) g.computeBoundingBox(); const s = g.boundingBox.getSize(new THREE.Vector3()); return Math.max(s.x, s.y, s.z); };
 /** a new one, at g.position (its feet; the middle of the body for what swims) and looking along +z. null if it did not load.
  *  { g, bone(name), step(dt, speed, turn), play(name, { once, fade, then }), still(name), gait(name), rate(k), now() } */
 function wildlife(name) {
   const file = FILES[name], k = KINDS[name]; if (!file) return null;
-  const inner = SkeletonUtils.clone(file.scene), g = new THREE.Group(), bones = {}; g.add(inner);
-  inner.traverse(o => { if (o.isBone) bones[o.name] = o; if (!o.isMesh) return; const clear = o.material.name === 'Clear'; o.material = skinMat(k.shine || 0, clear); o.castShadow = !clear; o.receiveShadow = !clear; o.frustumCulled = false; });
-  return player({ g, bones, inner, clips: file.clips, k, gaits: GAITS[name] });
+  const inner = SkeletonUtils.clone(file.scene), g = new THREE.Group(), bones = {}, far = [], fine = []; g.add(inner);
+  inner.traverse(o => { if (o.isBone) bones[o.name] = o; if (!o.isMesh) return; const clear = o.material.name === 'Clear'; o.material = skinMat(k.shine || 0, clear); o.castShadow = !clear; o.receiveShadow = !clear; o.frustumCulled = false; if (o.name === 'Far') { far.push(o); o.visible = false; } else if (!clear) fine.push(o); });
+  /* some way off, a lighter copy of the skin is drawn: nobody can see the difference, and it is a fifth of the work. near: metres from you */
+  const long = fine.length ? size(fine[0].geometry) : 1; let away = false; const detail = near => { if (!far.length) return; const to = Math.min(14, Math.max(2.5, long * g.scale.y * 4.5)) * ((R.quality || 2) < 2 ? 0.6 : 1), on = near > to * (away ? 0.9 : 1); if (on !== away) { away = on; for (const o of far) o.visible = on; for (const o of fine) o.visible = !on; } };
+  return Object.assign(player({ g, bones, inner, clips: file.clips, k, gaits: GAITS[name] }), { detail });
 }
 /** what plays an animal's movements (Scout's too: src/models/animals.js). k: { go, fast, walk, run }; gaits: its part of src/data/gaits.js */
 function player({ g, bones, inner, clips, k, gaits = {} }) {

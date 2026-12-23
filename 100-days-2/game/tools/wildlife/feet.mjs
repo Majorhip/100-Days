@@ -73,7 +73,7 @@ function rig(root) {
 function corners(g, each, every = 3) {
   const v = new THREE.Vector3(), w = new THREE.Vector3(), o = new THREE.Vector3(), el = [], J = [], K = [];
   for (const n of g.nodes) {
-    const skin = n.getSkin(), mesh = n.getMesh(); if (!mesh || !skin) continue; const joints = skin.listJoints().map(j => g.at.get(j)), ib = skin.getInverseBindMatrices(), IB = joints.map((_, i) => new THREE.Matrix4().fromArray(ib.getElement(i, []))), M = joints.map((j, i) => new THREE.Matrix4().multiplyMatrices(g.bone[j].m, IB[i]));
+    const skin = n.getSkin(), mesh = n.getMesh(); if (!mesh || !skin || n.getName() === 'Far') continue; const joints = skin.listJoints().map(j => g.at.get(j)), ib = skin.getInverseBindMatrices(), IB = joints.map((_, i) => new THREE.Matrix4().fromArray(ib.getElement(i, []))), M = joints.map((j, i) => new THREE.Matrix4().multiplyMatrices(g.bone[j].m, IB[i]));
     for (const p of mesh.listPrimitives()) { const P = p.getAttribute('POSITION'), A = p.getAttribute('JOINTS_0'), Q = p.getAttribute('WEIGHTS_0'); for (let i = 0; i < P.getCount(); i += every) { v.fromArray(P.getElement(i, el)); A.getElement(i, J); Q.getElement(i, K); o.set(0, 0, 0); let sum = 0, top = 0; for (let k = 0; k < 4; k++) if (K[k]) { o.addScaledVector(w.copy(v).applyMatrix4(M[J[k]]), K[k]); sum += K[k]; if (K[k] > K[top]) top = k; } if (sum && isFinite(o.x + o.y + o.z)) each(o.divideScalar(sum), joints[J[top]], K[top] / sum, () => [0, 1, 2, 3].filter(k => K[k]).map(k => [g.bone[joints[J[k]]].m.elements, v.clone().applyMatrix4(IB[J[k]]), K[k] / sum])); } }
   }
 }
