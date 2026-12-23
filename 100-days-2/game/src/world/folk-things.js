@@ -123,7 +123,7 @@ function plankStep(dt) {
 /** f is somebody you could sit with: only say what the label is, or do it */
 R.folkSit = (f, say) => { if (f.id !== 'bait' || f.sat !== 2 || f.seat !== 'edge' || G.hour < 16) return false; if (say) return R.seat ? '' : 'Sit with Mick'; if (R.seat) return true; const p = G.p; p.x = f.x + 0.12; p.z = f.z + 0.95; p.y = R.ground = deck(); p.yaw = Math.PI / 2; p.pitch = -0.08; R.seat = { x: p.x, z: p.z }; R.keys = {}; W.sat = 0; return true; };
 function sitStep(dt) {
-  const k = R.keys || {}, p = G.p; if (k.KeyW || k.KeyA || k.KeyS || k.KeyD || k.Space || Math.hypot(p.x - R.seat.x, p.z - R.seat.z) > 0.5 || R.aboard || R.sleeping) { R.seat = null; return; } if (R.panel) return; const was = W.sat; W.sat += dt;
+  const k = R.keys || {}, p = G.p; if (k.KeyW || k.KeyA || k.KeyS || k.KeyD || k.Space || R.joy || Math.hypot(p.x - R.seat.x, p.z - R.seat.z) > 0.5 || R.aboard || R.sleeping) { R.seat = null; return; } if (R.panel) return; const was = W.sat; W.sat += dt;
   if (was < 2.6 && W.sat >= 2.6) { const n = nextTurn(G.day, G.hour), first = once('mick'); alive().helped.mick = G.day; showDialog([(n.high ? HELP.mick.up : HELP.mick.down).replace('{at}', hourStr((G.hour + n.in) % 24)), ...(first ? [HELP.mick.no] : [])]); }
 }
 

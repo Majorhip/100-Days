@@ -11,7 +11,7 @@ const lives = (kind, ids) => { for (const id of ids) LIVES.push([kind, id]); };
 const WHO = { toJSON() { const out = {}; for (const [kind, id] of LIVES) if (this[id] && this[id].s) out[id] = packWeek(kind, this[id]); return out; } };
 function weeks(was) { const who = Object.create(WHO); for (const [kind, id] of LIVES) { const q = was && was[id] ? openWeek(kind, id, was[id]) : null; if (q) who[id] = q; } return who; }
 /** G.alive with nothing missing: an old save has none, or only a part of it */
-function alive() { const a = G.alive = G.alive || {}; for (const k of ['met', 'photos', 'helped']) if (!a[k] || typeof a[k] !== 'object') a[k] = {}; if (!a.who || Object.getPrototypeOf(a.who) !== WHO) a.who = weeks(a.who); if (!Array.isArray(a.sky)) a.sky = []; return a; }
+function alive() { const a = G.alive = G.alive && typeof G.alive === 'object' ? G.alive : {}; for (const k of ['met', 'photos', 'helped']) if (!a[k] || typeof a[k] !== 'object') a[k] = {}; if (!a.who || Object.getPrototypeOf(a.who) !== WHO) a.who = weeks(a.who); if (!Array.isArray(a.sky)) a.sky = []; return a; }
 const BEFORE = 10;   // an old save: pretend this many days, so everybody is in the middle of something
 function catchUp() {
   const a = alive(), day = G.day; if (a.day === day && LIVES.every(q => a.who[q[1]])) return a;
