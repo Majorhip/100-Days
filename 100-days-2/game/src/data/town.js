@@ -4,9 +4,9 @@
 /* kept clear of trees (src/world/nodes.js), and the shell-grit street down the middle (src/world/terrain.js) */
 const TOWN = { x0: -243, x1: -203, z0: 214, z1: 268, street: { x0: -226, x1: -218, z0: 214, z1: 268 }, start: 241 };   // start: where a new game begins, looking down the street
 /* face: 1 looks east, -1 looks west. w along the street, d deep, h to the eaves. who: src/models/people.js.
-   out: they stand in front, this far along; the others are behind the counter. hours: [opens, shuts], and sun: open on Sundays */
+   out: they stand in front, this far along; the others are behind the counter. hours: [opens, shuts], and sun: 1, open on Sundays; or sunTo, when it shuts on a Sunday */
 const PLACES = {
-  coop: { n: 'CO-OP', sub: 'fish bought · fuel · ice · no refunds', x: -233.5, z: 227, w: 9, d: 6, h: 3.1, face: 1, wall: 0x9dbdb8, roof: 0xa8a49a, trim: 0xf0ead8, gap: 3.4, who: 'Jo', name: 'Skipper Jo', does: 'Sell your fish to Jo', hours: [6, 18] },
+  coop: { n: 'CO-OP', sub: 'fish bought · fuel · ice · no refunds', x: -233.5, z: 227, w: 9, d: 6, h: 3.1, face: 1, wall: 0x9dbdb8, roof: 0xa8a49a, trim: 0xf0ead8, gap: 3.4, who: 'Jo', name: 'Skipper Jo', does: 'Sell your fish to Jo', hours: [6, 18], sunTo: 10 },
   bait: { n: 'BAIT & TACKLE', sub: 'ask Mick. take your time', x: -211.4, z: 226, w: 6.4, d: 5, h: 2.8, face: -1, wall: 0xd8b56a, roof: 0x7f8f8a, trim: 0x5a4632, gap: 2.8, who: 'Mick', name: 'Old Mick', does: 'See what Old Mick has', hours: [6, 18] },
   shed: { n: 'BOAT SHED', sub: 'boats fixed. people not', x: -211, z: 242, w: 10, d: 7, h: 3.7, face: -1, wall: 0x8c9a9c, roof: 0x8a4a38, trim: 0x6a5840, gap: 7.2, open: 1, who: 'Nev', name: 'Nev', out: 2.3, does: 'Talk to Nev about boats', hours: [6, 18] },
   ranger: { n: 'RANGER STATION', sub: 'marine park', x: -233.5, z: 243, w: 7.5, d: 5.4, h: 2.9, face: 1, wall: 0xb9a987, roof: 0x4f6b4a, trim: 0xf0ead8, gap: 0, who: 'Ray', name: 'Ray', out: -1.5, does: 'Talk to Ray', hours: [6, 20], sun: 1 },

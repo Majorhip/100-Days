@@ -64,12 +64,14 @@ function primaryAction() {
   if (R.net) { R.netClick(); return; }
   if (R.dive && R.spearClick()) return;
   if (cls === 'rod' && tryCast()) return;
+  if (R.aboard) { if (cls === 'hands' && bestTool('rod')) hint(R.touch ? 'Tap your <b>rod</b> to fish.' : 'Press <b>5</b> for your rod.', 2); return; }   // in a boat a click only fishes: getting out, and pots, are on E
   if (t && t.kind === 'node') {
     const need = nodeNeeds(t.ref);
     if (!need) { if (!(NT[t.ref.t].cls === 'stay' && t.ref.gone)) pickNode(t.ref); return; }
     if (R.swim) { hint('You need both hands to swim.'); return; }
     if (bestTool(need) && G.p.held !== need) { G.p.held = need; refreshViewModel(); }
-  } else if (t && (t.kind === 'poi' || t.kind === 'struct' || t.kind === 'water')) { interact(); return; }
+  } else if (t && t.kind === 'poi' && t.ref.byKey) return;   // (into a boat: E only)
+  else if (t && (t.kind === 'poi' || t.kind === 'struct' || t.kind === 'water')) { interact(); return; }
   if (R.swing > 0 || R.armsOut) return;   // (both hands are busy: src/player/arms.js)
   const c = heldDef().tool.cls;
   R.swing = R.swingDur = c === 'hands' ? 0.3 : 0.42; R.swingHit = false; sfx('swish');

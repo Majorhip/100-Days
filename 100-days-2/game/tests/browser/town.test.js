@@ -27,8 +27,8 @@ describe('the co-op', () => {
     await run((S, G) => { G.money = 200; G.ice = 0; S.renderPanel(); }); await click('buy', 'ice'); await click('buy', 'pie'); await click('buy', 'bigesky'); expect(await run((S, G) => [G.money, G.ice, G.inv.pie, G.eskySize])).toEqual([69, 24, 1, 'big']); expect(await box()).toMatch(/Big Esky.*Yours/is);
     await press('Escape'); expect(await run((S, G) => { G.p.food = 20; S.eat('pie'); return [G.p.food > 55, G.inv.pie || 0]; })).toEqual([true, 0]);
   });
-  it('is shut on Sunday and at night, and says when it opens', async () => {
-    await stand('coop', 3); expect(await text('#prompt')).toMatch(/shut/i); await press('KeyE'); expect(await run(S => S.R.panel)).toBe(null); expect(await text('#hint')).toMatch(/tomorrow/); await stand('coop', 1, 20); await press('KeyE'); expect(await run(S => S.R.panel)).toBe(null); await q.shot('townnight');
+  it('is open on Sunday mornings but not after 10, or at night; Mick has Sunday off, and says when he opens', async () => {
+    await stand('coop', 3); expect(await text('#prompt')).toMatch(/Sell your fish to Jo/); await press('KeyE'); expect(await run(S => S.R.panel)).toBe('shop'); await press('Escape'); await stand('coop', 3, 11); expect(await text('#prompt')).toMatch(/shut/i); await press('KeyE'); expect(await run(S => S.R.panel)).toBe(null); expect(await text('#hint')).toMatch(/Shut at 10 on Sundays.*tomorrow/); await stand('bait', 3); expect(await text('#prompt')).toMatch(/shut/i); await press('KeyE'); expect(await run(S => S.R.panel)).toBe(null); expect(await text('#hint')).toMatch(/tomorrow/); await stand('coop', 1, 20); await press('KeyE'); expect(await run(S => S.R.panel)).toBe(null); await q.shot('townnight');
   });
 });
 describe('the esky', () => {
