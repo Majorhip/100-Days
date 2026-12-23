@@ -100,7 +100,7 @@ function sitStep(dt) {
 
 /* ---------- a cast against Kai ---------- */
 const most = () => CAST_MIN + CAST_MAX * lineOf(G.tackle.line).cast - CAST_MIN;
-MORE.push({ kai() {
+MORE.push({ lastKai() {
   if (R.noAlive || G.day < 16 || !F.kai || F.kai.act !== 'rod' || F.kai.path.length || !once('kai') || W.dare) return false; if (!(G.inv.rod > 0)) return false; alive().helped.kai = G.day;
   showDialog(HELP.bet, () => showChoice('What do you say?', [['Not today.', '', () => showDialog(['KAI: Scared. That\'s OK. Lots of people are.'])], ['You\'re on!', '', () => { W.dare = 75; hint('One cast. As far as you can!', 5); }]], true)); return true;
 } });
