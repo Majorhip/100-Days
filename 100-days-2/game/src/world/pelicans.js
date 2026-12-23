@@ -13,6 +13,7 @@ import { DECKS } from '../player/movement.js';
 import { heightAt } from './terrain.js';
 import { seaLevel } from './sea.js';
 import { puff } from './sky.js';
+import { sight } from './sights.js';
 import { sfx } from '../audio/audio.js';
 
 const PACE = gaitSpeed(GAITS.Pelican.Walk), FLOAT = 0.34, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
@@ -93,4 +94,5 @@ function updatePelicans(dt) {
     b.step(dt, d < 30 ? { x: G.p.x, y: G.p.y + 1.5, z: G.p.z } : null);
   });
 }
+sight('pelican', () => FLOCK.filter(b => b.g.visible).map(b => ({ x: b.g.position.x, y: b.g.position.y + 0.45, z: b.g.position.z, doing: b.air ? 'fly' : '' })));
 export { bird, rest, floorAt, barSpot, buildPelicans, pelicansArrive, updatePelicans, FLOCK, BAR, FLOAT };

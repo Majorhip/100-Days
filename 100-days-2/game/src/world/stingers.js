@@ -13,6 +13,7 @@ import { heightAt } from './terrain.js';
 import { seaLevel, seaDepth } from './sea.js';
 import { spotAt } from './spots.js';
 import { addCollider } from './collision.js';
+import { sight } from './sights.js';
 import { inv, take } from '../player/inventory.js';
 import { hurtPlayer } from '../player/health.js';
 import { POIS } from '../player/targeting.js';
@@ -73,4 +74,5 @@ function updateStingers(dt) {
   if (j.life < -4 || Math.hypot(dx, dz) > 16 || !wet && j.life < 0) { j.on = false; j.m.g.visible = false; }
 }
 
+sight('jelly', () => !J.j || !J.j.on || !J.j.m.g.visible ? null : { x: J.j.m.g.position.x, y: J.j.m.g.position.y - 0.3, z: J.j.m.g.position.z });
 export { J as STING_NOW, buildStingers, updateStingers, sting };

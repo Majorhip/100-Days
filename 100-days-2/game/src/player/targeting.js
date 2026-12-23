@@ -57,7 +57,7 @@ const key = k => R.touch && TKEY[k] ? '<kbd class="tk">' + TKEY[k] + '</kbd>' : 
 
 /* ---------- actions ---------- */
 function primaryAction() {
-  if (R.panel || R.cinematic || R.sleeping || R.ride || !R.started) return;
+  if (R.panel || R.cinematic || R.sleeping || R.ride || !R.started) return; if (R.camSnap()) return;
   if (R.build) { placeBuild(); return; }
   const t = R.target, cls = heldDef().tool.cls;
   if (R.fish) { fishClick(); return; }
@@ -78,7 +78,7 @@ function primaryAction() {
 }
 function interact() {
   if (R.panel || R.cinematic || R.sleeping || !R.started || R.t - (R.closedAt || -9) < 0.25) return;
-  if (R.build) return;
+  if (R.build || R.camSnap()) return;
   const t = R.target; if (!t) return;
   if (t.kind === 'water') { drinkHere(); return; }
   if (t.kind === 'poi') { t.ref.act(); return; }

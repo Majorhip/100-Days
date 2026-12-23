@@ -18,6 +18,7 @@ import { motion } from '../models/motion.js';
 import { groundAt } from '../player/movement.js';
 import { isRoofed } from '../build/use.js';
 import { lives, spellOf } from './alive.js';
+import { sight } from './sights.js';
 import { collide } from './collision.js';
 import { heightAt } from './terrain.js';
 import { NODES, NT } from './nodes.js';
@@ -203,4 +204,5 @@ function updateScout(dt) {
   if (d < 40) D.b.step(dt, { speed: D.change ? 0 : clamp(D.v, 0, 6), turn: D.v > 0.05 || D.pose !== 'stand' ? 0 : D.turn, near: d, look: eyes ? null : { x: p.x, y: p.y + 1.3, z: p.z }, ground: D.pose === 'stand' ? groundAt : null }); if (D.play && (D.play.stage === 'back')) mouth();
   Object.assign(D.poi, { x: D.x, y: D.y + 0.4, z: D.z });
 }
+sight('scout', () => !D.m || !D.m.g.visible ? null : { x: D.m.g.position.x, y: D.m.g.position.y + 0.3, z: D.m.g.position.z, doing: D.play && (D.play.stage === 'back' || D.play.stage === 'drop') ? 'stick' : '', spell: spellOf('scout') });
 export { D as SCOUT, MEET as SCOUT_MEETS, scoutArrives, updateScout, camp, home as scoutHome, move as moveScout, go as scoutGo };

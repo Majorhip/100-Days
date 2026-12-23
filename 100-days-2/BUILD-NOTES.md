@@ -1431,3 +1431,37 @@ Branch `alive/4-scout`, on top of `alive/3c-neighbours`. Made in the cloud. **No
 
 1. Look at `tools/wildlife/strips/4-scout/`: `in-the-game.webp` first, then `Scout.html` (old and new side by side). Yes or no?
 2. Play it: pat him, throw the stick, walk to the beach with him, say stay.
+
+## Alive step 5: the camera and the wildlife book
+
+Branch `alive/5-camera`, on top of `alive/4-scout`. Made in the cloud. **Not measured on the PC and not played by a person yet.**
+
+### What was built
+
+| File | What it does |
+|---|---|
+| `src/data/wildbook.js` | The pages: name, three facts, ticks, what each week is called. And the camera's numbers, and Mags' words |
+| `src/game/photo.js` | The rules: is it in the picture, near enough, and how good is it |
+| `src/ui/camera.js` | V lifts it, click takes it, the wheel or R zooms. The book in the journal |
+| `src/world/sights.js` | A list of who is where. Each animal's own file adds itself with `sight()` |
+
+- **From day 2** Mags lends you a camera, the first time you talk to her and no story is waiting. Later she looks at your new photos.
+- **Through the camera** the corners turn green and the animal's name appears when the picture will be good. If not, it says why in a few words.
+- **The book** keeps your own best photo of each animal, three facts, "This week: ...", and ticks. An animal you have not met is a dark shape and a hint where to look.
+- **A croc warning** puts the camera down at once, so nothing hides it.
+
+### Numbers
+
+- **New: 15 XP** for the first photo of each animal, **10 XP** for the special one (mouth open, jumping). Once each. For comparison: meeting a new reef fish gives 10. No money.
+- A photo is about 5 to 10 KB in the save. A full book of 25 animals is about 200 KB; the browser allows about 5 MB.
+
+### Things to know
+
+- **A new animal** needs a page in `BOOK` and one `sight()` line in its own file. That is all.
+- **The save:** everything is in `G.alive` (`cam`, `met`, `photos`, `shown`). An old save has none of it, and that is fine.
+- **The story's own camera moment** is separate: if you look at one of its places, the click belongs to the story.
+
+### For Simon
+
+1. Look at `tools/wildlife/strips/5-camera/`. Is the text big enough for Caspar?
+2. Play it: fetch the camera, and photograph a croc from 25 m.

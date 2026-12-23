@@ -47,6 +47,7 @@ const TX_RULES = [
   [/<b>left click<\/b>|left click/gi, 'tap <b>⚔️</b>'],
   [/Click or press E/g, 'Tap'], [/[Cc]lick now!/g, 'TAP ⚔️ NOW!'], [/then click!/g, 'then tap ⚔️!'],
   [/<b>E<\/b>/g, '<b>✋ USE</b>'], [/<b>C<\/b> to open the Craft menu/g, '<b>🎒</b>, then the <b>Craft</b> tab'], [/\(press <b>C<\/b>\)/g, '(🎒 → Craft)'], [/<b>TAB<\/b>|\bTAB\b/g, '<b>🎒</b>'], [/<b>B<\/b>/g, '<b>🔨</b>'], [/<b>F<\/b>/g, '<b>🍗</b>'],
+  [/Press <b>V<\/b> to look through it\./g, 'Tap <b>📷</b> to look through it.'], [/Click to take a picture\./g, 'Tap the big button to take a picture.'],
   [/<b>G<\/b>|\bG to drink/g, m => m.length > 8 ? '💧 to drink' : '<b>💧</b>'], [/<b>T<\/b>/g, '<b>🔥</b>'], [/\(M\)/g, '(🗺️)'],
   [/press X to take/g, 'tap ✕ to take'],
   [/\bPress\b/g, 'Tap'], [/\bpress\b/g, 'tap'], [/\bClick\b/g, 'Tap'], [/\bclick\b/g, 'tap']
@@ -93,7 +94,7 @@ function initTouch() {
       R.joy = m < 0.15 ? null : { x: dx / JR, y: -dy / JR, mag: m };
       knob.classList.toggle('run', m > 0.93);
     } else if (look && e.pointerId === look.id) {
-      const s = 0.0055 * R.sens, p = G.p;
+      const s = 0.0055 * R.sens * (R.lookK || 1), p = G.p;
       p.yaw -= (e.clientX - look.x) * s; p.pitch = clamp(p.pitch - (e.clientY - look.y) * s, -1.45, 1.45);
       look.x = e.clientX; look.y = e.clientY;
     }
@@ -108,7 +109,7 @@ function initTouch() {
   const box = document.createElement('div'); box.id = 'tbtns'; document.body.appendChild(box);
   // right-hand action cluster
   box.appendChild(tbtn('tAct', '⚔️', 'big', () => { R.tAct = true; R.tActNew = true; touchAction(); }, () => { R.tAct = false; }));
-  box.appendChild(tbtn('tUse', '✋<small>USE</small>', 'mid', () => { if (R.build) { R.build.rot = (R.build.rot + 1) % 4; return; } interact(); }));
+  box.appendChild(tbtn('tUse', '✋<small>USE</small>', 'mid', () => { if (R.build) { R.build.rot = (R.build.rot + 1) % 4; return; } if (R.camUp()) { R.camZoom(1); return; } interact(); }));
   box.appendChild(tbtn('tJump', '⤴', 'mid', () => { R.keys.Space = true; }, () => { R.keys.Space = false; }));
   box.appendChild(tbtn('tEat', '🍗', 'sm', () => quickEat()));
   box.appendChild(tbtn('tDrink', '💧<i></i>', 'sm', () => drinkCanteen()));
@@ -117,6 +118,7 @@ function initTouch() {
   box.appendChild(tbtn('tCancel', '✕<small>STOP</small>', 'pill', () => cancelBuild()));
   // only when they are any use: under the water, and in a boat with rod holders
   box.appendChild(tbtn('tDive', '🤿<small>DIVE</small>', 'mid', () => { if (R.dive) R.keys.ShiftLeft = true; else if (R.diveKey) R.diveKey(); }, () => { R.keys.ShiftLeft = false; }));
+  box.appendChild(tbtn('tCam', '📷', 'sm', () => R.camKey()));   // (once Mags has lent it to you)
   box.appendChild(tbtn('tTow', '🎏<small>TOW</small>', 'pill', () => { if (R.trollKey) R.trollKey(); }));
   // menu column
   const menu = document.createElement('div'); menu.id = 'tmenu'; box.appendChild(menu);
@@ -163,14 +165,14 @@ function updateTouch(dt) {
   }
   R.tActNew = false;
   const t = R.target, cls = heldDef().tool.cls;
-  const actIcon = R.build ? '✅' : R.fish ? '🎣' : icon(heldId());
+  const cam = R.camUp(), actIcon = R.build ? '✅' : cam ? '📷' : R.fish ? '🎣' : icon(heldId());
   const use = touchUsable(t), take = !R.build && t && t.kind === 'struct';
   const dive = !!R.swim && R.masked && R.masked(), tow = !!R.aboard && !R.fish && G.boat.kind !== 'kayak' && R.fitted('rods');
-  const st = actIcon + '|' + use + '|' + take + '|' + !!R.build + '|' + (G.flags.canteen || 0) + '|' + !!inv('canteen') + '|' + !!bestTool('torch') + '|' + (cls === 'torch') + '|' + !!R.started + '|' + (R.fish && R.fish.phase) + '|' + dive + '|' + !!R.dive + '|' + tow + '|' + !!R.troll;
+  const st = actIcon + '|' + use + '|' + take + '|' + !!R.build + '|' + (G.flags.canteen || 0) + '|' + !!inv('canteen') + '|' + !!bestTool('torch') + '|' + (cls === 'torch') + '|' + !!R.started + '|' + (R.fish && R.fish.phase) + '|' + dive + '|' + !!R.dive + '|' + tow + '|' + !!R.troll + '|' + cam + R.camHas();
   if (st === _tState) return; _tState = st;
   TB.tAct.innerHTML = actIcon; TB.tAct.classList.toggle('bite', !!(R.fish && R.fish.phase === 'bite'));
-  TB.tUse.innerHTML = R.build ? '↻<small>ROTATE</small>' : '✋<small>USE</small>';
-  TB.tUse.classList.toggle('on', use || !!R.build);
+  TB.tCam.style.display = R.camHas() ? '' : 'none'; TB.tCam.classList.toggle('on', cam); TB.tUse.innerHTML = R.build ? '↻<small>ROTATE</small>' : cam ? '🔍<small>ZOOM</small>' : '✋<small>USE</small>';
+  TB.tUse.classList.toggle('on', use || !!R.build || cam);
   TB.tTake.style.display = take ? '' : 'none'; TB.tCancel.style.display = R.build ? '' : 'none';
   TB.tDive.style.display = dive || R.dive ? '' : 'none'; TB.tDive.innerHTML = R.dive ? '⬇<small>DOWN</small>' : '🤿<small>DIVE</small>'; TB.tTow.style.display = tow || R.troll ? '' : 'none'; TB.tTow.innerHTML = R.troll ? '🎏<small>WIND IN</small>' : '🎏<small>TOW</small>';
   TB.tDrink.style.display = inv('canteen') ? '' : 'none'; TB.tDrink.querySelector('i').textContent = G.flags.canteen || 0;
