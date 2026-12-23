@@ -1711,7 +1711,7 @@ test run is of the game as it will be. There were no clashes. Nothing was pushed
 
 ### Mended
 
-The first four were found by the PC thread.
+The first four were found by the PC thread, the fifth by the first full run.
 
 | What | Where |
 |---|---|
@@ -1719,6 +1719,7 @@ The first four were found by the PC thread.
 | On a phone, pushing the thumb up while you look at Mick did not get you up from the seat | `src/world/folk-things.js`, `sitStep()` |
 | A spoiled save with a number for `alive` stopped the game from loading | `src/world/alive.js`, `alive()` |
 | On a phone a message covered the camera's zoom number | `src/ui/styles.css`, `body.touch.camup #toasts` |
+| A goby could stop up to 3 mm above the water line at the edge of its pool (3 of 60 trips). It darts only to places with water over them now, and its ledge is wet too (0 of 150) | `src/world/poolfolk.js` |
 | Three helpers in the animal tools that nothing used any more are gone. The animals came out the same | `tools/wildlife/birds.mjs`, `land.mjs` |
 
 ### Checked
