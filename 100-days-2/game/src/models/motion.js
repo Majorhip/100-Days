@@ -10,7 +10,8 @@ import { GAITS } from '../data/gaits.js';
    and the most seconds between two; tail: it follows late; legs: [hip, knee, foot] in the order of the gait table */
 const FOUR = ['FrontL', 'FrontR', 'BackL', 'BackR'].map(n => ['Leg', 'Low', 'Foot'].map(p => n.slice(0, -1) + p + n.slice(-1))), TAIL = n => Array.from({ length: n }, (_, i) => 'Tail' + (i + 1));
 const BODY = {
-  Croc: { look: ['Neck', 'Head'], most: 0.75, chest: 'Chest', breath: 5, blink: ['LidL', 'LidR'], often: 14, tail: TAIL(6), trail: 0.14, legs: FOUR, foot: 0.3 }
+  Croc: { look: ['Neck', 'Head'], most: 0.75, chest: 'Chest', breath: 5, blink: ['LidL', 'LidR'], often: 14, tail: TAIL(6), trail: 0.14, legs: FOUR, foot: 0.3 },
+  Pelican: { look: ['Neck2', 'Head'], most: 1.5, blink: ['LidL', 'LidR'], often: 9 }
 };
 const FEET = 12, FINE = 25;   // metres: feet are placed nearer than the first; the rest is done nearer than the second
 const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), D = new THREE.Vector3(), E = new THREE.Vector3(), T = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), P = new THREE.Quaternion(), W = new THREE.Quaternion(), I = new THREE.Quaternion();

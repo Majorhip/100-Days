@@ -30,7 +30,7 @@ const MODELS = {
   Wallaby: W('Wallaby', { feet: TWO }),
   Cassowary: W('Cassowary', { feet: TWO }),
   Hen: W('Hen', { feet: TWO, sweep: [['Walk', 'Head', 'z']] }),
-  Pelican: W('Pelican', { feet: TWO, off: ['Fly', 'Glide', 'Land', 'Swim'], sweep: [['Fly', 'TipL', 'y']] }),
+  Pelican: W('Pelican', { feet: TWO, off: ['Fly', 'Glide', 'Land', 'Swim', 'Takeoff', 'Brake', 'Dip', 'Patter', 'Ski'], sweep: [['Fly', 'TipL', 'y']] }),
   SeaEagle: W('SeaEagle', { feet: TWO, off: ['Fly', 'Glide', 'Snatch'], sweep: [['Fly', 'TipL', 'y'], ['Snatch', 'FootL', 'z']] }),
   MudCrab: W('MudCrab', { feet: ['A', 'B', 'C', 'D'].flatMap((k, i) => [['LegLow' + k + 'L', 'left ' + (i + 1)], ['LegLow' + k + 'R', 'right ' + (i + 1)]]), tips: true, off: ['Swim'], sideways: true }),
   Turtle: W('Turtle', { water: true, feet: FOUR(['FlipTipL', 'FlipTipR', 'BackL', 'BackR']), off: ['Swim', 'Dive', 'Idle'], sweep: [['Swim', 'FlipTipL', 'y'], ['Swim', 'FlipTipL', 'x'], ['Swim', 'FlipTipL', 'z']] }),
