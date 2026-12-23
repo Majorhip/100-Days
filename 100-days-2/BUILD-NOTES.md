@@ -1674,6 +1674,14 @@ The sting counts come from a small model of swimming, not from people. What a st
 1. The new movements, old and new side by side: `tools/wildlife/strips/8b-reef-and-sharks`.
 2. The jellyfish stings less often now. Is that all right, or should more of them come?
 
+### The full test run (8a and 8b together)
+
+- **Commit cee6623: 41 of 42 browser test files and 427 of 436 tests passed**, `hundred.test.js` included (4 of 4). Build check: PASS, 20.2 MB. Unit tests: 395 of 395 in 35 files.
+- **The 9 failures were all in `legend2.test.js`, from one cause.** 🔒 On the night with Mick, an ordinary fish could take the bait before the big one came: 36 of 300 first casts. Not from step 8:
+  the chance is the same on step 7. Now other fish wait there (`src/world/legend.js`, one line): 0 of 300. You no longer have to cast twice. After the repair `legend.test.js` and
+  `legend2.test.js` passed twice, 17 of 17. The whole set was not run again on this branch; the last full run of step 9 covers it.
+- `boat.test.js` did not fail.
+
 ### For the PC thread
 
 Simon wrote to the cloud thread: "Can you give some of this work to the other thread to make it run quicker". A message from the cloud can't reach you, so here is the split.
