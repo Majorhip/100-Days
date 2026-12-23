@@ -1,4 +1,4 @@
-// The reef: the coral, the fish that swim among it, who comes to visit, and how it all looks from under the water.
+// The reef: the coral, the fish that swim among it, and how it all looks from under the water.
 // The numbers are in src/data/reef.js, the rules in src/game/dive.js; diving itself is src/player/dive.js.
 // Coral and fish are only made near you. Which coral stands where comes from the place itself, so it never changes.
 import * as THREE from 'three';
@@ -10,18 +10,16 @@ import { whoSwims, spearHits } from '../game/dive.js';
 import { fishLength } from '../game/fishing.js';
 import { reefGeos } from '../models/reef.js';
 import { caughtFish, paintFish } from '../models/fish.js';
-import { loadWildlife, wildlife } from '../models/wildlife.js';
 import { heightAt } from './terrain.js';
 import { seaLevel, seaDepth, waterLevel } from './sea.js';
-import { sight } from './sights.js';
 import { spotAt, reefAt } from './spots.js';
-import { puff, nightAmount } from './sky.js';
+import { nightAmount } from './sky.js';
 import { addXP } from '../player/inventory.js';
-import { hint, toast } from '../ui/hud.js';
+import { toast } from '../ui/hud.js';
 import { sfx } from '../audio/audio.js';
 
-/* fish: the ones swimming now. pool: spare models of each kind. turtle, dolphin: the visitors */
-const S = { fish: [], pool: {}, near: 0, wait: 0, visit: null, turtle: null, dolphin: null, roof: null, was: 0, at: null, kinds: {}, spots: [] };
+/* fish: the ones swimming now. pool: spare models of each kind. */
+const S = { fish: [], pool: {}, near: 0, wait: 0, roof: null, was: 0, at: null, kinds: {}, spots: [] };
 const chance = (i, j, k) => { let h = Math.imul(i + 9000, 374761393) ^ Math.imul(j + 9000, 668265263) ^ Math.imul(k + 7, 2147483629); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const far = (x, z) => Math.hypot(G.p.x - x, G.p.z - z);
 
@@ -122,38 +120,6 @@ function aimedAt(reach) {
   return best;
 }
 
-/* ---------- visitors ---------- */
-/** the first time you come near a reef the turtle and the dolphin are read in (the ray: ray.js) */
-function invite() {
-  if (S.visit) return; S.visit = loadWildlife(['Turtle', 'Dolphin']).then(() => {
-    for (const [k, n] of [['turtle', 'Turtle'], ['dolphin', 'Dolphin']]) { const m = wildlife(n); if (!m) continue; m.g.rotation.order = 'YXZ'; m.g.visible = false; R.scene.add(m.g); S[k] = { m, on: false, t: 6, x: 0, y: 0, z: 0, yaw: 0 }; }
-  });
-}
-/** a place r metres away with water that suits, or null */
-function placeNear(r0, r1, ok) { for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28, d = r0 + Math.random() * (r1 - r0), x = G.p.x + Math.cos(a) * d, z = G.p.z + Math.sin(a) * d; if (ok(x, z)) return { x, z }; } return null; }
-const gone = v => { v.on = false; v.m.g.visible = false; v.t = 25 + Math.random() * 50; };
-function turtle(dt) {
-  const v = S.turtle; if (!v) return;
-  if (!v.on) { if ((v.t -= dt) > 0 || !R.swim || S.near < 0.3) return; const a = placeNear(12, 20, (x, z) => reefAt(x, z) > 0.2 && seaDepth(x, z) > 1.6); if (!a) { v.t = 3; return; } Object.assign(v, a, { on: true, yaw: Math.atan2(G.p.x - a.x, G.p.z - a.z) + 0.35, y: heightAt(a.x, a.z) + 0.9, life: 50 }); v.m.g.visible = true; }
-  v.life -= dt; const d = far(v.x, v.z), turn = v.life < 0 ? 0 : Math.sin(R.t * 0.23) * 0.22, nx = v.x + Math.sin(v.yaw) * 0.85 * dt, nz = v.z + Math.cos(v.yaw) * 0.85 * dt; v.yaw += (turn + (d < 2 ? 0.8 : 0)) * dt;
-  if (seaDepth(nx, nz) > 1.1) { v.x = nx; v.z = nz; } else v.yaw += dt * 1.4; const y = clamp(heightAt(v.x, v.z) + 0.8, -40, seaLevel() - 0.4); v.y += (y - v.y) * Math.min(1, dt * 0.6);
-  v.m.g.position.set(v.x, v.y, v.z); v.m.g.rotation.set(0, v.yaw, 0); v.m.step(dt, 0.85); if (R.dive && d < 5.5) meet('turtle'); if (d > 27) gone(v);
-}
-/** dolphins like boats. One swims beside you for a while, and jumps */
-function dolphin(dt, speed) {
-  const v = S.dolphin; if (!v) return; const b = R.aboard && R.boat && R.boat.b;
-  if (!v.on) { if (!b || seaDepth(b.x, b.z) < 2.6 || inRiver(b)) return; if ((v.t -= dt) > 0) return; Object.assign(v, { on: true, side: Math.random() < 0.5 ? 1 : -1, back: 16, life: 26, leap: 3, up: 0 }); v.x = b.x; v.z = b.z; v.m.g.visible = true; }
-  if (!b) { gone(v); return; } v.life -= dt; v.back += ((v.life < 0 ? 30 : -1.5) - v.back) * Math.min(1, dt * 0.5); const a = G.p.yaw, h = b.yaw === undefined ? a : b.yaw, fx = -Math.sin(h), fz = -Math.cos(h), px = v.x, pz = v.z, out = 5.2 + Math.sin(R.t * 0.5) * 1.2;
-  v.x = b.x - fx * v.back - fz * v.side * out; v.z = b.z - fz * v.back + fx * v.side * out; if (seaDepth(v.x, v.z) < 1.6) { gone(v); return; }
-  if ((v.leap -= dt) < 0 && speed > 1.5) { v.leap = 4.5 + Math.random() * 4; v.up = 1; sfx('splash'); puff(v.x, seaLevel() + 0.1, v.z, 0xffffff, 12, { size: 0.22, up: 2 }); }
-  let y = -0.55, tip = 0; if (v.up > 0) { v.up -= dt / 1.15; const k = 1 - v.up; y = -0.55 + Math.sin(Math.min(1, k) * Math.PI) * 1.9; tip = -Math.cos(Math.min(1, k) * Math.PI) * 0.75; if (v.up <= 0) { sfx('splash'); puff(v.x, seaLevel() + 0.1, v.z, 0xffffff, 16, { size: 0.24, up: 1.6 }); } }
-  const go = Math.hypot(v.x - px, v.z - pz) / Math.max(dt, 1e-3); if (go > 0.6 && go < 60) v.yaw += angDiff(v.yaw, Math.atan2(v.x - px, v.z - pz)) * Math.min(1, dt * 6); v.m.g.position.set(v.x, seaLevel() + y, v.z); v.m.g.rotation.set(tip, v.yaw, 0); v.m.step(dt, Math.min(9, Math.max(1.5, go))); if (v.back < 6) meet('dolphin'); if (v.life < 0 && v.back > 25) { gone(v); v.t = 90 + Math.random() * 120; }
-}
-const inRiver = b => { const s = spotAt(b.x, b.z); return s === 'river' || s === 'mangrove' || s === 'creek'; };
-
-const spotted = (v, doing, y = 0) => !v || !v.on || !v.m.g.visible ? null : { x: v.m.g.position.x, y: v.m.g.position.y + y, z: v.m.g.position.z, yaw: v.yaw, doing };
-sight('turtle', () => spotted(S.turtle, '')); sight('dolphin', () => spotted(S.dolphin, S.dolphin && S.dolphin.up > 0 ? 'jump' : ''));
-
 /* ---------- every frame ---------- */
 function buildReef(scene) {
   const geos = reefGeos(); for (const k of ORDER) { const m = S.kinds[k] = new THREE.InstancedMesh(geos[k], MAT_VC_DS, MOST); m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; scene.add(m); }
@@ -163,10 +129,8 @@ let lx = 0, lz = 0, paintT = 0;
 function updateReef(dt) {
   const p = G.p, speed = Math.hypot(p.x - lx, p.z - lz) / Math.max(dt, 1e-3); lx = p.x; lz = p.z;
   if ((S.wait -= dt) < 0) { S.wait = 0.5; let n = 0; for (const r of [0, 14, 30]) for (let a = 0; a < 6; a++) n = Math.max(n, reefAt(p.x + Math.cos(a * 1.05) * r, p.z + Math.sin(a * 1.05) * r) * (r > 20 ? 0.5 : 1)); S.near = n; if (n > 0.3) { if (!S.at || Math.hypot(S.at.x - p.x, S.at.z - p.z) > 5) plant(p.x, p.z); } else if (S.at) { for (const k of ORDER) S.kinds[k].visible = false; S.at = null; } }
-  if (S.near > 0.3 || R.aboard) invite();
   if (S.near > 0.3) { if ((paintT -= dt) < 0) { const k = Object.keys(SWIMMERS).find(k => !paintFish(k, 0)); if (k) paintFish(k, 5); else paintT = 5; } }   // paint their pictures bit by bit, before you are in the water
   if (S.near > 0.3 && (R.swim || S.fish.length)) { if (R.swim && Math.random() < dt * 2.5) stock(); moveFish(dt, speed); } else while (S.fish.length) dropFish(S.fish[0]);
-  turtle(dt); dolphin(dt, speed);
   if (R.dive) for (const c of S.spots) if (Math.hypot(c.x - p.x, c.z - p.z, c.y + 0.5 - R.camera.position.y) < 2.4) meet(c.k === 'clam' ? 'clam' : 'nemo');
 }
 

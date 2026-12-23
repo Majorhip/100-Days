@@ -38,7 +38,7 @@ const KINDS = {
   Wallaby: { url: wallaby, go: 'Walk', fast: 'Hop' }, Cassowary: { url: cassowary, go: 'Walk', fast: 'Gallop' }, Chick: { url: chick, go: 'Walk', fast: 'Gallop' }, Pelican: { url: pelican, go: 'Walk', walk: 0.42 }, SeaEagle: { url: seaEagle, go: 'Fly', walk: 10.5 }, YoungEagle: { url: youngEagle, go: 'Fly', walk: 10.5 }, Hen: { url: hen, go: 'Walk', fast: 'Gallop', walk: 0.39, run: 1.2 },
   Gull: { url: gull, go: 'Walk', fast: 'Gallop' }, YoungGull: { url: youngGull, go: 'Walk', fast: 'Gallop' },
   Hermit: { url: hermit, go: 'Walk' }, HermitTall: { url: hermitTall, go: 'Walk' }, Goby: { url: goby, go: 'Dart' },
-  Turtle: { url: turtle, go: 'Swim', walk: 0.8, shine: 1 }, Dolphin: { url: dolphin, go: 'Swim', walk: 3, shine: 2 }, Stingray: { url: stingray, go: 'Swim', fast: 'Flee', walk: 0.9, run: 3, shine: 1 }, Whale: { url: whale, go: 'Swim', walk: 1.8, shine: 2 }, BoxJelly: { url: boxJelly, go: 'Swim', walk: 0.25, shine: 2 },
+  Turtle: { url: turtle, go: 'Swim', walk: 0.8, shine: 1 }, Dolphin: { url: dolphin, go: 'Swim', walk: 3, shine: 2 }, Stingray: { url: stingray, go: 'Swim', fast: 'Flee', walk: 0.9, run: 3, shine: 1 }, Whale: { url: whale, go: 'Swim', walk: 1.9, shine: 2 }, BoxJelly: { url: boxJelly, go: 'Swim', walk: 0.25, shine: 2 },
   Marlin: { url: marlin, go: 'Swim', fast: 'Run', walk: 2.4, run: 9, shine: 2 }
 };
 for (const n in GAITS) { const k = KINDS[n], g = GAITS[n]; if (!k) continue; if (g[k.go]) k.walk = gaitSpeed(g[k.go]); if (g[k.fast]) k.run = gaitSpeed(g[k.fast]); }

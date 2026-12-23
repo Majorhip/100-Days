@@ -70,6 +70,22 @@ const SPELLS = {
     next: { days: [2, 4], w: 1.2, seen: 8 },                           // the sand in the south
     deep: { days: [1, 2], w: 0.6, seen: 10, after: 'wetrun', more: 2 }   // out in deeper water
   },
+  turtle: {
+    grass: { days: [4, 7], w: 1.4, seen: 8 },                          // the sea grass off the town beach
+    next: { days: [3, 5], w: 1, seen: 9 },                             // the sea grass by the south island
+    deep: { days: [1, 2], w: 0.35, seen: 13, after: 'storm', more: 5 }   // out in deep water, away from the waves
+  },
+  dolphins: {
+    bay: { days: [2, 4], w: 1.3, seen: 6 },                            // out at sea, where the boats are
+    coast: { days: [2, 5], w: 0.7, seen: 14, after: 'wetrun', more: 3 },   // somewhere else along the coast
+    river: { days: [1, 3], w: 1, seen: 8 }                             // in over the bar, at high tide
+  },
+  whale: {
+    pass: { days: [1, 2], w: 1, seen: 4, to: 30 },                     // past the headland
+    none: { days: [2, 4], w: 1, seen: 3, to: 30 },
+    south: { days: [6, 9], w: 1, seen: 9, from: 31 },                  // and after that they are all far away
+    ice: { days: [6, 9], w: 1, seen: 9, from: 31 }
+  },
   wallaby: {
     home: { days: [3, 5], w: 1.5, seen: 8 },                           // the same grass every evening
     newgrass: { days: [3, 5], w: 1, seen: 9, after: 'wetrun', more: 2 },   // it has rained: there is better grass a bit further on

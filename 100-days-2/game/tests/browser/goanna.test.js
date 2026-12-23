@@ -5,7 +5,7 @@ import { player, CLEAN } from './browser.js';
 let q, run;
 beforeAll(async () => { q = await player(); ({ run } = q); await q.begin(); await run((S, G) => { const R = S.R; R.noCrocs = true; R.cinematic = true; G.p.x = -270; G.p.z = 262;
   window.__go = (secs, each, dt = 1 / 30) => { const Q = S.GOANNA; for (let t = 0; t < secs; t += dt) { G.hour += dt / 50; if (G.hour >= 24) { G.hour -= 24; G.day++; } R.t += dt; R.cinematic = false; S.updateGoanna(dt); R.cinematic = true; if (each && each(Q, t) === false) return t; } return secs; };
-  window.__set = (day, hour, spell, x = -262, z = 262, w = 'clear') => { G.day = day; G.hour = hour; G.weather = w; G.weatherHrs = 99; G.p.x = x; G.p.z = z; G.p.y = S.heightAt(x, z); S.catchUp(); G.alive.who.goanna = { s: spell, d: day, n: 3, l: {} }; S.GOANNA.on = false; };
+  window.__set = (day, hour, spell, x = -262, z = 262, w = 'clear') => { G.day = day; G.hour = hour; G.weather = w; G.weatherHrs = 99; G.p.x = x; G.p.z = z; G.p.y = S.heightAt(x, z); S.catchUp(); G.alive.who.goanna = { s: spell, d: day, n: 3, l: {} }; G.alive.used = {}; S.GOANNA.on = false; };
   /* __by(metres): you are suddenly so far from it */
   window.__by = d => { const w = S.GOANNA.w, a = Math.atan2(G.p.x - w.x, G.p.z - w.z); G.p.x = w.x + Math.sin(a) * d; G.p.z = w.z + Math.cos(a) * d; }; });
   await q.page.waitForFunction(() => { const S = window.__days2; __go(0.1); return !!S.GOANNA.w.m; }, { timeout: 20000, polling: 200 }); }, 60000);
