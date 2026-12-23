@@ -18,7 +18,7 @@ function refreshViewModel() {
 }
 function swingNow(dur) { if (R.swing <= 0) { R.swing = R.swingDur = dur; R.swingHit = true; } }
 /* Where each tool is held, in front of your eyes: [x, y, z, turned about x, y, z]. The arms follow it (src/player/arms.js) */
-const AT = { axe: [0.29, -0.29, -0.54, -0.42, -0.15, 0.10], pick: [0.15, -0.27, -0.55, -0.42, -0.05, -0.24], torch: [0.34, -0.33, -0.60, -0.15, -0.1, 0.10], rod: [0.25, -0.30, -0.48, -0.95, -0.1, 0.08], rodTwo: [0.15, -0.28, -0.47, -0.95, 0, 0.03], spear: [0.17, -0.235, -0.36, 0.03, 0.06, 0.05], hands: [0, 0, 0, 0, 0, 0] };
+const AT = { axe: [0.29, -0.29, -0.54, -0.42, -0.15, 0.10], pick: [0.12, -0.28, -0.51, -0.34, -0.02, -0.25], torch: [0.33, -0.33, -0.54, -0.18, -0.09, 0.08], rod: [0.24, -0.32, -0.53, -0.79, -0.08, 0.07], rodTwo: [0.15, -0.31, -0.53, -0.80, 0.04, 0.05], spear: [0.17, -0.235, -0.36, 0.03, 0.06, 0.05], hands: [0, 0, 0, 0, 0, 0] };
 const now = [0, 0, 0, 0, 0, 0], goal = [0, 0, 0, 0, 0, 0]; let last = null, draw = 0, reach = 0;
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** a chop, t from 0 to 1: how far the tool is over. Back first (below 0), then down hard, then slowly up again. It hits at 0.45 */
@@ -37,11 +37,12 @@ function updateViewModel(dt) {
   if (cls === 'spear' && R.spear === 'loading') { goal[0] = 0.09; goal[1] = -0.27; goal[2] = -0.22; goal[3] = 0.20; goal[4] = 0.10; }   // its end against your chest
   const quick = draw > 0.9 ? 1 : Math.min(1, dt * (f && f.phase === 'fly' ? 22 : 11)); for (let i = 0; i < 6; i++) now[i] += (goal[i] - now[i]) * quick;
   let [px, py, pz, rx, ry, rz] = now; const bob = 1 - 0.6 * (two ? 1 : 0); px += Math.sin(R.bob) * 0.010 * bob; py += Math.abs(Math.cos(R.bob * 0.5)) * 0.009 * bob + Math.sin(R.t * 1.5) * 0.0025 - (G.p.vy !== 0 ? 0.02 : 0) - draw * draw * 0.5;
+  R.chop = 0;   // how far over a chop is, 0 to 1 (src/player/arms.js)
   if (R.swing > 0) {
     R.swing -= dt; const t = 1 - Math.max(0, R.swing) / R.swingDur; R.swingAt = t;
     if (cls === 'rod') { const a = Math.sin(t * Math.PI); rx -= a * (two ? 0.6 : 0.5); pz -= a * 0.10; py += a * 0.04; }   // the throw
     else if (cls === 'spear') { const a = Math.exp(-t * 6) * Math.sin(Math.min(1, t * 9) * Math.PI / 2); rx += a * 0.12; pz += a * 0.07; }   // it kicks
-    else if (!hands) { const a = chop(t), h = Math.max(0, a); rx -= a * 0.95; ry += a * 0.10; rz += a * (cls === 'pick' ? 0.05 : 0.22); px -= h * (cls === 'pick' ? 0.05 : 0.12); py += (a < 0 ? -a * 0.22 : a * 0.05); pz -= h * 0.12; }
+    else if (!hands) { const a = chop(t), h = R.chop = Math.max(0, a); rx -= a * (a < 0 ? 0.95 : 0.72); ry += a * 0.10; rz += a * (cls === 'pick' ? 0.05 : 0.22); px -= h * (cls === 'pick' ? 0.05 : 0.12); py += (a < 0 ? -a * 0.22 : -a * 0.10); pz -= h * 0.02; }
     if (!R.swingHit && t >= 0.45) { R.swingHit = true; resolveSwing(); }
   }
   if (two) { if (f.phase === 'bite') rx += Math.sin(R.t * 40) * 0.03; if (f.phase === 'fight') { const shake = f.fight.mode === 'shake' ? 0.03 : f.pull ? 0.012 : 0.005; rx += Math.sin(R.t * 16) * shake; rz += Math.sin(R.t * 11) * shake * 0.6; } }

@@ -38,11 +38,12 @@ function turn(D, name, j, f, out) {
 const THUMB = V(-0.58, -0.2, -0.78).normalize();
 
 /* ---------- closing round something ---------- */
-/** how a round handle lies in the hand: across the palm, a little slanted. r: how thick. { at, dir (towards the thumb) } */
-const inHand = r => ({ at: V(0.001, -0.0145 - r, -0.069), dir: V(-1, 0, -0.26).normalize() });
+/** how a round handle lies in the hand: across the palm, slanted: by a little for an axe, by more for a rod, which
+ *  points ahead. r: how thick. { at, dir (towards the thumb) } */
+const SLANT = 0.26, inHand = (r, slant = SLANT) => ({ at: V(0.001, -0.0145 - r, -0.069), dir: V(-1, 0, -slant).normalize() });
 /** the fingers closed round a handle r metres thick (its radius): each bends until it touches */
-function closeRound(D, r) {
-  const { at, dir } = inHand(r), hand = NAMES.map(() => [0, 0, 0, 0]), p = [V(), V(), V(), V()], q = [Q(), Q(), Q()], u = V(), w = V(), c = V();
+function closeRound(D, r, slant) {
+  const { at, dir } = inHand(r, slant), hand = NAMES.map(() => [0, 0, 0, 0]), p = [V(), V(), V(), V()], q = [Q(), Q(), Q()], u = V(), w = V(), c = V();
   const joints = (n, f) => { const B = [D.at[n + '1'], D.at[n + '2'], D.at[n + '3'], D.tips[n]]; p[0].copy(B[0]).sub(D.at.Hand); let t = Q(); for (let j = 0; j < 3; j++) { t.multiply(turn(D, n, j, f, q[j])); p[j + 1].copy(B[j + 1]).sub(B[j]).applyQuaternion(t).add(p[j]); } };
   const gap = (a, b, ra, rb) => { let m = 9; for (let i = 0; i <= 6; i++) { u.lerpVectors(a, b, i / 6).sub(at); w.copy(dir).multiplyScalar(u.dot(dir)); m = Math.min(m, u.sub(w).length() - r - (ra + (rb - ra) * i / 6)); } return m; };
   NAMES.slice(0, 4).forEach((n, i) => { const f = hand[i], R = D.radii[n]; f[3] = [0.02, 0, 0, 0.03][i];
@@ -94,8 +95,8 @@ function makeLimb(model, D, side, mat) {
 /** where the wrist is and how the hand is turned when it holds a handle. m: the handle's place (its y runs along it); y: how far
  *  along it the hand is; round: how far round it the palm is; down: the thumb points down the handle */
 const _hm = new THREE.Matrix4(), _hy = V(), _hx = V(), _hz = V();
-function onHandle(m, y, r, round, down, out) {
-  const { at, dir } = inHand(r); _hy.copy(dir).multiplyScalar(down ? -1 : 1); _hz.copy(Y).addScaledVector(_hy, -Y.dot(_hy)).normalize(); _hx.crossVectors(_hy, _hz); _hm.makeBasis(_hx, _hy, _hz).transpose();   // the hand's own axes turned into the handle's
+function onHandle(m, y, r, round, down, out, slant) {
+  const { at, dir } = inHand(r, slant); _hy.copy(dir).multiplyScalar(down ? -1 : 1); _hz.copy(Y).addScaledVector(_hy, -Y.dot(_hy)).normalize(); _hx.crossVectors(_hy, _hz); _hm.makeBasis(_hx, _hy, _hz).transpose();   // the hand's own axes turned into the handle's
   _m.makeRotationY(round).multiply(_hm); _qf.setFromRotationMatrix(_m); _w.copy(at).applyQuaternion(_qf).negate(); _w.y += y; out.turn.setFromRotationMatrix(_m2.extractRotation(m)).multiply(_qf); out.at.copy(_w).applyMatrix4(m); return out;
 }
 const _m2 = new THREE.Matrix4();
@@ -103,4 +104,4 @@ const _m2 = new THREE.Matrix4();
 function mirrored(m) { const e = m.elements; for (const i of [1, 2, 3, 4, 8, 12]) e[i] = -e[i]; return m; }
 /** where the tips of the first finger and the thumb meet, from the wrist */
 function pinchAt(D, hand) { const tip = n => { const f = hand[NAMES.indexOf(n)], t = Q(), p = D.at[n + '1'].clone().sub(D.at.Hand), B = [D.at[n + '1'], D.at[n + '2'], D.at[n + '3'], D.tips[n]]; for (let j = 0; j < 3; j++) { t.multiply(turn(D, n, j, f, Q())); p.add(B[j + 1].clone().sub(B[j]).applyQuaternion(t)); } return p; }; return tip('Index').lerp(tip('Thumb'), 0.5); }
-export { HANDS, mixHands, measure, closeRound, makeLimb, onHandle, mirrored, pinchAt };
+export { HANDS, SLANT, mixHands, measure, closeRound, makeLimb, onHandle, mirrored, pinchAt };
