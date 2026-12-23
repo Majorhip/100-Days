@@ -31,6 +31,8 @@ const GAITS = {
     KaiWalk: { secs: 0.92, down: 0.58, go: 0.68, lift: 0.075, order: [0, 0.5] },     // bounces
     RodWalk: { secs: 0.94, down: 0.59, go: 0.66, lift: 0.070, order: [0, 0.5] },     // Kai with his rod
     CarryWalk: { secs: 1.14, down: 0.64, go: 0.58, lift: 0.045, order: [0, 0.5] },   // anybody with a box
+    BoWalk: { secs: 1.22, down: 0.63, go: 0.68, lift: 0.045, order: [0, 0.5] },     // big and easy
+    LilWalk: { secs: 0.80, down: 0.52, go: 0.60, lift: 0.080, order: [0, 0.5] },    // never just walks
     Turn: { secs: 1.0, down: 0.62, turn: 0.9, lift: 0.04, order: [0, 0.5] }
   }
 };
