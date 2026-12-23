@@ -31,6 +31,11 @@ const SPELLS = {
     laying: { days: [4, 6], w: 1.6, seen: 7 },                         // an egg a day
     broody: { days: [3, 5], w: 0.8, seen: 14 },                        // one of them sits, and won't move
     moult: { days: [5, 7], w: 3, from: 80, to: 90, once: true }        // no eggs, and feathers everywhere, when the days get shorter
+  },
+  wallaby: {
+    home: { days: [3, 5], w: 1.5, seen: 8 },                           // the same grass every evening
+    newgrass: { days: [3, 5], w: 1, seen: 9, after: 'wetrun', more: 2 },   // it has rained: there is better grass a bit further on
+    jumpy: { days: [1, 2], w: 0.7, seen: 10, after: 'storm', more: 3 }  // everything is frightening
   }
 };
 const WHO = { trevor: { roam: { days: [2, 3], w: 2, seen: 4 } }, gary: { roam: { days: [2, 3], w: 2, seen: 4 } }, princess: { full: { w: 2 } } };

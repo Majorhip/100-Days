@@ -27,7 +27,7 @@ import marlin from '../../assets/wildlife/Marlin.glb?url';
    src/data/gaits.js, those come from there) */
 const KINDS = {
   Croc: { url: croc, go: 'Walk', shine: 1 }, MudCrab: { url: mudCrab, go: 'Walk', fast: 'Gallop', walk: 0.08, run: 0.2, shine: 1 }, Goanna: { url: goanna, go: 'Walk', fast: 'Gallop', walk: 0.15, run: 0.52, shine: 1 },
-  Wallaby: { url: wallaby, go: 'Walk', fast: 'Gallop', walk: 1.7, run: 5 }, Cassowary: { url: cassowary, go: 'Walk', fast: 'Gallop', walk: 0.78, run: 3.6 }, Pelican: { url: pelican, go: 'Walk', walk: 0.42 }, SeaEagle: { url: seaEagle, go: 'Fly', walk: 9 }, Hen: { url: hen, go: 'Walk', fast: 'Gallop', walk: 0.39, run: 1.2 },
+  Wallaby: { url: wallaby, go: 'Walk', fast: 'Hop' }, Cassowary: { url: cassowary, go: 'Walk', fast: 'Gallop', walk: 0.78, run: 3.6 }, Pelican: { url: pelican, go: 'Walk', walk: 0.42 }, SeaEagle: { url: seaEagle, go: 'Fly', walk: 9 }, Hen: { url: hen, go: 'Walk', fast: 'Gallop', walk: 0.39, run: 1.2 },
   Turtle: { url: turtle, go: 'Swim', walk: 0.8, shine: 1 }, Dolphin: { url: dolphin, go: 'Swim', walk: 3, shine: 2 }, Stingray: { url: stingray, go: 'Swim', fast: 'Flee', walk: 0.9, run: 3, shine: 1 }, Whale: { url: whale, go: 'Swim', walk: 1.8, shine: 2 }, BoxJelly: { url: boxJelly, go: 'Swim', walk: 0.25, shine: 2 },
   Marlin: { url: marlin, go: 'Swim', fast: 'Run', walk: 2.4, run: 9, shine: 2 }
 };
@@ -54,7 +54,7 @@ function wildlife(name) {
 }
 /** what plays an animal's movements (Scout's too: src/models/animals.js). k: { go, fast, walk, run }; gaits: its part of src/data/gaits.js */
 function player({ g, bones, inner, clips, k, gaits = {} }) {
-  const mixer = new THREE.AnimationMixer(inner), act = {}; let now = null, held = null, rest = 'Idle', go = null; for (const n in clips) act[n] = mixer.clipAction(clips[n]);
+  const mixer = new THREE.AnimationMixer(inner), act = {}; let now = null, held = null, rest = 'Idle', soft = 0.35, go = null; for (const n in clips) act[n] = mixer.clipAction(clips[n]);
   const to = (n, fade) => { const a = act[n]; if (!a || a === now) return a; a.reset().setEffectiveTimeScale(1).setEffectiveWeight(1); a.setLoop(THREE.LoopRepeat, Infinity); a.clampWhenFinished = false; a.play(); if (now) { const was = now.getClip(), is = a.getClip(); if (gaits[was.name] && gaits[is.name]) a.time = now.time / was.duration * is.duration; now.crossFadeTo(a, fade, false); } now = a; return a; };   // (from one gait to another at the same point of the step, so the legs don't cross)
   mixer.addEventListener('finished', e => { if (!held || e.action !== act[held.name]) return; const then = held.then; held = null; if (then) then(); });
   to('Idle', 0); now.time = Math.random() * now.getClip().duration; mixer.update(0);
@@ -63,7 +63,7 @@ function player({ g, bones, inner, clips, k, gaits = {} }) {
     /** play a movement until told otherwise, or once: then step() goes back to standing or walking. play(null) lets go of it */
     play(n, { once = false, fade = 0.25, then = null } = {}) { if (!n) { held = null; return; } if (!act[n]) return; if (once && act[n] === now) now = null; const a = to(n, fade); held = { name: n, then }; if (once) { a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; } },
     /** what it does when it stands: 'Idle', or for instance 'Gape', 'Asleep', 'Float', 'Glide', 'Eating' */
-    still(n) { if (act[n]) rest = n; },
+    still(n) { if (act[n] && n !== rest) { soft = n === 'Lie' || rest === 'Lie' ? 1.1 : 0.35; rest = n; } },
     /** which gait to move with, such as 'Crawl'; null: whichever suits the speed */
     gait(n) { go = act[n] ? n : null; },
     /** how fast it does the movement it is in: 1 is as it was made */
@@ -74,7 +74,7 @@ function player({ g, bones, inner, clips, k, gaits = {} }) {
     step(dt, speed = 0, turn = 0) {
       const own = go || speed > 0.02 && gaits[k.go] && !(k.fast && speed > (k.walk + k.run) / 2) && k.go;
       if (held) { /* until it is over */ } else if (speed > 0.02 && gaits[own]) to(own, 0.25).setEffectiveTimeScale(Math.min(3, speed / gaitSpeed(gaits[own]))); else if (Math.abs(turn) > 0.08 && gaits.Turn && !(speed > 0.02)) to(turn > 0 ? 'TurnL' : 'TurnR', 0.25).setEffectiveTimeScale(Math.min(3, Math.abs(turn) / gaitSpeed(gaits.Turn)));
-      else { if (speed > 0.02) { const fast = k.fast && speed > (k.walk + k.run) / 2; to(fast ? k.fast : k.go, 0.25).setEffectiveTimeScale(Math.min(3, Math.max(0.5, speed / (fast ? k.run : k.walk)))); } else to(rest, 0.35); }
+      else { if (speed > 0.02) { const fast = k.fast && speed > (k.walk + k.run) / 2; to(fast ? k.fast : k.go, 0.25).setEffectiveTimeScale(Math.min(3, Math.max(0.5, speed / (fast ? k.run : k.walk)))); } else to(rest, soft); }
       mixer.update(dt);
     }
   };
