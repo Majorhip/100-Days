@@ -13,6 +13,7 @@ import mudCrab from '../../assets/wildlife/MudCrab.glb?url';
 import goanna from '../../assets/wildlife/Goanna.glb?url';
 import wallaby from '../../assets/wildlife/Wallaby.glb?url';
 import cassowary from '../../assets/wildlife/Cassowary.glb?url';
+import chick from '../../assets/wildlife/Chick.glb?url';
 import pelican from '../../assets/wildlife/Pelican.glb?url';
 import seaEagle from '../../assets/wildlife/SeaEagle.glb?url';
 import hen from '../../assets/wildlife/Hen.glb?url';
@@ -27,7 +28,7 @@ import marlin from '../../assets/wildlife/Marlin.glb?url';
    src/data/gaits.js, those come from there) */
 const KINDS = {
   Croc: { url: croc, go: 'Walk', shine: 1 }, MudCrab: { url: mudCrab, go: 'Walk', fast: 'Gallop', walk: 0.08, run: 0.2, shine: 1 }, Goanna: { url: goanna, go: 'Walk', fast: 'Gallop', shine: 1 },
-  Wallaby: { url: wallaby, go: 'Walk', fast: 'Hop' }, Cassowary: { url: cassowary, go: 'Walk', fast: 'Gallop', walk: 0.78, run: 3.6 }, Pelican: { url: pelican, go: 'Walk', walk: 0.42 }, SeaEagle: { url: seaEagle, go: 'Fly', walk: 9 }, Hen: { url: hen, go: 'Walk', fast: 'Gallop', walk: 0.39, run: 1.2 },
+  Wallaby: { url: wallaby, go: 'Walk', fast: 'Hop' }, Cassowary: { url: cassowary, go: 'Walk', fast: 'Gallop' }, Chick: { url: chick, go: 'Walk', fast: 'Gallop' }, Pelican: { url: pelican, go: 'Walk', walk: 0.42 }, SeaEagle: { url: seaEagle, go: 'Fly', walk: 9 }, Hen: { url: hen, go: 'Walk', fast: 'Gallop', walk: 0.39, run: 1.2 },
   Turtle: { url: turtle, go: 'Swim', walk: 0.8, shine: 1 }, Dolphin: { url: dolphin, go: 'Swim', walk: 3, shine: 2 }, Stingray: { url: stingray, go: 'Swim', fast: 'Flee', walk: 0.9, run: 3, shine: 1 }, Whale: { url: whale, go: 'Swim', walk: 1.8, shine: 2 }, BoxJelly: { url: boxJelly, go: 'Swim', walk: 0.25, shine: 2 },
   Marlin: { url: marlin, go: 'Swim', fast: 'Run', walk: 2.4, run: 9, shine: 2 }
 };

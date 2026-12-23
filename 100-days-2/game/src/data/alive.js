@@ -32,6 +32,11 @@ const SPELLS = {
     broody: { days: [3, 5], w: 0.8, seen: 14 },                        // one of them sits, and won't move
     moult: { days: [5, 7], w: 3, from: 80, to: 90, once: true }        // no eggs, and feathers everywhere, when the days get shorter
   },
+  cassowary: {
+    tree: { days: [3, 5], w: 1.4, seen: 7 },                           // one tree, until the fruit is gone
+    walking: { days: [1, 2], w: 1, seen: 9 },                          // from tree to tree
+    creek: { days: [1, 3], w: 0.8, seen: 9 }                           // by the water, in the heat
+  },
   goanna: {
     walk: { days: [2, 4], w: 1.4, seen: 7 },                           // for hours and hours
     spot: { days: [2, 4], w: 1, seen: 8 },                             // one good warm place, every day the same
