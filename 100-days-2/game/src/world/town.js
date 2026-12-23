@@ -20,20 +20,35 @@ import { POIS } from '../player/targeting.js';
 import { hint } from '../ui/hud.js';
 import { sfx } from '../audio/audio.js';
 
-const T = { doors: {}, box: {}, folk: {}, poi: {}, lamps: null, board: null, boardKey: '', cv: null, signCv: null, signTex: null };
+const T = { doors: {}, leaf: {}, windows: null, box: {}, folk: {}, poi: {}, lamps: null, board: null, boardKey: '', cv: null, signCv: null, signTex: null };
 const shade = (c, k) => new THREE.Color(c).multiplyScalar(k).getHex();
 
 /** is anybody there? */
 function placeOpen(id, day = G.day, hour = G.hour) { const p = PLACES[id], [a, b] = p.hours; return p.sun ? hour >= a && hour < b : shopOpen(day, hour, p.sunTo).open; }
+
+/* the staff doors: in a side wall (door: which side), or in the front (0). Nev's shed is open, so he has none */
+const DOOR = { w: 0.94, h: 2.04 };
+/** the middle of its door, measured from the middle of the building */
+const doorAt = p => p.door ? { x: p.door * p.w / 2, z: p.d / 2 - 1.0 } : { x: 0.6, z: p.d / 2 };
+/** one leaf, on its hinge. T.leaf[id]: { m, shut: how it is turned when shut, open: and 90 degrees more, k: how far open, 0 to 1 } */
+function leaf(id, p) {
+  const q = doorAt(p), side = p.door !== 0, w = DOOR.w - 0.02, m = new THREE.Mesh(merge([part(box(w, DOOR.h - 0.03, 0.045), 0x3f5a48, [w / 2, DOOR.h / 2, 0]), part(box(w - 0.24, 0.62, 0.055), 0x4d6a57, [w / 2, 0.52, 0]), part(box(w - 0.24, 0.62, 0.055), 0x4d6a57, [w / 2, 1.42, 0]), part(sph(0.035, 6, 4), 0xd8c070, [w - 0.08, 1.0, 0.05]), part(sph(0.035, 6, 4), 0xd8c070, [w - 0.08, 1.0, -0.05])]), MAT_VC);
+  // the hinge is on the side away from the street, so an open door never stands in the way
+  const M = at(p, p.y), v = new THREE.Vector3(side ? q.x : q.x - DOOR.w / 2 + 0.01, 0.01, side ? q.z - DOOR.w / 2 + 0.01 : q.z).applyMatrix4(M), base = p.face * Math.PI / 2, shut = base + (side ? -Math.PI / 2 : 0);
+  m.position.copy(v); m.rotation.y = shut; m.castShadow = true; m.name = 'door'; return T.leaf[id] = { m, shut, open: shut + (side ? (p.door > 0 ? 1 : -1) * 1.75 : -1.75), k: 0 };
+}
 
 /* ---------- one building, facing +z, its floor at y = 0 ---------- */
 function house(p) {
   const { w, d, h, wall, roof, trim, gap } = p, out = [], f = d / 2, W2 = w / 2, dark = 0x4a3d30, top = p.open ? h - 0.55 : 2.25, low = p.open ? 0 : 1.0;
   const boards = (len, x, y0, y1, z, turn, c = wall) => { const n = Math.max(1, Math.round((y1 - y0) / 0.2)), s = (y1 - y0) / n; for (let i = 0; i < n; i++) out.push(part(box(len, s + 0.02, 0.05), shade(c, 0.95 + (i * 7 % 5) * 0.022), [x, y0 + (i + 0.5) * s, z], [turn ? 0 : -0.10, turn, 0], null, 0.03)); };
   out.push(part(box(w - 0.3, 2.2, d - 0.3), dark, [0, -1.12, 0], null, null, 0.08), part(box(w + 0.1, 0.1, d + 0.1), 0x7d6a50, [0, -0.03, 0]));   // the stumps and the floor
-  boards(w, 0, 0, h, -f, 0); for (const s of [-1, 1]) { for (let i = 0, n = Math.round(h / 0.2); i < n; i++) out.push(part(box(0.05, h / n + 0.02, d), shade(wall, 0.92 + (i * 7 % 5) * 0.022), [s * W2, (i + 0.5) * h / n, 0], [0, 0, s * 0.10], null, 0.03)); for (const z of [-f, f]) out.push(part(box(0.14, h, 0.14), trim, [s * W2, h / 2, z])); }
+  /* a side wall; the staff door's side has a hole in it, and beside that a small window */
+  const wallSide = (s, i, n, z0, z1) => out.push(part(box(0.05, h / n + 0.02, z1 - z0), shade(wall, 0.92 + (i * 7 % 5) * 0.022), [s * W2, (i + 0.5) * h / n, (z0 + z1) / 2], [0, 0, s * 0.10], null, 0.03));
+  boards(w, 0, 0, h, -f, 0); for (const s of [-1, 1]) { const hole = s === p.door; for (let i = 0, n = Math.round(h / 0.2); i < n; i++) if (hole && (i + 0.5) * h / n < DOOR.h) { wallSide(s, i, n, -f, doorAt(p).z - DOOR.w / 2); wallSide(s, i, n, doorAt(p).z + DOOR.w / 2, f); } else wallSide(s, i, n, -f, f);
+    if (hole) { const z = doorAt(p).z, x = s * W2; for (const k of [-1, 1]) out.push(part(box(0.12, DOOR.h, 0.09), trim, [x, DOOR.h / 2, z + k * (DOOR.w / 2 + 0.03)])); out.push(part(box(0.12, 0.1, DOOR.w + 0.24), trim, [x, DOOR.h + 0.02, z]), part(box(0.36, 0.09, DOOR.w), 0x7d6a50, [x + s * 0.2, -0.02, z]), part(box(0.09, 0.82, 0.92), trim, [x, 1.55, z - 1.5]), part(box(0.11, 0.70, 0.80), 0x2c3c44, [x, 1.55, z - 1.5])); } for (const z of [-f, f]) out.push(part(box(0.14, h, 0.14), trim, [s * W2, h / 2, z])); }
   if (!gap) {   // no counter: a door and a window
-    boards(w, 0, 0, h, f, 0); out.push(part(box(1.06, 2.12, 0.1), trim, [0.6, 1.06, f]), part(box(0.9, 2.04, 0.13), 0x3f5a48, [0.6, 1.02, f]), part(sph(0.04, 6, 4), 0xd8c070, [0.95, 1.0, f + 0.09]), part(box(1.5, 1.06, 0.1), trim, [-1.8, 1.55, f]), part(box(1.36, 0.92, 0.13), 0x2c3c44, [-1.8, 1.55, f]), part(box(0.05, 0.92, 0.15), trim, [-1.8, 1.55, f]));
+    const D = doorAt(p).x, a = -W2, b = D - DOOR.w / 2, c = D + DOOR.w / 2; boards(b - a, (a + b) / 2, 0, DOOR.h, f, 0); boards(W2 - c, (c + W2) / 2, 0, DOOR.h, f, 0); boards(w, 0, DOOR.h, h, f, 0); for (const k of [b - 0.03, c + 0.03]) out.push(part(box(0.09, DOOR.h, 0.12), trim, [k, DOOR.h / 2, f])); out.push(part(box(DOOR.w + 0.24, 0.1, 0.12), trim, [D, DOOR.h + 0.02, f]), part(box(1.5, 1.06, 0.1), trim, [-1.8, 1.55, f]), part(box(1.36, 0.92, 0.13), 0x2c3c44, [-1.8, 1.55, f]), part(box(0.05, 0.92, 0.15), trim, [-1.8, 1.55, f]));
   } else {
     const side = (w - gap) / 2; for (const s of [-1, 1]) { boards(side, s * (gap + side) / 2, 0, h, f, 0); out.push(part(box(0.1, top - low, 0.16), trim, [s * gap / 2, (top + low) / 2, f])); }
     if (!p.open) { boards(gap, 0, 0, low, f, 0); out.push(part(box(gap + 0.24, 0.07, 0.62), 0xa07c50, [0, low + 0.03, f + 0.04])); }
@@ -77,7 +92,7 @@ function canvas(w, h, again) { const cv = document.createElement('canvas'); cv.w
 /* ---------- putting it up (src/boot.js, after the jetty and before the trees) ---------- */
 const at = (p, y) => new THREE.Matrix4().makeTranslation(p.x, y, p.z).multiply(new THREE.Matrix4().makeRotationY(p.face * Math.PI / 2));
 function buildTown(scene) {
-  R.lamps = []; const whole = [], signs = [], lamps = [], ids = Object.keys(PLACES); T.signCv = canvas(SIGN.w, SIGN.h * (ids.length + 1), () => paintSigns()); T.signTex = new THREE.CanvasTexture(T.signCv); T.signTex.anisotropy = 4;
+  R.lamps = []; const whole = [], signs = [], lamps = [], panes = [], ids = Object.keys(PLACES); T.signCv = canvas(SIGN.w, SIGN.h * (ids.length + 1), () => paintSigns()); T.signTex = new THREE.CanvasTexture(T.signCv); T.signTex.anisotropy = 4;
   ids.forEach((id, i) => {
     const p = PLACES[id], hw = p.d / 2, hd = p.w / 2; let y = -9; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) y = Math.max(y, heightAt(p.x + a * hw, p.z + b * hd)); p.y = y + 0.12;
     const M = at(p, p.y), f = p.d / 2, put = g => { g.applyMatrix4(M); return g; }; whole.push(put(merge(house(p)))); T.box[id] = addCollider({ x: p.x, z: p.z, hw: hw + 0.05, hd: hd + 0.05 });
@@ -85,7 +100,9 @@ function buildTown(scene) {
     if (!p.open) for (const s of [-1, 1]) { const q = new THREE.Vector3(s * (p.w / 2 - 0.1), 0, f + 1.5).applyMatrix4(M); addCollider({ x: q.x, z: q.z, r: 0.12 }); }
     { const q = new THREE.Vector3(0, Math.min(p.h - 0.35, 2.55), f + 0.9).applyMatrix4(M); R.lamps.push({ x: q.x, y: q.y, z: q.z }); }   // (it gives light at night: src/build/update.js)
     lamps.push(put(merge([part(sph(0.09, 8, 6), 0xffffff, [p.gap ? 0 : -0.1, Math.min(p.h - 0.35, 2.55), f + 0.28], null, null, 0), ...(p.gap ? [] : [part(box(1.3, 0.86, 0.02), 0xffffff, [-1.8, 1.55, f + 0.07], null, null, 0)])])));
-    if (p.gap) { const ph = p.open ? p.h - 0.55 : 1.25, slats = []; for (let k = 0; k < ph / 0.16; k++) slats.push(part(box(p.gap, 0.165, 0.05), k % 2 ? 0xb8b4a8 : 0x9c988c, [0, (p.open ? 0 : 1.05) + (k + 0.5) * 0.16, f - 0.06], null, null, 0.02)); const m = new THREE.Mesh(put(merge(slats)), MAT_VC); m.visible = false; m.castShadow = true; scene.add(m); T.doors[id] = m; }
+    if (p.gap) { const ph = p.open ? p.h - 0.55 : 1.25, slats = []; for (let k = 0; k < ph / 0.16; k++) slats.push(part(box(p.gap, 0.165, 0.05), k % 2 ? 0xb8b4a8 : 0x9c988c, [0, (p.open ? 0 : 1.05) + (k + 0.5) * 0.16, f - 0.06], null, null, 0.02)); const m = new THREE.Mesh(put(merge(slats)), MAT_VC); m.visible = false; m.castShadow = true; scene.add(m); T.doors[id] = Object.assign(m, { top: p.y + (p.open ? ph : 1.05 + ph) }); }
+    if (p.door !== undefined) scene.add(leaf(id, p).m);
+    if (p.door) { const q = doorAt(p); panes.push(put(merge([part(box(0.125, 0.62, 0.72), 0xffffff, [q.x, 1.55, q.z - 1.5], null, null, 0)]))); } else if (p.open) panes.push(put(merge([part(box(1.1, 0.5, 0.02), 0xffffff, [2.6, 2.75, f + 0.02], null, null, 0)])));
   });
   // this and that: crates, pots, buoys, a bench, flags across the street
   const bits = [], on = (x, z) => heightAt(x, z), P = (...a) => bits.push(part(...a)), S = TOWN.street;
@@ -99,6 +116,7 @@ function buildTown(scene) {
   whole.push(merge(bits)); const town = new THREE.Mesh(BufferGeometryUtils.mergeBufferGeometries(whole), MAT_VC); town.castShadow = town.receiveShadow = true; town.name = 'town'; scene.add(town);
   const words = litMat({}); words.map = T.signTex; words.name = 'signs'; paintSigns(); scene.add(new THREE.Mesh(BufferGeometryUtils.mergeBufferGeometries(signs), words));
   const glow = litMat({ color: 0x8a7a58, emissive: 0xffc870, emissiveIntensity: 0 }); T.lamps = glow; scene.add(new THREE.Mesh(BufferGeometryUtils.mergeBufferGeometries(lamps), glow));
+  T.windows = litMat({ color: 0x3c4a50, emissive: 0xffc870, emissiveIntensity: 0 }); T.windows.name = 'windows'; scene.add(new THREE.Mesh(BufferGeometryUtils.mergeBufferGeometries(panes), T.windows));   // (lit when they are home)
   // the board, beside the co-op's counter
   { const p = PLACES.coop; T.cv = canvas(512, 640, () => paintBoard()); T.board = new THREE.CanvasTexture(T.cv); T.board.anisotropy = 4; const g = new THREE.PlaneGeometry(1.5, 1.875); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(at(p, p.y), new THREE.Matrix4().makeTranslation(-3.05, 1.35, p.d / 2 + 0.12))); const m = litMat({}); m.map = T.board; m.name = 'board'; scene.add(new THREE.Mesh(g, m)); }
   // the boat Nev is working on
@@ -108,23 +126,22 @@ function buildTown(scene) {
 function spot(id) { const p = PLACES[id], f = p.d / 2, l = p.out !== undefined ? [p.out, p.open ? f + 0.75 : f + 0.95] : [0, f - 0.42]; return { x: p.x + p.face * l[1], z: p.z - p.face * l[0], y: p.out !== undefined ? heightAt(p.x + p.face * l[1], p.z - p.face * l[0]) : p.y }; }
 function pois(id) {
   const p = PLACES[id], s = spot(id), out = p.out !== undefined, x = out ? s.x : p.x + p.face * (p.d / 2 + 0.2);
-  if (out) T.folk[id + '_c'] = addCollider({ x: s.x, z: s.z, r: 0.34 });
   POIS.push(T.poi[id] = { id, x, y: s.y + 0.7, z: s.z, reach: 3.7, tall: 1.2, label: () => T.folk[id] && T.folk[id].away ? 'Talk to ' + p.who : placeOpen(id) ? p.does : p.gap || out ? p.n.charAt(0) + p.n.slice(1).toLowerCase() + ': shut' : '', act: () => visit(id) });
 }
 function visit(id) {
   const p = PLACES[id]; if (T.folk[id] && T.folk[id].away) { if (!(R.storyTalk && R.storyTalk(id))) R.say([p.who.toUpperCase() + ': ' + (CHAT[p.who] || ['Hm.'])[0]]); return; }
   if (!placeOpen(id)) { const s = shopOpen(G.day, G.hour, p.sunTo); hint(p.sun ? 'Nobody\'s here. Back at ' + p.hours[0] + ' am.' : s.why + ' Open again ' + (s.next === G.day ? 'today' : s.next === G.day + 1 ? 'tomorrow' : 'on ' + dayName(s.next)) + ' at 6 am.', 3.5); sfx('deny'); return; }
-  if (T.folk[id]) T.folk[id].turn = 1;
+  if (R.folkCalled) R.folkCalled(id);   // (src/world/folk.js: they come back, wherever they were)
   if (R.storyTalk && R.storyTalk(id)) return;   // (src/world/story.js: something to say first)
   if (id === 'coop' || id === 'bait' || id === 'shed') { R.openShop(id); return; }
   R.chatN = R.chatN || {}; const lines = CHAT[p.who], n = R.chatN[id] = (R.chatN[id] === undefined ? G.day : R.chatN[id] + 1); R.say([p.who.toUpperCase() + ': ' + lines[n % lines.length]]);
 }
 /** once the people have loaded (src/ui/loading.js) */
-function peopleArrive() { for (const id in PLACES) { const q = person(PLACES[id].who); if (!q) continue; const s = spot(id); q.g.position.set(s.x, s.y, s.z); q.yaw = q.g.rotation.y = PLACES[id].face * Math.PI / 2; R.scene.add(q.g); T.folk[id] = Object.assign(q, { id }); } }
+function peopleArrive() { for (const id in PLACES) { const q = person(PLACES[id].who); if (!q) continue; const s = spot(id); q.g.position.set(s.x, s.y, s.z); q.yaw = q.g.rotation.y = PLACES[id].face * Math.PI / 2; R.scene.add(q.g); T.folk[id] = Object.assign(q, { id }); } if (R.folkArrive) R.folkArrive(); }
 
 /** somebody is somewhere else for a while: at = { x, y, z, yaw }, or null: back to work. (src/world/story.js) */
 function placeFolk(id, at) {
-  const s = at || { ...spot(id), yaw: PLACES[id].face * Math.PI / 2 }, q = T.folk[id], o = T.poi[id], p = PLACES[id]; if (q && q.g) { q.g.position.set(s.x, s.y, s.z); q.yaw = s.yaw; q.g.rotation.y = s.yaw; q.away = !!at; }
+  const s = at || { ...spot(id), yaw: PLACES[id].face * Math.PI / 2 }, q = T.folk[id], o = T.poi[id], p = PLACES[id]; if (q && q.g) { if (at || !R.folkBack || !R.folkBack(id)) { q.g.position.set(s.x, s.y, s.z); q.yaw = s.yaw; q.g.rotation.y = s.yaw; } q.away = !!at; }
   Object.assign(o, at ? { x: s.x, y: s.y + 0.7, z: s.z } : { x: p.out !== undefined ? s.x : p.x + p.face * (p.d / 2 + 0.2), y: s.y + 0.7, z: s.z });
 }
 
@@ -133,11 +150,10 @@ function updateTown(dt) {
   if (!T.lamps) return; const p = G.p, dx = Math.max(TOWN.x0 - p.x, p.x - TOWN.x1, 0), dz = Math.max(TOWN.z0 - p.z, p.z - TOWN.z1, 0), far = Math.hypot(dx, dz);
   T.lamps.emissiveIntensity = nightAmount() * 0.95; const gone = far > 260; if (gone && !Object.keys(PLACES).some(id => T.folk[id] && T.folk[id].away)) { for (const id in PLACES) if (T.folk[id]) T.folk[id].g.visible = false; return; }   // (somebody who is out with you is still there)
   const key = G.day + '|' + Object.keys(G.fish || {}).length + '|' + JSON.stringify(G.glut || {}) + '|' + (G.order ? G.order.id + G.order.got : '') + (R.thanks ? '!' : ''); if (!gone && key !== T.boardKey) { T.boardKey = key; paintBoard(); } if (!gone && (G.story.town || '') !== (T.town || '')) paintSigns();
-  for (const id in PLACES) {
-    const open = placeOpen(id), q = T.folk[id]; if (T.doors[id]) T.doors[id].visible = !open; if (T.folk[id + '_c']) T.folk[id + '_c'].off = !open || !!(q && q.away); if (!q || !q.g) continue;
-    const d = Math.hypot(q.g.position.x - p.x, q.g.position.z - p.z); q.g.visible = (open && !gone || q.away) && !q.hide && d < 70; if (!q.g.visible) continue; q.body.castShadow = d < 16; if (d > 45) continue;   // (a far one's shadow costs time and can't be seen)
-    const rest = q.yaw, to = d < 6 ? rest + clamp(angDiff(rest, Math.atan2(p.x - q.g.position.x, p.z - q.g.position.z)), -0.75, 0.75) : rest; q.g.rotation.y += angDiff(q.g.rotation.y, to) * Math.min(1, dt * 4); q.step(dt);
+  for (const id in T.doors) {   // the shutters come down slowly
+    const m = T.doors[id], to = placeOpen(id) ? 0 : 1; m.k = m.k === undefined ? to : m.k + clamp(to - m.k, -dt / 1.6, dt / 1.6); m.visible = m.k > 0.01; if (m.visible) { m.scale.y = m.k; m.position.y = m.top * (1 - m.k); }
   }
+  R.folkStep(dt, far);
 }
 
 export { placeFolk, buildTown, peopleArrive, updateTown, placeOpen, visit, paintBoard, T as TOWNSFOLK };

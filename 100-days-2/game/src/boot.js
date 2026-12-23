@@ -59,6 +59,7 @@ import './ui/shop.js';
 import { updateTide } from './ui/tide.js';
 import { updateTackle } from './ui/fishing.js';
 import { buildMayor, mayorArrives, updateMayor } from './world/mayor.js';
+import './world/folk.js';
 import { updateScout } from './world/scout.js';
 import { buildStory, updateStory, arrive } from './world/story.js';
 import './world/legend.js';
