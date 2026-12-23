@@ -139,6 +139,10 @@ export { jobOn, flagAt, stopAt, way as folkWay, plan as folkPlan, upAt, nearest 
 export * from './world/folk.js';
 export { FOLK_THINGS } from './world/folk-things.js';
 export * from './world/scout.js';
+export * from './world/walker.js';
+export * from './world/hens.js';
+export * from './data/hens.js';
+export * from './game/hens.js';
 export * from './world/story.js';
 export * from './ui/story.js';
 export { hutAt, mozzies, smokeStep, skillLevel, washedUp } from './game/camp.js';

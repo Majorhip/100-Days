@@ -26,6 +26,11 @@ const SPELLS = {
     shadow: { days: [2, 4], w: 1.2, seen: 7 },                         // goes where you go
     guarding: { days: [1, 3], w: 0.8, seen: 9 },                       // lies at the edge of the camp, looking out
     lazy: { days: [1, 2], w: 0.8, seen: 9 }                            // no
+  },
+  hens: {
+    laying: { days: [4, 6], w: 1.6, seen: 7 },                         // an egg a day
+    broody: { days: [3, 5], w: 0.8, seen: 14 },                        // one of them sits, and won't move
+    moult: { days: [5, 7], w: 3, from: 80, to: 90, once: true }        // no eggs, and feathers everywhere, when the days get shorter
   }
 };
 const WHO = { trevor: { roam: { days: [2, 3], w: 2, seen: 4 } }, gary: { roam: { days: [2, 3], w: 2, seen: 4 } }, princess: { full: { w: 2 } } };
