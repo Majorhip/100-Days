@@ -44,7 +44,7 @@ const MODELS = {
   People: { file: join(ROOT, 'assets', 'people', 'people.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], ball: [0, -0.012, 0.160], people: true, sweep: [['Clap', 'Palm.L', 'x']] },
   Man: { file: join(GAME1, 'assets', 'animals', 'raw', 'Man.glb'), scale: SIZE, speed: {}, feet: [['Foot.L', 'left'], ['Foot.R', 'right']], only: ['Walk', 'Run', 'Sitting', 'Standing'], sweep: [['Sitting', 'Hips', 'y'], ['Standing', 'Hips', 'y'], ['Walk', 'Hips', 'y']] }
 };
-const GAIT = /^(\w*Walk|Gallop|Run|Crawl|Haul|Hop|Bound|Trot|Shuffle)$/, clipName = n => n.replace(/^.*\|(Man_)?/, '');
+const GAIT = /^(\w*Walk|Gallop|Run|Crawl|Haul|Hop|Bound|Trot|Shuffle|Climb)$/, clipName = n => n.replace(/^.*\|(Man_)?/, '');
 
 let io = null;
 async function open(file) { if (!io) { await MeshoptDecoder.ready; io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }); } return (await io.read(file)).getRoot(); }

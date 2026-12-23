@@ -56,6 +56,14 @@ const GAITS = {
     Hop: { secs: 0.45, down: 0.42, go: 0.40, lift: 0.075, order: [0, 0] },
     Bound: { secs: 0.42, down: 0.27, go: 0.66, lift: 0.120, order: [0, 0] },
     Turn: { secs: 0.60, down: 0.50, turn: 0.80, lift: 0.060, order: [0, 0] }
+  },
+  /* A goanna walks as a crocodile does, feet in opposite corners together, but sprawling, its back bending from side to side. Up a tree it moves one
+     leg at a time, so three always hold on. (All G) */
+  Goanna: {
+    Walk: { secs: 0.80, down: 0.64, go: 0.17, lift: 0.028, order: [0.05, 0.55, 0.5, 0] },
+    Gallop: { secs: 0.26, down: 0.36, go: 0.26, lift: 0.035, order: [0.05, 0.55, 0.5, 0] },
+    Climb: { secs: 0.60, down: 0.75, go: 0.15, lift: 0.022, order: [0.25, 0.75, 0, 0.5] },
+    Turn: { secs: 0.80, down: 0.70, turn: 0.70, lift: 0.024, order: [0, 0.5, 0.75, 0.25] }
   }
 };
 /** metres a second at which a gait's feet stay still on the ground (for a turn on the spot: radians a second) */
