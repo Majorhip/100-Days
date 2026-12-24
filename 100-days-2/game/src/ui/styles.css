@@ -15,14 +15,18 @@ button.mini { font-size:12px; padding:3px 8px; border-radius:7px; margin-left:8p
 @keyframes bob { 50% { transform:translateY(-12px) rotate(8deg); } }
 
 /* ---------- title ---------- */
-#title { position:fixed; inset:0; z-index:40; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(ellipse at center, rgba(0,0,0,.1), rgba(0,0,0,.6)); overflow:auto; padding:20px; }
+/* in the middle when it fits, and from the top when it doesn't (justify-content:center would push the top out of reach). The small print is the last thing, not pinned over the rest */
+#title { position:fixed; inset:0; z-index:40; display:flex; flex-direction:column; align-items:center; background:radial-gradient(ellipse at center, rgba(0,0,0,.1), rgba(0,0,0,.6)); overflow:auto; padding:20px 20px 10px; }
+#title > * { flex:none; max-width:100%; } #title > .logo, #title > .print { margin-top:auto; } #title > .intro { margin:auto; }
 .logo { text-align:center; margin-bottom:28px; filter:drop-shadow(0 6px 0 rgba(0,0,0,.35)); }
-.logo .l1 { font:900 clamp(56px,11vw,124px)/0.9 Impact,"Arial Black",sans-serif; letter-spacing:4px; color:#ffd24a; -webkit-text-stroke:3px #5a2a0a; text-shadow:0 6px 0 #c2541a, 0 10px 20px rgba(0,0,0,.5); }
+/* the name is on one line, or on two when the window is taller than it is wide */
+.logo .l1 span { white-space:nowrap; } @media (orientation:portrait) { .logo .l1 span { display:block; } .logo .l1, #title .logo .l1 { font-size:clamp(40px,15vw,110px); } }
+.logo .l1 { font:900 clamp(40px,8.6vw,124px)/0.9 Impact,"Arial Black",sans-serif; letter-spacing:4px; color:#ffd24a; -webkit-text-stroke:3px #5a2a0a; text-shadow:0 6px 0 #c2541a, 0 10px 20px rgba(0,0,0,.5); }
 .logo .l2 { font:bold clamp(14px,2.4vw,24px) "Trebuchet MS",sans-serif; letter-spacing:6px; margin-top:10px; color:#fff; text-shadow:0 2px 4px #000; }
 .menu { display:flex; flex-direction:column; gap:12px; align-items:center; margin:14px 0; }
 .menu button { min-width:300px; }
-.credit { position:fixed; bottom:10px; font-size:13px; opacity:.75; text-shadow:0 1px 3px #000; }
-.country { position:fixed; bottom:34px; left:50%; transform:translateX(-50%); width:min(760px,92vw); text-align:center; font-size:16px; line-height:1.35; text-shadow:0 1px 4px #000,0 0 8px #000; }
+.print { padding-top:14px; text-align:center; } .credit { margin-top:6px; font-size:13px; opacity:.75; text-shadow:0 1px 3px #000; }
+.country { width:min(760px,92vw); max-width:100%; margin:0 auto; font-size:16px; line-height:1.35; text-shadow:0 1px 4px #000,0 0 8px #000; }
 .tbox { background:var(--panel); border:2px solid var(--edge); border-radius:16px; padding:16px 22px; max-width:640px; font-size:14px; margin-top:8px; }
 .intro { max-width:760px; text-align:center; background:var(--panel); border:2px solid var(--edge); border-radius:20px; padding:30px 36px; animation:rise .5s; }
 .intro .art { font-size:84px; letter-spacing:6px; }
@@ -223,10 +227,10 @@ body.touch .item:hover { border-color:rgba(255,255,255,.18); background:rgba(255
   .choice { width:200px; padding:12px; } .choice b { font-size:16px; }
   .jbody { min-height:180px; } .badges { grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); } table.stats, table.help { font-size:12px; }
   #panel.p_dialog #panelBox { margin-bottom:10px; }
-  .logo { margin-bottom:10px; } .logo .l1 { font-size:clamp(40px,9vw,80px); } .logo .l2 { font-size:12px; letter-spacing:4px; margin-top:6px; }
+  .logo { margin-bottom:10px; } .logo .l1 { font-size:clamp(36px,8.6vw,76px); } .logo .l2 { font-size:12px; letter-spacing:4px; margin-top:6px; }
   .intro { padding:16px 22px; } .intro .art { font-size:48px; } .intro h2 { font-size:22px; } .intro p { font-size:15px; }
-  #title { padding:4px 16px 56px; } .logo { margin-bottom:6px; } .diffpick { margin-top:4px; } .diffpick .dnote { margin-top:2px; }
-  .credit { font-size:11px; bottom:4px; } .country { font-size:12px; bottom:20px; line-height:1.25; }
+  #title { padding:4px 16px; } .print { padding-top:6px; } .logo { margin-bottom:6px; } .diffpick { margin-top:4px; } .diffpick .dnote { margin-top:2px; }
+  .credit { font-size:11px; margin-top:2px; } .country { font-size:12px; line-height:1.25; }
 }
 
 /* pack / craft / build tabs */

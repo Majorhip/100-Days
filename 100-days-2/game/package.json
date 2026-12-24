@@ -2,7 +2,7 @@
   "name": "days100two",
   "version": "1.0.0",
   "private": true,
-  "description": "100 Days 2 (working title)",
+  "description": "100 Days of Fishing",
   "type": "module",
   "scripts": {
     "dev": "vite",

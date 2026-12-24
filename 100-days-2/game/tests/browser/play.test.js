@@ -10,7 +10,7 @@ afterAll(() => q && q.close());
 describe('starting', () => {
   it('the title screen is this game\'s, and does not offer game 1\'s save', async () => {
     const t = await page.$eval('#title', e => e.textContent);
-    expect(t).toContain('100 DAYS 2'); expect(t).not.toContain('Continue'); expect(await page.title()).toBe('100 Days 2');
+    expect(t).toContain('100 DAYS OF FISHING'); expect(t).not.toContain('Continue'); expect(await page.title()).toBe('100 Days of Fishing');
     await q.shot('title');
   });
   it('a new game starts on dry land by the jetty, in the town, with an old rod, $20 and no boat', async () => {

@@ -20,6 +20,8 @@ async function open(save) {
   await page.evaluate(([k, t]) => { window.__days2.R.started = false; for (const n of Object.keys(localStorage)) if (n === k || n.startsWith(k + '_bak') || n === k + '_broken') localStorage.removeItem(n); localStorage.setItem(k, t); }, [KEY, typeof save === 'string' ? save : JSON.stringify(save)]);
   await q.reload(); expect(await page.$eval('#tContinue', e => e.textContent)).toContain('Day '); await page.click('#tContinue'); await page.waitForFunction(() => window.__days2.R.started, { timeout: 20000 }); await page.evaluate(() => new Promise(r => setTimeout(r, 900)));
   told = await page.evaluate(() => { const S = window.__days2, yes = S.R.panel === 'msg' && /carry your camp/.test(document.getElementById('panel').textContent); if (yes) S.closePanel(); return yes; });
+  // the message stops the clock, and today's weather is only written down once it runs
+  await page.waitForFunction(() => { const S = window.__days2, a = S.G.alive; return a && a.sky && a.sky.some(q => q.d === S.G.day); }, { timeout: 15000, polling: 100 });
 }
 /** what you would miss if it was gone. (Hours, hunger and how fresh the fish are go on while the game runs) */
 const things = G => ({ day: G.day, inv: G.inv, money: G.money, own: G.own, boat: G.boat && G.boat.kind, box: G.box, tackle: G.tackle, skill: G.skill, camp: G.camp, stats: G.stats && { fish: G.stats.fish, built: G.stats.built, cooked: G.stats.cooked }, ticket: G.ticket, ranger: G.ranger, story: G.story, wild: G.wild, reef: G.reef,
