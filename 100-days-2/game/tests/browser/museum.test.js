@@ -47,3 +47,18 @@ describe('an old camp where the room now stands', () => {
   }, 240000);
 });
 it('no errors, and game 1 untouched', async () => { expect(await q.clean()).toEqual(CLEAN); });
+
+describe('on a phone', () => {
+  let p; beforeAll(async () => { p = await player({ touch: true, width: 844, height: 390 }); await p.begin(); }); afterAll(() => p && p.close());
+  it('every sign fits, or scrolls, and its button can be pressed', async () => {
+    const ids = await p.run(S => Object.keys(S.MUSEUM_SHOW)), wrong = [];
+    for (const id of ids) {
+      await p.run((S, G, id) => { while (S.R.panel) S.closePanel(); G.museum = undefined; S.lookMuseum(id); }, id); await p.page.waitForFunction(() => document.getElementById('panelBox').getAnimations().every(a => a.playState === 'finished'), { timeout: 8000 }); await wait(60);   // (it slides up as it opens)
+      if (id === 'home' || id === 'country') await p.shot('museum-phone-' + id);
+      const r = await p.page.evaluate(() => { const box = document.getElementById('panelBox'), a = box.getBoundingClientRect(), b = box.querySelector('[data-a="next"]'); b.scrollIntoView({ block: 'nearest' }); const q = b.getBoundingClientRect(), on = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2), scrolls = box.scrollHeight <= box.clientHeight + 1 || /auto|scroll/.test(getComputedStyle(box).overflowY); return { inside: a.top >= 0 && a.bottom <= innerHeight && a.left >= 0 && a.right <= innerWidth, scrolls, press: b === on || b.contains(on), wide: box.scrollWidth <= box.clientWidth + 1 }; });
+      if (Object.values(r).includes(false)) wrong.push(id + ' ' + JSON.stringify(r));
+    }
+    expect(wrong).toEqual([]);
+  }, 120000);
+  it('no errors, and game 1 untouched', async () => { expect(await p.clean()).toEqual(CLEAN); });
+});

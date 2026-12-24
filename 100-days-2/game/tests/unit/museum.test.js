@@ -33,12 +33,19 @@ describe('the room', () => {
   });
 });
 describe('the signs', () => {
-  it('are short: at most 38 words, and no long sentences', () => { for (const [id, q] of things) { const l = q.say || CASE.none; expect(words(l.join(' ')), id).toBeLessThanOrEqual(38); for (const s of l.join(' ').split(/[.!?]+/)) expect(words(s.trim()), id + ': ' + s).toBeLessThanOrEqual(16); } });
+  // the wall about the first people may be a little longer: there, being exact matters more
+  it('are short: at most 38 words (45 on the first people\'s wall), and no long sentences', () => { for (const [id, q] of things) { const l = q.say || CASE.none; expect(words(l.join(' ')), id).toBeLessThanOrEqual(q.at[0] === -3.8 && q.kind === 'poster' ? 45 : 38); for (const s of l.join(' ').split(/[.!?]+/)) expect(words(s.trim()), id + ': ' + s).toBeLessThanOrEqual(16); } });
   it('every photo says where it is from, and every copy says so', () => { for (const [, q] of things) { if (q.kind === 'photo') { expect(q.from).toBeTruthy(); expect(q.size.length).toBe(2); } if (q.kind === 'poster') expect(q.lines.length).toBe(q.map ? 0 : 3); } expect(things.filter(([, q]) => q.kind === 'photo').length).toBe(10); });
 });
 describe('the rules', () => {
   it('counts each thing once, and says when it was the last', () => {
-    const seen = {}; SHOWN.forEach((id, i) => { expect(lookAt(seen, id, 5)).toEqual({ first: true, all: i === SHOWN.length - 1 }); expect(lookAt(seen, id, 6)).toEqual({ first: false, all: false }); expect(seenCount(seen)).toBe(i + 1); }); expect(seen[SHOWN[0]]).toBe(5); expect(seenCount(undefined)).toBe(0);
+    const m = { seen: {} }, { seen } = m; SHOWN.forEach((id, i) => { expect(lookAt(m, id, 5)).toEqual({ first: true, all: i === SHOWN.length - 1 }); expect(lookAt(m, id, 6)).toEqual({ first: false, all: false }); expect(seenCount(seen)).toBe(i + 1); }); expect(m.done).toBe(5); expect(seen[SHOWN[0]]).toBe(5); expect(seenCount(undefined)).toBe(0);
+  });
+  it('a poster was taken down: nobody is paid twice, and nobody misses out', () => {
+    const had = (...not) => ({ seen: Object.fromEntries([...SHOWN, 'turtles'].filter(id => !not.includes(id)).map(id => [id, 12])) }), [a, b] = SHOWN; expect(SHOWN).not.toContain('turtles');
+    const paid = had(); for (const id of SHOWN) expect(lookAt(paid, id, 20).all, 'was paid before').toBe(false);
+    const one = had('turtles'); expect(lookAt(one, a, 20)).toEqual({ first: false, all: true }); expect(lookAt(one, b, 20).all, 'only once').toBe(false);
+    const two = had(a); expect(lookAt(two, b, 20).all).toBe(false); expect(lookAt(two, a, 20)).toEqual({ first: true, all: true }); expect(lookAt(two, a, 21).all).toBe(false);
   });
   it('the case fills up with the story, and shows your card', () => { expect(caseOf(undefined)).toBe('none'); expect(caseOf({ spoon: 25 })).toBe('spoon'); expect(caseOf({ spoon: 25, pudding: 84 })).toBe('all'); expect(caseWords({ pudding: 84 }, 'Finch rang the bell.')[1]).toContain('Finch rang the bell.'); expect(MAGS.all.length).toBe(2); });
 });

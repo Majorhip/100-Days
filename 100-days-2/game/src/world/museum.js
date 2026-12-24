@@ -29,7 +29,7 @@ const inside = m => isIn(G.p.x, G.p.z, m) && G.p.y > M.y - 0.5, open = () => pla
 /* ---------- looking at things ---------- */
 /** the panel for one thing */
 function look(id) {
-  const q = SHOW[id], seen = (G.museum || (G.museum = { seen: {} })).seen, got = lookAt(seen, id, G.day), n = seenCount(seen), all = SHOWN.length, lines = q.story ? caseWords(G.story.is, CARDS[(G.story.is.card || 1) - 1]) : q.say;
+  const q = SHOW[id], { seen } = G.museum || (G.museum = { seen: {} }), got = lookAt(G.museum, id, G.day), n = seenCount(seen), all = SHOWN.length, lines = q.story ? caseWords(G.story.is, CARDS[(G.story.is.card || 1) - 1]) : q.say;
   const pic = q.kind === 'photo' && PHOTOS[id] ? '<img src="' + PHOTOS[id] + '" alt="">' : q.pic && !q.list ? '<div class="mpic">' + q.pic + '</div>' : '', small = q.story ? CASE.note : q.note || (q.from ? (q.kind === 'photo' ? 'A real photo: ' : 'From: ') + q.from + '.' : q.copy ? 'This one is a copy.' : ''), list = q.list ? '<div class="mlist">' + q.list.map(r => '<div><i>' + r[0] + '</i><span>' + esc(r[1]) + '</span><b>' + esc(r[2]) + '</b>' + (r[3] ? '<em>' + esc(r[3]) + '</em>' : '') + '</div>').join('') + '</div>' : '';
   sfx('page'); showMessage(q.t, '<div class="museum">' + pic + lines.map(l => '<p>' + esc(l) + '</p>').join('') + list + (small ? '<p class="msmall">' + esc(small) + '</p>' : '') + '<p class="mcount">🏛️ ' + (n === all ? MAGS.every : MAGS.left.replace('{n}', n).replace('{all}', all)) + '</p></div>', () => {
     if (got.all) { addXP(60); toast('🏛️ ' + MAGS.every, 'ok', 5000); R.say(MAGS.all); saveGame(); return; }

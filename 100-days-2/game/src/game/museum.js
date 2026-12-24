@@ -4,8 +4,10 @@ import { ROOM, SHOW, CASE } from '../data/museum.js';
 const SHOWN = Object.keys(SHOW);
 /** how many different things you have looked at. seen: { id: the day } */
 const seenCount = seen => SHOWN.filter(id => seen && seen[id]).length;
-/** looks at one thing. Gives { first: never seen before, all: that was the last one } and writes it down in seen */
-function lookAt(seen, id, day) { const first = !seen[id]; if (first) seen[id] = Math.max(1, day); return { first, all: first && seenCount(seen) === SHOWN.length }; }
+/** looks at one thing. m: G.museum. Gives { first: never seen before, all: that makes everything, so Mags pays } and writes it down in m.
+ *  She pays once (m.done). Saves from before m.done: a poster ('turtles') was taken down on 24 Dec 2026. Somebody who had seen that one and everything
+ *  else has been paid; somebody who had seen all but that one is paid at the next look */
+function lookAt(m, id, day) { const { seen } = m, first = !seen[id]; if (first) seen[id] = Math.max(1, day); const all = !m.done && seenCount(seen) === SHOWN.length && (first || !seen.turtles); if (all) m.done = Math.max(1, day); return { first, all }; }
 /** what is in the case: 'none', 'spoon' or 'all'. is: G.story.is */
 const caseOf = is => is && is.pudding ? 'all' : is && is.spoon ? 'spoon' : 'none';
 /** the case's words. card: which card you chose, as words */
