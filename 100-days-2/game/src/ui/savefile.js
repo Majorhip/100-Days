@@ -3,7 +3,7 @@
 // whether a different copy of the game file can see them depends on the browser. A save file
 // always works.
 //
-//   Pause menu    📤 Export save   downloads the current game as 100-days-2-dayN-YYYY-MM-DD.json
+//   Pause menu    📤 Export save   downloads the current game as 100-days-of-fishing-dayN-YYYY-MM-DD.json
 //                 📥 Import save   loads a save file (after asking), then restarts at the title
 //   Title screen  📂 Load a save file   for a copy of the game that has no save yet
 //
@@ -33,7 +33,7 @@ function exportSave() {
   const text = currentSaveText();
   const s = text && parseSave(text);
   if (!s) { say('There is no saved game to export yet.'); return; }
-  const name = '100-days-2-day' + s.day + '-' + new Date().toISOString().slice(0, 10) + '.json';
+  const name = '100-days-of-fishing-day' + s.day + '-' + new Date().toISOString().slice(0, 10) + '.json';
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a'); a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
@@ -56,7 +56,7 @@ function importSave() {
 
 function loadSaveText(text) {
   const s = parseSave(text);
-  if (!s) { say('That file is not a 100 Days 2 save, or it is from a different version of the game.'); return; }
+  if (!s) { say('That file is not a 100 Days of Fishing save, or it is from a different version of the game.'); return; }
   const what = 'Day ' + s.day + ', Level ' + (s.p.level || 1);
   const replaces = R.started ? '\n\nThe game you are playing now will be replaced. Export it first if you want to keep it.'
     : currentSaveText() ? '\n\nThe saved game in this browser will be replaced.' : '';

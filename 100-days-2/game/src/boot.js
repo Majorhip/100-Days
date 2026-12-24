@@ -149,11 +149,11 @@ function showTitle() {
   const raw = mainSaveText(), s = isBroken(raw) ? null : readSave(), t = $('title');
   // the save is missing, unreadable or failed to load: offer the newest backup that reads
   const bak = s ? null : listBackups()[0];
-  t.innerHTML = '<div class="logo"><div class="l1">100 DAYS 2</div><div class="l2">A BOAT AND A TIDE</div></div>' +
+  t.innerHTML = '<div class="logo"><div class="l1"><span>100 DAYS</span> <span>OF FISHING</span></div><div class="l2">A BOAT AND A TIDE</div></div>' +
     '<div class="menu">' + (s ? '<button class="big" id="tContinue">▶ Continue <small>— Day ' + s.day + ', Level ' + s.p.level + (levelOf(s) !== 'normal' ? ' · ' + diffOf(s).n : '') + '</small></button>' : '') +
     (bak ? '<button class="big" id="tBackup">⏪ Load your backup <small>— Day ' + bak.day + ', Level ' + bak.level + '</small></button>' : '') +
     '<button class="' + (s ? '' : 'big') + '" id="tNew">🏖️ New Adventure</button><button id="tHelp">❓ How to play</button><button id="tLoad">📂 Load a save file</button></div>' + diffRow() +
-    '<div id="tExtra"></div><div class="credit">Made for Caspar · Built with three.js · ' + (R.touch ? 'Touch controls on · play with your phone sideways' : 'Best with a mouse and keyboard') + '</div><div class="country">This town and its islands are made up. The real coast that inspired them is the home of many Aboriginal and Torres Strait Islander peoples, who have cared for it for tens of thousands of years.</div>';
+    '<div id="tExtra"></div><div class="print"><div class="country">This town and its islands are made up. The real coast that inspired them is the home of many Aboriginal and Torres Strait Islander peoples, who have cared for it for tens of thousands of years.</div><div class="credit">Made for Caspar · Built with three.js · ' + (R.touch ? 'Touch controls on · play with your phone sideways' : 'Best with a mouse and keyboard') + '</div></div>';
   t.style.display = '';
   if (s) $('tContinue').onclick = () => {
     audioInit(); goFullscreen();
@@ -179,7 +179,8 @@ function showTitle() {
     t.querySelectorAll('.diffpick button').forEach(q => q.classList.toggle('on', q === b));
     t.querySelector('.dnote').textContent = DIFFICULTY[b.dataset.d].d; sfx('click');
   });
-  $('tHelp').onclick = () => { audioInit(); $('tExtra').innerHTML = '<div class="tbox">' + helpHTML() + settingsHTML() + '</div>'; bindSettingsInputs($('tExtra')); };
+  // it opens under the buttons, so go down until this button is at the top: the same button shuts it again
+  $('tHelp').onclick = () => { audioInit(); if ($('tExtra').innerHTML) { $('tExtra').innerHTML = ''; t.scrollTop = 0; return; } $('tExtra').innerHTML = '<div class="tbox">' + helpHTML() + settingsHTML() + '</div>'; bindSettingsInputs($('tExtra')); $('tHelp').scrollIntoView(); };
 }
 const INTRO_ART = ['🏖️'];
 function playIntro(i) {

@@ -2,7 +2,7 @@
 
 
 /* =========================================================================
-   100 DAYS 2
+   100 DAYS OF FISHING (until Christmas Eve 2026: 100 Days 2)
    00_core: constants, maths, noise, geometry helpers, game state
    ========================================================================= */
 // @removed: 'use strict';

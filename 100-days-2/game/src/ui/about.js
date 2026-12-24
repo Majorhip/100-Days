@@ -3,7 +3,7 @@
 const link = (href, text) => '<a href="' + href + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">' + text + '</a>';
 
 const ABOUT = '<div class="about" style="margin:10px auto 0;max-width:440px;padding:10px 14px;border-radius:10px;background:rgba(0,0,0,.25);font-size:14px;line-height:1.55;text-align:left">' +
-  '<b>100 Days 2</b><br>' +
+  '<b>100 Days of Fishing</b><br>' +
   'Made for Caspar.<br>' +
   'Built with ' + link('https://threejs.org', 'three.js') + '.<br>' +
   'Leaves, bark, wood and ground photographed by ' + link('https://ambientcg.com', 'ambientCG') + ' (CC0).<br>' +

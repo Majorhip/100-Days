@@ -1826,3 +1826,11 @@ The plan, the rules for the words and the source of every fact are in `MUSEUM-PL
 - The hens no longer walk as far as the room's wall.
 - Files: `src/data/museum.js` (what is on show, and its words), `src/game/museum.js`, `src/models/museum.js`, `src/world/museum.js`, `assets/museum/`. The room is not in `PLACES`, because the town's people and signs read that list.
 - **Rules the tests keep** (`tests/unit/museum.test.js`): at most 38 words on a sign and 16 in a sentence, and room to walk round everything.
+
+## The title screen, and the new name (24 Dec 2026)
+
+- **The game is called 100 Days of Fishing.** Simon renamed it on 24 Dec. The save key (`days100two_v1`), the folders and `release/100-Days-2.html` keep their old names. A save file named `100-days-2-...` still loads: only what is in it counts.
+- With "How to play" open, the top of the title was cut off and could not be scrolled to (`justify-content:center` does that), and the small print was pinned over About. Now it scrolls from the top, and the small print is the last thing on the page.
+- "How to play" stays in view when it opens, and the same button shuts it.
+- The name is on one line, or on two when the window is taller than it is wide.
+- `tests/browser/title.test.js` checks every button at eight window sizes, with the help open and shut, with and without a save.
