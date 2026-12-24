@@ -5,11 +5,14 @@ import { G, R } from '../state.js';
 import { ROOM, SHOW, CASE, MAGS } from '../data/museum.js';
 import { PLACES } from '../data/town.js';
 import { CARDS } from '../data/story-words.js';
-import { SHOWN, seenCount, lookAt, caseOf, caseWords, inRoom, isIn } from '../game/museum.js';
+import { SHOWN, seenCount, lookAt, caseOf, caseWords, inRoom, isIn, moveCamp } from '../game/museum.js';
 import { museumRoom, museumRamp, framed, flat, hangs, MUSEUM_MAKE } from '../models/museum.js';
 import { priceTag } from '../models/story-things.js';
-import { heightAt } from './terrain.js';
-import { addCollider } from './collision.js';
+import { heightAt, dryAt, slopeAt } from './terrain.js';
+import { addCollider, collide } from './collision.js';
+import { YARD } from '../data/hens.js';
+import { TOWN } from '../data/town.js';
+import { SCOUT, moveScout } from './scout.js';
 import { placeOpen } from './town.js';
 import { DECKS } from '../player/movement.js';
 import { POIS } from '../player/targeting.js';
@@ -20,7 +23,7 @@ import { sfx } from '../audio/audio.js';
 import { saveGame } from '../save.js';
 
 const PHOTOS = Object.fromEntries(Object.entries(import.meta.glob('../../assets/museum/*.jpg', { eager: true, query: '?url', import: 'default' })).map(([k, url]) => [k.slice(k.lastIndexOf('/') + 1, -4), url]));
-const M = { g: null, y: 0, door: null, box: null, k: 0, wren: null, was: '', leant: 0 }, Q = Math.PI / 2;
+const M = { g: null, y: 0, door: null, box: null, k: 0, wren: null, was: '', leant: 0, on: true, cols: [], decks: [], lamps: [] }, Q = Math.PI / 2;
 const inside = m => isIn(G.p.x, G.p.z, m) && G.p.y > M.y - 0.5, open = () => placeOpen('museum') || inside(-0.6);
 
 /* ---------- looking at things ---------- */
@@ -54,28 +57,42 @@ function hang(id) {
   else if (q.kind === 'poster') o = framed(poster(q), 1.08, 1.35);
   else { o = MUSEUM_MAKE[id](); if (id === 'wren') M.wren = o; }
   const wall = q.kind !== 'thing' || id === 'saw'; o.position.set(x, wall ? q.up : 0, z); o.rotation.y = wall ? (q.turn || 0) * Q : id === 'cannon' ? 0.9 : 0; M.g.add(o);
-  const a = inRoom(x, z); POIS.push({ id: 'museum_' + id, x: a.x, y: M.y + q.up, z: a.z, reach: 3.0, tall: q.kind === 'thing' ? 0.5 : 0.7, on: () => inside(0), label: () => 'Look at: ' + q.t, act: () => look(id) });
-  if (q.r) addCollider({ x: a.x, z: a.z, r: q.r }); if (id === 'wren') addCollider({ x: a.x, z: a.z, hw: 0.46, hd: 0.97 });
+  const a = inRoom(x, z); POIS.push({ id: 'museum_' + id, x: a.x, y: M.y + q.up, z: a.z, reach: 3.0, tall: q.kind === 'thing' ? 0.5 : 0.7, on: () => M.on && inside(0), label: () => 'Look at: ' + q.t, act: () => look(id) });
+  if (q.r) M.cols.push(addCollider({ x: a.x, z: a.z, r: q.r })); if (id === 'wren') M.cols.push(addCollider({ x: a.x, z: a.z, hw: 0.46, hd: 0.97 }));
 }
 /** (src/boot.js, after the trees) */
 function buildMuseum(scene) {
   const { x, z, w, d, h, door } = ROOM; let y = -9; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) y = Math.max(y, heightAt(x + a * d / 2, z + b * w / 2)); M.y = y + 0.1;
   const g = M.g = museumRoom(ROOM); g.position.set(x, M.y, z); g.rotation.y = Q; g.name = 'museum'; scene.add(g); M.door = g.userData.door;
-  DECKS.push({ x0: x - d / 2, x1: x + d / 2 + 0.1, z0: z - w / 2, z1: z + w / 2, y: M.y });
+  const decks = DECKS.length, lamps = R.lamps.length; DECKS.push({ x0: x - d / 2, x1: x + d / 2 + 0.1, z0: z - w / 2, z1: z + w / 2, y: M.y });
   // the ramp: many low steps to walk on, so nobody has to jump
   const f = x + d / 2 + 0.1; let long = 0.9, down = 0; for (let i = 0; i < 4; i++) { down = Math.max(0.05, M.y - heightAt(f + long, z)); long = Math.max(0.9, down * 3.4); } const n = Math.ceil(down / 0.03), r = museumRamp(door + 0.3, long, down); r.position.set(0, 0, d / 2 + 0.1); g.add(r);
   for (let i = 0; i < n; i++) DECKS.push({ x0: f + i / n * long, x1: f + (i + 1) / n * long, z0: z - door / 2 - 0.15, z1: z + door / 2 + 0.15, y: M.y - (i + 0.5) / n * down });
-  const wall = (a, b, along, thick) => { const q = inRoom(a, b); return addCollider({ x: q.x, z: q.z, hw: thick / 2, hd: along / 2 }); }, side = (w - door) / 2;
+  const wall = (a, b, along, thick) => { const q = inRoom(a, b); const c = addCollider({ x: q.x, z: q.z, hw: thick / 2, hd: along / 2 }); M.cols.push(c); return c; }, side = (w - door) / 2;
   wall(0, -d / 2, w, 0.2); for (const s of [-1, 1]) { wall(s * w / 2, 0, 0.2, d); wall(s * (door / 2 + side / 2), d / 2, side, 0.2); } M.box = wall(0, d / 2, door, 0.2);
-  for (const id of SHOWN) hang(id);
+  M.decks = DECKS.slice(decks); for (const id of SHOWN) hang(id);
   const sign = priceTag('COME IN!', 'It is free. The good stuff is in here', 2.0, 0.62, '#ffe9a0'); sign.position.set(0, 2.82, d / 2 + 0.12); g.add(sign);
   for (const [a, b] of [[0, -3.3], [0, 0.2], [0, 3.4]]) { const q = inRoom(a, b); R.lamps.push({ x: q.x, y: M.y + 2.7, z: q.z }); }
-  { const q = inRoom(0, d / 2 + 0.1); POIS.push({ id: 'museumshut', x: q.x, y: M.y + 1.2, z: q.z, reach: 3.2, tall: 1, on: () => !open(), label: 'Museum: shut', act: () => { sfx('deny'); hint(MAGS.shut.replace('{h}', PLACES.museum.hours[0]), 3.5); } }); }
+  { const q = inRoom(0, d / 2 + 0.1); POIS.push({ id: 'museumshut', x: q.x, y: M.y + 1.2, z: q.z, reach: 3.2, tall: 1, on: () => M.on && !open(), label: 'Museum: shut', act: () => { sfx('deny'); hint(MAGS.shut.replace('{h}', PLACES.museum.hours[0]), 3.5); } }); }
+  M.lamps = R.lamps.slice(lamps); R.museumRoom = true; R.clearRoom = clearRoom;
+}
+/** the room is there, or (only for a save whose camp can't move) it is not */
+function setRoom(on) {
+  if (on === M.on) return; R.museumRoom = M.on = on; M.g.visible = on; for (const c of M.cols) c.off = !on;
+  for (const [all, mine] of [[DECKS, M.decks], [R.lamps, M.lamps]]) for (const o of mine) { const i = all.indexOf(o); if (on && i < 0) all.push(o); else if (!on && i >= 0) all.splice(i, 1); }
+}
+/** (src/save.js, before your camp is put up) people could always build here, so a camp in the way is carried to the nearest good ground, with all that is in it */
+function clearRoom() {
+  setRoom(true); const good = (x, z, r) => { if (!dryAt(x, z) || slopeAt(x, z) > 0.35 || x > TOWN.street.x0 - 4 && z < TOWN.z1 || Math.hypot(x - YARD.x, z - YARD.z) < YARD.r + 1.5) return false; const c = collide(x, z, r); return Math.hypot(c[0] - x, c[1] - z) < 0.02; };
+  const to = moveCamp(G.structures, good, heightAt); if (!to) { setRoom(false); return; }
+  for (const q of to) { q.s.x = q.x; q.s.y = q.y; q.s.z = q.z; } if (to.length) M.tell = true;
 }
 function updateMuseum(dt) {
-  if (!M.g) return; const p = G.p; M.g.visible = Math.hypot(p.x - ROOM.x, p.z - ROOM.z) < 160; if (!M.g.visible) return;
+  if (!M.g || !M.on) return; const p = G.p;
+  if (M.tell && R.started && !R.panel && !R.cinematic && !R.sleeping) { M.tell = false; showMessage('Your camp has moved', MAGS.moved.map(l => '<p>' + esc(l) + '</p>').join('')); saveGame(); }
+  if (isIn(SCOUT.x, SCOUT.z, 0) && !isIn(p.x, p.z, -1.5)) moveScout({ x: ROOM.x + ROOM.d / 2 + 2.2, z: ROOM.z + 1.4 });   // (Scout comes out with you, so the door never shuts on him) M.g.visible = Math.hypot(p.x - ROOM.x, p.z - ROOM.z) < 160; if (!M.g.visible) return;
   const o = open(), was = M.k; M.box.off = o; M.k = Math.max(0, Math.min(1, M.k + (o ? dt : -dt) * 1.4)); if (M.k !== was) M.door.rotation.y = -M.k * 1.75; const c = caseOf(G.story.is); if (c !== M.was) M.wren.userData.show(M.was = c);
   if (inside(0)) { R.indoors = R.sheltered = true; if (!M.told && !(G.museum && seenCount(G.museum.seen)) && !R.panel && !R.cinematic) { M.told = true; hint(MAGS.first, 5); } }
 }
 
-export { M as MUSEUM_NOW, buildMuseum, updateMuseum, look as lookMuseum };
+export { setRoom as setMuseumRoom, clearRoom, M as MUSEUM_NOW, buildMuseum, updateMuseum, look as lookMuseum };

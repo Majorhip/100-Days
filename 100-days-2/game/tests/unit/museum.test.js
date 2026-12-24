@@ -3,9 +3,22 @@ import { describe, it, expect } from 'vitest';
 import { ROOM, SHOW, CASE, MAGS } from '../../src/data/museum.js';
 import { TOWN, PLACES } from '../../src/data/town.js';
 import { YARD, COOP } from '../../src/data/hens.js';
-import { SHOWN, seenCount, lookAt, caseOf, caseWords, inRoom, isIn } from '../../src/game/museum.js';
+import { inWay, moveCamp, SHOWN, seenCount, lookAt, caseOf, caseWords, inRoom, isIn } from '../../src/game/museum.js';
 
 const words = s => s.split(/\s+/).length, things = Object.entries(SHOW);
+describe('an old camp where the room now stands', () => {
+  const s = (k, x, z, y = 5) => ({ k, x, y, z, d: {} }), flat = () => 5, free = () => true;
+  it('leaves camps alone that are not in the way', () => expect(moveCamp([s('bed', -222, 262), s('floor', -250.5, 262.5)], free, flat)).toEqual([]));
+  it('one thing goes to the nearest clear spot, and never on top of another', () => {
+    const l = [s('shelter', -232, 262), s('campfire', -234, 264), s('bed', -236, 270.5)], m = moveCamp(l, free, flat); expect(m.length).toBe(2);
+    const at = [...m, l[2]]; for (const a of at) { expect(inWay(a.x, a.z)).toBe(false); for (const b of at) if (a !== b) expect(Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z))).toBeGreaterThanOrEqual(2.4); } for (const a of m) expect(Math.hypot(a.x - a.s.x, a.z - a.s.z)).toBeLessThan(12);
+  });
+  it('a hut moves in one piece, on the building grid, with what stands in it', () => {
+    const l = [s('floor', -235.5, 262.5), s('floor', -235.5, 265.5), s('floor', -235.5, 268.5), s('wall', -237, 262.5), s('door', -235.5, 270), s('roof', -235.5, 262.5, 5), s('bed', -235.8, 268.2, 5.2), s('flag', -225, 262)], m = moveCamp(l, (x, z) => x < -245, (x, z) => x < -245 ? 6 : 5);
+    expect(m.length).toBe(7); const [dx, dz] = [m[0].x - m[0].s.x, m[0].z - m[0].s.z]; expect(Math.abs(dx % 3) + Math.abs(dz % 3)).toBe(0); for (const o of m) { expect([o.x - o.s.x, o.z - o.s.z]).toEqual([dx, dz]); expect(o.y - o.s.y).toBeCloseTo(1, 6); expect(inWay(o.x, o.z)).toBe(false); }
+  });
+  it('no clear ground anywhere: it says so, and moves nothing', () => { const l = [s('bed', -234, 262)]; expect(moveCamp(l, () => false, flat)).toBe(null); expect(l[0].x).toBe(-234); });
+});
 describe('the room', () => {
   it('stands where no tree ever grew, and touches nothing else', () => {
     const b = { x0: ROOM.x - ROOM.d / 2, x1: ROOM.x + ROOM.d / 2, z0: ROOM.z - ROOM.w / 2, z1: ROOM.z + ROOM.w / 2 };

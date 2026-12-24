@@ -15,6 +15,7 @@ import { LONGEST } from '../models/camp-things.js';
 import { give, canAfford, pay, addXP } from '../player/inventory.js';
 import { FLOORS, groundAt, _fwd } from '../player/movement.js';
 import { STRUCT, ROOFS, WALLS, cellKey, spawnStructure, removeStructure } from './structures.js';
+import { inWay } from '../game/museum.js';
 import { tipOnce } from '../ui/tips.js';
 import { uiDirty, hint } from '../ui/hud.js';
 
@@ -63,6 +64,7 @@ function updateBuildGhost() {
     for (const s of G.structures) if (['free', 'bank'].includes(BUILD_BY_ID[s.k].place) && dist2(s.x, s.z, x, z) < 1.3) { ok = false; why = 'Too close to another object.'; }
     if (dist2(x, z, G.p.x, G.p.z) < 1.1 && STRUCT[b.id].col) { ok = false; why = 'Step back a little.'; }
   }
+  if (inWay(x, z) && R.museumRoom) { ok = false; why = 'The museum is here. Build a bit further away.'; }
   if (b.id === 'landing' && !dryAt(x, z)) { ok = false; why = 'Start it on the bank, on dry ground.'; } else if (!dryAt(x, z)) { ok = false; why = heightAt(x, z) > waterLevel(x, z) ? 'The water comes up this far. Build higher up.' : 'You can\'t build in water.'; }
   if (ok && !canAfford(b.def.cost)) { ok = false; why = 'Not enough materials.'; }
   b.g.position.set(x, y, z); b.g.rotation.y = ry; b.mat.color.set(ok ? 0x66ff88 : 0xff5544);

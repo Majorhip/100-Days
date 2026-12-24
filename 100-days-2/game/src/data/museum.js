@@ -46,6 +46,7 @@ const CASE = {
   note: 'The Wren is from the game\'s story. Everything else in this room is real.'
 };
 const MAGS = {
+  moved: ['Mags built a big new room, right where your camp was!', 'So the whole town helped to carry your camp. It is very close by. Nothing is lost.', 'Ray only dropped one thing. It landed on Ray\'s toe.'],
   all: ['MAGS: You looked at EVERYTHING! Nobody has EVER done that! I haven\'t even done that!', 'MAGS: You know more than me now! Please don\'t take my job!'],
   lean: 'MAGS: NOT THE THIRD ONE!', shut: 'The museum is shut. It opens at {h} am.', first: 'Walk up to anything, and press <b>E</b> to read about it.', left: 'You have looked at {n} of {all}.', every: 'You have looked at everything!'
 };

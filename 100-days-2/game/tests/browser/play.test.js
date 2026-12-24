@@ -15,8 +15,8 @@ describe('starting', () => {
   });
   it('a new game starts on dry land by the jetty, in the town, with an old rod, $20 and no boat', async () => {
     await page.click('#tNew'); await q.shot('intro'); await page.click('#iSkip'); await wait(1500);
-    const s = await run((S, G) => ({ started: S.R.started, inv: G.inv, dry: G.p.y > S.DRY, day: G.day, v: G.v, boat: G.boat, money: G.money, shown: document.getElementById('money').textContent, folk: ['coop', 'bait', 'shed', 'ranger', 'museum'].filter(k => S.TOWNSFOLK.folk[k]).length, deck: S.DECKS.length }));
-    expect(s).toMatchObject({ started: true, inv: { rod: 1 }, dry: true, day: 1, v: 'days2-2', boat: null, money: 20, shown: '$20', folk: 5, deck: 3 });   // (decks: the jetty, the hall's floor and the bowling green)
+    const s = await run((S, G) => ({ started: S.R.started, inv: G.inv, dry: G.p.y > S.DRY, day: G.day, v: G.v, boat: G.boat, money: G.money, shown: document.getElementById('money').textContent, folk: ['coop', 'bait', 'shed', 'ranger', 'museum'].filter(k => S.TOWNSFOLK.folk[k]).length, deck: S.DECKS.length })), room = await run(S => S.MUSEUM_NOW.decks.length); expect(room).toBeGreaterThan(1);
+    expect(s).toMatchObject({ started: true, inv: { rod: 1 }, dry: true, day: 1, v: 'days2-2', boat: null, money: 20, shown: '$20', folk: 5, deck: 3 + room });   // (decks: the jetty, the hall's floor and the bowling green; and the museum's room with its ramp)
     await q.shot('start');
   });
   it('the natural look loaded, and the picture is not blank', async () => {

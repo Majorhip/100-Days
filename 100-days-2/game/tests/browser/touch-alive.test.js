@@ -101,7 +101,7 @@ describe('✋ USE with the animals and the people', () => {
     await run((S, G) => { const o = __poi('bait_out'); G.p.yaw = Math.atan2(G.p.x - o.x, G.p.z - o.z); }); expect(await push(0, -50), 'the thumb up, looking at Mick, gets you up').toBe(false);
   }, 240000);
   it('the hen on her eggs, and Ray\'s sign about the cassowary', async () => {
-    await run((S, G) => { G.day = 9; G.hour = 10; const o = __poi('henegg'); __see(o.x, o.y, o.z, 2, -1.57); S.catchUp(); G.alive.who.hens = { s: 'broody', d: 8, n: 6, l: {} }; }); let hen = null; for (let i = 0; i < 60 && !hen; i++) { await wait(500); hen = await run(S => { const o = S.POIS.find(o => /^hen\d$/.test(o.id) && o.on()); return o && o.id; }); } expect(hen, 'a hen sits on the eggs').toBeTruthy(); await use(hen); await said('the hen');
+    await run((S, G) => { G.day = 9; G.hour = 10; const o = __poi('henegg'); __see(o.x, o.y, o.z, 2, -1.57); S.catchUp(); G.alive.who.hens = { s: 'broody', d: 8, n: 6, l: {} }; }); let hen = null; for (let i = 0; i < 60 && !hen; i++) { await wait(500); hen = await run(S => { const o = S.POIS.find(o => /^hen\d$/.test(o.id) && o.on() && Math.hypot(o.x - __poi('henegg').x, o.z - __poi('henegg').z) < 0.6);   /* (the one on the eggs. A cross one can be looked at, too) */ return o && o.id; }); } expect(hen, 'a hen sits on the eggs').toBeTruthy(); await use(hen); await said('the hen');
     await use('casssign'); await until(S => !!S.R.panel); await plain('#panel', 'the sign'); const b = await box('#panel'); expect(b.x >= 0 && b.y >= 0 && b.x + b.w <= W && b.y + b.h <= H).toBe(true); await q.shot('touch-sign'); await shut();
   }, 240000);
 });

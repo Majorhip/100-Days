@@ -31,5 +31,19 @@ describe('the big room', () => {
   }, 240000);
   it('the case fills up with the story', async () => { await run((S, G) => { G.story.is.spoon = 20; G.story.is.pudding = 84; G.story.is.card = 1; }); await wait(300); expect(await run(S => S.MUSEUM_NOW.was)).toBe('all'); await q.shot('museum-case-full'); await page.keyboard.press('KeyE'); await until(S => !!S.R.panel); expect(await page.$eval('#panel', e => e.textContent)).toContain('Finch rang the bell'); await close(); await run((S, G) => { delete G.story.is.spoon; delete G.story.is.pudding; delete G.story.is.card; }); }, 240000);
   it('it never shuts you in, and it shuts when you have gone', async () => { await at(20); await wait(1200); expect(await run(S => S.MUSEUM_NOW.box.off)).toBe(true); await stand(0, 8.5, 0, 5); await wait(1500); expect(await run(S => [S.MUSEUM_NOW.box.off, S.MUSEUM_NOW.k])).toEqual([false, 0]); }, 240000);
+  it('Scout never gets shut in, and nobody can build in the room', async () => {
+    await at(11); await stand(0, -0.7, 0, -1.9, 1); await run((S, G) => { G.story.is.scout = 6; const a = S.inRoom(2.6, -3); S.moveScout(a); }); await wait(500); const spot = () => run(S => S.isIn(S.SCOUT.x, S.SCOUT.z, 0)); expect(await spot()).toBe(true);
+    await run((S, G) => { G.inv.log = G.inv.stick = G.inv.leaf = G.inv.rope = G.inv.fibre = G.inv.stone = 60; S.startBuild('campfire'); }); await stand(-2.2, 1.6, -2.2, -1, 0); await wait(700); const b = await run(S => [S.R.build.ok, S.R.build.why]); expect(b[0]).toBe(false); expect(b[1]).toMatch(/museum is here/); await run(S => S.cancelBuild());
+    await stand(0, 9.5, 0, 5); await until(S => !S.isIn(S.SCOUT.x, S.SCOUT.z, 0));
+  }, 240000);
+});
+describe('an old camp where the room now stands', () => {
+  it('has moved, with everything in it, and you are told once', async () => {
+    await run((S, G) => { G.hour = 11; const put = (k, x, z, d = {}, r = 0) => { const s = { k, x, z, y: S.heightAt(x, z), ry: r ? Math.PI / 2 : 0, r, d, id: G.sid++ }; G.structures.push(s); S.spawnStructure(s); }; put('floor', -235.5, 262.5); put('floor', -235.5, 265.5); put('wall', -237, 262.5, {}, 1); put('roof', -235.5, 262.5); put('chest', -235.2, 265.2, { items: { stick: 7 } }); put('shelter', -231.5, 267.5); put('campfire', -228.5, 262.5, { fuel: 3, lit: true });
+      S.saveGame(); }); await q.reload(); await page.click('#tContinue'); await page.waitForFunction(() => window.__days2.R.started, { timeout: 20000 }); await until(S => S.R.panel === 'msg'); expect(await page.$eval('#panel', e => e.textContent)).toMatch(/carry your camp/); await close();
+    const r = await run((S, G) => ({ n: G.structures.length, bad: G.structures.filter(s => S.inWay(s.x, s.z)).map(s => s.k), items: G.structures.find(s => s.k === 'chest').d.items, fire: (f => [f.x, f.z])(G.structures.find(s => s.k === 'campfire')), high: G.structures.filter(s => s.k !== 'roof' && Math.abs(s.y - S.heightAt(s.x, s.z)) > 0.9).map(s => s.k), on: S.MUSEUM_NOW.on, bed: G.structures.map(s => [s.k, s.x, s.z]) })); expect(r.n).toBe(7); expect(r.bad).toEqual([]); expect(r.items).toEqual({ stick: 7 }); expect(r.high).toEqual([]); expect(r.on).toBe(true);
+    await run((S, G) => { const s = G.structures.find(s => s.k === 'floor'), p = G.p; p.x = s.x - 7; p.z = s.z + 5; p.y = S.R.ground = S.heightAt(p.x, p.z); p.yaw = Math.atan2(p.x - s.x, p.z - s.z); p.pitch = 0; }); await wait(900); await q.shot('museum-moved-camp');
+    await q.reload(); await page.click('#tContinue'); await page.waitForFunction(() => window.__days2.R.started, { timeout: 20000 }); await wait(1500); expect(await run(S => S.R.panel)).toBe(null); expect(await run((S, G) => G.structures.map(s => [s.k, s.x, s.z]))).toEqual(r.bed);
+  }, 240000);
 });
 it('no errors, and game 1 untouched', async () => { expect(await q.clean()).toEqual(CLEAN); });

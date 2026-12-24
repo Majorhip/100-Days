@@ -1820,6 +1820,9 @@ The plan, the rules for the words and the source of every fact are in `MUSEUM-PL
 - **What is in it:** ten old photos (public domain), seven things, ten posters, and the *Wren*'s case, which fills up as you follow that story. The whole left wall is about the First Nations peoples of the real coast.
 - **Look at everything once** and Mags gives you 60 XP. (Before: nothing. The map in the *Wren* story gives 50.) `G.museum.seen` keeps what you have looked at; an old save simply has none yet.
 - One bundle of sticks lay where the room now stands. It moved behind the south wall; its number in `NODES` is the same, so old saves match.
-- It is open when the museum is (9 to 4). It never shuts you in.
+- It is open when the museum is (9 to 4). It never shuts you in. Scout comes out when you do.
+- **Old camps:** you could always build on that ground. When a save has something there, `moveCamp()` (`src/game/museum.js`) carries it to the nearest clear, flat, dry ground: a hut in one piece on the building grid, with all that stands in it. You are told once.
+  If there is no such ground, the room stays away for that save (`setMuseumRoom(false)`). From now on nobody can build in the room or in front of its door.
+- The hens no longer walk as far as the room's wall.
 - Files: `src/data/museum.js` (what is on show, and its words), `src/game/museum.js`, `src/models/museum.js`, `src/world/museum.js`, `assets/museum/`. The room is not in `PLACES`, because the town's people and signs read that list.
 - **Rules the tests keep** (`tests/unit/museum.test.js`): at most 38 words on a sign and 16 in a sentence, and room to walk round everything.
