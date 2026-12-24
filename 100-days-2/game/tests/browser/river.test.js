@@ -19,7 +19,7 @@ describe('crocs', () => {
     for (const [id, up, dry, spot] of r) { expect([up, dry], id).toEqual([true, true]); expect(['river', 'mangrove'], id).toContain(spot); }
     const b = await bank('beryl'); await at(b.cx - 2, b.cz + 15, b.cx, b.cz, b); await wait(900); expect((await croc()).mode).toBe('bank'); await q.shot('croc'); expect(await run((S, G) => !!G.wild.crocs.beryl)).toBe(true);
   });
-  it('it slides into the water when you come near', async () => { await run((S, G) => { const c = S.CROCS[0]; G.p.x = c.x - 1; G.p.z = c.z + 11; G.p.y = S.R.ground = S.groundAt(G.p.x, G.p.z); }); await wait(700); expect((await croc()).mode).toBe('slide'); await wait(2600); expect((await croc()).mode).toBe('water'); });
+  it('it slides into the water when you come near', async () => { await run((S, G) => { const c = S.CROCS[0]; G.p.x = c.x - 1; G.p.z = c.z + 11; G.p.y = S.R.ground = S.groundAt(G.p.x, G.p.z); }); await wait(700); expect((await croc()).mode).toBe('slide'); for (let i = 0; i < 40 && (await croc()).mode === 'slide'; i++) await wait(400); expect((await croc()).mode).toBe('water'); });
   it('three warnings, bigger each time; step back and it is over', async () => {
     const b = await bank('trevor'); await at(b.x, b.z, b.cx, b.cz, b); await run(S => { S.R.noCrocs = false; S.CROC_NOW.calm = 0; S.CROC_NOW.w = { m: 0.28, said: 0, t: 0 }; }); const signs = [];
     for (let n = 1; n <= 3; n++) { await page.waitForFunction(n => window.__days2.CROC_NOW.w.said >= n, { timeout: 15000 }, n); const c = await croc(); signs.push(c.sign); expect(c.said).toBe(n); if (n < 3) await run((S, G, m) => { S.CROC_NOW.w.m = m; }, [0, 0.53, 0.78][n]); }

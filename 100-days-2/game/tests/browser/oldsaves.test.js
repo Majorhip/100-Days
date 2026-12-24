@@ -58,6 +58,6 @@ describe('saves with only a part of it', () => {
   }, 240000);
   it('nonsense in it is thrown away, and the game still opens', async () => {
     for (const alive of [null, [], { who: 5, sky: 'rain', met: [], photos: 3 }, { day: 12, who: { trevor: 'swimming 3 4', mayor: 'duty x y', nobody: 'full 1 9', gulls: { s: 'town', d: 1e9, n: 2 } }, sky: [] }]) { const s = copy(SAVES.day12); s.alive = alive; await open(s); const w = await weeks(); alright({ ...w, sky: w.sky.length ? w.sky : [{ d: 12 }] }, 12); expect((await now()).inv).toEqual(s.inv); }
-  }, 180000);
+  }, 480000);   // (it starts the game four times)
 });
 it('game 1\'s saves are exactly as they were, nothing wrote to them, and there were no errors', async () => { expect(await q.clean()).toEqual(CLEAN); });

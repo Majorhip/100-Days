@@ -138,7 +138,7 @@ export * from './world/mayor.js';
 export { FLOCK as PELICANS, barSpot, floorAt } from './world/pelicans.js';
 export * from './game/mayor.js';
 export { STOPS, PATHS, DAYS as FOLK_DAYS, FOLK, WORK as FOLK_WORK } from './data/routines.js';
-export { jobOn, flagAt, stopAt, way as folkWay, plan as folkPlan, upAt, nearest as nearestStop } from './game/routines.js';
+export { comes, jobOn, flagAt, stopAt, way as folkWay, plan as folkPlan, upAt, nearest as nearestStop } from './game/routines.js';
 export * from './world/folk.js';
 export { FOLK_THINGS } from './world/folk-things.js';
 export * from './world/scout.js';
