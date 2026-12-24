@@ -16,7 +16,7 @@ The game goes up last, after the lock is on. Until step 6 there is only an empty
 3. **Let people sign in with a code by email:** Zero Trust > Integrations > Identity providers > Add new identity provider > **One-time PIN**.
 4. **Put the empty page up:** run `node tools/golive.mjs empty` in this folder. A Cloudflare page opens: sign in and allow Wrangler. It may
    ask for a name for your account. That is part of the address, so leave your surname out of it too.
-   The address is `https://100-days-of-fishing.<that name>.workers.dev`.
+   The address is `https://100-days-of-fishing.100-days-of-fishing.workers.dev` (Simon chose the second part on 24 December 2026).
 5. **Put the lock on:**
    - Workers & Pages > `100-days-of-fishing` > Access > **Protect this Worker behind Access** > **All traffic** > policy "Cloudflare
      account" > Apply Access. Now nobody but you gets in.
@@ -24,7 +24,7 @@ The game goes up last, after the lock is on. Until step 6 there is only an empty
      "Cloudflare account" out, and add nothing else under Include: "Everyone" or "Login Methods" there would let anyone in.
      Set the session to **1 month**, so nobody needs a new code every day.
    - Open the address in a private window. It must ask for an email address.
-6. **Say yes to the game going up.** Then `node tools/golive.mjs game https://100-days-of-fishing.<that name>.workers.dev`
+6. **Say yes to the game going up.** Then `node tools/golive.mjs game https://100-days-of-fishing.100-days-of-fishing.workers.dev`
 
 `golive.mjs` looks at the address first, without signing in. If it can get in, it sends nothing. After sending the game it looks again, at
 the page, the game, one of its pieces and the spare address of that version. If any is open, it puts the empty page back.
