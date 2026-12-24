@@ -11,7 +11,7 @@ export function serve(port = 0, { log = [], broken = () => false } = {}) {
     let f = normalize(join(DIST, path)); if (!f.startsWith(DIST) || broken(path) || path === '/_headers') { r.writeHead(404); return r.end(); }
     if (existsSync(f) && statSync(f).isDirectory()) { if (!path.endsWith('/')) { r.writeHead(307, { location: path + '/' }); return r.end(); } f = join(f, 'index.html'); }
     if (!existsSync(f)) { r.writeHead(404); return r.end(); }
-    r.writeHead(200, { 'content-type': KIND[extname(f)] || 'application/octet-stream', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'cache-control': path.startsWith('/game/') ? 'public, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate' }); r.end(readFileSync(f));
+    r.writeHead(200, { 'content-type': KIND[extname(f)] || 'application/octet-stream', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'cache-control': path.startsWith('/game/') ? 'private, max-age=31536000, immutable' : 'public, max-age=0, must-revalidate' }); r.end(readFileSync(f));
   });
   return new Promise(res => s.listen(port, '127.0.0.1', () => res({ port: s.address().port, close: () => new Promise(done => { s.closeAllConnections(); s.close(done); }) })));
 }

@@ -1,8 +1,11 @@
 {
-  // Cloudflare Workers, static files only: no code of ours runs there. "name" becomes the first part of the address.
-  "name": "100-days-2",
-  "compatibility_date": "2026-12-24",
+  // Cloudflare Workers, static files only: no code of ours runs there. "name" is the first part of the address, and saves belong to the
+  // address: once people play, don't change it. preview_urls stays off, so the site has one address and no spare ones.
+  // Don't run "wrangler deploy" by hand: tools/golive.mjs checks the lock first.
+  "name": "100-days-of-fishing",
+  "compatibility_date": "2026-12-17",
   "assets": { "directory": "./dist" },
   "workers_dev": true,
-  "preview_urls": false
+  "preview_urls": false,
+  "send_metrics": false
 }

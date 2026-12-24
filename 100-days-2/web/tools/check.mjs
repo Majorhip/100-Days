@@ -39,7 +39,7 @@ try {
 
   const cdp = await page.createCDPSession(); await cdp.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: DOWN });
   await page.evaluate(() => { const b = document.createElement('button'); b.id = 'zz'; b.dataset.a = 'export'; document.body.appendChild(b); }); await wait(600); await page.evaluate(() => document.getElementById('zz').click());   // (the pause menu's own button does the same: data-a="export")
-  for (let i = 0; i < 40 && !(save = readdirSync(DOWN).find(f => f.endsWith('.json'))); i++) await wait(250); say(/^100-days-2-day7-/.test(save || ''), 'Export save gives a file: ' + save); await wait(500);
+  for (let i = 0; i < 40 && !(save = readdirSync(DOWN).find(f => f.endsWith('.json'))); i++) await wait(250); say(/-day7-.*\.json$/.test(save || ''), 'Export save gives a file: ' + save); await wait(500);
   await page.close();
 } finally { await pc.close(); }
 
