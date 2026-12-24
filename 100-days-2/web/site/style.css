@@ -20,10 +20,11 @@ section p + p { margin-top:12px; }
 .pictures img { display:block; width:100%; height:auto; border-radius:14px; }
 figcaption { margin-top:10px; font-size:24px; font-weight:bold; text-align:center; }
 
-.keys dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:0 48px; }
+.keys dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:0 48px; }
 .keys dl > div { display:flex; align-items:center; gap:16px; padding:12px 0; border-bottom:2px solid #e3d5b4; }
 dt { flex:0 0 190px; font-weight:bold; }
 kbd { display:inline-block; min-width:40px; margin-right:5px; padding:4px 10px; font:bold 19px/1.4 inherit; font-family:inherit; text-align:center; color:#fff; background:var(--deep); border-radius:8px; }
+p kbd { margin:0; }
 .phone { display:none !important; }
 .keys p { margin-top:18px; }
 @media (hover:none) and (pointer:coarse) { .pc { display:none !important; } .keys dl.phone { display:grid !important; } .keys p.phone { display:block !important; } }

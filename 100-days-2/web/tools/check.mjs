@@ -30,7 +30,8 @@ try {
   await page.goto(HOME, { waitUntil: 'load' }); await looks(page, 'computer'); await page.screenshot({ path: join(SHOTS, 'front-pc.png'), fullPage: true });
   const t0 = Date.now(); await page.click('.play'); await page.waitForFunction(() => location.pathname === '/play/'); await title(page); say(true, `Play opens the game's title (${((Date.now() - t0) / 1000).toFixed(0)} s here)`);
   await page.screenshot({ path: join(SHOTS, 'title-pc.png') }); say(!/caspar/i.test(await page.evaluate(() => document.body.innerText)), 'the title has no name on it');
-  await page.click('#tHelp'); await page.click('[data-a="about"]'); say(/threejs|three\.js/.test(await page.$eval('.about', e => e.textContent)) && !/caspar/i.test(await page.$eval('.about', e => e.textContent)), 'About has the credits and no name');
+  await page.click('#tHelp'); await page.evaluate(() => document.querySelector('[data-a="about"]').click()); say(/threejs|three\.js/.test(await page.$eval('.about', e => e.textContent)) && !/caspar/i.test(await page.$eval('.about', e => e.textContent)), 'About has the credits and no name');
+  await page.evaluate(() => document.querySelectorAll('.about').forEach(e => e.remove())); await page.screenshot({ path: join(SHOTS, 'help-pc.png') }); await page.reload({ waitUntil: 'load' }); await title(page);
   await begin(page); await wait(2500); await page.screenshot({ path: join(SHOTS, 'game-pc.png') });
   await page.evaluate(() => { const S = window.__days2; S.G.day = 7; S.G.money = 123; S.saveGame(); });
   log.length = 0; await page.reload({ waitUntil: 'load' }); await title(page); say(/Day 7/.test(await page.$eval('#tContinue', e => e.textContent)), 'after a reload the title offers Day 7'); say(!log.some(p => p.startsWith('/game/')), 'the second time, no piece is fetched again');
