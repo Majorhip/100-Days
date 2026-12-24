@@ -18,7 +18,7 @@ The game goes up last, after the lock is on. Until step 6 there is only an empty
    ask for a name for your account. That is part of the address, so leave your surname out of it too.
    The address is `https://100-days-of-fishing.100-days-of-fishing.workers.dev` (Simon chose the second part on 24 December 2026).
 5. **Put the lock on:**
-   - Workers & Pages > `100-days-of-fishing` > Access > **Protect this Worker behind Access** > **All traffic** > policy "Cloudflare
+   - Workers & Pages > `100-days-of-fishing` > **Security** > Policies > **Enable access** > **All traffic** > policy "Cloudflare
      account" > Apply Access. Now nobody but you gets in.
    - Zero Trust > Access controls > Applications > the same name. Change its policy to Allow, Include, **Emails**, and type the list. Take
      "Cloudflare account" out, and add nothing else under Include: "Everyone" or "Login Methods" there would let anyone in.
