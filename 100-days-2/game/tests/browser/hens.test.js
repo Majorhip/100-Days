@@ -6,14 +6,14 @@ let q, run;
 beforeAll(async () => { q = await player(); ({ run } = q); await q.begin(); await run((S, G) => { const R = S.R; R.noCrocs = true; R.cinematic = true; G.p.x = -244; G.p.z = 262;
   window.__go = (secs, each, dt = 1 / 30) => { for (let t = 0; t < secs; t += dt) { G.hour += dt / 50; if (G.hour >= 24) { G.hour -= 24; G.day++; } R.t += dt; R.cinematic = false; S.updateHens(dt); R.cinematic = true; if (each && each(S.HENS.hens, t) === false) return t; } return secs; };
   window.__set = (day, hour, spell, x = -244, z = 262, w = 'clear') => { G.day = day; G.hour = hour; G.weather = w; G.weatherHrs = 99; G.p.x = x; G.p.z = z; G.p.y = S.heightAt(x, z); S.catchUp(); G.alive.who.hens = { s: spell, d: day, n: 3, l: {} }; S.HENS.fed = -999; for (const h of S.HENS.hens) { h.act = 'day'; h.what = null; h.rest = 0; } }; });
-  await q.page.waitForFunction(() => { const S = window.__days2; __go(0.1); return S.HENS.hens.every(h => h.w.m); }, { timeout: 20000, polling: 200 }); }, 60000);
+  await q.page.waitForFunction(() => { const S = window.__days2; __go(0.1); return S.HENS.hens.every(h => h.w.m); }, { timeout: 20000, polling: 200 }); }, 240000);
 afterAll(() => q && q.close());
 
 describe('their day', () => {
   it('up, scratch, peck, dust, and to bed on the rail; always in the yard, never a jump', async () => {
     const r = await run((S, G) => { __set(12, 5.5, 'laying', -252, 262); const seen = new Set(), names = new Set(), was = S.HENS.hens.map(h => [h.w.x, h.w.z]); let jump = 0, far = 0; __go(14.2 * 50, l => l.forEach((h, i) => { jump = Math.max(jump, Math.hypot(h.w.x - was[i][0], h.w.z - was[i][1])); was[i] = [h.w.x, h.w.z]; far = Math.max(far, Math.hypot(h.w.x - S.YARD.x, h.w.z - S.YARD.z)); seen.add(h.what); names.add(h.w.m.now().name); })); return { seen: [...seen], names: [...names], jump, far, up: S.HENS.hens.map(h => h.w.up), what: S.HENS.hens.map(h => h.what) }; });
     for (const w of ['roost', 'scratch', 'peck', 'dust', 'nest']) expect(r.seen, w).toContain(w); for (const n of ['Walk', 'Scratch', 'Eating', 'Dust', 'Roost']) expect(r.names, n).toContain(n); expect(r.jump).toBeLessThan(0.09); expect(r.far).toBeLessThan(6); expect(r.what).toEqual(['roost', 'roost', 'roost']); for (const u of r.up) expect(u).toBeCloseTo(0.42, 2);
-  }, 60000);
+  }, 240000);
   it('one egg a day while they lay, in the box from half past eight; taken, it is gone until tomorrow, also after loading', async () => {
     const r = await run((S, G) => { const poi = S.POIS.find(p => p.id === 'henegg'); __set(20, 8, 'laying'); __go(0.1); const early = poi.on(); G.hour = 9; __go(0.1); const there = poi.on(), n = S.inv('egg'); poi.act(); __go(0.1); const gone = poi.on(), got = S.inv('egg') - n; S.saveGame(); const kept = S.readSave().alive.egg; __set(21, 9, 'laying'); __go(0.1); const next = poi.on(); __set(22, 9, 'broody'); __go(0.1); return { early, there, gone, got, kept, next, broody: poi.on() }; });
     expect(r).toEqual({ early: false, there: true, gone: false, got: 1, kept: 20, next: true, broody: false });

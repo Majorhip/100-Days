@@ -58,13 +58,17 @@ const FUEL = 2.5;         // dollars a litre
 const TOW = 40;           // Jo comes and gets you
 const TICKET_DAY = 25;    // the first day Jo has time for the skipper's ticket
 
-/* who wants what, now and then: Jo reads it out. pay: how much more than the board price */
+/* who wants what, now and then, people from the town too: Jo reads it out. pay: how much more than the board price */
 const BUYERS = [
   { who: 'the pub', why: 'The pub has no food left. It only has pickles.' },
   { who: 'the school', why: 'It\'s fish-and-chip day at the school.' },
   { who: 'a wedding', why: 'There\'s a wedding today, and the cake fell in the river!' },
   { who: 'the footy club', why: 'The footy club lost again, so they need a nice dinner.' },
-  { who: 'the ferry crew', why: 'The ferry crew have eaten sausages for nine days. They want fish!' }
+  { who: 'the ferry crew', why: 'The ferry crew have eaten sausages for nine days. They want fish!' },
+  { who: 'Old Mick', why: 'Mick caught nothing all week. Please don\'t tell anybody.' },
+  { who: 'Nev', why: 'It\'s Nev\'s birthday. She wants fish, not cake.' },
+  { who: 'Ray', why: 'Ray is having a barbecue. He forgot to buy the food.' },
+  { who: 'Mags', why: 'Mags wants to draw this fish. Then she wants to eat it.' }
 ];
 /* under the prices on the board, one a day. Jo has never been seen to smile */
 const BOARD = ['Bring me your fish. I will give you money.', 'Free advice: wear a hat.', 'Our fish is so fresh, it was swimming this morning.', 'Lost: one left shoe. Found: one angry crab.', 'Do not feed the pelican. He has had enough.', 'Fish stories: 50 cents. Long ones: $5.', 'Today\'s special: fish! (Same as yesterday.)', 'Please wipe your feet. Yes, YOU.', 'Best joke wins a pie. No fish jokes.', 'Raffle today! First prize: a fish. Second prize: two fish.', 'Please do not ask Ray for his stew recipe.', 'I untie knots: $2. Kai\'s knots: $10.'];

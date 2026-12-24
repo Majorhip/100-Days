@@ -35,7 +35,7 @@ describe('days', () => {
   it('the season: straw-coloured grass and small barra on Day 5, green and huge on Day 95', async () => {
     const at = async (day, name) => { await run((S, G, day) => { G.day = day; G.hour = 10; G.weather = 'clear'; G.weatherHrs = 9; G.p.x = S.START.x - 30; G.p.z = S.START.z + 20; G.p.y = S.heightAt(G.p.x, G.p.z); G.p.yaw = Math.PI / 2; G.p.pitch = 0.05; S.updateSeason(); }, day); await wait(900); await q.shot(name); return run(S => [S.R.climate.stage, S.R.season.barra.top, S.GU.uDry.value]); };
     const a = await at(5, 'dry'), b = await at(95, 'wet'); expect(a).toEqual([0, 78, 1]); expect(b[0]).toBe(3); expect(b[1]).toBeGreaterThan(120); expect(b[2]).toBe(0);
-    await run((S, G) => { G.day = 6; S.updateSeason(); S.openPanel('journal'); }); await wait(350); await page.click('#panel [data-a="jtab"][data-id="tides"]'); await wait(300); expect(await text()).toMatch(/Today.*Tomorrow.*Day 8.*big tides.*Dry and mild/s); await q.shot('tides'); await run(S => S.closePanel());
+    await run((S, G) => { G.day = 6; S.updateSeason(); S.openPanel('journal'); }); await wait(350); await page.click('#panel [data-a="jtab"][data-id="tides"]'); await wait(300); expect(await text()).toMatch(/Today.*Tomorrow.*Day 8.*NOW.*Fish bite best.*Dry and mild/s); await q.shot('tides'); await run(S => S.closePanel());
   });
   it('every kind of weather, and night, draw without trouble', async () => {
     for (const w of ['cloudy', 'rain', 'storm', 'clear']) { await run((S, G, w) => { G.weather = w; G.weatherHrs = 5; G.hour = 13; }, w); await wait(700); }

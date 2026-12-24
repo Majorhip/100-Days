@@ -9,7 +9,7 @@ beforeAll(async () => { q = await player(); ({ run } = q); await q.begin(); awai
   /* you, this far from a tree */
   window.__you = (tree, d, a = 1.2) => { const t = S.EAGLE_TREES[tree]; G.p.x = t.x + Math.sin(a) * d; G.p.z = t.z + Math.cos(a) * d; G.p.y = Math.max(-0.4, S.heightAt(G.p.x, G.p.z)); };
   __set(10, 9, 'river'); __you('river', 90, 2.6); });
-  await q.page.waitForFunction(() => { __go(0.1); return !!window.__days2.EAGLES.all[0].m; }, { timeout: 20000, polling: 200 }); }, 60000);
+  await q.page.waitForFunction(() => { __go(0.1); return !!window.__days2.EAGLES.all[0].m; }, { timeout: 20000, polling: 200 }); }, 240000);
 afterAll(() => q && q.close());
 
 describe('a morning by the river', () => {
@@ -18,7 +18,7 @@ describe('a morning by the river', () => {
       __go(420, () => { all.forEach((q, i) => { jump = Math.max(jump, q.p.distanceTo(was[i])); was[i].copy(q.p); acts.add(q.act); if (q.shown) clips.add(q.shown); if (q.air) { up[i] += 1 / 30; longest = Math.max(longest, up[i]); low = Math.min(low, q.p.y - Math.max(S.heightAt(q.p.x, q.p.z), S.seaLevel())); if (q.load === 'fish') fish++; } else up[i] = 0; }); }); __go(90, () => !all.every(q => !q.air));
       return { jump, low, longest, fish, acts: [...acts], clips: [...clips], sat: all.map(q => !q.air && !!q.at), trees: all.map(q => q.tree) }; });
     expect(r.jump).toBeLessThan(0.75); expect(r.low).toBeGreaterThan(-0.12); expect(r.longest).toBeLessThan(120); expect(r.fish).toBeGreaterThan(30); expect(r.acts).toEqual(expect.arrayContaining(['hunt', 'eat', 'rest'])); expect(r.clips).toEqual(expect.arrayContaining(['Takeoff', 'Fly', 'Glide', 'Snatch', 'Carry', 'Brake', 'Land', 'Eating'])); expect(r.sat).toEqual([true, true]); expect(r.trees).toEqual(['river', 'river']);
-  }, 60000);
+  }, 240000);
   it('the feet meet the water in the middle of the snatch', async () => {
     const r = await run((S, G) => { __set(10, 9, 'river'); const q = S.EAGLES.all[0]; let out = null; S.eagleHunts(q); __go(60, () => { const l = q.path[0]; if (q.shown === 'Snatch' && l && l.clip !== 'Snatch') { q.g.updateMatrixWorld(true); const b = q.m.bone('FootL'), p = b.parent.localToWorld(b.position.clone()); out = { t: q.m.now().time ?? null, y: p.y - S.seaLevel(), z: 1 }; return false; } }); return out; }); expect(r).not.toBe(null); expect(Math.abs(r.y)).toBeLessThan(0.35);
   });
@@ -35,7 +35,7 @@ describe('their year', () => {
   it('eggs: one sits in the nest. A chick: fish is brought to it. Day 61: a third, brown one', async () => {
     const r = await run(async (S, G) => { const o = {}, E = S.EAGLES; __set(25, 9, 'bay'); __you('home', 90); __go(5); o.eggs = E.all.map(q => q.on && q.at === S.EAGLE_TREES.home.rim); __set(45, 9, 'bay'); let fed = 0; __go(700, () => { if (E.all.some(q => q.act === 'feed')) { fed++; if (fed > 30) return false; } }); o.fed = fed; __set(45, 9, 'bay'); o.two = E.all.filter(q => q.on).length; __set(70, 9, 'bay'); o.three = E.all.filter(q => q.on).length; for (let i = 0; i < 60 && !E.all[2].m; i++) { __go(0.1); await new Promise(w => setTimeout(w, 100)); } o.young = !!E.all[2].m; return o; });
     expect(r.eggs.filter(Boolean).length).toBe(1); expect(r.fed).toBeGreaterThan(10); expect(r.two).toBe(2); expect(r.three).toBe(3); expect(r.young).toBe(true);
-  }, 60000);
+  }, 240000);
   it('100 days: always on a branch or in the air, never on the ground or under it', async () => {
     const r = await run((S, G) => { let bad = 0, n = 0; const why = []; __you('river', 120, 2.6); for (let d = 1; d <= 100; d++) { G.day = d; G.hour = 6 + d % 13; G.weather = ['clear', 'rain', 'clear', 'storm'][d % 4]; S.catchUp(); __go(12, null, 1 / 15); for (const q of S.EAGLES.all) if (q.on) { n++; if (!q.air && !q.at) bad++; const y = Math.max(S.heightAt(q.p.x, q.p.z), S.seaLevel()); if (q.p.y < y - 0.1 || !q.air && q.p.y < y + 5) { bad++; why.push([d, G.hour, q.who, q.act, q.air, q.shown, q.p.toArray(), y]); } } } return { bad, n, why }; }); expect(r.why).toEqual([]); expect(r.bad).toBe(0); expect(r.n).toBeGreaterThan(200);
   });

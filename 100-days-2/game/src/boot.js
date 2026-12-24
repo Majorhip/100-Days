@@ -86,6 +86,7 @@ import './world/comps.js';
 import './world/friends.js';
 import './world/cyclone.js';
 import './world/finale.js';
+import './world/charter.js';
 import './world/gift.js';
 import './ui/camera.js';
 import { updatePots } from './player/pots.js';

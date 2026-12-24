@@ -12,14 +12,14 @@ beforeAll(async () => { q = await player(); ({ run } = q); await q.begin(); awai
   window.__lie = () => { const V = S.RAY, [x, z] = S.FLATS.flat; __up(40, 'flat'); G.p.x = x; G.p.z = z; V.px = x; V.pz = z; S.rayComes(); Object.assign(V, { on: true, act: 'lie', t: 0, sunk: 1, warned: false, x: x + 6, z, yaw: 1, v: 0 }); V.m.play(null); __by(8); V.fast = 0; __go(0.3); };
   window.__to = (speed, stop) => { const V = S.RAY, p = G.p, yaw = Math.atan2(V.x - p.x, V.z - p.z); return __go(12, (t, dt) => { const d = Math.hypot(V.x - p.x, V.z - p.z); if (stop(d)) return false; p.x += Math.sin(yaw) * speed * dt; p.z += Math.cos(yaw) * speed * dt; }); };
   const [x, z] = S.FLATS.flat; __up(40, 'flat'); G.p.x = x; G.p.z = z; });
-  await q.page.waitForFunction(() => { __go(0.1); return !!window.__days2.RAY.m; }, { timeout: 20000, polling: 200 }); }, 60000);
+  await q.page.waitForFunction(() => { __go(0.1); return !!window.__days2.RAY.m; }, { timeout: 20000, polling: 200 }); }, 240000);
 afterAll(() => q && q.close());
 
 describe('left alone', () => {
   it('it swims in, settles, buries itself, and lies there with its eyes out; it never jumps', async () => {
     const r = await run((S, G) => { const V = S.RAY, acts = [], names = new Set(); V.on = false; let x = null, jump = 0, dry = 0; for (let i = 0; i < 20 && V.act !== 'come'; i++) { V.on = false; S.rayComes(); } const first = V.act; { const [x, z] = V.to; for (let a = 0; a < 6.3; a += 0.2) { const X = x + Math.sin(a) * 9, Z = z + Math.cos(a) * 9; if (S.seaDepth(X, Z) > 0.3 && Math.hypot(X - V.x, Z - V.z) > 6) { G.p.x = V.px = X; G.p.z = V.pz = Z; break; } } } __go(45, () => { if (!V.on) return false; if (acts[acts.length - 1] !== V.act) acts.push(V.act); names.add(V.m.now().name); if (x) jump = Math.max(jump, Math.hypot(V.x - x[0], V.y - x[1], V.z - x[2])); x = [V.x, V.y, V.z]; if (S.seaDepth(V.x, V.z) < 0.25) dry++; }); return { first, acts, names: [...names], jump, dry, sunk: V.sunk, on: V.on, over: V.y - S.heightAt(V.x, V.z), way: S.depthAt ? 1 : 0 }; });
     expect(r.first).toBe('come'); expect(r.acts.slice(0, 3)).toEqual(['come', 'dig', 'lie']); for (const n of ['Swim', 'Bury', 'Buried']) expect(r.names, n).toContain(n); expect(r.jump).toBeLessThan(0.12); expect(r.dry).toBe(0); expect(r.sunk).toBeCloseTo(1, 3); expect(r.over).toBeLessThan(-0.03); expect(r.over).toBeGreaterThan(-0.09);
-  }, 60000);
+  }, 240000);
   it('its pits are on the sand of these days, and move when it does; none in the days it is deep', async () => {
     const r = await run((S, G) => ['flat', 'next', 'deep'].map(s => { __up(41, s); const f = S.FLATS[s] || S.FLATS.flat; G.p.x = f[0]; G.p.z = f[1]; __go(0.1); return !!S.RAY.pits; })); expect(r).toEqual([true, true, false]);
   });

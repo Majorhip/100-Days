@@ -29,7 +29,7 @@ function setupInput(canvas) {
       else if (invP && e.code === 'KeyC') switchInvTab('craft');
       else if (invP && e.code === 'KeyB') switchInvTab('build');
       else if (e.code === 'KeyE' && invP) closePanel();
-      else if ((e.code === 'Tab' || e.code === 'KeyI' || e.code === 'KeyE') && (R.panel === 'fire' || R.panel === 'chest' || R.panel === 'smoke')) closePanel(); else if (e.code === 'KeyJ' && R.panel === 'journal') closePanel(); else if (e.code === 'KeyM' && R.panel === 'map') closePanel(); else if (e.code === 'KeyQ' && R.panel === 'tackle') closePanel();
+      else if ((e.code === 'Tab' || e.code === 'KeyI' || e.code === 'KeyE') && (R.panel === 'fire' || R.panel === 'chest' || R.panel === 'smoke')) closePanel(); else if ((e.code === 'KeyJ' || e.code === 'KeyN') && R.panel === 'journal') closePanel(); else if (e.code === 'KeyM' && R.panel === 'map') closePanel(); else if (e.code === 'KeyQ' && R.panel === 'tackle') closePanel();
       else if ((e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyE') && R.panelNext) R.panelNext();
       return;
     }
@@ -43,6 +43,7 @@ function setupInput(canvas) {
       case 'KeyB': if (R.build) cancelBuild(); else openPanel('build'); break;
       case 'KeyJ': openPanel('journal'); break;
       case 'KeyM': openPanel('map'); break;
+      case 'KeyN': R.jTab = 'tides'; openPanel('journal'); break;   // the forecast
       case 'KeyQ': openPanel('tackle'); break;
       case 'KeyZ': if (R.trollKey) R.trollKey(); break;
       case 'KeyF': quickEat(); break;

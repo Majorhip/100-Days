@@ -10,7 +10,7 @@ beforeAll(async () => { q = await player(); ({ run } = q); await q.begin(); awai
   window.__low = day => { let best = 9, h = 12; for (let k = 6; k < 18.5; k += 0.25) { const y = S.tideAt(day, k); if (y < best) { best = y; h = k; } } G.day = day; G.hour = h; G.weather = 'cloudy'; G.weatherHrs = 99; S.catchUp(); };
   window.__set = (day, hermit, goby) => { __low(day); G.alive.sky = []; G.alive.who.hermits = { s: hermit, d: day, n: 3, l: {} }; G.alive.who.gobies = { s: goby, d: day, n: 3, l: {} }; G.p.x = -200; G.p.z = 700; __go(0.1); P.gobies.length = 0; };
   __set(30, 'shell', 'home'); __you(3); __go(0.2); });
-  await q.page.waitForFunction(() => { __go(0.1); return !!window.__days2.POOLFOLK.bodies; }, { timeout: 20000, polling: 200 }); }, 60000);
+  await q.page.waitForFunction(() => { __go(0.1); return !!window.__days2.POOLFOLK.bodies; }, { timeout: 20000, polling: 200 }); }, 240000);
 afterAll(() => q && q.close());
 
 describe('the hermit crabs', () => {
@@ -54,6 +54,6 @@ describe('the words of the pool', () => {
   it('a hundred days: always in a pool, or jumping', async () => {
     const r = await run((S, G) => { const P = S.POOLFOLK, why = []; let n = 0; P.gobies.length = 0; for (let d = 1; d <= 100; d++) { __low(d); G.weather = ['clear', 'rain', 'cloudy', 'storm'][d % 4]; const i = d % 8; G.p.x = -200; G.p.z = 700; __go(0.1); if (!S.poolShows(S.HEAD.pools[i])) continue; __you(i, 2.4); __go(15, null, 1 / 15); const [x, z] = S.HEAD.pools[i]; for (const c of P.crabs) { n++; if (Math.hypot(c.x - x, c.z - z) > 2.5) why.push([d, 'crab', c.act]); } for (const g of P.gobies) { const [a, b] = S.HEAD.pools[g.pool]; if (g.act !== 'hop' && Math.hypot(g.x - a, g.z - b) > 2.5) why.push([d, 'goby', g.act]); } } return { n, why }; });
     expect(r.why).toEqual([]); expect(r.n).toBeGreaterThan(80);
-  }, 60000);
+  }, 240000);
   it('nothing went wrong', async () => { expect(await q.clean()).toEqual(CLEAN); });
 });

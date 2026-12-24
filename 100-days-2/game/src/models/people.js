@@ -10,7 +10,7 @@ import { hands } from './props.js';
 import url from '../../assets/people/people.glb?url';
 
 /* metres to one of the skeleton's units (tools/people/people.mjs), and how tall each is next to Ray */
-const SIZE = 0.36877507741296717, TALL = { Ray: 1, Jo: 0.96, Mick: 0.95, Nev: 0.98, Mags: 0.93, Kai: 0.79, Vet: 0.96, Tess: 0.95, Bo: 1.02, Pam: 0.92, Lil: 0.70 }, HEAD = { Kai: 1.18, Lil: 1.22 };   // (HEAD: a child's head is big for the body)
+const SIZE = 0.36877507741296717, TALL = { Ray: 1, Jo: 0.96, Mick: 0.95, Nev: 0.98, Mags: 0.93, Kai: 0.79, Vet: 0.96, Tess: 0.95, Bo: 1.02, Pam: 0.92, Lil: 0.70, Gus: 1.01, Dot: 0.87, Priya: 0.93, Theo: 0.74, Hank: 1.02, Ivy: 0.92, Otto: 1.05, Marge: 0.94 }, HEAD = { Kai: 1.18, Lil: 1.22, Theo: 1.2 };   // (HEAD: a child's head is big for the body)
 const FILE = { scene: null, clips: {} }; let mat = null, loading = null;
 /* the file keeps its numbers as scaled whole ones; r128 reads them right only on the graphics chip, so turn them back */
 const NORM = [[Int8Array, 127], [Uint8Array, 255], [Int16Array, 32767], [Uint16Array, 65535]];

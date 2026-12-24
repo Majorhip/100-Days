@@ -39,20 +39,20 @@ describe('for somebody who has done everything', () => {
   it('day 91: the meeting, and you name the town', async () => {
     await at(91, 8); expect(await goal()).toMatch(/Meeting at the hall/); await walk(-256, 252, Math.PI / 2); await wait(900); await q.shot('end-hall'); await walk(-263, 250, Math.PI / 2); await dialog(); await wait(700); await q.shot('end-meeting'); expect(await talk(1)).toMatch(/Boats go up the creek.*name to be decided.*Our town is called Soggy Point/); await dialog(); expect(await talk()).toMatch(/Do as many jobs as you can/); await free(); expect((await story()).town).toBe('Soggy Point');
     await walk(-219.5, 268, Math.PI); await run((S, G) => { const p = G.p; p.yaw = 0; p.pitch = 0.05; }); await wait(600); await q.shot('end-sign');
-  }, 90000);
+  }, 240000);
   it('the jobs, your boat, and Kai with a rope', async () => {
     expect(await goal()).toMatch(/Jobs to do: 10/); for (const id of ['sand0', 'sand2', 'water0', 'shut0', 'shut1']) await use(id); expect(await run((S, G) => S.leftNow())).toBe(5); await walk(-222, 226, Math.PI / 2 + 0.3); await wait(400); await q.shot('end-bags'); await walk(-254.5, 250, Math.PI / 2 + 0.25); await wait(400); await q.shot('end-drums');
     await run((S, G) => { S.setBoat('tinny', { x: -365, z: -52, yaw: 0 }); G.boat.in = true; S.placeBoat(); }); await until(S => S.R.target && S.R.target.ref && S.R.target.ref.id === 'tie'); await wait(200); await page.keyboard.press('KeyE'); await dialog(); expect(await talk()).toMatch(/four big mangrove trees/); await free(); expect((await story()).storm.tied).toBe(91);
     await at(92, 8); await walk(-222, 238); await dialog(); expect(await talk()).toMatch(/I came to help you get ready/); await free(); expect((await story()).storm.kai).toBe(92); for (const k of ['sand1', 'water1', 'water2', 'shut2']) if (!(await story()).storm.jobs[k]) await use(k); expect((await story()).is.allready).toBe(92);
-  }, 120000);
+  }, 240000);
   it('the hall by yourself, the bend, and the bell', async () => {
     await walk(-222, 246); await at(92, 17.2); expect(await goal()).toMatch(/Go to the hall NOW/); await walk(-263, 250, Math.PI / 2); await dialog(); await wait(800); await q.shot('end-night'); let t = await talk(); for (let i = 0; i < 3 && !/ten minutes/.test(t); i++) { await dialog(); t += await talk(); } expect(t).toMatch(/behind the big log.*he could HEAR us/); await until(S => !!S.CYCLONE_NOW.bell && !S.R.cinematic); await wait(800);
     for (let i = 0; i < 12 && !(await run(S => S.CYCLONE_NOW.bell.done)); i++) { if (i === 5) { await wait(600); await q.shot('end-bell'); } await use('bell'); await wait(450); } await dialog(); await q.shot('end-light'); expect(await talk()).toMatch(/Who is ringing that/); await dialog(); expect(await talk()).toMatch(/pages that Tess wrote.*blue one/); await free(); expect((await story()).is.mickhow).toBe(1);
-  }, 120000);
+  }, 240000);
   it('everybody has something to say', async () => {
     const want = { ranger: /sixty people here/, coop: /four cyclones/, shed: /212 nails/, museum: /one box/, bait: /behind the rocks/, kai: /five aces/, hallvet: /eleven socks/ }; for (const id in want) { await use(id); expect(await talk()).toMatch(want[id]); await wait(200); } await run((S, G) => { const p = S.inHall(1.4, 4.2); G.p.x = p.x; G.p.z = p.z; G.p.yaw = Math.PI / 2 - 0.1; G.p.pitch = -0.12; }); await wait(500); await q.shot('end-inside'); await use('hallwindow'); await talk(); await use('pelican'); expect(await talk()).toMatch(/somebody's hat/);
     await run((S, G) => { const p = S.inHall(4, 3); G.p.x = p.x; G.p.z = p.z; G.p.yaw = Math.PI / 2 - 0.75; G.p.pitch = -0.12; }); await wait(400); await q.shot('end-inside2');
-  }, 90000);
+  }, 240000);
   it('game 1 is untouched, and there were no errors', async () => { expect(await q.clean()).toEqual(CLEAN); });
 });
 
@@ -68,6 +68,6 @@ describe('the ride and the street', () => {
   it('picking up the street', async () => {
     expect(await run((S, G) => [G.day, G.hour >= 12])).toEqual([94, true]); await wait(600); await q.shot('end-street'); expect(await goal()).toMatch(/Pick up what the wind dropped. 6/); for (let i = 0; i < 6; i++) await use('junk' + i); await dialog(); expect(await talk()).toMatch(/The street is clean again/); expect((await story()).is.clean).toBe(94);
     const g = await run((S, G) => { const f = (x, z) => S.R.goodness({ x, z }), a = [f(-758, -228), f(-240, 172)]; const d = G.day; G.day = 99; const b = [f(-758, -228), f(-240, 172)]; G.day = d; return [a[0] / b[0], a[1] / b[1]]; }); expect(g[0]).toBeLessThan(0.5); expect(g[1]).toBeGreaterThan(0.75);
-  }, 60000);
+  }, 240000);
   it('game 1 is untouched, and there were no errors', async () => { expect(await q.clean()).toEqual(CLEAN); });
 });

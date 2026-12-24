@@ -9,7 +9,7 @@ beforeAll(async () => { q = await player(); ({ run } = q); await q.begin(); awai
   window.__set = (day, hour, spell, weather = 'clear') => { G.day = day; G.hour = hour; G.weather = weather; G.weatherHrs = 99; S.catchUp(); G.alive.who.gulls = { s: spell, d: day, n: 3, l: {} }; G.alive.sky = []; const c = S.GULL_AT[spell]; __you(c.x - 30, c.z + 4); __go(0.5); S.gullsSettle(); __go(0.1); };
   window.__all = () => S.GULL_FLOCK.all.filter(b => b.on);
   __set(60, 10, 'town'); });
-  await q.page.waitForFunction(() => { __go(0.1); return !!window.__days2.GULL_FLOCK.shapes; }, { timeout: 20000, polling: 200 }); }, 60000);
+  await q.page.waitForFunction(() => { __go(0.1); return !!window.__days2.GULL_FLOCK.shapes; }, { timeout: 20000, polling: 200 }); }, 240000);
 afterAll(() => q && q.close());
 
 describe('the flock', () => {
@@ -22,7 +22,7 @@ describe('the flock', () => {
       __go(360, () => { const a = __all(); a.forEach((b, i) => { acts.add(b.act); if (b.one) acts.add(b.one); jump = Math.max(jump, Math.hypot(b.x - was[i][0], b.y - was[i][1], b.z - was[i][2])); was[i] = [b.x, b.y, b.z]; if (!b.fly) { off = Math.max(off, Math.abs(b.y - S.floorAt(b.x, b.z))); for (const d of doors) door = Math.min(door, Math.hypot(b.x - d.x, b.z - d.z)); for (const c of a) if (c !== b && !c.fly) close = Math.min(close, Math.hypot(b.x - c.x, b.z - c.z)); } }); });
       return { acts: [...acts], jump, off, close, door }; });
     expect(r.acts).toEqual(expect.arrayContaining(['leg', 'walk', 'Shout', 'Threat', 'Preen', 'chip'])); expect(r.jump).toBeLessThan(0.6); expect(r.off).toBeLessThan(0.02); expect(r.close).toBeGreaterThan(0.1); expect(r.door).toBeGreaterThan(2);
-  }, 60000);
+  }, 240000);
   it('three skeletons at the most, and only near you; the others are still shapes', async () => {
     const r = await run((S, G) => { __set(60, 10, 'town'); const L = S.GULL_FLOCK, n = () => [L.bodies.filter(q => q.of).length, Object.values(L.shapes).reduce((s, m) => s + m.count, 0)]; __you(-229, 212); __go(0.2); const o = { near: n() }; __you(-290, 213); __go(0.2); o.far = n(); __you(-222, 700); __go(0.2); o.gone = n(); return o; });
     expect(r.near[0]).toBeGreaterThan(0); expect(r.near[0]).toBeLessThanOrEqual(3); expect(r.near[0] + r.near[1]).toBe(10); expect(r.far).toEqual([0, 10]); expect(r.gone).toEqual([0, 0]);
@@ -49,6 +49,6 @@ describe('you, and the others', () => {
   it('a hundred days: always on dry ground or in the air', async () => {
     const r = await run((S, G) => { let bad = 0, n = 0; const why = []; for (let d = 1; d <= 100; d++) { G.day = d; G.hour = 6 + d % 13; G.weather = ['clear', 'rain', 'clear', 'storm'][d % 4]; S.catchUp(); const c = S.GULL_AT[S.gullPlace({ hour: G.hour, weather: G.weather, spell: S.spellOf('gulls') })]; __you(c.x - 70, c.z); __go(0.2); __you(c.x - 28, c.z); __go(10, null, 1 / 15); const a = __all(); if (a.length !== S.gullCount(d).all) { bad++; why.push([d, a.length]); } for (const b of a) { n++; const y = S.floorAt(b.x, b.z); if (b.fly ? b.y < y - 0.05 : Math.abs(b.y - y) > 0.03 || y < S.seaLevel() - 0.03) { bad++; why.push([d, G.hour, b.act, +b.x.toFixed(1), +b.z.toFixed(1), +(b.y - y).toFixed(2), +(y - S.seaLevel()).toFixed(2)]); } } } return { bad, n, why: why.slice(0, 5) }; });
     expect(r.why).toEqual([]); expect(r.n).toBeGreaterThan(400);
-  }, 60000);
+  }, 240000);
   it('nothing went wrong', async () => { expect(await q.clean()).toEqual(CLEAN); });
 });

@@ -18,12 +18,12 @@ function advanceClock(gh, quiet, on) {
   G.hour += gh;
   if (G.hour >= 24) { G.hour -= 24; G.day++; on.newDay(quiet); }
   G.weatherHrs -= gh;
-  if (G.weatherHrs <= 0) rollWeather(quiet, on);
+  while (G.weatherHrs <= 0) rollWeather(quiet, on);
 }
-/** pick the next weather and how long it lasts; tells on.weather when it changes.
+/** what comes after this weather, w, at this time: [weather, hours].
  *  How likely clouds, rain and storms are goes with the season. Storms build up in the heat of the afternoon */
-function rollWeather(quiet, on) {
-  const w = G.weather, r = Math.random(), s = seasonAt(G.day), early = G.day < 3, storm = early ? 0 : s.storm * (G.hour >= 12 && G.hour < 21 ? 1 : 0.3), rain = early ? 0 : s.rain;
+function weatherAfter(w, day, hour) {
+  const r = Math.random(), s = seasonAt(day), early = day < 3, storm = early ? 0 : s.storm * (hour >= 12 && hour < 21 ? 1 : 0.3), rain = early ? 0 : s.rain;
   let n, h;
   if (w === 'clear') { if (r < s.cloud) { n = 'cloudy'; h = rnd(3, 6); } else { n = 'clear'; h = rnd(5, 10); } }
   else if (w === 'cloudy') {
@@ -31,9 +31,20 @@ function rollWeather(quiet, on) {
     else if (r < rain + storm) { n = 'storm'; h = rnd(2, 3.5); }
     else { n = 'clear'; h = rnd(6, 12); }
   } else { n = 'cloudy'; h = rnd(2, 4); }
-  const was = G.weather; G.weather = n; G.weatherHrs = h;
+  return [n, h];
+}
+/** the next weather begins; tells on.weather when it changes. If the forecast has looked ahead (G.sky), it is what the forecast said */
+function rollWeather(quiet, on) {
+  const [n, h] = G.sky && G.sky.length ? G.sky.shift() : weatherAfter(G.weather, G.day, G.hour), was = G.weather; G.weather = n; G.weatherHrs = h + Math.min(0, G.weatherHrs);   // (what the last weather ran over comes off the next, so the forecast keeps time)
   if (n === 'storm') G.storm = G.day + G.hour / 24;   // barra remember a storm for two days
   if (!quiet && n !== was) on.weather(n, was);
 }
+/** the weather for the next `hours` hours: [[weather, from, to], ...], in hours from now. What hasn't been decided yet is decided now, by the same
+ *  chances as ever, and kept in G.sky ([[weather, hours], ...]), so the forecast comes true */
+function weatherAhead(hours) {
+  const out = [[G.weather, 0, G.weatherHrs]]; G.sky = G.sky || []; let t = G.weatherHrs, w = G.weather;
+  for (let i = 0; t < hours; i++) { if (i >= G.sky.length) { const at = G.hour + t; G.sky.push(weatherAfter(w, G.day + Math.floor(at / 24), at % 24)); } const [n, h] = G.sky[i]; out.push([n, t, t + h]); t += h; w = n; }
+  return out;
+}
 
-export { advanceClock, rollWeather };
+export { advanceClock, rollWeather, weatherAhead };

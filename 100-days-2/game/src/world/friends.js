@@ -4,6 +4,7 @@ import { G, R } from '../state.js';
 import { SCENES } from '../data/story-words.js';
 import { AT } from '../data/stories.js';
 import { PLACES } from '../data/town.js';
+import { FLOOD } from '../data/ending.js';
 import { mark } from '../game/story.js';
 import { loft, pawPrints } from '../models/story-more.js';
 import { loadWildlife, wildlife } from '../models/wildlife.js';
@@ -27,7 +28,7 @@ import { fade, hold, letGo, put, inMyBoat, talking } from './tale.js';
 const s = () => G.story, F = { loft: null, prints: [], pals: [], deck: null, poi: null, out: 0, jo: null, keep: null };
 
 /* ---------- the first flood ---------- */
-const FLOOD = 73, SHED = PLACES.shed, FLOOR = 2.35, TOP = { x: SHED.x + SHED.d / 2 - 1.45, z: SHED.z };   // TOP: the middle of the loft, at the back of the shed
+const SHED = PLACES.shed, FLOOR = 2.35, TOP = { x: SHED.x + SHED.d / 2 - 1.45, z: SHED.z };   // TOP: the middle of the loft, at the back of the shed
 const PRINTS = [{ x: -224, z: 236.5 }, { x: -219.5, z: 239.5 }, { x: -216, z: 241.5 }], LADDER = { x: TOP.x - 1.9, z: TOP.z - 2.7 };
 const lost = () => did('bolt') && !did('stash') && !did('stashhome');
 /** the first big storm of the wet: a rule of the story, so everybody gets it. It is an ordinary storm in every other way */

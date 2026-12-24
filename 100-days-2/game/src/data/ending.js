@@ -4,7 +4,7 @@
 
 /* what happens on which day. inside: the hour when everybody has to be in the hall */
 const STORM = { swirl: 90, meet: 91, ready: 92, inside: 19, call: 16.5, blow: 93, flood: 94, clean: 95, tess: 98 };
-const LAST = 100;
+const LAST = 100, FLOOD = 73;   // FLOOD: the day of the first big storm of the wet, from 13 o'clock (src/world/friends.js)
 /* the river is brown for this long after the flood: how well the fish bite then, by water. They leave the creeks, which run
    like chocolate milk, and wait where the river meets the sea (BUILD-NOTES.md, step 13) */
 const BROWN = { from: 94, to: 97, bites: { creek: 0.25, falls: 0.25, river: 0.8, mangrove: 1, beach: 1.6, headland: 1.6 } };
@@ -27,4 +27,4 @@ const JOBS = {
 /* what the wind leaves in the street */
 const JUNK_AT = [[-224.5, 229], [-219.5, 235.5], [-226, 241.5], [-218.8, 247.5], [-224.8, 255], [-220.6, 262]];
 
-export { STORM, LAST, BROWN, END_AT, JOBS, JUNK_AT };
+export { STORM, LAST, FLOOD, BROWN, END_AT, JOBS, JUNK_AT };

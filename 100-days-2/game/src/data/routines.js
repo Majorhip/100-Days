@@ -28,17 +28,17 @@ const PATHS = ['coop coopback', 'coopback coopdoor', 'coopback kaiback', 'coopdo
   's1 s2', 's2 s3', 's3 s4', 's4 s5', 's5 s6', 's6 s7', 's1 j0', 'j0 j1', 'j1 j2', 'j2 j3', 's1 beach', 'beach beach2', 'beach2 beach3', 's1 slip', 'j2 medge', 's7 bench', 's7 bench2', 's7 pots', 's7 lane', 'lane up', 'beach sand', 'sand beach2', 's1 kai', 'j1 kj1', 'j3 kend', 'j3 kedge', 's3 kball'];
 
 /* DAYS: for each of them, from this hour: [hour, where, what they do]. A list of places means one after the other, with a rest at each; { any: lists }: one of
-   them, another day another one. It is only when the shops are open: before that they are at home, behind the shop. rain: where they are when it rains; a storm
+   them, another day another one. Whoever has a shop is in it, the whole time it is open: they only go out when it is shut (tests/unit/routines.test.js checks every hour). Nev's boat is right at the shed's door, and Ray's flag is by his. Otherwise they are at home, behind the shop. rain: where they are when it rains; a storm
    sends them in. sunday: what Jo, Mick and Nev do on a Sunday, when their shops are shut (the co-op after 10). till: they stay out so late, though they are shut */
 const DAYS = {
-  coop: { home: 'coopback', rain: 'coop', day: [[6, 'board', 'chalk'], [6.6, 'coop', 'serve'], [8.4, 'j1', 'carry'], [9.6, 'coop', 'serve'], [12.4, 'coopfront', 'tea'], [13.2, 'coop', 'serve'], [15.4, 'j2', 'look'], [16.4, 'coop', 'serve']],
-    sunday: [[6, 'coop', 'serve'], [10, 'coopfront', 'tea'], [11, ['j1', 'j3'], 'look'], [13, 'coopfront', 'look'], [14.5, ['beach', 'beach2'], 'look'], [16.5, 'coopfront', 'tea']] },
-  bait: { home: 'baitback', rain: 'bait', till: 19, day: [[6.7, 'bait', 'serve'], [7.6, ['s1', 'j3'], 'look'], [9.2, 'bait', 'serve'], [12, 'baitchair', 'doze'], [13.6, 'bait', 'serve'], [16.6, 'medge', 'edge']],
+  coop: { home: 'coopback', rain: 'coop', till: 18.8, day: [[6, 'coop', 'serve'], [18, 'coopfront', 'tea']],
+    sunday: [[6, 'coop', 'serve'], [10, 'board', 'chalk'], [10.8, 'coopfront', 'tea'], [11.6, 'j1', 'carry'], [13, 'coopfront', 'look'], [14.5, ['beach', 'beach2'], 'look'], [16.5, 'coopfront', 'tea']] },
+  bait: { home: 'baitback', rain: 'bait', till: 19, day: [[6, 'bait', 'serve'], [18, 'medge', 'edge']],
     sunday: [[8.5, 'baitchair', 'sit'], [10, 'j2', 'look'], [12.5, 'baitchair', 'doze'], [16, 'medge', 'edge']] },
-  shed: { home: 'shedin', rain: 'shedin', day: [[6.1, 'shed', 'serve'], [7.2, 'shedbow', 'job'], [9.4, 'shed', 'serve'], [10.6, 'slip', 'look'], [11.4, 'shed', 'serve'], [12.3, 'sheddrum', 'sit'], [13.1, 'shedbow', 'job'], [15, 'shed', 'serve']],
+  shed: { home: 'shedin', rain: 'shedin', day: [[6, 'shed', 'serve'], [7.2, 'shedbow', 'job'], [9.4, 'shed', 'serve'], [13.1, 'shedbow', 'job'], [15, 'shed', 'serve']],
     sunday: [[8, 'sheddrum', 'sit'], [10.5, ['s2', 'slip'], 'look'], [13, 'sheddrum', 'sit'], [15, ['s5', 's7'], 'look']] },
-  ranger: { home: 'rangerin', rain: 'ranger', day: [[6, 'flag', 'flag'], [6.7, 'ranger', 'serve'], [8, { any: [['s2', 'j1', 'j3', 'j1'], ['s5', 's7', 's5', 's2']] }, 'look'], [10, 'ranger', 'serve'], [11.2, { any: [['beach', 'beach2', 'beach3'], ['slip', 'j1', 'j2'], ['beach2', 'beach3']] }, 'look'], [13, 'ranger', 'serve'], [15, { any: [['s7', 's5', 's2'], ['s2', 'j2', 'j3']] }, 'look'], [16.6, 'ranger', 'serve'], [18.6, 'flag', 'flag'], [19.2, 'ranger', 'tea']] },
-  museum: { home: 'museumback', rain: 'museum', day: [[6.6, 'museumstep', 'sweep'], [7.1, 'hens', 'feed'], [7.6, ['s7', 's5'], 'look'], [8.6, 'museum', 'serve'], [12.6, 'museumstep', 'read'], [13.2, 'museum', 'serve'], [16, { any: [['s3', 'beach', 'beach2', 'beach3'], ['s3', 'beach2']] }, 'look'], [17.5, 'museumstep', 'read']] },
+  ranger: { home: 'rangerin', rain: 'ranger', day: [[6, 'flag', 'flag'], [6.7, 'ranger', 'serve'], [18.6, 'flag', 'flag'], [19.2, 'ranger', 'tea']] },
+  museum: { home: 'museumback', rain: 'museum', day: [[6.6, 'museumstep', 'sweep'], [7.1, 'hens', 'feed'], [7.6, ['s7', 's5'], 'look'], [8.6, 'museum', 'serve'], [16, { any: [['s3', 'beach', 'beach2', 'beach3'], ['s3', 'beach2']] }, 'look'], [17.5, 'museumstep', 'read']] },
   // Kai is Jo's grandson. He isn't in a shop: he is out from 8 to 17.7, from day 14
   kai: { home: 'kaiback', rain: 'kai', day: [[8, 'kai', 'rod'], [9.8, { any: [['kj1', 'kend'], ['kend'], ['kj1']] }, 'rod'], [12, 'kaiback', 'home'], [12.6, 'kball', 'ball'], [13.6, 'kaiback', 'home'], [14.1, { any: [['kend', 'kj1'], ['kj1', 'kai'], ['kai']] }, 'rod'], [16.4, 'kedge', 'edge']] },
   // the three from up the road. In the rain they stay at home. thursday: the barge is in
@@ -47,12 +47,12 @@ const DAYS = {
   pam: { home: 'up', day: [[7.6, 'pots', 'water'], [8.6, 'bench', 'sit'], [10, ['s6', 's3'], 'look'], [11.4, 'bench', 'sit'], [13, 'pots', 'water'], [14, ['s2', 'beach'], 'look'], [15.6, 'bench', 'sit']] },
   lil: { home: 'up', day: [[8.6, 'sand', 'craze'], [10.6, ['j1', 'j2'], 'mayor'], [12.2, 's6', 'craze'], [13.6, ['beach2', 'beach'], 'look'], [14.8, 'sand', 'craze']] }
 };
-/* those without a shop. day: they come to town from this day on; hours: out and about; house: whose house they live in (none: up the road); say: what they tell you */
+/* those without a shop. day: they come to town from this day on; hours: out and about; house: whose house they live in (none: up the road); often: the share of the days they come to town (none: every day). It was every day, and the street was too full; say: what they tell you */
 const FREE = {
   kai: { who: 'Kai', day: 14, hours: [8, 17.7], house: 'coop' },
-  bo: { who: 'Bo', day: 3, hours: [7, 17.3], say: ['BO: I carry boxes up the jetty, and I carry boxes down the jetty. I love boxes!', 'BO: The barge comes on Thursday, with lots of boxes. So on Thursdays I eat two breakfasts.', 'BO: This box is heavy! Want to know my secret? I put it down a lot.'] },
-  pam: { who: 'Pam', day: 5, hours: [7.6, 17], say: ['PAM: My plants were tiny when you came to town. Look how big they are now!', 'PAM: I talk to my plants every day. They\'re good listeners. Mick just goes to sleep.', 'PAM: Sit down on the bench, if you like. It has the best view in town.'] },
-  lil: { who: 'Lil', day: 8, hours: [8.6, 17], say: ['LIL: Shh! I\'m a spy. I\'m following the Mayor. He keeps looking at me!', 'LIL: I can skip forty-one times! Then I fall over.', 'LIL: I\'m having a crab race! This crab is winning. That one is asleep.'] }
+  bo: { who: 'Bo', day: 3, often: 0.3, hours: [7, 17.3], say: ['BO: I carry boxes up the jetty, and I carry boxes down the jetty. I love boxes!', 'BO: The barge comes on Thursday, with lots of boxes. So on Thursdays I eat two breakfasts.', 'BO: This box is heavy! Want to know my secret? I put it down a lot.'] },
+  pam: { who: 'Pam', day: 5, often: 0.4, hours: [7.6, 17], say: ['PAM: My plants were tiny when you came to town. Look how big they are now!', 'PAM: I talk to my plants every day. They\'re good listeners. Mick just goes to sleep.', 'PAM: Sit down on the bench, if you like. It has the best view in town.'] },
+  lil: { who: 'Lil', day: 8, often: 0.4, hours: [8.6, 17], say: ['LIL: Shh! I\'m a spy. I\'m following the Mayor. He keeps looking at me!', 'LIL: I can skip forty-one times! Then I fall over.', 'LIL: I\'m having a crab race! This crab is winning. That one is asleep.'] }
 };
 /* Lil has a craze a week, one after the other */
 const CRAZE = ['Draw', 'Skip', 'Race'];

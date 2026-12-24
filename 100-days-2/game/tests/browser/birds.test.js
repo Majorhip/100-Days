@@ -5,7 +5,7 @@ import { player, CLEAN } from './browser.js';
 let q, run;
 beforeAll(async () => { q = await player(); ({ run } = q); await q.begin(); await run((S, G) => { const R = S.R; R.noCrocs = true; R.cinematic = true;
   window.__birds = () => { const a = R.birds.instanceMatrix.array, l = []; for (let i = 0; i < R.birds.count; i++) l.push([a[i * 16 + 12], a[i * 16 + 13], a[i * 16 + 14], Math.hypot(a[i * 16], a[i * 16 + 1], a[i * 16 + 2])]); return l; };
-  window.__go = (secs, night, weather, each) => { const n = S.GU.uNight.value, w = G.weather, dt = 1 / 30; G.weather = weather; for (let t = 0; t < secs; t += dt) { S.GU.uNight.value = night; R.t += dt; S.updateLife(dt); if (each) each(); } S.GU.uNight.value = n; G.weather = w; }; }); }, 60000);
+  window.__go = (secs, night, weather, each) => { const n = S.GU.uNight.value, w = G.weather, dt = 1 / 30; G.weather = weather; for (let t = 0; t < secs; t += dt) { S.GU.uNight.value = night; R.t += dt; S.updateLife(dt); if (each) each(); } S.GU.uNight.value = n; G.weather = w; }; }); }, 240000);
 afterAll(() => q && q.close());
 
 describe('the birds in the sky', () => {

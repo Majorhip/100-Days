@@ -24,7 +24,7 @@ import { renderMap } from './map.js';
 import { helpHTML, settingsHTML, bindSetting } from './settings.js';
 import { saveGame } from '../save.js';
 import { tx, goFullscreen } from '../input/touch.js';
-import { tidesHTML } from './tide.js';
+import { forecastHTML } from './forecast.js';
 import { seasonNews } from '../game/season.js';
 import { notesHTML } from './story.js';   // Things I've seen
 import { fishHTML, tackleHTML } from './fishing.js';   // the Fish page, the tackle box
@@ -125,11 +125,11 @@ function renderPanel() {
     h += '<div class="col"><h3>In the chest <button class="mini" data-a="takeall">⬅ Take all</button></h3><div class="grid">' + (stored.map(id => itemSlot(id, ci[id], 'get')).join('') || '<p class="dim">Empty</p>') + '</div></div></div><p class="foot">Click an item to move it. Things in chests are safe if you black out.</p>';
   } else if (P === 'journal') {
     const tab = R.jTab || 'fish';
-    h += closeBtn + '<h2>📓 Journal</h2><div class="tabs">' + [['notes', '📝 Things I\'ve seen'], ['wild', '🐾 Animals'], ['fish', '🐟 Fish'], ['tides', '🌊 Tides'], ['stats', '📊 Stats'], ['help', '❓ How to play']].map(t => '<button class="tab ' + (tab === t[0] ? 'sel' : '') + '" data-a="jtab" data-id="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><div class="jbody">';
+    h += closeBtn + '<h2>📓 Journal</h2><div class="tabs">' + [['notes', '📝 Things I\'ve seen'], ['wild', '🐾 Animals'], ['fish', '🐟 Fish'], ['tides', '🌤️ Forecast'], ['stats', '📊 Stats'], ['help', '❓ How to play']].map(t => '<button class="tab ' + (tab === t[0] ? 'sel' : '') + '" data-a="jtab" data-id="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><div class="jbody">';
     if (tab === 'notes') h += notesHTML();
     if (tab === 'wild') h += R.bookHTML();
     if (tab === 'fish') h += fishHTML();
-    if (tab === 'tides') h += tidesHTML();
+    if (tab === 'tides') h += forecastHTML();
     if (tab === 'stats') { const st = G.stats; h += '<table class="stats">' + [['📅 Day', G.day + ' / 100'], ['⭐ Level', p.level], ['🌳 Trees chopped', st.wood], ['🐟 Fish caught', st.fish], ['💰 Money earned', '$' + (st.earned || 0)], ['🔨 Things built', st.built], ['🛠️ Things crafted', st.crafted], ['👣 Distance walked', (st.dist / 1000).toFixed(1) + ' km'], ['🕸️ Old nets cleared', st.cleared || 0], ['💫 Blackouts', st.blackouts]].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>' + R.skillsHTML(); }
     if (tab === 'help') h += helpHTML();
     h += '</div>';

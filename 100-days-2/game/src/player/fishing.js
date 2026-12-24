@@ -202,7 +202,7 @@ function bigStep(f, dt) {
   return k;
 }
 function hook(f) {
-  const b = R.bobber.position, rod = rodFor(heldDef().tool || {}, weightOf(f.id, f.cm)); Object.assign(f, { phase: 'fight', fight: newFight(f.id, f.cm, { line: G.tackle.line, wide: greener(G.skill, G.p.perk) + rod.wide, grip: (isBait(f.lure) && (RIGS[G.tackle.rig] || {}).grip || 1) * rod.grip, rod: rod.rod, load: rod.load, small: rod.small, cover: coverAt(b.x, b.z), keen: keenNow(f.id, conditions(f)) }), reach: Math.max(2.4, dist2(b.x, b.z, G.p.x, G.p.z)), ang: Math.atan2(b.x - G.p.x, b.z - G.p.z), side: 0, tick: 0, leap: 0 });
+  const b = R.bobber.position, rod = rodFor(f.guest || heldDef().tool || {}, weightOf(f.id, f.cm)); /* (guest: a visitor's rod and line, src/world/charter.js) */ Object.assign(f, { phase: 'fight', fight: newFight(f.id, f.cm, { line: f.guest ? 'game' : G.tackle.line, wide: greener(G.skill, G.p.perk) + rod.wide, grip: (isBait(f.lure) && (RIGS[G.tackle.rig] || {}).grip || 1) * rod.grip, rod: rod.rod, load: rod.load, small: rod.small, cover: coverAt(b.x, b.z), keen: keenNow(f.id, conditions(f)) }), reach: Math.max(2.4, dist2(b.x, b.z, G.p.x, G.p.z)), ang: Math.atan2(b.x - G.p.x, b.z - G.p.z), side: 0, tick: 0, leap: 0 });
   sfx('splash'); puff(f.x, f.y0 + 0.15, f.z, 0xbfe6ff, 10, { size: 0.15, up: 2 }); showFish(f);
   if (f.id !== 'barra') hint('');
   lesson('fishfight', '🐟', 'Fish on!', '<b>Hold</b> the button to reel it in.', 'When it runs, <b>let go</b>.', 'Keep the white mark in the <b>green</b>.');
@@ -237,7 +237,7 @@ function fight(f, dt) {
     f.phase = 'land'; f.go = 0; f.leap = 0; f.from = b.clone(); showFish(f); sfx('splash'); puff(b.x, f.y0 + 0.2, b.z, 0xbfe6ff, 14, { size: 0.18, speed: 2, up: 3 }); return;
   }
   sfx(k.end === 'spit' || k.end === 'threw' ? 'deny' : 'snap'); if (f.big === undefined) k.end === 'rod' ? R.rodSnapped(G.p.held === 'rod' && heldId()) : hint(k.small > 0.3 && k.end !== 'spool' ? 'Too much rod! <b>Small fish need a lighter rod.</b>' : LOST[k.end], 4.5);
-  if (k.end !== 'spit' && k.end !== 'threw') { G.stats.linesLost = (G.stats.linesLost || 0) + 1; if (!isBait(f.lure)) R.lostLure(); }   // line left in the water: a story remembers it later
+  if (k.end !== 'spit' && k.end !== 'threw') { G.stats.linesLost = (G.stats.linesLost || 0) + 1; if (!isBait(f.lure) && !f.guest) R.lostLure(); }   // line left in the water: a story remembers it later
   stopFishing(); tell(f.big === undefined ? 'lost' : 'big', f);
 }
 /** up out of the water, and onto the measuring mat */
@@ -247,7 +247,7 @@ function landing(f, dt) {
   if (f.go < 1) return;
   f.phase = 'show'; f.click = false; const d = FISH[f.id], kg = weightOf(f.id, f.cm), r = recordCatch(G.fish, f.id, f.cm);
   G.fish = r.book; G.stats.fish++; if (d.cm) R.practise('line'); addXP(Math.round(d.xp * (d.cm ? 0.6 + 0.4 * f.cm / d.cm[1] : 1)));
-  f.may = mayKeep(f.id, f.cm, R.kept()); tell('caught', f);
+  f.may = mayKeep(f.id, f.cm, R.kept()); if (f.guest) f.may = { ok: true, guest: true }; tell('caught', f);
   showCatch(f.id, f.cm, kg, r, f.may, levelOf(G)); sfx(r.first || r.record ? 'discover' : 'catch');
 }
 /** the keys while a fish is on the mat (src/input/keyboard.js asks R.fishKey first). True: used */
@@ -258,6 +258,7 @@ function fishKey(code) {
 }
 function fitsNow(f) { if (fits(G.esky, R.eskyNow(), weightOf(f.id, f.cm))) return true; sfx('deny'); hint(R.eskyNow() !== G.eskySize ? 'No more room: a <b>kayak</b> only carries the small esky (12 kg). Clean one to eat (press <b>K</b> after this), or paddle home.' : 'The esky is <b>full</b>. Sell some, or clean one to eat (press <b>K</b> after this).', 4); return false; }
 function keep(f) {
+  if (f.guest) { letGo(f); return; }   // (a visitor's fish always goes back: src/world/charter.js)
   const d = FISH[f.id];
   if (f.may.why) {
     if (ifWrong(f.may.why, levelOf(G)) === 'no') { sfx('deny'); hint(f.may.why === 'limit' ? 'The esky lid won\'t shut on that one: you already have ' + f.may.n + '. Let it go.' : 'That one has to go back.', 3); return; }

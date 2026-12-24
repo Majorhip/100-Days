@@ -43,7 +43,7 @@ const seen = (obj, m) => m.multiplyMatrices(_c.copy(R.camera.matrixWorld).invert
    grip: how far along it (y), how thick, how far round it the palm is, and how much it slants across the palm (as usual, if it doesn't say).
    For the left hand the handle is turned over in a mirror. round and slant are set so that the wrist stays nearly straight: a real one bends
    about 70 degrees back and 30 to the side, and looks wrong well before that. tests/browser/arms.test.js measures it */
-const GRIPS = { axe: [{ y: 0.0, r: 0.0205, round: 1.4 }], pick: [{ y: 0.09, r: 0.0200, round: 1.65 }, { y: -0.09, r: 0.0200, round: 1.62 }], torch: [{ y: 0, r: 0.0235, round: 1.0 }], rod: [{ y: 0.0, r: 0.0210, round: 1.55, slant: 0.69 }, { y: -0.13, r: 0.0215, round: 1.8 }], spear: [{ y: -0.012, r: 0.0185, round: 0.30 }], paddle: { r: 0.0155, round: 0.2, at: 0.33 } };
+const GRIPS = { axe: [{ y: 0.0, r: 0.0205, round: 1.4 }], pick: [{ y: 0.09, r: 0.0200, round: 1.65 }, { y: -0.09, r: 0.0200, round: 1.62 }], torch: [{ y: 0, r: 0.0235, round: 1.0 }], rod: [{ y: 0.0, r: 0.0210, round: 1.55, slant: 0.69 }, { y: -0.13, r: 0.0215, round: 1.8 }], spear: [{ y: -0.012, r: 0.0185, round: 0.30 }], paddle: { r: 0.0155, round: 1.3, at: 0.28 } };
 const LOOSE = 0.69;   // as a chop comes down (R.chop) the handle turns in the palm, as a real one does, and the wrist stays easy
 function hold(i, m, g) {
   if (i) mirrored(m); const k = g.slant ? 0 : R.chop || 0; onHandle(m, g.y, g.r, g.round, g.down, want[i], g.slant || SLANT + (LOOSE - SLANT) * k); want[i].fingers = fist(g.r, g.slant || SLANT); if (k > 0) want[i].fingers = mixHands(want[i].fingers, fist(g.r, LOOSE), k);
@@ -104,6 +104,7 @@ function reachOut(o) {
   put(o, [0.20 - k * 0.09 + back * 0.06, -0.31 + k * 0.10 - back * 0.10, z], [-0.05, 0.22, -0.75 + 0.2 * k], mixHands(HANDS.open, HANDS.pinch, close));
 }
 
+const _turn = new THREE.Quaternion(), _yaw = new THREE.Quaternion(), UP = V(0, 1, 0);
 /** every frame, after the tool has moved: give both arms their jobs, and pose them */
 function poseArms(dt) {
   const L = R.limbs; if (!L) return; const vm = R.vm, cls = vm.userData.cls, f = R.fish, busy = ['', '']; R.camera.updateMatrixWorld(); vm.updateMatrix();
@@ -114,8 +115,10 @@ function poseArms(dt) {
     if (cls === 'spear' && R.dive) { hold(0, _m.copy(vm.matrix), GRIPS.spear[0]); want[0].out.set(0.6, -1, 0.1); busy[0] = R.vmId; if (loadSpear(vm, dt)) busy[1] = 'load'; }
   }
   else if (R.paddling) {
-    const p = R.boatModel.userData.paddle; p.updateMatrixWorld(); const g = GRIPS.paddle;
-    for (const i of [0, 1]) { seen(p, _m); if (i) mirrored(_m); _m.multiply(_c.makeRotationZ(Math.PI / 2)); onHandle(_m, -g.at, g.r, g.round, false, want[i]); want[i].fingers = fist(g.r); want[i].out.set(0.8, -0.9, 0.15); busy[i] = 'paddle'; }
+    /* The boat has just moved, so its place must be worked out again first (updateMatrixWorld would use the last frame's, and the hands would hop beside
+       the paddle). And you sit in the boat: when you look round, your shoulders stay behind with the paddle; looking up and down they come half way */
+    const p = R.boatModel.userData.paddle; p.updateWorldMatrix(true, false); const g = GRIPS.paddle; _turn.setFromEuler(E.set(-G.p.pitch * 0.5, 0, 0)).multiply(_yaw.setFromAxisAngle(UP, R.boat.b.yaw - G.p.yaw));
+    for (const i of [0, 1]) { const o = want[i], side = i ? -1 : 1; for (const v of [o.shoulder.set(SHOULDER[0] * side, SHOULDER[1], SHOULDER[2]), o.out.set(0.8 * side, -0.9, 0.15)]) { v.applyQuaternion(_turn); v.x *= side; } seen(p, _m); if (i) mirrored(_m); _m.multiply(_c.makeRotationZ(Math.PI / 2)); onHandle(_m, -g.at, g.r, g.round, false, want[i]); want[i].fingers = fist(g.r); busy[i] = 'paddle'; }
   } else if (f && (f.phase === 'show' || f.phase === 'land') && holdFish(f)) busy[0] = busy[1] = 'fish';
   else if (R.pushing) { for (const i of [0, 1]) { put(want[i], [0.17, -0.30 + Math.sin(R.bob + i * 2) * 0.008, -0.50 - Math.sin(R.t * 5) * 0.015], [1.0, 0.12, 0.1], HANDS.open); busy[i] = 'push'; } }
   else if (cls === 'hands') { if (vm.visible) { reachOut(want[0]); busy[0] = 'reach'; } }

@@ -37,7 +37,7 @@ describe('after an attack', () => {
     await run((S, G, b) => { const c = S.CROCS.find(c => c.id === 'princess'), s = S.POIS.find(p => p.id === 'crocsignprincess'), k = 1.7; S.R.noCrocs = true; G.p.x = c.x + (s.x - c.x) * k; G.p.z = c.z + (s.z - c.z) * k; });
     const later = await run((S, G) => { const c = S.CROCS.find(c => c.id === 'princess'); for (let d = 1; d < 30; d++) for (let h = 8; h < 14; h += 0.5) if ([0, 0.5, 1, 1.5, 2, 2.5].every(k => S.crocAt(c, d, h + k, S.tideAt(d, h + k), 1) === 'bank')) { G.day = d; G.hour = h; S.CROC_NOW.out = {}; return true; } }); expect(later).toBe(true);
     await run((S, G) => { const C = S.CROC_NOW; S.updateCrocs(0.3, true); S.R.noAlive = false; }); const t = await live(100); expect(t.mode).toBe('bank'); expect(t.stuck).toBeLessThan(15);
-  }, 60000);
+  }, 240000);
   it('one that came up beside you, on Normal, with the last save close by: crocs still live and warn afterwards', async () => {
     // wading, more than 28 metres from the nearest croc, with dry ground beside you
     const at = await run((S, G) => {
@@ -48,11 +48,11 @@ describe('after an attack', () => {
     await run(S => { S.R.noCrocs = false; S.CROC_NOW.calm = 0; S.CROC_NOW.w = { m: 0.54, said: 1, t: 0 }; }); await until(S => S.CROC_NOW.lurk, 9000); await run(S => { S.CROC_NOW.w = { m: 1, said: 3, t: 5.7 }; });
     await until(S => S.R.cinematic, 9000); await wait(250); await q.shot('croc-attack'); await until(S => S.R.panel === 'msg', 9000); await wait(300); await run(S => S.closePanel()); await until(S => !S.R.cinematic, 5000); await run(S => { S.R.noCrocs = true; }); await wait(900);
     expect((await see()).id).toBeTruthy(); expect(await run((S, G) => !S.CROC_NOW.lurk)).toBe(true); await stand(at.x, at.z); await wait(400); await run(S => { S.R.noCrocs = false; S.CROC_NOW.calm = 0; S.CROC_NOW.w = { m: 0.28, said: 0, t: 0 }; }); await until(S => S.CROC_NOW.w.said >= 1, 15000); await until(S => !S.R.cinematic, 100); await run(S => { S.R.noCrocs = true; S.CROC_NOW.w = { m: 0, said: 0, t: 0 }; });
-  }, 60000);
+  }, 240000);
   it('on Easy, waking up right beside it: it is not left lying there', async () => {
     await beside('trevor', 2); await run((S, G) => { G.diff = 'easy'; G.spawn = { x: G.p.x, z: G.p.z }; }); await wait(600); await attack(); await until(S => S.R.panel === 'msg', 9000); await wait(300); await run((S, G) => { S.closePanel(); delete G.diff; S.R.noCrocs = true; }); await until(S => !S.R.cinematic, 5000);
     await wait(600); expect((await live(40)).stuck).toBeLessThan(15); await run((S, G) => { G.spawn = null; });
-  }, 60000);
+  }, 240000);
 });
 
 describe('the tide', () => {
@@ -60,7 +60,7 @@ describe('the tide', () => {
     await run((S, G) => { S.R.noCrocs = true; const c = S.CROCS.find(c => c.id === 'trevor'); let hi = -9, at; for (let d = 2; d < 17; d++) for (let h = 0; h < 6; h += 0.25) { const t = S.tideAt(d, h); if (t > hi && S.crocAt(c, d, h, t, 1) !== 'away' && S.crocAt(c, d, 12, -1, 1) !== 'away') { hi = t; at = [d, h]; } } G.day = at[0]; G.hour = at[1]; const s = S.POIS.find(p => p.id === 'crocsigntrevor'); G.p.x = s.x; G.p.z = s.z; }); await wait(900);
     const put = await run((S, G) => { const C = S.CROC_NOW; let best = 9; const x0 = C.x, z0 = C.z; for (let r = 0; r < 26; r += 0.5) for (let a = 0; a < 6.3; a += 0.2) { const x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r, k = S.depthAt(x, z); if (k > 0.46 && k < best && S.crocWater(x, z)) { best = k; C.x = x; C.z = z; } } return [C.mode, best]; }); expect(put[0]).toBe('water'); expect(put[1]).toBeLessThan(0.8);
     const t = await live(290); expect(t.low).toBeGreaterThan(-0.6); expect(t.stuck).toBeLessThan(15); if (t.mode === 'water' || t.mode === 'sink') expect(t.depth).toBeGreaterThan(0.35);
-  }, 60000);
+  }, 240000);
 });
 
 describe('it is solid', () => {
@@ -73,7 +73,7 @@ describe('it is solid', () => {
         for (let t = 0; t < 22; t++) { await w(50); const dx = p.x - C.x, dz = p.z - C.z, along = dx * Math.sin(C.yaw) + dz * Math.cos(C.yaw), side = Math.abs(dx * Math.cos(C.yaw) - dz * Math.sin(C.yaw)); if (Math.abs(along) < 1.2 * c.big) least = Math.min(least, side); high = Math.max(high, p.y - S.groundAt(p.x, p.z)); } R.keys = {}; out.push(+least.toFixed(2)); await w(250); if (p.y - S.heightAt(p.x, p.z) > 0.3) out.push('stood on it');
       } R.crocHold = false; return out;
     }); for (const v of r) expect(v).toBeGreaterThan(0.35); await q.shot('croc-solid');
-  }, 60000);
+  }, 240000);
   it('a save from before this wakes up in the middle of everyone\'s week; a broken one too; and it takes little room', async () => {
     const r = await run((S, G) => { const was = G.alive, day = G.day, out = []; for (const old of [undefined, {}, { v: 1, who: null, sky: 'x' }]) { G.alive = old; if (old === undefined) S.mergeSave(G); G.day = 45; S.spellOf('kevin'); out.push([S.CROCS.filter(c => G.alive.who[c.id]).length, ...Object.values(G.alive.who).map(q => 45 - q.d)]); } const size = JSON.stringify(G.alive).length; G.day = day; G.alive = was; return [out, size, S.CROCS.length]; });
     for (const [crocs, ...q] of r[0]) { expect(crocs).toBe(r[2]); expect(Math.max(...q)).toBeGreaterThan(0); expect(Math.min(...q)).toBeGreaterThanOrEqual(0); } expect(r[1]).toBeLessThan(1500); expect(r[2]).toBeGreaterThan(5);

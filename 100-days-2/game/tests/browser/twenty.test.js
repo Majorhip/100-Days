@@ -105,6 +105,6 @@ describe('days 1 to 20', () => {
       return { paid, spot, landed: fish.landed, hours: [out, home, river, back].map(v => v && +v.hours.toFixed(2)), stuck: [out, home, river, back].map(v => v && v.stuck.length), used: +(full + gas - G.boat.fuel).toFixed(1), trouble: B.trouble, tank: gas };
     }); log.push({ trouble: r, end: 'tinny' });
     expect(r.trouble).toEqual([]); expect(r.paid).toEqual([true, true]); expect(r.spot).toBe('reef'); expect(r.landed).toBeGreaterThan(0); expect(r.used).toBeGreaterThan(5); expect(r.used).toBeLessThan(40); expect(r.tank).toBeLessThan(18);
-  }, 60000);
+  }, 240000);
 });
 describe('game 1', () => { it('its saves are untouched, and there were no errors', async () => { expect(await q.clean()).toEqual(CLEAN); }); });

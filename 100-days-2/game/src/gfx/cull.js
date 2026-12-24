@@ -116,15 +116,22 @@ function refill(s, ext, shadows, all) {
   for (const q of s.sq) {
     const away = Math.hypot(q.x - cx, q.z - cz) - q.r; if (away > limit) continue;
     let seen = true; if (!all) for (let p = 0; p < 6; p++) { const a = pl[p].normal; if (a.x * q.x + a.y * q.y + a.z * q.z + pl[p].constant < -q.r) { seen = false; break; } }
-    if (!seen && !(D && away < ext * 1.6)) continue;
+    if (!seen && !(D && away < ext * 1.6) && !(F && away < reach * 1.5)) continue;
     for (const i of q.ids) if (M[i * 16 + 5] >= 0.001) { _key[i] = Math.hypot(M[i * 16 + 12] - cx, M[i * 16 + 14] - cz); if (_key[i] < limit) seq.push(i); }
   }
-  // the detailed trees go nearest first, so the graphics card can skip what they hide
-  if (F) { const near = seq.filter(i => _key[i] < reach * 2.5).sort((a, b) => _key[a] - _key[b]), rest = seq.filter(i => _key[i] >= reach * 2.5); seq.length = 0; for (const i of near) seq.push(i); for (const i of rest) seq.push(i);
-    const most = Math.ceil(((R.Q && R.Q.trees) || 60) * (s.share || 1)); if (!all && near.length > most) reach = Math.min(reach, Math.max(14, _key[near[most]]) / M[near[most] * 16 + 5]); }   // in thick forest only the nearest few are detailed
+  // the detailed trees go nearest first, so the graphics card can skip what they hide. In thick forest only the nearest few are detailed: `reach` is
+  // how far off the last of them is. It must move smoothly as you walk, or trees flicker between their two shapes. So how far off a tree is always
+  // counts its size (a bigger tree looks nearer), trees behind you count too, and a tree changes back a little further off than it changed
+  const was = F && (s.fine || (s.fine = new Uint8Array(s.src.instanceMatrix.count)));
+  if (F) {
+    const off = i => _key[i] / M[i * 16 + 5], near = seq.filter(i => off(i) < reach * 1.1).sort((a, b) => off(a) - off(b)), rest = seq.filter(i => off(i) >= reach * 1.1), most = Math.ceil(((R.Q && R.Q.trees) || 60) * (s.share || 1));
+    if (!all && near.length > most) reach = Math.min(reach, Math.max(14, off(near[most])));
+    seq.length = 0; for (const i of near) seq.push(i); for (const i of rest) seq.push(i);
+  }
   for (let q = 0; q < seq.length; q++) {
     const i = seq[q], o = i * 16, k = M[o + 5];
-    const away = F && _key[i] > reach * k, own = F ? limit * (THICK + (1 - THICK) * thin(i)) : limit, small = _key[i] < own * 0.86 ? F ? 1 + 0.3 * Math.max(0, _key[i] / limit - THICK) : 1 : (own - _key[i]) / (own * 0.14);   // k: a bigger tree looks nearer
+    const away = F && _key[i] > reach * k * (was[i] ? 1.08 : 1), own = F ? limit * (THICK + (1 - THICK) * thin(i)) : limit, small = _key[i] < own * 0.86 ? F ? 1 + 0.3 * Math.max(0, _key[i] / limit - THICK) : 1 : (own - _key[i]) / (own * 0.14);   // k: a bigger tree looks nearer
+    if (F && !all) was[i] = away ? 0 : 1;
     // the middle of it in the world (they only turn about the vertical and scale evenly)
     const c = b.center, x = M[o] * c.x + M[o + 8] * c.z + M[o + 12], y = k * c.y + M[o + 13], z = M[o + 2] * c.x + M[o + 10] * c.z + M[o + 14], r = b.radius * k + SWAY;
     let seen = all || small > 0.02;

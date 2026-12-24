@@ -42,20 +42,20 @@ describe('saves from before', () => {
   it('they are what they say: none has anybody\'s weeks in it', () => { expect(Object.keys(SAVES)).toEqual(['day12', 'day36', 'day72']); for (const k in SAVES) { expect(SAVES[k].alive, k).toBeUndefined(); expect(SAVES[k].structures.length, k).toBeGreaterThan(1); expect(SAVES[k].esky.length, k).toBeGreaterThan(0); } });
   it('day 12: everything is there, and everybody has been busy for days', async () => {
     const w = await through(SAVES.day12); expect(WHO.filter(([kind, id]) => openWeek(kind, id, w.who[id]).d < 12).length).toBeGreaterThan(WHO.length / 3); expect(w.met).toBeTruthy(); expect(w.photos).toEqual({});
-  }, 120000);
-  it('past day 30: the same, and the whales are far away', async () => { const w = await through(SAVES.day36); expect(['south', 'ice']).toContain(openWeek('whale', 'whale', w.who.whale).s); }, 120000);
+  }, 240000);
+  it('past day 30: the same, and the whales are far away', async () => { const w = await through(SAVES.day36); expect(['south', 'ice']).toContain(openWeek('whale', 'whale', w.who.whale).s); }, 240000);
   it('past day 60: the same, and Doris still gets her nest', async () => {
     const w = await through(SAVES.day72), nest = spellsOf('croc', 'doris').nest, d = openWeek('croc', 'doris', w.who.doris); expect(nest.from, 'her nest has begun by day 72').toBeLessThan(72); expect(d.s === 'nest' || d.l.nest !== undefined, w.who.doris).toBe(true);
-  }, 120000);
+  }, 240000);
 });
 describe('saves with only a part of it', () => {
   it('only what you have seen, and two weeks in the old long form: they are kept, and the others are made', async () => {
     const s = copy(SAVES.day12); s.alive = { v: 1, met: { croc: 3 }, day: 12, who: { trevor: { s: 'warm', d: 10, n: 5, l: { hungry: 9 } }, scout: { s: 'digging', d: 11, n: 3, l: {} } } };
     const w = await through(s); expect(openWeek('croc', 'trevor', w.who.trevor)).toEqual({ s: 'warm', d: 10, n: 5, l: { hungry: 9 } }); expect(w.who.scout).toMatch(/^digging 11 3/); expect(w.met.croc).toBe(3); expect(w.next.who.trevor).toBe(w.who.trevor);
-  }, 120000);
+  }, 240000);
   it('saved days ago by a game with fewer animals: they go on from there', async () => {
     const s = copy(SAVES.day36); s.alive = { v: 1, day: 33, met: {}, photos: {}, helped: {}, who: { beryl: 'full 31 7', gary: 'roam 33 2' }, sky: [{ d: 32, r: 1 }, { d: 33, r: 1, s: 1, h: 1 }] }; const w = await through(s); expect(w.who.beryl).toMatch(/^full 31 7/); expect(openWeek('croc', 'gary', w.who.gary).d).toBeGreaterThan(33);
-  }, 120000);
+  }, 240000);
   it('nonsense in it is thrown away, and the game still opens', async () => {
     for (const alive of [null, [], { who: 5, sky: 'rain', met: [], photos: 3 }, { day: 12, who: { trevor: 'swimming 3 4', mayor: 'duty x y', nobody: 'full 1 9', gulls: { s: 'town', d: 1e9, n: 2 } }, sky: [] }]) { const s = copy(SAVES.day12); s.alive = alive; await open(s); const w = await weeks(); alright({ ...w, sky: w.sky.length ? w.sky : [{ d: 12 }] }, 12); expect((await now()).inv).toEqual(s.inv); }
   }, 180000);

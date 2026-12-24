@@ -1763,3 +1763,51 @@ The first four were found by the PC thread, the fifth by the first full run.
 2. **Yes or no to the three new small animals:** gull, hermit crab, goby.
 3. **Numbers to look at:** the cassowary's kick (12 health), and fewer jellyfish stings than before.
 4. **To play:** a ride with the dolphins, the camera with Caspar's eyes on the words, and how loud the gulls are.
+
+---
+
+## After Alive: trees, fishing trips, shops, forecast (24 Dec)
+
+### The trees flickered when you walked
+
+A tree has a fine shape near you and a plain one further off. The trees were ranked by one measure and cut off by another, and those behind you were left out, so whenever you walked or turned,
+many of them swapped back and forth. Now (`src/gfx/cull.js`) both use distance ÷ tree size, trees behind you count too, and a tree goes back to plain only 8% further off than where it turned fine.
+The same 7 m walk in the mangroves on High: 217 swaps, now 9; most at once 18, now 1; back and forth 28, now 0. Low: 128, now 10. The drawing is as fast as before. `tests/browser/trees.test.js`.
+
+### Taking visitors fishing
+
+- **When:** from day 26 (the skipper's ticket is day 25), about twice a week, never on a Sunday, on a comp day or two days in a row. They wait at the jetty from 6:30 to 11. Only ONE person waits, whatever the
+  group: the friends appear in the boat. **How many:** tinny 1, centre console 3, reef boat 5, kayak nobody.
+- **Pay for each visitor,** by the fish they catch: none $0, 1 or 2 $60, 3 to 5 $120, 6 or more $180. The first guess was 30, 60, 90; Simon asked for about 20% more, "worth your while", and told us what Caspar really
+  makes (over $140 a trip in the tinny with 20 hp; a mahi-mahi is about $120), so it was raised to this. If they catch the fish they asked for (6 in 10 ask), they pay what that fish sells for at Jo's on top. If anybody
+  caught a fish, they pay for the fuel too: a long trip burns about 14 litres, $36.
+- **They fish with your lure,** when the boat is stopped away from the jetty, for 4 hours of the day. Good water with a good lure gives 4 or 5 fish; the wrong lure gives none. Sometimes one shouts HELP and you fight it on their rod.
+- In the tinny the visitor sits on the front seat while you drive. When you stop, they stand up with a rod; in the centre console two of them walk to the front.
+- After 18:00 Jo brings them home: they pay for the fish, not the fuel.
+- Files: `src/data/charter.js` (the numbers and words), `src/game/charter.js`, `src/world/charter.js`, eight bodies in `tools/people/people.mjs`. The game grew from 20.3 to 22.6 MB because of the bodies.
+- Four people from the town (Mick, Nev, Ray, Mags) now order fish on Jo's board as well. The pay for orders is as it was.
+
+### Shops and the street
+
+- **Whoever has a shop is in it, every hour it is open** (Simon). `tests/unit/routines.test.js` checks each hour of 100 days. Before, Jo went to the jetty, Mick to his chair, Ray and Mags for walks. They still go
+  out, but before opening, after closing and on Sundays. Nev works on the little boat right at the shed door; Ray's flag is by his own door.
+- **Fewer people in the street:** Bo, Pam and Lil came every day. Now Bo comes on about 3 days in 10 and every Thursday, for the barge; Pam and Lil on about 4 in 10.
+
+### The forecast (N, or the journal)
+
+- Five days in one picture: weather icons over the tide curve, on the same clock; dark nights; a fish where the water moves fastest by day; a boat with a tick, a warning or a stop sign.
+- **It comes true.** The weather used to be decided at the moment it changed. Now `weatherAhead()` in `src/game/time.js` decides it ahead, with the same chances, and keeps it in `G.sky`, which is saved. An old save simply has none yet.
+  The rain on day 4 and the flood storm on day 73 are in it from the start; the cyclone only once Ray has seen it, on day 90.
+- One small mend with it: when a kind of weather ran out in the middle of a step, the minutes left over were lost. Now they come off the next one.
+
+### The arms on the kayak
+
+- **The glitch:** the hands were put where the paddle had been one frame earlier, because the boat had moved since. At speed they hopped up to 25 cm along the shaft and back. Now (`src/player/arms.js`) the boat's
+  place is worked out again first, and the hand does not slip at all.
+- When you looked round, your shoulders turned with your head and the arms twisted. Now the shoulders stay with the boat.
+- The paddle was held too far away: the arms had to stretch to 1.4 times their length, and the wrists bent up to 105 degrees. It is nearer now (0.46 m in front of your eyes, was 0.58), the grip is turned, and the stroke
+  swings less to and fro. The wrists stay under 50. `tests/browser/paddle.test.js` measures every frame, seven ways of looking and paddling.
+
+### Tests
+
+- The time limits in the browser tests went up to 4 minutes each. They only catch a hang. On a slow day this PC needs 40 s to start the game (17 s the night before, with the same build), and a test that starts it twice ran out of time.

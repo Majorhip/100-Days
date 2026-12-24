@@ -167,7 +167,8 @@ function float(dt) {
   const u = g.userData, w2 = R.boat.stroke || 0, holding = R.aboard && G.p.held === 'hands'; if (u.motor) { u.motor.rotation.y = -(R.boat.steer || 0) * 0.55; if (!dry()) u.prop.rotation.z += dt * b.thr * 45; if (u.wheel) u.wheel.rotation.z = -(R.boat.steer || 0) * 1.6; }
   if (u.paddle) {   // in your hands, or lying on the deck. The low blade goes in at the front and comes back past you; to turn, you paddle on the other side
     const k = R.boat.work || 0, turn = R.boat.steer || 0;
-    if (holding) { u.paddle.position.set(0, 0.62, -0.16); u.paddle.rotation.set(Math.cos(w2) * 0.12 * k, -Math.cos(w2) * 0.46 * k, k * (Math.sin(w2) * 0.44 * (1 - Math.abs(turn) * 0.35) + turn * 0.26)); g.rotation.z += Math.sin(w2) * 0.02 * k; }
+    // (so near, and turned no further than this, your arms can reach it and the wrists stay easy: tests/browser/paddle.test.js)
+    if (holding) { u.paddle.position.set(0, 0.64, -0.04); u.paddle.rotation.set(Math.cos(w2) * 0.08 * k, -Math.cos(w2) * 0.22 * k, k * (Math.sin(w2) * 0.46 * (1 - Math.abs(turn) * 0.35) + turn * 0.16)); g.rotation.z += Math.sin(w2) * 0.02 * k; }
     else { u.paddle.position.set(0, 0.27, -0.2); u.paddle.rotation.set(0, 1.35, 0); }
   }
 }
