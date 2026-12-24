@@ -1817,15 +1817,15 @@ The same 7 m walk in the mangroves on High: 217 swaps, now 9; most at once 18, n
 The plan, the rules for the words and the source of every fact are in `MUSEUM-PLAN.md`.
 
 - **Where:** a new room beside Mags' museum, with its own door on the street. It stands where no tree ever grew, so old saves are not touched. Mags, her counter and every story there are as they were.
-- **What is in it:** ten old photos (public domain), seven things, ten posters, and the *Wren*'s case, which fills up as you follow that story. The whole left wall is about the First Nations peoples of the real coast.
-- **Look at everything once** and Mags gives you 60 XP. (Before: nothing. The map in the *Wren* story gives 50.) `G.museum.seen` keeps what you have looked at; an old save simply has none yet.
+- **What is in it:** ten old photos (public domain), seven things, nine posters, and the *Wren*'s case, which fills up as you follow that story. The whole left wall is about the First Nations peoples of the real coast.
+- **Look at everything once** and Mags gives you 60 XP. (Before: nothing. The map in the *Wren* story gives 50.) `G.museum.seen` keeps what you have looked at; an old save simply has none yet. `G.museum.done` is the day she paid. A tenth poster, `turtles`, was taken down on 24 Dec: an old save may still list it, which does no harm. Nobody is paid twice, and somebody who had seen all but that one is paid at the next look.
 - One bundle of sticks lay where the room now stands. It moved behind the south wall; its number in `NODES` is the same, so old saves match.
 - It is open when the museum is (9 to 4). It never shuts you in. Scout comes out when you do.
 - **Old camps:** you could always build on that ground. When a save has something there, `moveCamp()` (`src/game/museum.js`) carries it to the nearest clear, flat, dry ground: a hut in one piece on the building grid, with all that stands in it. You are told once.
   If there is no such ground, the room stays away for that save (`setMuseumRoom(false)`). From now on nobody can build in the room or in front of its door.
 - The hens no longer walk as far as the room's wall.
 - Files: `src/data/museum.js` (what is on show, and its words), `src/game/museum.js`, `src/models/museum.js`, `src/world/museum.js`, `assets/museum/`. The room is not in `PLACES`, because the town's people and signs read that list.
-- **Rules the tests keep** (`tests/unit/museum.test.js`): at most 38 words on a sign and 16 in a sentence, and room to walk round everything.
+- **Rules the tests keep** (`tests/unit/museum.test.js`): at most 38 words on a sign (45 on the First Nations wall) and 16 in a sentence, and room to walk round everything.
 
 ## The title screen, and the new name (24 Dec 2026)
 

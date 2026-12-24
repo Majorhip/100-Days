@@ -97,7 +97,7 @@ const SCENES = {
     ask: [['Breathe, Mags!', ['MAGS: Yes! Air! Good idea! I love air!']], ['Who is Finch?', ['MAGS: A ship\'s cook! He was the worst cook on the whole coast!']]],
     end: ['MAGS: Finch was the cook on a ship called the Wren! It sank a hundred years ago, and nobody knows where!', 'MAGS: I think this recipe is really a MAP! Every line is a clue, and the clues lead to the ship!', 'MAGS: Keep it, and follow the clues! But don\'t cook it! It sounds disgusting!']
   },
-  pearls: { say: ['MAGS: The Wren was a pearling boat. Divers went down to find pearls. It was hard, and very dangerous.', 'MAGS: The divers came from all over. A lot of them were Aboriginal and Torres Strait Islander people.', 'MAGS: Most old books only tell you about the captains. I want my museum to tell you about everybody!'] },
+  pearls: { say: ['MAGS: The Wren was a pearling boat. Divers went down to find pearls. It was hard, and very dangerous.', 'MAGS: At first, most divers were Aboriginal and Torres Strait Islander people. Later, most came from Japan.', 'MAGS: Most old books only tell you about the captains. I want my museum to tell you about everybody!'] },
 
   /* ---------- the old boat (day 10 on) ---------- */
   hull: { say: ['You found an old boat! It is half full of mud, and fish are hiding under it.', 'A crab lives on the steering wheel. It waves its claws at you.'], ask: [['Sorry, Captain Crab.', ['The crab puts its claws down. You may stay.']], ['Does this boat still go?', ['The crab looks at all the mud. No. This boat does not go.']]] },
