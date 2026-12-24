@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { player, ROOT, CLEAN } from './browser.js';
 import { lives } from '../../tools/wildlife/diary.mjs';
 import { spellsOf, openWeek } from '../../src/game/alive.js';
+import { inWay } from '../../src/game/museum.js';
 
 const SAVES = JSON.parse(readFileSync(join(ROOT, 'tests', 'fixtures', 'before-alive.json'), 'utf8')), KEY = 'days100two_v1', WHO = lives();
 const copy = o => JSON.parse(JSON.stringify(o));
@@ -14,9 +15,11 @@ beforeAll(async () => { q = await player(); ({ page, run } = q); });
 afterAll(() => q && q.close());
 
 /** put this save in the browser as the only one there is, and press Continue */
+let told = false;   // did it say that your camp had moved?
 async function open(save) {
   await page.evaluate(([k, t]) => { window.__days2.R.started = false; for (const n of Object.keys(localStorage)) if (n === k || n.startsWith(k + '_bak') || n === k + '_broken') localStorage.removeItem(n); localStorage.setItem(k, t); }, [KEY, typeof save === 'string' ? save : JSON.stringify(save)]);
   await q.reload(); expect(await page.$eval('#tContinue', e => e.textContent)).toContain('Day '); await page.click('#tContinue'); await page.waitForFunction(() => window.__days2.R.started, { timeout: 20000 }); await page.evaluate(() => new Promise(r => setTimeout(r, 900)));
+  told = await page.evaluate(() => { const S = window.__days2, yes = S.R.panel === 'msg' && /carry your camp/.test(document.getElementById('panel').textContent); if (yes) S.closePanel(); return yes; });
 }
 /** what you would miss if it was gone. (Hours, hunger and how fresh the fish are go on while the game runs) */
 const things = G => ({ day: G.day, inv: G.inv, money: G.money, own: G.own, boat: G.boat && G.boat.kind, box: G.box, tackle: G.tackle, skill: G.skill, camp: G.camp, stats: G.stats && { fish: G.stats.fish, built: G.stats.built, cooked: G.stats.cooked }, ticket: G.ticket, ranger: G.ranger, story: G.story, wild: G.wild, reef: G.reef,
@@ -31,10 +34,13 @@ function alright(w, day) {
 }
 /** open it, look, save, open that one, look again; then a night */
 async function through(save, had = save) {
-  await open(save); const a = await now(), want = things(copy(had)); for (const k in want) if (want[k] !== undefined) expect(a[k], k).toEqual(want[k]);
+  await open(save); const a = await now(), want = things(copy(had));
+  // the shelter in these saves stands where the museum's big room is now: it has been carried away, a few steps. Everything else is where it was
+  const old = want.camps; delete want.camps; expect(told).toBe(old.some(([, x, z]) => inWay(x, z))); expect(a.camps.length).toBe(old.length); old.forEach(([k, x, z], i) => { const [K, X, Z] = a.camps[i]; expect(K).toBe(k); expect(inWay(X, Z), K).toBe(false); if (inWay(x, z)) expect(Math.hypot(X - x, Z - z)).toBeLessThan(15); else expect([X, Z]).toEqual([x, z]); });
+  for (const k in want) if (want[k] !== undefined) expect(a[k], k).toEqual(want[k]);
   const w = await weeks(); alright(w, save.day); const text = await run(S => { S.saveGame(); return localStorage.getItem('days100two_v1'); }), s = JSON.parse(text);
   for (const [, id] of WHO) expect(typeof s.alive.who[id], id).toBe('string'); expect(JSON.stringify(s.alive.who).length).toBeLessThan(1400);
-  await open(text); expect(await now()).toEqual(a); const v = await weeks(); alright(v, save.day); expect(v.who).toEqual(w.who); expect(v.sky).toEqual(w.sky);
+  await open(text); expect(told, 'only once').toBe(false); expect(await now()).toEqual(a); const v = await weeks(); alright(v, save.day); expect(v.who).toEqual(w.who); expect(v.sky).toEqual(w.sky);
   await run((S, G) => { G.day++; G.hour = 6; S.R.newDay(true); }); const n = await weeks(); alright(n, save.day + 1); return { ...w, next: n };
 }
 
