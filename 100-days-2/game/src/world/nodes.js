@@ -14,6 +14,7 @@ import { RIVERS, HEAD, TINS } from '../data/coast.js';
 import { CROCS } from '../data/estuary.js';
 import { shCell, addCollider } from './collision.js';
 import { TOWN } from '../data/town.js';
+import { ROOM as MUSEUM_ROOM } from '../data/museum.js';
 import { gfxNodeMat } from '../gfx/grass.js';
 
 
@@ -149,6 +150,9 @@ function placeNodes(scene) {
   // a croc keeps its own slide clear, and the way to it can be seen from the side and from the water
   const slide = n => CROCS.some(c => { const x = n.x - c.x, z = n.z - c.z, u = x * Math.cos(c.to) + z * Math.sin(c.to), v = Math.abs(z * Math.cos(c.to) - x * Math.sin(c.to)); return u > -5 && u < 17 && v < 5.5 || Math.hypot(u + 13, v) < 2.5; });
   for (let i = NODES.length - 1; i >= 0; i--) if (NODES[i].t !== 'log' && slide(NODES[i])) NODES.splice(i, 1);
+
+  // the museum's big room came later: whatever lay on its ground now lies behind its south wall. Its number in NODES stays the same, for old saves
+  for (const n of NODES) if (Math.abs(n.x - MUSEUM_ROOM.x) < MUSEUM_ROOM.d / 2 + 0.4 && Math.abs(n.z - MUSEUM_ROOM.z) < MUSEUM_ROOM.w / 2 + 0.4) { n.z = MUSEUM_ROOM.z + MUSEUM_ROOM.w / 2 + 1.3; n.y = heightAt(n.x, n.z); }
 
   // build one InstancedMesh (plus an optional overlay for fruit) per node type
   const geos = nodeGeos(), counts = {};

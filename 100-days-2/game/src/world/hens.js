@@ -7,6 +7,7 @@ import { box, cyl, sph, part, merge } from '../core/geometry.js';
 import { MAT_VC } from '../gfx/core.js';
 import { YARD, COOP, HEN_AT as AT, HEN_GO as GO, HEN_FAR as FAR, GRAIN, HEN_SAYS as SAYS } from '../data/hens.js';
 import { henDay, henLong, eggThere } from '../game/hens.js';
+import { ROOM } from '../data/museum.js';
 import { chance } from '../game/money.js';
 import { seasonAt } from '../game/season.js';
 import { lives, spellOf, alive } from './alive.js';
@@ -38,7 +39,7 @@ function buildHens(scene) {
   const f = []; for (let i = 0; i < 17; i++) { const a = i * 2.4, r = 0.6 + (i * 7 % 10) / 10 * 2.6, x = YARD.x + Math.cos(a) * r, z = YARD.z + Math.sin(a) * r; f.push(part(box(0.035, 0.004, 0.10), [0x9a4f28, 0xc48448, 0x7e3a1e][i % 3], [x, heightAt(x, z) + 0.02, z], [0.1, a * 1.7, 0.15])); } H.fluff = new THREE.Mesh(merge(f), MAT_VC); H.fluff.visible = false; scene.add(H.fluff);   // (they lose their feathers)
   body(() => H.hens.length ? [[COOP.x, COOP.z - 0.55, 0.42], [COOP.x, COOP.z + 0.55, 0.42]] : null);   // (you can't walk into the coop. They can)
   POIS.push({ id: 'hentin', x: tx, y: ty + 0.4, z: tz, reach: 2.4, tall: 0.2, on: () => !night(), label: SAYS.tin, act: feed }, { id: 'henegg', x: nx, y: y + 0.2, z: nz, reach: 2.4, tall: 0.15, on: () => H.egg.visible, label: SAYS.egg, act: take });
-  for (let i = 0; i < 3; i++) { const w = walker('Hen', { wide: 0.13, seen: 60, round: 5, speed: 4, size: [1.08, 0.97, 1][i], ok: (x, z) => Math.abs(x - YARD.x) < 6 && Math.abs(z - YARD.z) < 6 }), q = { w, i, n: i * 3, what: null, left: 0, at: null, act: 'day', t: 0, hop: 0 }; w.put(YARD.x + i - 1, YARD.z + i * 0.7 - 0.7, i * 2); H.hens.push(q);
+  for (let i = 0; i < 3; i++) { const w = walker('Hen', { wide: 0.13, seen: 60, round: 5, speed: 4, size: [1.08, 0.97, 1][i], ok: (x, z) => Math.abs(x - YARD.x) < 6 && Math.abs(z - YARD.z) < 6 && z < ROOM.z - ROOM.w / 2 - 0.3 /* the museum's big room */ }), q = { w, i, n: i * 3, what: null, left: 0, at: null, act: 'day', t: 0, hop: 0 }; w.put(YARD.x + i - 1, YARD.z + i * 0.7 - 0.7, i * 2); H.hens.push(q);
     q.poi = { id: 'hen' + i, x: 0, y: 0, z: 0, reach: 1.9, tall: 0.3, on: () => i === 0 && q.act === 'cross' || q.what === 'nest' && spellOf('hens') === 'broody' && !w.hide, label: i ? 'Look at the hen' : 'Say sorry to the hen', act: () => { hint(line(i ? 'broody' : 'cross'), 3.5); squawk(); } }; POIS.push(q.poi); }
 }
 const line = k => SAYS[k][H.said++ % SAYS[k].length], night = () => G.hour < 5.8 || G.hour > 18.6;

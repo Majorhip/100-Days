@@ -37,7 +37,7 @@ function mergeSave(s) {
 }
 /** bring the already-built world in line with a loaded save */
 function applyWorldState() {
-  applyNodeState(); rebuildStructures(); refreshPack();
+  applyNodeState(); if (R.clearRoom) R.clearRoom(); rebuildStructures();   /* (src/world/museum.js: an old camp where the big room now stands) */ refreshPack();
   R.fog = null; fogArr();
 }
 

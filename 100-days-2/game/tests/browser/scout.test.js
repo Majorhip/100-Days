@@ -3,7 +3,8 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { player, CLEAN } from './browser.js';
 
 let q, run;
-beforeAll(async () => { q = await player(); ({ run } = q); await q.begin(); await run((S, G) => { S.R.noCrocs = true; const s = { k: 'shelter', x: -232, z: 262, y: S.heightAt(-232, 262), ry: 0, r: 0, d: {}, id: G.sid++ }; G.structures.push(s); S.spawnStructure(s); G.story.is.scout = 6;
+beforeAll(async () => { q = await player(); ({ run } = q); await q.begin(); await run((S, G) => { S.R.noCrocs = true; S.setMuseumRoom(false);   /* (this camp is where the museum's big room stands, as in some old saves. tests/browser/museum.test.js has the moving) */
+  const s = { k: 'shelter', x: -232, z: 262, y: S.heightAt(-232, 262), ry: 0, r: 0, d: {}, id: G.sid++ }; G.structures.push(s); S.spawnStructure(s); G.story.is.scout = 6;
   S.R.cinematic = true;   // (it holds the game still: the tests move the clock and the dog themselves)
   /* __go(seconds, each): Scout's time goes on, and the clock with it */
   window.__go = (secs, each, dt = 1 / 30) => { const R = S.R; for (let t = 0; t < secs; t += dt) { G.hour += dt / 50; if (G.hour >= 24) { G.hour -= 24; G.day++; } R.t += dt; R.cinematic = false; S.updateScout(dt); R.cinematic = true; if (each && each(S.SCOUT, t) === false) return t; } return secs; };

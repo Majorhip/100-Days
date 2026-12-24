@@ -205,3 +205,6 @@ export * from './world/habits.js';
 export * from './world/shapes.js';
 export * from './data/habits.js';
 export * from './game/habits.js';
+export * from './world/museum.js';
+export * from './game/museum.js';
+export { ROOM as MUSEUM_ROOM, SHOW as MUSEUM_SHOW } from './data/museum.js';

@@ -9,6 +9,9 @@ const ABOUT = '<div class="about" style="margin:10px auto 0;max-width:440px;padd
   'Leaves, bark, wood and ground photographed by ' + link('https://ambientcg.com', 'ambientCG') + ' (CC0).<br>' +
   'The people stand and move on the skeleton of "Man" by ' + link('https://quaternius.com', 'Quaternius') + ' (CC0).<br>' +
   'Scout is "Shiba Inu" and the shark is "Shark", both by Quaternius (CC0), with new coats.<br>' +
+  'The old photos in the museum are from the ' + link('https://www.slq.qld.gov.au', 'State Library of Queensland') + ', ' + link('https://commons.wikimedia.org', 'Wikimedia Commons') + ' and the National Library of Australia (public domain).<br>' +
+  'The Djabugay and Guugu Yimithirr words in the museum come from the State Library of Queensland (' + link('https://www.slq.qld.gov.au/sites/default/files/Djabugay%20Everyday%20Words.pdf', 'word list') + ', ' + link('https://creativecommons.org/licenses/by/3.0/au/', 'CC BY 3.0 AU') + '; ' + link('https://en.wikipedia.org/wiki/Guugu_Yimithirr_language', 'word list') + ', CC BY).<br>' +
+  'The real coast from Cairns to Cooktown is the Country of the Yidinji, Djabugay, Kuku Yalanji, Guugu Yimithirr and other peoples. We thank them for sharing their words.<br>' +
   'Everything else was made for this game.<br><br>' +
   'The town, its islands and its people are made up. The fish rules come from the ' + link('https://www.qld.gov.au/recreation/activities/boating-fishing/rec-fishing/rules', 'Queensland Government') + ', and are simpler here. Check the real ones before you go fishing.' +
   '</div>';

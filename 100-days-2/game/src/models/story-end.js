@@ -99,4 +99,4 @@ function barbecue() { const p = [part(cyl(0.36, 0.36, 1.1, 16), 0x3a3c40, [0, 0.
 /** a pair of old boots, and one of them wet */
 function boots() { const p = [], B = 0x4a3020; for (const s of [-1, 1]) p.push(part(cyl(0.065, 0.06, 0.26, 10), B, [s * 0.11, 0.17, -0.04]), part(sph(0.07, 10, 7), B, [s * 0.11, 0.06, 0.07], null, [0.85, 0.8, 1.7]), part(box(0.12, 0.025, 0.28), 0x201812, [s * 0.11, 0.012, 0.04])); return mesh(p); }
 
-export { hatchling, crate, HALL, HALL_LAMPS, hall, shutter, bowlingGreen, sandbags, waterDrum, rainTank, junk, JUNK, gaps, piano, ribbon, lanterns, lanternGlow, barbecue, boots };
+export { wall as boardWall, hatchling, crate, HALL, HALL_LAMPS, hall, shutter, bowlingGreen, sandbags, waterDrum, rainTank, junk, JUNK, gaps, piano, ribbon, lanterns, lanternGlow, barbecue, boots };

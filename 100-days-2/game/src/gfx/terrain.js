@@ -7,6 +7,7 @@ import { fbm } from '../core/noise.js';
 import { WORLD, HALF, GRID, CELL } from '../core/constants.js';
 import { PLACES } from '../data/town.js';
 import { END_AT } from '../data/ending.js';
+import { ROOM as MUSEUM_ROOM } from '../data/museum.js';
 import { GU, GLSL_CLOUDSH, gfxInject } from './core.js';
 import { G, R } from '../state.js';
 import { buildCoast, HGT, SAND, MUD, REEF, WOOD, terrainColor, ROCK, LUSH, CRK } from '../world/terrain.js';
@@ -237,6 +238,7 @@ function gfxStampGrass() {
   };
   for (const s of G.structures) stamp(s.x, s.z, s.k === 'floor' || s.k === 'wall' || s.k === 'door' || s.k === 'roof' ? 2.4 : s.k === 'shelter' ? 2.8 : s.k === 'garden' ? 2.2 : 1.7);
   for (const a of [END_AT.hall, END_AT.green]) for (let i = -6; i <= 6; i += 1.5) for (let j = -7.5; j <= 7.5; j += 1.5) stamp(a.x + i, a.z + j, 2.2, 0);   // (the hall and the bowling green)
+  for (let i = -5; i <= 7; i += 1.5) for (let j = -3.9; j <= 3.9; j += 1.3) stamp(MUSEUM_ROOM.x + i, MUSEUM_ROOM.z + j, 2.2, 0);   // (the museum's big room)
   for (const id in PLACES) { const p = PLACES[id]; for (let a = -p.d / 2; a <= p.d / 2 + 2; a += 1.5) for (let b = -p.w / 2; b <= p.w / 2; b += 1.5) stamp(p.x + a * p.face, p.z + b, 2.2, 0); }
   // keep small pickups (sticks, stones, flint, mushrooms, herbs) easy to spot
   for (const n of NODES) if (NT[n.t].cls === 'pick' && n.t !== 'reed' && !n.absent) stamp(n.x, n.z, 1.6, 35);

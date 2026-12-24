@@ -1,0 +1,54 @@
+// The museum's big room: where it is, what is in it, and what the signs say. The facts were checked: ../MUSEUM-PLAN.md.
+// Standing rule: no three.js, no page. The room's own directions: its door is at +z, towards the street (east); x runs along the street.
+
+/* x, z: the middle; w along the street, d deep; h to the top of the walls; door: how wide */
+const ROOM = { x: -235.8, z: 264.05, w: 7.8, d: 10, h: 3.2, door: 1.4 };
+/* kind: photo, thing or poster. at: [x, z] in the room, up: how high; turn: which way it faces, in quarter turns (0: towards the door). size: the photo's own, in pixels.
+   t: its name; say: the plain fact, then the joke; from: where a photo comes from */
+const SLQ = 'State Library of Queensland', NOTE = 'Aboriginal and Torres Strait Islander people should know that some photos here show people who have died.';
+const SHOW = {
+  boats: { kind: 'photo', at: [-2.85, -4.9], up: 1.72, turn: 0, size: [1000, 577], t: 'Fishing boats, 1927', say: ['These fishing boats are in Cairns. Can you see the big crowd on the left?', 'We don\'t know why they came. Maybe somebody had free chips.'], from: SLQ },
+  sawfish: { kind: 'photo', at: [-0.95, -4.9], up: 1.6, turn: 0, size: [1000, 567], t: 'A giant sawfish, 1938', say: ['Somebody caught this fish in the mouth of a river near Cairns.', 'Sawfish are very rare now. If you ever catch one, you must let it go.'], from: SLQ },
+  storm: { kind: 'photo', at: [0.95, -4.9], up: 1.72, turn: 0, size: [638, 1000], t: 'After the cyclone, 1911', say: ['A cyclone hit Port Douglas. The wind tied a sheet of iron roof around a pole!', 'It looks like a big bow on a present. It was not a good present.'], from: SLQ },
+  plane: { kind: 'photo', at: [2.85, -4.9], up: 1.72, turn: 0, size: [1000, 626], t: 'A plane on the beach, 1933', say: ['This plane landed on Four Mile Beach, in Port Douglas. The beach was the runway!', 'Watch out for sandcastles.'], from: SLQ },
+  town: { kind: 'photo', at: [3.8, -3.9], up: 1.72, turn: 3, size: [1000, 805], t: 'Cooktown, about 1880', say: ['This was a busy town. People came from all over the world to look for gold.', 'Can you find the horse? He is waiting outside a shop.'], from: SLQ },
+  ship: { kind: 'photo', at: [3.8, -2.35], up: 1.72, turn: 3, size: [1000, 852], t: 'Mending a ship, 1770', say: ['Captain Cook\'s ship hit the reef and got a hole in it. They stayed for almost seven weeks. The river is called Waalumbaal Birri.', 'Nobody had a camera yet, so somebody drew this.'], from: SLQ },
+  falls: { kind: 'photo', at: [3.8, -0.8], up: 1.72, turn: 3, size: [1000, 630], t: 'Din Din (Barron Falls), about 1906', say: ['Din Din is this waterfall\'s Djabugay name. It is near Cairns, and this is after lots of rain.', 'Can you find the person in a hat?'], from: 'an old postcard, ' + SLQ },
+  light: { kind: 'photo', at: [3.8, 0.75], up: 1.72, turn: 3, size: [600, 428], t: 'The Low Isles, 1928', say: ['These little islands have a lighthouse. It was first lit in 1878, to keep ships off the reef.', 'It still works! Now it gets its power from the sun.'], from: 'National Library of Australia' },
+  diver: { kind: 'photo', at: [3.8, 2.3], up: 1.72, turn: 3, size: [583, 1000], t: 'A pearl diver, 1932', say: ['Divers wore a big, heavy suit. They got air from the boat, through a long hose.', 'It was very dangerous. Most divers came from Japan. Many Torres Strait Islander people worked on the boats, too.'], from: SLQ },
+  lugger: { kind: 'photo', at: [3.8, 3.85], up: 1.72, turn: 3, size: [1000, 653], t: 'A pearling boat', say: ['Boats like this took the divers out to sea to find pearl shells.', 'Pearls were very rare. Most days, you just got wet.'], from: SLQ },
+
+  anchors: { kind: 'thing', at: [-1.9, -4.15], up: 0.7, r: 0.6, t: 'Three anchors', say: ['An anchor digs into the sand, so the boat can\'t float away.', 'Please don\'t lean on the third one.'] },
+  cannon: { kind: 'thing', at: [-0.9, 0.4], up: 0.6, r: 0.55, t: 'A ship\'s cannon', copy: 1, say: ['Cook\'s ship was stuck on the reef. The crew threw six cannons into the sea to make it lighter!', 'Divers found them in 1969. They were covered in coral.'] },
+  saw: { kind: 'thing', at: [-0.95, -4.88], up: 2.62, t: 'A sawfish\'s saw', copy: 1, say: ['This is its nose! It swings it from side to side to hit little fish.', 'The biggest sawfish ever measured was 7 metres long. That\'s longer than your tinny!'] },
+  lens: { kind: 'thing', at: [1.72, -4.3], up: 0.95, r: 0.5, t: 'A lighthouse lens', copy: 1, say: ['The glass rings turn one lamp into one long, bright beam. Ships can see it from far away.', 'You can see a real one at the museum in Port Douglas.'] },
+  shells: { kind: 'thing', at: [0.95, 0.4], up: 0.9, r: 0.45, t: 'Pearl shells', say: ['People made buttons from these shells. A hundred years ago, lots of shirts had them.', 'So people went diving with sharks, for buttons.'] },
+  helmet: { kind: 'thing', at: [0, 2.1], up: 1.2, r: 0.42, t: 'A diver\'s suit', copy: 1, say: ['The helmet is made of metal, and the boots are very heavy. They keep you on the bottom.', 'If your nose itches, bad luck.'] },
+  wren: { kind: 'thing', at: [0, -1.9], up: 1.0, t: 'The ship\'s case', story: 1 },
+
+  welcome: { kind: 'poster', at: [1.5, 4.9], up: 1.62, turn: 2, t: 'Welcome', pic: '🏛️', big: 'WELCOME', lines: ['The game is made up.', 'This room is real.', 'Please touch nothing.'], say: ['This game\'s town is made up. But this room is about a real place: the coast from Cairns to Cooktown.', 'Everything here is true. Except the Ship\'s Case.'], note: NOTE },
+  // the wall about the first people of this coast. No jokes about people, nothing made up, and only what they, or libraries and governments, have published
+  first: { kind: 'poster', at: [-3.8, 3.85], up: 1.62, turn: 1, t: 'The first people', pic: '🌊', big: 'FIRST PEOPLE', lines: ['Here for thousands', 'and thousands of years.', 'Still here today.'], say: ['Aboriginal people have looked after this coast for thousands and thousands of years. They still do.', 'Long ago the sea was much lower. People lived on land that is now under the reef!'], from: 'Great Barrier Reef Marine Park Authority' },
+  country: { kind: 'poster', at: [-3.8, 2.3], up: 1.62, turn: 1, t: 'Whose country is this?', map: 1, big: 'WHOSE COUNTRY?', lines: [], say: ['Each part of this coast belongs to its own people. Each has its own language.', 'About 70 groups look after the sea along the reef.'], list: [['📍', 'Around Cooktown', 'Guugu Yimithirr'], ['📍', 'From Cooktown to Mossman', 'Kuku Yalanji'], ['📍', 'Around Kuranda', 'Djabugay'], ['📍', 'Around Cairns', 'Yidinji']], note: 'Cairns has an older name, too: Gimuy. That is a kind of fig tree. There are more groups than these four.' },
+  guyu: { kind: 'poster', at: [-3.8, 0.75], up: 1.62, turn: 1, t: 'Say it in Djabugay', pic: '🐟', big: 'GUYU', lines: ['It means fish.', 'Say: goo-yoo.', 'It is a Djabugay word.'], say: ['These are real words from the Djabugay language. Try to say them!'], list: [['🐟', 'Fish', 'guyu', 'goo-yoo'], ['🎣', 'Barramundi', 'wuban-barra', 'woo-bun bar-rah'], ['🐊', 'Crocodile', 'ganyarra', 'gah-na-rah'], ['🐢', 'Turtle', 'badjigal', 'bud-gee-gull'], ['🦘', 'Wallaby', 'dulbil', 'dool-bill'], ['🌧️', 'Rain', 'bana', 'bun-ah']], note: 'Words: State Library of Queensland (CC BY 3.0 AU). Local speakers know best how to say them.' },
+  word: { kind: 'poster', at: [-3.8, -0.8], up: 1.62, turn: 1, t: 'Kangaroo!', pic: '🦘', big: 'GANGURRU', lines: ['It is a kind of kangaroo.', 'English borrowed the word', 'in 1770.'], say: ['"Kangaroo" comes from the word "gangurru". It belongs to the Guugu Yimithirr people, near Cooktown.', 'So when you say "kangaroo", you are speaking a bit of Guugu Yimithirr!'], from: 'Guugu Yimithirr words: ' + SLQ + ' (CC BY)' },
+  turtles: { kind: 'poster', at: [-3.8, -2.35], up: 1.62, turn: 1, t: 'Making peace, 1770', pic: '🐢', big: 'MAKING PEACE', lines: ['Cook\'s crew took turtles.', 'They didn\'t ask.', 'An elder made peace.'], say: ['Cook\'s crew took lots of turtles, and didn\'t ask. The Guugu Yimithirr people were angry, and there was a fight.', 'Then an elder, Ngamu Yarrbarigu, came with a broken spear. It meant peace.'], from: 'Queensland Government' },
+  home: { kind: 'poster', at: [-3.8, -3.9], up: 1.62, turn: 1, t: 'Given back, 2021', pic: '🌿', big: 'GIVEN BACK', lines: ['The Daintree forest', 'went back to its', 'people in 2021.'], say: ['When the gold towns came, people took this land without asking. Many Aboriginal people were killed or sent away.', 'In 2021 the Daintree forest was given back to the Eastern Kuku Yalanji people. They help run it.'], from: 'Queensland Government' },
+  cyclone: { kind: 'poster', at: [2.95, 4.9], up: 1.62, turn: 2, t: 'Cyclones', pic: '🌀', big: 'CYCLONES', lines: ['Listen to the radio.', 'Go to a strong building.', 'Stay in until it is over.'], say: ['A cyclone is a giant storm that spins. They come in summer. Listen to the radio, and stay in a strong building.', 'The worst one here was in 1899. More than 300 people died.'] },
+  croc: { kind: 'poster', at: [-1.5, 4.9], up: 1.62, turn: 2, t: 'Be croc-wise', pic: '🐊', big: 'CROCS', lines: ['Stand 5 big steps back', 'from the water.', 'Never clean fish there.'], say: ['Stand at least 5 metres back from the water. Never clean your fish near it, and never swim in the river.', 'If you can\'t see a croc, that does NOT mean it can\'t see you.'] },
+  sting: { kind: 'poster', at: [-2.95, 4.9], up: 1.62, turn: 2, t: 'Jellyfish', pic: '🪼', big: 'JELLYFISH', lines: ['Worst: November to May.', 'Wear a stinger suit.', 'Bad sting? Call 000.'], say: ['Jellyfish are worst from November to May. Wear a stinger suit.', 'If a box jellyfish stings somebody, call 000. Then pour on lots of vinegar.'] }
+};
+/* the Wren's case, by how far that story has got */
+const CASE = {
+  none: ['This case is empty.', 'Mags is saving it for something special. She doesn\'t know what yet.'],
+  spoon: ['Finch\'s spoon. He was a ship\'s cook. His pudding was so hard that it bent the spoon.', 'There is lots of room for more things.'],
+  all: ['Finch\'s spoon, his pudding, his pearl, and his list of twelve names.', 'The card says: "{card}"'],
+  note: 'The Wren is from the game\'s story. Everything else in this room is real.'
+};
+const MAGS = {
+  moved: ['Mags built a big new room, right where your camp was!', 'So the whole town helped to carry your camp. It is very close by. Nothing is lost.', 'Ray only dropped one thing. It landed on Ray\'s toe.'],
+  all: ['MAGS: You looked at EVERYTHING! Nobody has EVER done that! I haven\'t even done that!', 'MAGS: You know more than me now! Please don\'t take my job!'],
+  lean: 'MAGS: NOT THE THIRD ONE!', shut: 'The museum is shut. It opens at {h} am.', first: 'Walk up to anything, and press <b>E</b> to read about it.', left: 'You have looked at {n} of {all}.', every: 'You have looked at everything!'
+};
+
+export { ROOM, SHOW, CASE, MAGS };
