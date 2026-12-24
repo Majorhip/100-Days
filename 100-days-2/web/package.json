@@ -1,0 +1,11 @@
+{
+  "name": "days100two-web",
+  "private": true,
+  "description": "The web page for 100 Days 2",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node tools/serve.mjs",
+    "check": "node tools/check.mjs"
+  }
+}

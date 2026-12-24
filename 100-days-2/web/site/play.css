@@ -1,0 +1,3 @@
+#loading .got { width:min(440px,72vw); height:14px; margin-top:24px; border-radius:7px; background:rgba(255,255,255,.14); overflow:hidden; }
+#loading .got i { display:block; height:100%; width:0; background:linear-gradient(90deg,#f0b04a,#ffe08a); }
+#loading .again { margin-top:24px; padding:16px 40px; font:bold 26px/1.2 inherit; font-family:inherit; color:#241300; background:#ffd24a; border:0; border-radius:14px; cursor:pointer; }
