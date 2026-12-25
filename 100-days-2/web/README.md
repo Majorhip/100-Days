@@ -1,7 +1,7 @@
 # The web page for 100 Days of Fishing
 
 A page with a Play button that runs the game in the browser, made for Cloudflare. (The game was called 100 Days 2, so its folder and file
-still are.) **It is not online.** It goes online only when Simon says so, and only behind a lock: family and friends, fewer than 50
+still are.) **It went online on 25 December 2026**, behind a lock. Each new upload needs Simon's yes. The lock lets in only family and friends, fewer than 50
 people, each signing in with an email address on Simon's list. How it works and why: `PLAN.md`.
 
 **Never put an email address, a password or a token in these files.** Simon types the list into Cloudflare.
