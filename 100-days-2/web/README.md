@@ -23,6 +23,8 @@ The game goes up last, after the lock is on. Until step 6 there is only an empty
    - Zero Trust > Access controls > Applications > the same name. Change its policy to Allow, Include, **Emails**, and type the list. Take
      "Cloudflare account" out, and add nothing else under Include: "Everyone" or "Login Methods" there would let anyone in.
      Set the session to **1 month**, so nobody needs a new code every day.
+   - In the same application, under **Login methods** (or Authentication), tick **One-time PIN**. Enable access leaves only
+     "Cloudflare" ticked, which family and friends can't use.
    - Open the address in a private window. It must ask for an email address.
 6. **Say yes to the game going up.** Then `node tools/golive.mjs game https://100-days-of-fishing.100-days-of-fishing.workers.dev`
 
