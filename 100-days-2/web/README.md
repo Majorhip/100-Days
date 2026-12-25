@@ -26,7 +26,8 @@ The game goes up last, after the lock is on. Until step 6 there is only an empty
    - In the same application, under **Login methods** (or Authentication), tick **One-time PIN**. Enable access leaves only
      "Cloudflare" ticked, which family and friends can't use.
    - Open the address in a private window. It must ask for an email address.
-6. **Say yes to the game going up.** Then `node tools/golive.mjs game https://100-days-of-fishing.100-days-of-fishing.workers.dev`
+6. **Say yes to the game going up.** (Simon said yes on 25 December 2026, for the list only, before the First Nations wording had been
+   checked by a Traditional Owner. The release of 8402c4d went up that day.) Then `node tools/golive.mjs game https://100-days-of-fishing.100-days-of-fishing.workers.dev`
 
 `golive.mjs` looks at the address first, without signing in. If it can get in, it sends nothing. After sending the game it looks again, at
 the page, the game, one of its pieces and the spare address of that version. If any is open, it puts the empty page back.
